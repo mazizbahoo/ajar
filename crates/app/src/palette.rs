@@ -1,0 +1,643 @@
+//! The palette's behaviour: showing, keys, menus, and the view the interface draws.
+
+use crate::menu::{ItemView, Menu, MenuItem};
+use crate::screens::{launcher, screen, Screen};
+use crate::view::*;
+use crate::{Core, PaletteFrame};
+use ajar_core::launcher::CommandId;
+use ajar_core::palette::*;
+use ajar_core::settings::Key;
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+const PANEL: (f64, f64) = (750.0, 475.0);
+const COMPACT_HEIGHT: f64 = 56.0;
+const WIDGET_ROW: f64 = 64.0;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum OpenMenu {
+    Actions,
+    App,
+    /// A header control's own menu, by the control's id.
+    Header(&'static str),
+}
+
+/// What only the palette's own drawing needs, beside `PaletteState`.
+#[derive(Default)]
+pub struct Ui {
+    menu: Option<OpenMenu>,
+    submenus: Vec<usize>,
+    menu_selection: usize,
+    menu_token: u64,
+    bar: CompactBarSelection<CommandId>,
+    hidden_at: f64,
+    /// The last body sent, so an unchanged list never crosses to the webview again.
+    body: Option<Body>,
+    body_rev: u64,
+    rev: u64,
+    sent: Option<PaletteView>,
+    frame: Option<PaletteFrame>,
+    /// The words the screen was last told about.
+    told: Option<(PaletteMode, u64, u64)>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct KeyPress {
+    pub key: String,
+    pub ctrl: bool,
+    pub alt: bool,
+    pub shift: bool,
+    pub repeat: bool,
+    /// An input method holds marked text, which owns the arrows, Return and Escape.
+    pub composing: bool,
+}
+impl KeyPress {
+    pub fn new(key: &str) -> Self {
+        Self { key: key.into(), ..Default::default() }
+    }
+    fn bare(&self) -> bool {
+        !(self.ctrl || self.alt || self.shift)
+    }
+}
+
+impl Core {
+    fn screen(&self) -> &'static dyn Screen {
+        screen(self.palette.mode())
+    }
+    pub fn presentation(&self) -> Presentation {
+        Presentation::resolve(
+            self.defaults.bool(Key::CompactMode),
+            self.palette.mode(),
+            self.palette.force_expanded,
+            self.palette.query(),
+            false,
+        )
+    }
+    fn collapsed(&self) -> bool {
+        self.presentation() != Presentation::Expanded
+    }
+    fn selection(&self) -> usize {
+        self.palette.clamped_selection(self.screen().rows(self))
+    }
+    fn bar_commands(&self) -> Vec<CommandId> {
+        let stored = self.defaults.list(Key::CompactBarCommands);
+        let chosen = CommandId::compact_bar_commands(&stored).unwrap_or_else(|| {
+            use CommandId::*;
+            vec![ClipboardHistory, SearchEmoji, SearchFiles, SearchQuicklinks]
+        });
+        chosen.into_iter().filter(|c| self.offers(*c)).collect()
+    }
+
+    // ---- Showing
+
+    pub fn toggle_palette(&mut self, mode: Option<PaletteMode>) {
+        let target = mode.unwrap_or_default();
+        if self.palette.is_visible() && self.palette.mode() == target {
+            self.hide_palette(true);
+        } else {
+            self.show_palette(target, mode.is_none(), None);
+        }
+    }
+
+    /// `restore_any` brings back whatever screen was left, as the main shortcut does.
+    pub fn show_palette(&mut self, mode: PaletteMode, restore_any: bool, seed: Option<&str>) {
+        let visible = self.palette.is_visible();
+        let timeout = self.defaults.int(Key::PopToRootTimeout) as f64;
+        let preserved = !visible && !self.palette.is_popped_to_root() && self.now() - self.ui.hidden_at < timeout;
+        if !visible && !preserved && !self.palette.is_popped_to_root() {
+            self.palette.prepare(PaletteMode::Launcher);
+        }
+        let restoring = preserved && (restore_any || self.palette.mode() == mode);
+        let fresh = self.palette.is_popped_to_root() && self.palette.mode() == mode;
+        if seed.is_some() || !(restoring || fresh) {
+            self.navigate(mode);
+        }
+        if let Some(q) = seed {
+            self.palette.rewrite_query(q);
+        }
+        if !visible && self.palette.query().trim().is_empty() {
+            self.palette.force_expanded = false;
+        }
+        self.palette.note_visible(true);
+        if !visible {
+            self.palette.tokens.focus += 1;
+        }
+        let frame = self.frame();
+        self.ui.frame = Some(frame);
+        // Drawn before it is shown, so no old row flashes past.
+        self.sync_palette();
+        self.cx.host.show_palette(frame);
+        if self.palette.mode() == PaletteMode::Launcher {
+            self.refresh_apps();
+        }
+    }
+    /// The screen under becomes the back step; the launcher is the root and never has one.
+    pub fn navigate(&mut self, mode: PaletteMode) {
+        if self.palette.is_visible() && self.palette.mode() != mode && mode != PaletteMode::Launcher {
+            self.palette.push(mode);
+        } else {
+            self.palette.prepare(mode);
+        }
+        self.close_menus();
+    }
+    pub fn hide_palette(&mut self, restore_focus: bool) {
+        if !self.palette.is_visible() {
+            return;
+        }
+        self.close_menus();
+        self.ui.bar = Default::default();
+        self.palette.note_visible(false);
+        self.ui.hidden_at = self.now();
+        self.cx.host.hide_palette(restore_focus);
+        if self.defaults.int(Key::PopToRootTimeout) == 0 {
+            self.palette.prepare(PaletteMode::Launcher);
+        }
+    }
+
+    fn frame(&self) -> PaletteFrame {
+        let s = self.scale();
+        let presentation = self.presentation();
+        let height = match presentation {
+            Presentation::Expanded => PANEL.1,
+            Presentation::CompactBar => COMPACT_HEIGHT,
+            Presentation::CompactWidgets => COMPACT_HEIGHT + WIDGET_ROW + 16.0,
+        };
+        PaletteFrame {
+            width: (PANEL.0 * s).round(),
+            height: (height * s).round(),
+            expanded_height: (PANEL.1 * s).round(),
+            on_cursor_screen: self.defaults.bool(Key::OpenOnCursorScreen),
+            presentation,
+        }
+    }
+    pub(crate) fn palette_layout_changed(&mut self) {
+        if !self.palette.is_visible() && self.palette.query().is_empty() {
+            self.palette.force_expanded = false;
+        }
+    }
+
+    // ---- Menus
+
+    fn close_menus(&mut self) {
+        self.ui.menu = None;
+        self.ui.submenus.clear();
+        self.palette.menu_open = false;
+        self.palette.menu_query.clear();
+    }
+    fn open_menu(&mut self, menu: OpenMenu, light: usize) {
+        self.close_menus();
+        self.ui.menu = Some(menu);
+        self.ui.menu_token += 1;
+        self.palette.menu_open = true;
+        let first = self.menu_content().map_or(0, |(m, _)| m.first_selectable());
+        self.ui.menu_selection = if light == 0 { first } else { light };
+        if self.menu_content().is_none() {
+            self.close_menus();
+        }
+    }
+    fn toggle_menu(&mut self, menu: OpenMenu, light: usize) {
+        if self.ui.menu.as_ref() == Some(&menu) {
+            self.close_menus();
+        } else {
+            self.open_menu(menu, light);
+        }
+    }
+    /// The open menu's rows under its query, and the best match's place.
+    fn menu_content(&self) -> Option<(Menu, Option<usize>)> {
+        let menu = match self.ui.menu.as_ref()? {
+            OpenMenu::Actions => self.screen().actions(self, self.selection())?.at(&self.ui.submenus)?,
+            OpenMenu::App => self.app_menu(),
+            OpenMenu::Header(id) => self.screen().header_menu(self, id)?.0,
+        };
+        Some(menu.matching(&self.palette.menu_query))
+    }
+    fn app_menu(&self) -> Menu {
+        let mut items = vec![];
+        if self.offers(CommandId::CheckForUpdates) {
+            items.push(MenuItem::new("Check for Updates", "arrow.down.circle", |c| c.run_command(CommandId::CheckForUpdates)));
+        }
+        items.push(MenuItem::new("About Ajar", "info.circle", |c| c.run_command(CommandId::About)).section());
+        items.push(MenuItem::new("Settings", "gearshape", |c| c.open_settings(None)).caps(&["Ctrl", ","]));
+        items.push(
+            MenuItem::new("Quit Ajar", "rectangle.portrait.and.arrow.right", |c| c.cx.host.quit()).section().destructive(),
+        );
+        Menu::new(format!("Ajar v{}", self.version()), items)
+    }
+    fn step_menu(&mut self, delta: isize) {
+        let Some((menu, _)) = self.menu_content() else { return };
+        let mut at = self.ui.menu_selection as isize + delta;
+        while let Some(item) = usize::try_from(at).ok().and_then(|i| menu.items.get(i)) {
+            if item.enabled {
+                self.ui.menu_selection = at as usize;
+                return;
+            }
+            at += delta;
+        }
+    }
+    fn enter_submenu(&mut self, i: usize) -> bool {
+        // The path addresses unfiltered rows, so the row is found again by its title.
+        let Some((menu, _)) = self.menu_content() else { return false };
+        let Some(item) = menu.items.get(i).filter(|i| i.enabled && i.submenu.is_some()) else { return false };
+        let whole = self.screen().actions(self, self.selection()).and_then(|m| m.at(&self.ui.submenus));
+        let Some(at) = whole.and_then(|m| m.items.iter().position(|x| x.title == item.title)) else { return false };
+        self.ui.submenus.push(at);
+        self.palette.menu_query.clear();
+        self.ui.menu_token += 1;
+        self.ui.menu_selection = self.menu_content().map_or(0, |(m, _)| m.first_selectable());
+        true
+    }
+    fn leave_submenu(&mut self) -> bool {
+        let Some(at) = self.ui.submenus.pop() else { return false };
+        self.palette.menu_query.clear();
+        self.ui.menu_token += 1;
+        self.ui.menu_selection = at;
+        true
+    }
+    fn run_menu_item(&mut self, i: usize) {
+        let Some(item) = self.menu_content().and_then(|(m, _)| m.items.get(i).cloned()).filter(|i| i.enabled) else {
+            return;
+        };
+        if item.submenu.is_some() {
+            self.enter_submenu(i);
+            return;
+        }
+        // Closed first, so an action that opens a window finds the palette as it was.
+        self.close_menus();
+        (item.action)(self);
+    }
+    fn set_menu_query(&mut self, query: &str) {
+        self.palette.menu_query = query.into();
+        if let Some((menu, best)) = self.menu_content() {
+            self.ui.menu_selection = best.unwrap_or_else(|| menu.first_selectable());
+        }
+    }
+    fn toggle_actions(&mut self) {
+        let s = self.screen();
+        let i = self.selection();
+        let acts = s.rows(self) > 0 || s.acts_without_rows(self);
+        if !self.collapsed() && acts && s.has_actions(self, i) {
+            self.toggle_menu(OpenMenu::Actions, 0);
+        }
+    }
+
+    // ---- Moving
+
+    /// The text, the filter or the screen moved: the highlight lands again.
+    fn land(&mut self, restoring: bool) {
+        let s = self.screen();
+        let rows = s.rows(self);
+        let restored = if restoring { s.restored(self) } else { None };
+        self.palette.selection = restored.map_or_else(|| s.landing(self), |r| r.min(rows.saturating_sub(1)));
+        if restored.is_none() {
+            self.palette.tokens.reset += 1;
+        }
+    }
+    pub(crate) fn sync_palette(&mut self) {
+        let now = (self.palette.mode(), self.palette.query_generation, self.palette.tokens.reset);
+        if self.ui.told != Some(now) {
+            self.palette.collapse_line_breaks();
+            self.screen().query_changed(self);
+            self.land(true);
+            self.ui.told = Some((self.palette.mode(), self.palette.query_generation, self.palette.tokens.reset));
+        }
+        self.publish_palette(false);
+        if self.palette.is_visible() {
+            let frame = self.frame();
+            if self.ui.frame != Some(frame) {
+                self.ui.frame = Some(frame);
+                self.cx.host.resize_palette(frame);
+            }
+        }
+    }
+    fn step(&mut self, delta: isize, horizontal: bool) -> bool {
+        let (s, from) = (self.screen(), self.selection());
+        let next = match s.step(self, delta, horizontal, from) {
+            Some(n) => n,
+            None if horizontal => return false,
+            None => from.saturating_add_signed(delta).min(s.rows(self).saturating_sub(1)),
+        };
+        self.palette.selection = next;
+        self.palette.tokens.follow += 1;
+        true
+    }
+    pub fn go_back(&mut self) {
+        if !self.palette.pop(false) {
+            self.hide_palette(true);
+        }
+    }
+    fn cycle_mode(&mut self) {
+        let ai = self.defaults.bool(Key::AiEnabled) && self.offers(CommandId::QuickAI);
+        let clipboard = self.defaults.bool(Key::ClipboardEnabled) && self.offers(CommandId::ClipboardHistory);
+        match TabAction::resolve(self.palette.mode(), ai, clipboard) {
+            TabAction::CarryQuery(PaletteMode::Launcher) => {
+                self.palette.set_mode(PaletteMode::Launcher);
+                self.palette.reset_navigation();
+            }
+            TabAction::CarryQuery(mode) => self.palette.push_carrying_query(mode),
+            TabAction::FreshScreen(mode) => self.palette.push(mode),
+            TabAction::Ask => self.run_command(CommandId::QuickAI),
+        }
+    }
+    fn escape(&mut self) {
+        let expanded_root = self.defaults.bool(Key::CompactMode)
+            && self.palette.mode() == PaletteMode::Launcher
+            && !self.collapsed();
+        let behavior = match self.defaults.str(Key::EscapeKeyBehavior) {
+            "closeAndPopToRoot" => EscapeBehavior::CloseAndPopToRoot,
+            _ => EscapeBehavior::NavigateBackOrClose,
+        };
+        let action = EscapeAction::resolve(EscapePress {
+            menu_open: self.ui.menu.is_some(),
+            menu_query: &self.palette.menu_query,
+            argument_focused: self.palette.editing_field,
+            query: self.palette.query(),
+            can_go_back: self.palette.can_go_back(),
+            behavior,
+            compact_root_expanded: expanded_root,
+        });
+        match action {
+            EscapeAction::ClearMenuQuery => self.set_menu_query(""),
+            EscapeAction::CloseMenu => {
+                if !self.leave_submenu() {
+                    self.close_menus();
+                }
+            }
+            EscapeAction::LeaveArgumentField => {
+                self.palette.editing_field = false;
+                self.palette.tokens.focus += 1;
+            }
+            EscapeAction::ClearQuery => self.palette.rewrite_query(""),
+            EscapeAction::GoBack => self.go_back(),
+            EscapeAction::CollapsePalette => {
+                self.palette.rewrite_query("");
+                self.palette.force_expanded = false;
+                self.ui.bar = Default::default();
+            }
+            EscapeAction::HidePalette => {
+                self.hide_palette(true);
+                if behavior == EscapeBehavior::CloseAndPopToRoot {
+                    self.palette.prepare(PaletteMode::Launcher);
+                }
+            }
+        }
+    }
+
+    pub fn key(&mut self, k: KeyPress) {
+        let menu = self.ui.menu.is_some();
+        if k.composing && !menu {
+            return;
+        }
+        let collapsed = self.collapsed();
+        match k.key.as_str() {
+            "ArrowDown" | "ArrowUp" => {
+                let delta = if k.key == "ArrowDown" { 1 } else { -1 };
+                if k.ctrl && k.alt && !collapsed {
+                    if self.palette.mode() == PaletteMode::Launcher {
+                        let i = self.selection();
+                        if launcher::move_favorite(self, delta, i) {
+                            self.close_menus();
+                        }
+                    } else {
+                        self.step(delta, false);
+                    }
+                } else if menu {
+                    self.step_menu(delta);
+                } else if collapsed {
+                    if delta > 0 && self.ui.bar.0.is_some() {
+                        self.run_bar_command();
+                    } else if delta > 0 {
+                        self.palette.force_expanded = true;
+                        self.palette.selection = self.screen().landing(self);
+                    }
+                } else {
+                    self.step(delta, false);
+                }
+            }
+            "ArrowLeft" | "ArrowRight" => {
+                let delta = if k.key == "ArrowRight" { 1 } else { -1 };
+                if menu {
+                    if !k.repeat && delta < 0 {
+                        self.leave_submenu();
+                    } else if !k.repeat {
+                        self.enter_submenu(self.ui.menu_selection);
+                    }
+                } else if self.presentation() == Presentation::CompactBar && k.bare() && self.palette.query().is_empty() {
+                    let commands = self.bar_commands();
+                    self.ui.bar.step(delta, &commands);
+                } else if !collapsed && k.bare() {
+                    self.step(delta, true);
+                }
+            }
+            "Enter" => self.enter(&k, menu),
+            "Escape" => self.escape(),
+            "Tab" if !menu => self.cycle_mode(),
+            "k" | "K" if k.ctrl && !k.alt && !k.shift => self.toggle_actions(),
+            "," if k.ctrl && !k.alt => self.open_settings(None),
+            "p" | "P" if k.ctrl && !k.alt && !k.shift => {
+                if !collapsed {
+                    if let Some(first) = self.header_buttons().first() {
+                        self.press_header(first.id);
+                    }
+                }
+            }
+            key => {
+                let Some(shortcut) = windows_keys::resolve(k.ctrl, k.alt, k.shift, key) else { return };
+                if menu && shortcut == Shortcut::CommandDelete || shortcut.requires_expanded() && collapsed {
+                    return;
+                }
+                self.shortcut(shortcut);
+            }
+        }
+    }
+    pub fn shortcut(&mut self, shortcut: Shortcut) -> bool {
+        let done = self.screen().perform(self, shortcut, self.selection());
+        if done && shortcut.closes_menu() {
+            self.close_menus();
+        }
+        done
+    }
+    fn enter(&mut self, k: &KeyPress, menu: bool) {
+        if menu && !k.ctrl && !k.alt {
+            return self.run_menu_item(self.ui.menu_selection);
+        }
+        match self.presentation() {
+            Presentation::CompactBar if !k.ctrl && !k.alt => return self.run_bar_command(),
+            Presentation::Expanded => {}
+            _ => return,
+        }
+        let (s, i) = (self.screen(), self.selection());
+        if k.ctrl {
+            if !(k.shift && s.perform(self, Shortcut::CopyCalculation, i)) {
+                s.secondary(self, i);
+            }
+        } else if k.alt {
+            s.paste_keeping_open(self, i);
+        } else {
+            self.activate(i);
+        }
+    }
+    fn activate(&mut self, i: usize) {
+        let s = self.screen();
+        if (i < s.rows(self) || s.acts_without_rows(self)) && s.primary_enabled(self, i) {
+            s.activate(self, i);
+        }
+    }
+    fn run_bar_command(&mut self) {
+        if let Some(command) = self.ui.bar.0.filter(|c| self.bar_commands().contains(c)) {
+            self.run_command(command);
+        }
+    }
+    fn header_buttons(&self) -> Vec<HeaderButton> {
+        self.screen().header_buttons(self)
+    }
+    fn press_header(&mut self, id: &'static str) {
+        if let Some((_, light)) = self.screen().header_menu(self, id) {
+            self.toggle_menu(OpenMenu::Header(id), light);
+        }
+    }
+
+    // ---- Intents and view
+
+    pub(crate) fn palette_intent(&mut self, command: &str, args: Value) -> Option<Value> {
+        let index = || args["i"].as_u64().map(|i| i as usize);
+        match command {
+            // A new webview has nothing yet.
+            "ready" => self.publish_palette(true),
+            "query" => {
+                self.palette.set_query(args["text"].as_str()?);
+                self.ui.bar = Default::default();
+            }
+            "menuQuery" => self.set_menu_query(args["text"].as_str()?),
+            "key" => self.key(serde_json::from_value(args).ok()?),
+            "activate" => {
+                self.palette.selection = index()?;
+                self.activate(index()?);
+            }
+            "actionsAt" => {
+                self.close_menus();
+                self.palette.selection = index()?;
+                self.toggle_actions();
+            }
+            "primary" => self.activate(self.selection()),
+            "actions" => self.toggle_actions(),
+            "appMenu" => self.toggle_menu(OpenMenu::App, 0),
+            "header" => {
+                let id = args["id"].as_str()?.to_owned();
+                let id = self.header_buttons().iter().map(|b| b.id).find(|b| *b == id)?;
+                self.press_header(id);
+            }
+            "menuHover" => {
+                let i = index()?;
+                if self.menu_content()?.0.items.get(i)?.enabled {
+                    self.ui.menu_selection = i;
+                }
+            }
+            "menuRun" => self.run_menu_item(index()?),
+            "menuBack" => drop(self.leave_submenu()),
+            "menuClose" => self.close_menus(),
+            "configure" => self.open_settings(Some("fallbacks")),
+            "back" => self.go_back(),
+            "bar" => {
+                let command = CommandId::from_raw(args["id"].as_str()?)?;
+                if self.bar_commands().contains(&command) {
+                    self.run_command(command);
+                }
+            }
+            "expand" => self.palette.force_expanded = true,
+            "tab" => self.cycle_mode(),
+            "editing" => self.palette.editing_field = args["on"].as_bool()?,
+            // The user clicked elsewhere, so the focus is already where they want it.
+            "blur" => self.hide_palette(false),
+            _ => return None,
+        }
+        Some(Value::Null)
+    }
+
+    fn publish_palette(&mut self, whole: bool) {
+        let s = self.screen();
+        let rows = s.rows(self);
+        let i = self.palette.clamped_selection(rows);
+        self.palette.selection = i;
+        let presentation = self.presentation();
+        let collapsed = presentation != Presentation::Expanded;
+        let body = s.body(self);
+        let changed = self.ui.body.as_ref() != Some(&body);
+        if changed {
+            self.ui.body_rev += 1;
+            self.ui.body = Some(body);
+        }
+        let acts = rows > 0 || s.acts_without_rows(self);
+        let menu = self.menu_content().map(|(menu, _)| {
+            let actions = !matches!(self.ui.menu, Some(OpenMenu::Header(_)));
+            MenuView {
+                anchor: match self.ui.menu {
+                    Some(OpenMenu::App) => "app",
+                    Some(OpenMenu::Header(id)) => id,
+                    _ => "actions",
+                },
+                header: menu.header.clone(),
+                items: menu.items.iter().map(ItemView::from).collect(),
+                selection: self.ui.menu_selection.min(menu.items.len().saturating_sub(1)),
+                placeholder: if actions { "Search for actions…" } else { "Search…" },
+                query: self.palette.menu_query.clone(),
+                depth: self.ui.submenus.len(),
+                token: self.ui.menu_token,
+            }
+        });
+        let bar = self.bar_commands();
+        let hint = !collapsed
+            && TabAction::resolve(
+                self.palette.mode(),
+                self.defaults.bool(Key::AiEnabled) && self.offers(CommandId::QuickAI),
+                false,
+            ) == TabAction::Ask;
+        let mut view = PaletteView {
+            rev: self.ui.rev,
+            mode: self.palette.mode(),
+            symbol: self.palette.mode().symbol(),
+            placeholder: s.placeholder(self),
+            query: self.palette.query().into(),
+            tokens: self.palette.tokens,
+            visible: self.palette.is_visible(),
+            presentation,
+            selection: i,
+            rows,
+            can_go_back: self.palette.can_go_back(),
+            back_help: if self.palette.can_go_back() { "Back  esc".into() } else { "Close  esc".into() },
+            hides_field: !collapsed && s.hides_field(self),
+            quick_ai_hint: hint,
+            header: if collapsed { vec![] } else { self.header_buttons() },
+            primary: s.primary(self, i).filter(|_| acts && !collapsed).map(|title| Primary {
+                title,
+                caps: if s.hides_field(self) && s.acts_without_rows(self) {
+                    vec!["Ctrl".into(), "↵".into()]
+                } else {
+                    vec!["↵".into()]
+                },
+                enabled: s.primary_enabled(self, i),
+                destructive: s.primary_destructive(self, i),
+            }),
+            actions: !collapsed && acts && s.has_actions(self, i),
+            menu,
+            bar_selection: self.ui.bar.0.and_then(|c| bar.iter().position(|b| *b == c)),
+            bar: bar
+                .iter()
+                .map(|c| BarCommand { id: c.raw().into(), title: c.name().into(), symbol: c.symbol().into() })
+                .collect(),
+            draggable: self.defaults.bool(Key::PaletteDraggable),
+            body_rev: self.ui.body_rev,
+            body: None,
+        };
+        if !whole && self.ui.sent.as_ref() == Some(&view) {
+            return;
+        }
+        self.ui.rev += 1;
+        view.rev = self.ui.rev;
+        self.ui.sent = Some(view.clone());
+        if whole || changed {
+            view.body = self.ui.body.clone();
+        }
+        self.cx.host.emit("palette", "palette", json!(view));
+    }
+}

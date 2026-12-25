@@ -1,6 +1,14 @@
 [package]
 name = "ajar-platform"
+description = "Everything Ajar asks of the operating system, behind traits"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+png = "0.17"

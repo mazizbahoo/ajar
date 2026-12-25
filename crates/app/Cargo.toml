@@ -1,6 +1,20 @@
 [package]
 name = "ajar-app"
+description = "Ajar's state and behaviour, independent of the window system"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+
+[dependencies]
+ajar-core = { path = "../core" }
+ajar-platform = { path = "../platform" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "ajar-dev"
+path = "src/bin/dev.rs"

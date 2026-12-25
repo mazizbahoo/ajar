@@ -1,0 +1,149 @@
+//! What the core tells the interface to draw. The interface holds no state of its own beyond this.
+
+use crate::menu::ItemView;
+use ajar_core::launcher::Icon;
+use ajar_core::palette::{PaletteMode, Presentation, Tokens};
+use serde::Serialize;
+
+#[derive(Serialize, Clone, PartialEq, Debug, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Row {
+    pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<Icon>,
+    pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subtitle: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alias: Option<String>,
+    /// The global shortcut's key caps.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub caps: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trailing: Option<String>,
+    /// The digit that launches it while Ctrl is held.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slot: Option<char>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub running: bool,
+    /// Set for a row that is not a plain one, such as a calculator card.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub card: Option<serde_json::Value>,
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Section {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subtitle: Option<String>,
+    /// The tooltip of the section's gear button, where it has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub configure: Option<String>,
+    pub rows: Vec<Row>,
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Body {
+    List {
+        sections: Vec<Section>,
+        empty: String,
+        /// Whatever stands beside the list, drawn by a component the screen names.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        detail: Option<serde_json::Value>,
+    },
+    Grid {
+        sections: Vec<Section>,
+        empty: String,
+        columns: usize,
+    },
+    /// A whole page drawn by the component `page` names, from `data`.
+    Page { page: String, data: serde_json::Value },
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Primary {
+    pub title: String,
+    pub caps: Vec<String>,
+    pub enabled: bool,
+    pub destructive: bool,
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct MenuView {
+    /// `actions`, `app`, or the header control it hangs from.
+    pub anchor: &'static str,
+    pub header: Option<String>,
+    pub items: Vec<ItemView>,
+    pub selection: usize,
+    pub placeholder: &'static str,
+    pub query: String,
+    pub depth: usize,
+    /// Moves on each presentation, so a long menu opens scrolled to its row.
+    pub token: u64,
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct HeaderButton {
+    pub id: &'static str,
+    pub title: String,
+    pub icon: Icon,
+    pub help: String,
+    pub open: bool,
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct BarCommand {
+    pub id: String,
+    pub title: String,
+    pub symbol: String,
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct PaletteView {
+    pub rev: u64,
+    pub mode: PaletteMode,
+    pub symbol: &'static str,
+    pub placeholder: String,
+    pub query: String,
+    pub tokens: Tokens,
+    pub visible: bool,
+    pub presentation: Presentation,
+    pub selection: usize,
+    pub rows: usize,
+    pub can_go_back: bool,
+    pub back_help: String,
+    /// The search field is hidden because the screen's own fields own the keys.
+    pub hides_field: bool,
+    pub quick_ai_hint: bool,
+    pub header: Vec<HeaderButton>,
+    pub primary: Option<Primary>,
+    pub actions: bool,
+    pub menu: Option<MenuView>,
+    pub bar: Vec<BarCommand>,
+    pub bar_selection: Option<usize>,
+    pub draggable: bool,
+    pub body_rev: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub body: Option<Body>,
+}
+
+/// What every window needs to look right.
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Look {
+    pub dark: bool,
+    /// Whether the desktop shows through; false draws the solid background.
+    pub translucent: bool,
+    pub high_contrast: bool,
+    pub animations: bool,
+    pub scale: f64,
+    pub language: String,
+}

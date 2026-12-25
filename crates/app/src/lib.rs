@@ -1,1 +1,427 @@
+//! Ajar's state and behaviour. One `Core` behind one lock; the shells only pass events in and views out.
 
+pub mod menu;
+mod palette;
+pub mod screens;
+mod store;
+pub mod view;
+
+pub use palette::{KeyPress, OpenMenu};
+pub use store::DataDir;
+
+use ajar_core::launcher::ranking::LauncherRankingStore;
+use ajar_core::launcher::*;
+use ajar_core::palette::placement::Point;
+use ajar_core::palette::{PaletteMode, PaletteState};
+use ajar_core::settings::{Defaults, Key};
+use ajar_platform::{AppInfo, Appearance, Error, Platform, QuitMode};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, HashSet};
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
+
+/// The windows' side of the app: what only the shell that owns them can do.
+pub trait Host: Send + Sync + 'static {
+    fn emit(&self, window: &str, event: &str, payload: Value);
+    fn show_palette(&self, frame: PaletteFrame);
+    fn hide_palette(&self, restore_focus: bool);
+    /// The palette is up and its size changed.
+    fn resize_palette(&self, frame: PaletteFrame);
+    /// Opens or focuses one of the ordinary windows: `settings`, `onboarding`, `notes`, `chat`.
+    fn open_window(&self, name: &str, arg: Option<&str>);
+    /// The look moved: backdrops and the tray icon follow it.
+    fn look_changed(&self, look: &view::Look, appearance: &Appearance);
+    fn quit(&self);
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PaletteFrame {
+    pub width: f64,
+    pub height: f64,
+    /// The full panel's height, which placement measures with whatever is showing.
+    pub expanded_height: f64,
+    pub on_cursor_screen: bool,
+    pub presentation: ajar_core::palette::Presentation,
+}
+
+#[derive(Clone)]
+pub struct Ctx {
+    pub platform: Arc<dyn Platform>,
+    pub host: Arc<dyn Host>,
+    app: Weak<App>,
+}
+
+pub struct Core {
+    pub cx: Ctx,
+    pub defaults: Defaults,
+    pub ranking: LauncherRankingStore,
+    pub index: AppIndex,
+    pub palette: PaletteState,
+    pub appearance: Appearance,
+    /// Global shortcuts by entry id, as key caps.
+    pub hotkeys: BTreeMap<String, Vec<String>>,
+    pub running: HashSet<String>,
+    pub launcher_cache: screens::launcher::Cache,
+    pub(crate) ui: palette::Ui,
+    scanning: bool,
+    version: String,
+}
+
+pub struct App {
+    core: Mutex<Core>,
+    data: DataDir,
+    saver: store::Saver,
+}
+
+impl App {
+    pub fn new(platform: Arc<dyn Platform>, host: Arc<dyn Host>, data: DataDir, version: &str) -> Arc<Self> {
+        let now = platform.now();
+        let defaults = Defaults::from_json(&data.read("preferences.json"));
+        let ranking = LauncherRankingStore::from_json(&data.read("ranking.json"), now);
+        let appearance = platform.appearance();
+        let app = Arc::new_cyclic(|weak| App {
+            core: Mutex::new(Core {
+                cx: Ctx { platform, host, app: weak.clone() },
+                defaults,
+                ranking,
+                index: AppIndex::default(),
+                palette: PaletteState::default(),
+                appearance,
+                hotkeys: BTreeMap::new(),
+                running: HashSet::new(),
+                launcher_cache: Default::default(),
+                ui: Default::default(),
+                scanning: false,
+                version: version.into(),
+            }),
+            saver: store::Saver::start(data.clone()),
+            data,
+        });
+        app.with(|c| {
+            c.palette.prepare(PaletteMode::Launcher);
+            c.publish_builtin();
+            c.refresh_apps();
+        });
+        app
+    }
+
+    fn lock(&self) -> MutexGuard<'_, Core> {
+        // A panic mid-change is a bug worth surviving: the state is still the user's.
+        self.core.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Runs `f` on the state, then saves and redraws whatever it changed.
+    pub fn with<R>(&self, f: impl FnOnce(&mut Core) -> R) -> R {
+        let mut c = self.lock();
+        let before = (c.defaults.revision, c.ranking.revision);
+        let look = c.look();
+        let result = f(&mut c);
+        c.sync_palette();
+        if c.defaults.revision != before.0 {
+            self.saver.put("preferences.json", c.defaults.to_json());
+        }
+        if c.ranking.revision != before.1 {
+            self.saver.put("ranking.json", c.ranking.to_json());
+        }
+        let now = c.look();
+        if now != look {
+            c.publish_look();
+        }
+        result
+    }
+
+    /// Writes everything still waiting, before the process goes.
+    pub fn flush(&self) {
+        self.saver.flush();
+    }
+    pub fn data(&self) -> &DataDir {
+        &self.data
+    }
+
+    /// One intent from a window. Views travel back as events, never as this call's answer.
+    pub fn handle(&self, window: &str, command: &str, args: Value) -> Result<Value, String> {
+        self.with(|c| c.handle(window, command, args)).map_err(|e| e.0)
+    }
+
+    pub fn toggle_palette(&self) {
+        self.with(|c| c.toggle_palette(None));
+    }
+    pub fn appearance_changed(&self) {
+        self.with(|c| {
+            c.appearance = c.cx.platform.appearance();
+            c.publish_look();
+        });
+    }
+}
+
+impl Core {
+    pub fn now(&self) -> f64 {
+        self.cx.platform.now()
+    }
+    pub fn version(&self) -> &str {
+        &self.version
+    }
+
+    /// Runs `work` off the lock and hands its answer back under it.
+    pub fn background<R: Send + 'static>(
+        &self,
+        work: impl FnOnce(&dyn Platform) -> R + Send + 'static,
+        then: impl FnOnce(&mut Core, R) + Send + 'static,
+    ) {
+        let cx = self.cx.clone();
+        std::thread::spawn(move || {
+            let result = work(&*cx.platform);
+            if let Some(app) = cx.app.upgrade() {
+                app.with(|c| then(c, result));
+            }
+        });
+    }
+    /// Runs one platform call off the lock, telling the user when it fails.
+    pub fn act(&self, work: impl FnOnce(&dyn Platform) -> Result<(), Error> + Send + 'static) {
+        self.background(work, |c, r| {
+            if let Err(e) = r {
+                c.report(&e.0);
+            }
+        });
+    }
+    /// One sentence the user must not miss.
+    pub fn report(&mut self, message: &str) {
+        self.cx.host.emit("hud", "hud", json!({ "symbol": "exclamationmark.triangle", "title": message }));
+    }
+
+    // ---- The index
+
+    fn publish_builtin(&mut self) {
+        let commands = CommandId::ALL.iter().copied().filter(|c| self.offers(*c)).map(AppEntry::command);
+        let (commands, quick): (Vec<_>, Vec<_>) = commands.partition(|e| e.kind == Kind::Command);
+        self.index.set(Kind::Command, commands);
+        self.index.set(Kind::QuickAction, quick);
+    }
+
+    /// Whether a command has something to run: its feature is built and switched on.
+    pub fn offers(&self, command: CommandId) -> bool {
+        matches!(command, CommandId::Settings | CommandId::About | CommandId::Quit)
+    }
+
+    pub fn refresh_apps(&mut self) {
+        if std::mem::replace(&mut self.scanning, true) {
+            return;
+        }
+        self.background(
+            |p| (p.apps(), p.settings_pages(), p.running()),
+            |c, (apps, pages, running)| {
+                c.scanning = false;
+                c.running = running;
+                c.index.set(Kind::Application, app_entries(apps));
+                c.index.set(Kind::SystemSettings, pages.into_iter().map(settings_entry).collect());
+            },
+        );
+    }
+
+    pub fn is_running(&self, e: &AppEntry) -> bool {
+        e.bundle_id.as_ref().is_some_and(|id| self.running.contains(id))
+    }
+    pub fn hotkey_caps(&self, e: &AppEntry) -> Option<Vec<String>> {
+        self.hotkeys.get(&e.id).cloned()
+    }
+    pub fn deep_link(&self, _: &AppEntry) -> Option<String> {
+        None
+    }
+    pub fn fallbacks(&self, query: &str) -> Vec<(Fallback, AppEntry)> {
+        if query.trim().is_empty() {
+            return vec![];
+        }
+        let available: Vec<Fallback> =
+            BuiltinFallback::ALL.into_iter().filter(|f| self.offers(f.command())).map(Fallback::Builtin).collect();
+        let off = Fallback::disabled(&self.defaults);
+        Fallback::ordered(&available, &Fallback::stored_order(&self.defaults))
+            .into_iter()
+            .filter(|f| !off.contains(&f.id()))
+            .filter_map(|f| {
+                let entry = match &f {
+                    Fallback::Builtin(b) => AppEntry::command(b.command()),
+                    Fallback::Quicklink(_) => self.index.get(&f.id())?.clone(),
+                };
+                Some((f, entry))
+            })
+            .collect()
+    }
+
+    // ---- Doing things
+
+    pub fn launch(&mut self, e: &AppEntry) {
+        self.learn(e);
+        self.palette.launching_entry = Some(e.id.clone());
+        if let Some(command) = CommandId::from_raw(&e.id) {
+            self.run_command(command);
+        } else if matches!(e.kind, Kind::Application | Kind::SystemSettings) {
+            // The opened app takes the focus itself.
+            self.hide_palette(false);
+            let target = e.target.clone();
+            self.act(move |p| p.open(&target));
+        }
+        self.palette.launching_entry = None;
+    }
+    /// Remembered before the launch, so the next search already knows; a category word teaches nothing.
+    fn learn(&mut self, e: &AppEntry) {
+        if e.is_query_driven() {
+            return;
+        }
+        let query = self.palette.query().to_owned();
+        let named = Kind::named_by(&ajar_core::launcher::order::CategoryQuery::new(&query)) == Some(e.kind);
+        let now = self.now();
+        self.ranking.visit(e.preference_key(), (!named).then_some(query.as_str()), now);
+    }
+    pub fn run_command(&mut self, command: CommandId) {
+        match command {
+            CommandId::Settings => self.open_settings(None),
+            CommandId::About => self.open_settings(Some("about")),
+            CommandId::Quit => self.cx.host.quit(),
+            _ => {}
+        }
+    }
+    pub fn run_fallback(&mut self, fallback: &Fallback) {
+        if let Fallback::Builtin(b) = fallback {
+            self.run_command(b.command());
+        }
+    }
+    pub fn open_settings(&mut self, tab: Option<&str>) {
+        self.hide_palette(false);
+        self.cx.host.open_window("settings", tab);
+    }
+    pub fn reveal(&mut self, path: &str) {
+        self.hide_palette(false);
+        let path = path.to_owned();
+        self.act(move |p| p.reveal(&path));
+    }
+    pub fn copy(&mut self, text: &str) {
+        self.hide_palette(true);
+        let text = text.to_owned();
+        self.act(move |p| p.copy_text(&text));
+    }
+    pub fn quit_app(&mut self, e: &AppEntry, mode: QuitMode, reopen: bool) {
+        let Some(identity) = e.bundle_id.clone() else { return };
+        self.hide_palette(!reopen);
+        let target = e.target.clone();
+        self.act(move |p| {
+            p.quit(&identity, mode)?;
+            if reopen {
+                for _ in 0..50 {
+                    if !p.running().contains(&identity) {
+                        return p.open(&target);
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+                return Err(Error("The app is still open, so it was not restarted.".into()));
+            }
+            Ok(())
+        });
+    }
+
+    // ---- The look
+
+    pub fn look(&self) -> view::Look {
+        let a = &self.appearance;
+        let translucent = !a.high_contrast
+            && match self.defaults.str(Key::Background) {
+                "solid" => false,
+                // Windows refuses acrylic while transparency is off, so the interface shows solid too.
+                _ => a.transparency,
+            };
+        view::Look {
+            dark: match self.defaults.str(Key::Appearance) {
+                "light" => false,
+                "dark" => true,
+                _ => a.dark,
+            },
+            translucent,
+            high_contrast: a.high_contrast,
+            animations: self.defaults.bool(Key::AnimationsEnabled) && !a.reduced_motion,
+            scale: self.scale(),
+            language: self.defaults.opt_str(Key::Language).unwrap_or("en").into(),
+        }
+    }
+    pub fn scale(&self) -> f64 {
+        match self.defaults.str(Key::InterfaceSize) {
+            "large" => 1.1,
+            "extraLarge" => 1.2,
+            _ => 1.0,
+        }
+    }
+    pub fn publish_look(&self) {
+        let look = self.look();
+        self.cx.host.look_changed(&look, &self.appearance);
+        self.cx.host.emit("*", "look", json!(look));
+    }
+
+    // ---- Intents
+
+    fn handle(&mut self, window: &str, command: &str, args: Value) -> Result<Value, Error> {
+        let bad = || Error(format!("Unknown request {command}."));
+        if let Some(rest) = command.strip_prefix("palette.") {
+            return self.palette_intent(rest, args).ok_or_else(bad);
+        }
+        Ok(match command {
+            "look" => json!(self.look()),
+            "settings.set" => {
+                let key = args["key"].as_str().and_then(Key::from_raw).ok_or_else(bad)?;
+                self.set_setting(key, args["value"].clone());
+                Value::Null
+            }
+            "settings.get" => {
+                let all: serde_json::Map<_, _> =
+                    Key::ALL.iter().map(|k| (k.raw().to_owned(), self.defaults.get(*k).clone())).collect();
+                json!({ "values": all, "version": self.version, "transparency": self.appearance.transparency,
+                        "highContrast": self.appearance.high_contrast, "window": window })
+            }
+            _ => return Err(bad()),
+        })
+    }
+
+    pub fn set_setting(&mut self, key: Key, value: Value) {
+        self.defaults.set(key, value);
+        self.publish_builtin();
+        self.palette_layout_changed();
+        self.cx.host.emit("settings", "settings", json!({ key.raw(): self.defaults.get(key) }));
+    }
+}
+
+/// Discovered apps as launcher rows. Same-named installs say what tells them apart; the newest leads.
+fn app_entries(apps: Vec<AppInfo>) -> Vec<AppEntry> {
+    let mut by_name: BTreeMap<String, usize> = BTreeMap::new();
+    for a in &apps {
+        *by_name.entry(ajar_core::text::fold(&a.name)).or_default() += 1;
+    }
+    let mut out: Vec<AppEntry> = apps
+        .into_iter()
+        .map(|a| {
+            let twin = by_name[&ajar_core::text::fold(&a.name)] > 1;
+            let mut e = AppEntry::new(a.id.clone(), a.name, Kind::Application, Icon::file(a.id));
+            if twin {
+                let parts: Vec<String> = [a.version, a.folder].into_iter().flatten().collect();
+                e.subtitle = Some(parts.join(" · ")).filter(|s| !s.is_empty());
+            }
+            e.target = a.target;
+            e.bundle_id = a.identity;
+            e.alternate_titles = a.alternate_titles;
+            e.keywords = a.keywords;
+            e.installed_at = a.installed_at;
+            e
+        })
+        .collect();
+    out.sort_by(|a, b| ajar_core::text::name_compare(&a.name, &b.name).then_with(|| a.id.cmp(&b.id)));
+    out
+}
+
+fn settings_entry(a: AppInfo) -> AppEntry {
+    let mut e = AppEntry::new(a.id, a.name, Kind::SystemSettings, Icon::tile("gearshape", IconTint::Gray));
+    e.target = a.target;
+    e.alternate_titles = a.alternate_titles;
+    e.keywords = a.keywords;
+    e
+}
+
+/// Where a dragged palette was dropped, per display.
+pub(crate) fn stored_position(d: &Defaults, display: &str) -> Option<Point> {
+    let p = d.get(Key::PalettePosition).get(display)?;
+    Some(Point { x: p.get(0)?.as_f64()?, y: p.get(1)?.as_f64()? })
+}

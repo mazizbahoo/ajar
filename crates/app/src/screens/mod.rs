@@ -1,0 +1,92 @@
+//! One screen per palette mode. A screen holds no state: it reads and changes `Core`.
+
+pub mod launcher;
+
+use crate::menu::Menu;
+use crate::view::{Body, HeaderButton};
+use crate::Core;
+use ajar_core::palette::{PaletteMode, Shortcut};
+
+pub trait Screen: Sync {
+    fn rows(&self, c: &Core) -> usize;
+    fn body(&self, c: &Core) -> Body;
+    /// The footer pill's title; none hides it.
+    fn primary(&self, c: &Core, i: usize) -> Option<String>;
+    fn primary_enabled(&self, _: &Core, _: usize) -> bool {
+        true
+    }
+    fn primary_destructive(&self, _: &Core, _: usize) -> bool {
+        false
+    }
+    fn has_actions(&self, c: &Core, i: usize) -> bool {
+        self.primary(c, i).is_some()
+    }
+    fn hides_field(&self, _: &Core) -> bool {
+        false
+    }
+    /// The footer still acts with no rows: a form's action belongs to the screen.
+    fn acts_without_rows(&self, _: &Core) -> bool {
+        false
+    }
+    fn landing(&self, _: &Core) -> usize {
+        0
+    }
+    fn placeholder(&self, c: &Core) -> String {
+        c.palette.mode().placeholder().into()
+    }
+    fn actions(&self, _: &Core, _: usize) -> Option<Menu> {
+        None
+    }
+    fn activate(&self, c: &mut Core, i: usize);
+    /// Ctrl ↵. False leaves the key unhandled.
+    fn secondary(&self, _: &mut Core, _: usize) -> bool {
+        false
+    }
+    /// Alt ↵.
+    fn paste_keeping_open(&self, _: &mut Core, _: usize) -> bool {
+        false
+    }
+    fn perform(&self, _: &mut Core, _: Shortcut, _: usize) -> bool {
+        false
+    }
+    /// Where an arrow lands, or none to leave it to the palette's own default.
+    fn step(&self, _: &Core, _delta: isize, _horizontal: bool, _from: usize) -> Option<usize> {
+        None
+    }
+    /// The restored highlight's place, for a list that may have reordered meanwhile.
+    fn restored(&self, c: &Core) -> Option<usize> {
+        c.palette.restored_selection()
+    }
+    /// The text or the filter moved, or the screen just opened.
+    fn query_changed(&self, _: &mut Core) {}
+    /// The header's pop-up buttons, the first of which Ctrl P opens.
+    fn header_buttons(&self, _: &Core) -> Vec<HeaderButton> {
+        vec![]
+    }
+    /// A header control was pressed, or Ctrl P: the menu to hang from it, and the row to light.
+    fn header_menu(&self, _: &Core, _id: &str) -> Option<(Menu, usize)> {
+        None
+    }
+}
+
+/// Stands in for a mode whose feature is not built yet; no command leads to one.
+struct Missing;
+impl Screen for Missing {
+    fn rows(&self, _: &Core) -> usize {
+        0
+    }
+    fn body(&self, _: &Core) -> Body {
+        Body::List { sections: vec![], empty: String::new(), detail: None }
+    }
+    fn primary(&self, _: &Core, _: usize) -> Option<String> {
+        None
+    }
+    fn activate(&self, _: &mut Core, _: usize) {}
+}
+
+pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
+    match mode {
+        PaletteMode::Launcher => &launcher::Launcher,
+        _ => &Missing,
+    }
+}

@@ -1,0 +1,108 @@
+//! Serves the real interface to a browser against the fake platform, for quick visual checks on any OS.
+//!
+//! `ajar-dev [port]` answers `POST /invoke/<window>/<command>` and streams events from `/events/<window>`.
+
+use ajar_app::{view::Look, App, DataDir, Host, PaletteFrame};
+use ajar_platform::fake::Fake;
+use ajar_platform::Appearance;
+use serde_json::{json, Value};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::{Arc, Mutex};
+
+#[derive(Default)]
+struct Browser {
+    listeners: Mutex<Vec<(String, Sender<String>)>>,
+}
+impl Host for Browser {
+    fn emit(&self, window: &str, event: &str, payload: Value) {
+        let line = format!("data: {}\n\n", json!({ "event": event, "payload": payload }));
+        self.listeners.lock().unwrap().retain(|(w, tx)| (window != "*" && w != window) || tx.send(line.clone()).is_ok());
+    }
+    fn show_palette(&self, _: PaletteFrame) {}
+    fn hide_palette(&self, _: bool) {}
+    fn resize_palette(&self, _: PaletteFrame) {}
+    fn open_window(&self, name: &str, arg: Option<&str>) {
+        self.emit("palette", "openWindow", json!({ "name": name, "arg": arg }));
+    }
+    fn look_changed(&self, _: &Look, _: &Appearance) {}
+    fn quit(&self) {}
+}
+
+fn main() {
+    let port = std::env::args().nth(1).unwrap_or_else(|| "4870".into());
+    let host = Arc::new(Browser::default());
+    let dir = std::env::var("AJAR_DEV_DATA").map(Into::into).unwrap_or_else(|_| std::env::temp_dir().join("ajar-dev"));
+    let app = App::new(Arc::new(Fake::sample()), host.clone(), DataDir::new(dir), env!("CARGO_PKG_VERSION"));
+    let root = std::path::PathBuf::from(std::env::var("AJAR_DEV_UI").unwrap_or_else(|_| "ui/dist".into()));
+    let listener = TcpListener::bind(format!("127.0.0.1:{port}")).expect("port in use");
+    println!("http://127.0.0.1:{port}/?view=palette");
+    for stream in listener.incoming().flatten() {
+        let (app, host, root) = (app.clone(), host.clone(), root.clone());
+        std::thread::spawn(move || drop(serve(stream, &app, &host, &root)));
+    }
+}
+
+fn serve(mut stream: TcpStream, app: &Arc<App>, host: &Browser, root: &std::path::Path) -> std::io::Result<()> {
+    let mut reader = BufReader::new(stream.try_clone()?);
+    let mut line = String::new();
+    reader.read_line(&mut line)?;
+    let path = line.split(' ').nth(1).unwrap_or("/").to_owned();
+    let mut length = 0;
+    loop {
+        let mut header = String::new();
+        if reader.read_line(&mut header)? <= 2 {
+            break;
+        }
+        if let Some(v) = header.to_lowercase().strip_prefix("content-length:") {
+            length = v.trim().parse().unwrap_or(0);
+        }
+    }
+    let path = path.split('?').next().unwrap_or("/");
+    if let Some(window) = path.strip_prefix("/events/") {
+        let (tx, rx) = channel();
+        host.listeners.lock().unwrap().push((window.into(), tx));
+        stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\n\r\n: hi\n\n")?;
+        for line in rx {
+            stream.write_all(line.as_bytes())?;
+        }
+        return Ok(());
+    }
+    if let Some((window, command)) = path.strip_prefix("/invoke/").and_then(|p| p.split_once('/')) {
+        let mut body = vec![0; length];
+        reader.read_exact(&mut body)?;
+        let args = serde_json::from_slice(&body).unwrap_or(Value::Null);
+        let answer = match command {
+            "dev.show" => {
+                app.with(|c| c.show_palette(Default::default(), true, None));
+                json!({ "ok": null })
+            }
+            _ => match app.handle(window, command, args) {
+                Ok(v) => json!({ "ok": v }),
+                Err(e) => json!({ "error": e }),
+            },
+        };
+        return respond(stream, "application/json", answer.to_string().as_bytes());
+    }
+    let name = path.trim_start_matches('/');
+    let file = if name.is_empty() || name.contains("..") { "index.html" } else { name };
+    let kind = match file.rsplit('.').next() {
+        Some("html") => "text/html; charset=utf-8",
+        Some("js") => "text/javascript",
+        Some("css") => "text/css",
+        Some("svg") => "image/svg+xml",
+        Some("woff2") => "font/woff2",
+        Some("json") => "application/json",
+        _ => "application/octet-stream",
+    };
+    match std::fs::read(root.join(file)) {
+        Ok(bytes) => respond(stream, kind, &bytes),
+        Err(_) => stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"),
+    }
+}
+
+fn respond(mut stream: TcpStream, kind: &str, body: &[u8]) -> std::io::Result<()> {
+    write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len())?;
+    stream.write_all(body)
+}

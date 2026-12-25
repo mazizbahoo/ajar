@@ -476,8 +476,13 @@ impl Shortcut {
 }
 
 /// Which of the bar's commands the arrows stand on; none is the search field itself.
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CompactBarSelection<T>(pub Option<T>);
+impl<T> Default for CompactBarSelection<T> {
+    fn default() -> Self {
+        Self(None)
+    }
+}
 impl<T: Copy + PartialEq> CompactBarSelection<T> {
     pub fn step(&mut self, by: isize, commands: &[T]) {
         let at = self.0.and_then(|c| commands.iter().position(|x| *x == c)).map_or(0, |i| i as isize + 1);
@@ -578,5 +583,110 @@ pub mod placement {
             None => at.y,
         };
         Snap { at: Point { x: home.x, y }, centered: true, height }
+    }
+}
+
+/// How each role is struck on a Windows keyboard, and how the interface spells it.
+///
+/// ⌘ is Ctrl and ⌥ is Alt. ⌃ keeps Ctrl where nothing else uses the chord, otherwise it moves; every
+/// move is listed in `docs/shortcuts.md`.
+pub mod windows_keys {
+    use super::Shortcut;
+
+    pub struct Chord {
+        pub ctrl: bool,
+        pub alt: bool,
+        pub shift: bool,
+        /// Lowercase letter, punctuation, or a DOM key name such as `Delete`.
+        pub key: &'static str,
+        pub shortcut: Shortcut,
+    }
+    const fn c(alt: bool, shift: bool, key: &'static str, shortcut: Shortcut) -> Chord {
+        Chord { ctrl: true, alt, shift, key, shortcut }
+    }
+    use Shortcut::*;
+    pub const CHORDS: &[Chord] = &[
+        c(false, false, "Backspace", CommandDelete),
+        c(false, false, "Delete", CommandDelete),
+        c(true, false, "x", Delete),
+        c(true, true, "x", DeleteAll),
+        c(false, true, "c", CopyFile),
+        c(true, false, "c", CopyName),
+        c(true, true, "c", CopyPath),
+        c(false, true, "v", PasteFile),
+        c(false, true, "t", CopyText),
+        c(false, false, "y", QuickLook),
+        c(false, false, "o", OpenInApp),
+        c(false, false, "i", ShowDetails),
+        c(false, true, "f", ToggleFavorite),
+        c(false, false, "f", ShowInFinder),
+        c(false, true, "h", HideFromSearch),
+        c(false, true, "q", Quit),
+        c(true, true, "q", ForceQuit),
+        c(false, true, "m", MinimizeWindow),
+        c(true, false, "h", HideApp),
+        c(false, false, "r", Restart),
+        c(false, false, "n", NewItem),
+        c(false, false, "e", Edit),
+        c(false, false, "d", Duplicate),
+        c(true, false, ",", Settings),
+        c(false, false, "j", ContinueInChat),
+        c(false, false, ".", Pin),
+    ];
+
+    pub fn resolve(ctrl: bool, alt: bool, shift: bool, key: &str) -> Option<Shortcut> {
+        if ctrl && !alt && !shift {
+            if let Some(i) = "1234567890".find(key).filter(|_| key.len() == 1) {
+                return Some(FavoriteSlot(i));
+            }
+        }
+        let lower = key.to_lowercase();
+        CHORDS
+            .iter()
+            .find(|c| c.ctrl == ctrl && c.alt == alt && c.shift == shift && c.key.to_lowercase() == lower)
+            .map(|c| c.shortcut)
+    }
+
+    pub fn caps(shortcut: Shortcut) -> Vec<String> {
+        if let FavoriteSlot(i) = shortcut {
+            return vec!["Ctrl".into(), "1234567890".chars().nth(i).unwrap_or('?').to_string()];
+        }
+        if shortcut == CopyCalculation {
+            return ["Ctrl", "Shift", "↵"].map(String::from).into();
+        }
+        CHORDS.iter().find(|c| c.shortcut == shortcut).map_or(vec![], |c| {
+            let mut out = vec!["Ctrl".to_owned()];
+            if c.alt {
+                out.push("Alt".into());
+            }
+            if c.shift {
+                out.push("Shift".into());
+            }
+            out.push(if c.key.len() == 1 { c.key.to_uppercase() } else { "⌫".into() });
+            out
+        })
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[test]
+        fn no_two_roles_share_a_chord() {
+            for (i, a) in CHORDS.iter().enumerate() {
+                for b in &CHORDS[i + 1..] {
+                    assert!(
+                        (a.ctrl, a.alt, a.shift, a.key) != (b.ctrl, b.alt, b.shift, b.key),
+                        "{:?} and {:?}",
+                        a.shortcut,
+                        b.shortcut
+                    );
+                }
+            }
+            assert_eq!(resolve(true, false, false, "0"), Some(FavoriteSlot(9)));
+            assert_eq!(resolve(true, false, true, "F"), Some(ToggleFavorite));
+            assert_eq!(resolve(true, false, false, "x"), None, "Ctrl X stays Cut");
+            assert_eq!(resolve(true, false, false, ""), None);
+            assert_eq!(caps(ForceQuit), ["Ctrl", "Alt", "Shift", "Q"]);
+        }
     }
 }
