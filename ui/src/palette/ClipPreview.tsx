@@ -8,7 +8,7 @@ import type { ClipDetail, ClipStage } from '../types';
 /** The highlighted clipboard entry, with what is known about it underneath. */
 export function ClipPreview({ detail, visible }: { detail: ClipDetail; visible: boolean }) {
   return (
-    <section className="clip-preview">
+    <section className="clip-preview" data-kind={detail.kind}>
       <div className="clip-stage">
         <Stage key={detail.id} stage={detail.stage} visible={visible} />
       </div>
@@ -45,7 +45,8 @@ function Middle({ text }: { text: string }) {
   );
 }
 
-function Stage({ stage, visible }: { stage: ClipStage; visible: boolean }) {
+/** The thing itself, beside a list or in a window of its own. */
+export function Stage({ stage, visible }: { stage: ClipStage; visible: boolean }) {
   switch (stage.t) {
     case 'text':
       return (
@@ -60,6 +61,16 @@ function Stage({ stage, visible }: { stage: ClipStage; visible: boolean }) {
           <span>{stage.text}</span>
         </div>
       );
+    case 'none':
+      return null;
+    case 'folder':
+      return (
+        <div className="clip-folder">
+          <Symbol name="folder" size="calc(48px * var(--scale))" />
+        </div>
+      );
+    case 'pdf':
+      return <Pages id={stage.key} pages={stage.pages} />;
     case 'missing':
       return (
         <div className="clip-missing">
@@ -86,6 +97,19 @@ function Still({ id, symbol }: { id: string; symbol: string }) {
         </span>
       )}
     </>
+  );
+}
+
+/** Each page keeps its place from the start and is drawn when it comes near. */
+function Pages({ id, pages }: { id: string; pages: [number, number][] }) {
+  return (
+    <ScrollArea>
+      <div className="clip-pages">
+        {pages.map(([w, h], i) => (
+          <img key={i} loading="lazy" src={bridge.iconUrl(`${id}:${i}`, 1200)} style={{ aspectRatio: `${w} / ${h}` }} alt="" draggable={false} />
+        ))}
+      </div>
+    </ScrollArea>
   );
 }
 

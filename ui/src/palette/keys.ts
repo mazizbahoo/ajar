@@ -2,7 +2,7 @@ import type { PaletteView } from '../types';
 import { send } from '../bridge';
 import { disarmHover } from '../hover';
 
-const EDITING = new Set(['a', 'c', 'v', 'x', 'z', 'y']);
+const EDITING = new Set(['a', 'c', 'v', 'x', 'z']);
 const CARET = new Set(['ArrowLeft', 'ArrowRight', 'Backspace', 'Delete', 'Home', 'End']);
 const MODIFIERS = new Set(['Control', 'Alt', 'Shift', 'Meta']);
 

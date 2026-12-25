@@ -5,6 +5,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 
 | SF Symbol | Lucide |
 |---|---|
+| `archivebox` | Archive |
 | `accessibility` | Accessibility |
 | `accessibility.fill` | Accessibility |
 | `airplane` | Plane |

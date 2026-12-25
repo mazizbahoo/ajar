@@ -3,6 +3,7 @@
 pub mod calculator_history;
 pub mod clipboard;
 pub mod emoji;
+pub mod files;
 pub mod launcher;
 
 use crate::menu::Menu;
@@ -106,7 +107,7 @@ impl Screen for Missing {
     fn body(&self, _: &Core) -> Body {
         Body::List {
             sections: vec![],
-            empty: String::new(),
+            empty: "".into(),
         }
     }
     fn primary(&self, _: &Core, _: usize) -> Option<String> {
@@ -120,6 +121,7 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::Launcher => &launcher::Launcher,
         PaletteMode::Clipboard => &clipboard::Clipboard,
         PaletteMode::Emoji => &emoji::EmojiGrid,
+        PaletteMode::FileSearch => &files::Files,
         PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
         _ => &Missing,
     }

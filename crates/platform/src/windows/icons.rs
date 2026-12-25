@@ -10,7 +10,7 @@ pub fn png(key: &str, pixels: u32) -> Option<Vec<u8>> {
 }
 /// What is in the file, where its app can draw that; a generic icon does not count.
 pub fn thumbnail(path: &str, pixels: u32) -> Option<Vec<u8>> {
-    picture(path, pixels.clamp(16, 1024), SIIGBF_THUMBNAILONLY | SIIGBF_BIGGERSIZEOK)
+    picture(path, pixels.clamp(16, 2048), SIIGBF_THUMBNAILONLY | SIIGBF_BIGGERSIZEOK)
 }
 fn picture(key: &str, pixels: u32, flags: SIIGBF) -> Option<Vec<u8>> {
     let side = pixels as i32;

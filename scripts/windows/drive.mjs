@@ -1,7 +1,7 @@
 // Runs the real app on Windows the way a person would: real key presses, real screen captures.
 // Writes screenshots and measurements to ci-out and fails when a step does not happen.
 import { spawn } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { chromium } from 'playwright-core';
@@ -21,6 +21,25 @@ async function ask(command) {
   const { value } = await lines.next();
   if (value?.startsWith('error ')) throw new Error(`${command}: ${value}`);
   return value;
+}
+/** The smallest page that says something. */
+function pdf(text) {
+  const draw = `BT /F 36 Tf 60 700 Td (${text}) Tj ET`;
+  const objects = [
+    '<</Type/Catalog/Pages 2 0 R>>',
+    '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>',
+    `<</Length ${draw.length}>>stream\n${draw}\nendstream`,
+    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',
+  ];
+  let body = '%PDF-1.4\n';
+  const places = objects.map((o, i) => {
+    const at = body.length;
+    body += `${i + 1} 0 obj${o}endobj\n`;
+    return `${String(at).padStart(10, '0')} 00000 n \n`;
+  });
+  const table = body.length;
+  return `${body}xref\n0 6\n0000000000 65535 f \n${places.join('')}trailer<</Size 6/Root 1 0 R>>\nstartxref\n${table}\n%%EOF`;
 }
 const shot = async (name) => {
   await wait(450);
@@ -230,7 +249,11 @@ try {
     await until('the history', () => page.$('.panel[data-mode=clipboard]'));
   };
   const leave = async () => {
-    if (await visible()) await ask('press alt+space');
+    // From another screen the shortcut goes to root search first, and closes from there.
+    for (let i = 0; i < 2 && (await visible()); i++) {
+      await ask('press alt+space');
+      await wait(400);
+    }
     await gone();
   };
   const first = (title) => until(`${title} on top`, async () => (await titles())[0] === title);
@@ -367,6 +390,74 @@ try {
     const text = await words();
     if (!text.endsWith('🚀')) throw new Error(`Notepad holds "${text}"`);
   });
+  const files = resolve('ci-out-files');
+  const status = () => call('fileIndex');
+  const ready = () => until('the index', async () => (await status()).state === 'ready', 120000);
+  const searchFiles = async (text) => {
+    await type('search files');
+    await until('the command', async () => (await titles())[0] === 'Search Files');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.panel[data-mode=fileSearch]');
+    await page.keyboard.type(text);
+  };
+  await step('the home folder is indexed', async () => {
+    await leave();
+    const from = Date.now();
+    await set('fileSearchEnabled', true);
+    await until('the start', async () => (await status()).state !== 'off');
+    await ready();
+    results.fileIndex = { ms: Date.now() - from, items: (await status()).items };
+    if (!results.fileIndex.items) throw new Error('it is empty');
+  });
+  await step('files are found, looked at and opened', async () => {
+    mkdirSync(`${files}/harbour`, { recursive: true });
+    writeFileSync(`${files}/harbour/tide notes.txt`, 'High water at noon.\n');
+    writeFileSync(`${files}/harbour/tide table.pdf`, pdf('Tide table'));
+    copyFileSync('brand/png/logo-512.png', `${files}/harbour/tide chart.png`);
+    await set('fileSearchScopes', [files]);
+    await until('the new index', async () => (await status()).state === 'ready' && (await status()).items === 5, 30000);
+    await searchFiles('tide');
+    await until('three files', async () => (await titles()).length === 3);
+    const pick = (name) => page.locator('.row', { hasText: name }).click();
+    await pick('tide notes');
+    await until('the text', () => page.evaluate(() => document.querySelector('.clip-text')?.textContent.includes('High water')));
+    results.fileDetails = await facts();
+    await shot('25-files-text');
+    await pick('tide chart');
+    await until('the picture', () => page.$('.clip-still[data-ready]'));
+    await shot('26-files-picture');
+    await pick('tide table');
+    await until('the page', () => page.evaluate(() => document.querySelector('.clip-pages img')?.naturalWidth > 0));
+    await shot('27-files-pdf');
+    await page.keyboard.press('Control+Y');
+    await until('Quick Look', async () => other('quicklook') && (await other('quicklook').$('.quicklook')), 15000);
+    const quick = other('quicklook');
+    await until('its page', () => quick.evaluate(() => document.querySelector('.clip-pages img')?.naturalWidth > 0));
+    await wait(400);
+    if (!(await visible())) throw new Error('the palette closed under Quick Look');
+    await shot('28-quick-look');
+    await ask('press escape');
+    await until('Quick Look to close', async () => !(await quick.$('.quicklook')));
+    await wait(200);
+    if (!(await visible())) throw new Error('the palette closed with Quick Look');
+    await pick('tide notes');
+    await page.keyboard.press('Enter');
+    await gone();
+    await until('the file in Notepad', async () => (await ask('title')).startsWith('tide notes'), 15000);
+  });
+  await step('the disk is followed and the Recycle Bin used', async () => {
+    writeFileSync(`${files}/harbour/ebb log.txt`, 'x');
+    await wait(1500);
+    await searchFiles('ebb');
+    await first('ebb log.txt');
+    await page.keyboard.press('Control+Alt+X');
+    await until('the list to empty', async () => !(await titles()).includes('ebb log.txt'));
+    if (existsSync(`${files}/harbour/ebb log.txt`)) throw new Error('the file is still there');
+    await shot('29-recycled');
+    await leave();
+    await set('fileSearchEnabled', false);
+    await until('the index file to go', async () => !existsSync(`${data}/FileIndex`), 10000);
+  });
   const looks = [
     ['followWindows', 1, 'translucent'],
     ['followWindows', 0, 'solid'],
@@ -408,8 +499,10 @@ try {
   writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
   console.log(JSON.stringify(results, null, 2));
   await browser?.close().catch(() => {});
+  const ended = app.exitCode === null && new Promise((done) => app.once('exit', done));
   app.kill();
+  await ended;
   helper.stdin.end();
-  rmSync(data, { recursive: true, force: true });
+  for (const made of [data, resolve('ci-out-files')]) rmSync(made, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
 process.exit(failures.length ? 1 : 0);

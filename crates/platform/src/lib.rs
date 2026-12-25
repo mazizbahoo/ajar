@@ -181,6 +181,37 @@ pub struct FileFacts {
     pub size: Option<u64>,
     /// As Explorer's Type column puts it.
     pub type_name: Option<String>,
+    /// Unix seconds.
+    pub created: Option<f64>,
+    pub modified: Option<f64>,
+}
+impl FileFacts {
+    /// What the file system alone knows.
+    pub fn read(path: &str) -> Self {
+        let Ok(meta) = std::fs::metadata(path) else {
+            return Self::default();
+        };
+        let seconds = |t: std::io::Result<std::time::SystemTime>| {
+            Some(t.ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs_f64())
+        };
+        Self {
+            exists: true,
+            is_directory: meta.is_dir(),
+            size: meta.is_file().then(|| meta.len()),
+            type_name: None,
+            created: seconds(meta.created()),
+            modified: seconds(meta.modified()),
+        }
+    }
+}
+
+/// Something moved in a watched folder. Paths are spelled as in `ajar_core::files`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DiskChange {
+    /// The folder's own entries changed, or anything at all below it where `recursive`.
+    Folder { path: String, recursive: bool },
+    /// The watched folder itself went away.
+    RootGone,
 }
 
 pub trait Platform: Send + Sync + 'static {
@@ -211,6 +242,30 @@ pub trait Platform: Send + Sync + 'static {
     /// Gives `into` the focus and presses Ctrl V there, provided the clipboard is still at `change`.
     fn paste(&self, into: &FrontApp, change: u32) -> Result<()>;
     fn file_facts(&self, path: &str) -> FileFacts;
+    /// The user's own folder.
+    fn home_folder(&self) -> String;
+    /// Lists every folder `request` names into the file `out`, telling how many it has seen so far.
+    fn build_index(
+        &self,
+        request: &ajar_core::files::Request,
+        out: &std::path::Path,
+        progress: &(dyn Fn(usize) + Sync),
+        cancelled: &std::sync::atomic::AtomicBool,
+    ) -> file_index::Outcome {
+        file_index::build_here(request, out, progress, cancelled)
+    }
+    /// Calls back with what changes in or under `roots`, a batch at a time, until the answer is dropped.
+    fn watch_folders(
+        &self,
+        roots: &[String],
+        changed: std::sync::Arc<dyn Fn(Vec<DiskChange>) + Send + Sync>,
+    ) -> Box<dyn Send>;
+    /// Moves to the Recycle Bin, and fails rather than delete for good.
+    fn recycle(&self, path: &str) -> Result<()>;
+    /// The width and height of every page, in points.
+    fn pdf_pages(&self, path: &str) -> Option<Vec<(f64, f64)>>;
+    /// One page as a PNG, `pixels` wide.
+    fn pdf_page(&self, path: &str, page: u32, pixels: u32) -> Option<Vec<u8>>;
     /// A picture of what is in the file, never a mere icon.
     fn thumbnail(&self, path: &str, pixels: u32) -> Option<Vec<u8>>;
     /// Folders anything may clean at any time, and the folder Store apps keep their data under.

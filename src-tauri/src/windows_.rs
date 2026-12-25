@@ -209,15 +209,15 @@ impl Default for Overlay {
     }
 }
 
-/// One question, centred where the pointer is. The page measures itself first, then this fits around it.
+/// One question, or one file in Quick Look, centred where the pointer is. The page measures itself first, then this fits around it.
 pub struct Dialog {
     pub window: WebviewWindow,
     backdrop: Option<Backdrop>,
     shown: bool,
 }
 impl Dialog {
-    pub fn new(app: &AppHandle) -> tauri::Result<Self> {
-        let window = create(app, "dialog", "dialog")?;
+    pub fn new(app: &AppHandle, label: &str) -> tauri::Result<Self> {
+        let window = create(app, label, label)?;
         let hwnd = window.hwnd()?;
         let backdrop = Backdrop::new(hwnd).ok();
         // Wide enough for any dialog to find its own height in.

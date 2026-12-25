@@ -4,7 +4,7 @@ import { IconView } from '../IconView';
 import { KeyCaps } from '../KeyCaps';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
-import type { PaletteView, Row, Section } from '../types';
+import type { Empty, PaletteView, Row, Section } from '../types';
 import { cardHeight, LeadCard } from './LeadCard';
 import { useWindowed } from './useWindowed';
 
@@ -31,7 +31,7 @@ function layout(sections: Section[], scale: number): { lines: Line[]; height: nu
   return { lines, height: top, rowLine };
 }
 
-export function Results({ view, sections, empty, scale }: { view: PaletteView; sections: Section[]; empty: string; scale: number }) {
+export function Results({ view, sections, empty, scale }: { view: PaletteView; sections: Section[]; empty: Empty; scale: number }) {
   const { lines, height, rowLine } = useMemo(() => layout(sections, scale), [sections, scale]);
   const px = (n: number) => Math.round(n * scale);
   const insets = { top: px(46) + px(4), bottom: px(52) + px(8) };
@@ -53,11 +53,14 @@ export function Results({ view, sections, empty, scale }: { view: PaletteView; s
   );
 }
 
-export function EmptyResults({ text }: { text: string }) {
+export function EmptyResults({ text: empty }: { text: Empty }) {
+  if (!empty) return null;
+  const { text, detail, symbol } = typeof empty === 'string' ? { text: empty, detail: '', symbol: 'magnifyingglass' } : empty;
   return (
     <div className="empty-results">
-      <Symbol name="magnifyingglass" size="calc(26px * var(--scale))" />
+      <Symbol name={symbol} size="calc(26px * var(--scale))" />
       <span>{text}</span>
+      {detail && <small>{detail}</small>}
     </div>
   );
 }
@@ -102,7 +105,7 @@ const ResultRow = memo(
         id={`row-${index}`}
         aria-selected={selected}
         style={{ transform: `translateY(${top}px)` }}
-        onPointerDown={row.style === 'clip' ? (e) => dragOut(e, index) : undefined}
+        onPointerDown={row.drags ? (e) => dragOut(e, index) : undefined}
         onClick={(e) => send('palette.activate', { i: index, twice: e.detail > 1 })}
         onContextMenu={(e) => {
           e.preventDefault();
@@ -113,7 +116,10 @@ const ResultRow = memo(
           {row.icon && <IconView icon={row.icon} />}
           {row.running && <i className="running-dot" />}
         </span>
-        <span className="row-title">{row.title}</span>
+        <span className="row-title">
+          {row.prefix && <span className="row-prefix">{row.prefix}</span>}
+          {row.title}
+        </span>
         {row.subtitle && <span className="row-subtitle">{row.subtitle}</span>}
         {row.alias && <span className="alias">{row.alias}</span>}
         <span className="spacer" />

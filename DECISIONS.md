@@ -66,3 +66,20 @@ Its output still differs in places, and mass reformatting hides real changes.
 flags, so a small Twemoji font draws those in the picker; other Windows apps still show two letters.
 
 **Apple logo in the symbol list.** Left out: only Apple's fonts have a picture for that character.
+
+**File index.** A helper lists the disk: `ajar.exe` itself with `--index`, at low priority, so its memory goes when it
+ends. Each index has its own file name, because Windows won't replace a file that is still mapped.
+
+**Changes made while the app was closed.** Windows keeps no such history for ordinary programs. The stored index
+answers at once, and a new one is made quietly ten seconds after the start.
+
+**What is not indexed.** The defaults follow the original's idea with Windows names: AppData, `$Recycle.Bin`, and so on.
+Hidden means a dot in front or the hidden attribute. App bundles and Full Disk Access don't exist here.
+
+**Move to Recycle Bin.** Nothing is asked first, like the original, because it can be undone.
+Where Windows would delete for good instead, the app refuses and says so.
+
+**Quick Look.** Windows has none, so the app draws pictures, PDF pages, text, sound and film in a window of its own.
+Other file types don't offer it. Ctrl Y opens it, so redo in the search field is Ctrl Shift Z.
+
+**Share.** Opens Windows' own share window, the closest thing to the original's share menu.

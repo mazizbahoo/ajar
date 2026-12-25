@@ -20,7 +20,13 @@ export interface Row {
   running?: boolean;
   card?: Card;
   style?: string;
+  /** Dimmed, right before the title. */
+  prefix?: string;
+  /** It can be carried into another app. */
+  drags?: boolean;
 }
+/** What stands where rows would be. */
+export type Empty = string | { text: string; detail: string; symbol: string };
 /** Text in runs; true dims the words that only join the values. */
 export type Runs = [string, boolean][];
 export interface CalcCard {
@@ -48,7 +54,7 @@ export interface Section {
   rows: Row[];
 }
 export type Body =
-  | { kind: 'list'; sections: Section[]; empty: string }
+  | { kind: 'list'; sections: Section[]; empty: Empty }
   | { kind: 'grid'; sections: Section[]; empty: string; columns: number }
   | { kind: 'page'; page: string; data: unknown };
 
@@ -57,9 +63,12 @@ export type ClipStage =
   | { t: 'color'; css: string; text: string }
   | { t: 'picture'; key: string; symbol: string }
   | { t: 'media'; id: string; key: string; audio: boolean }
+  | { t: 'pdf'; key: string; pages: [number, number][] }
+  | { t: 'folder' }
+  | { t: 'none' }
   | { t: 'missing'; text: string };
 export interface ClipDetail {
-  kind: 'clip';
+  kind: 'clip' | 'file';
   id: string;
   title: string;
   stage: ClipStage;

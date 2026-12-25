@@ -32,6 +32,35 @@ pub struct Row {
     /// Names another arrangement of the same parts, which the style sheet knows.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style: Option<&'static str>,
+    /// Dimmed, right before the title.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prefix: Option<String>,
+    /// It can be carried into another app.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub drags: bool,
+}
+
+/// What stands where rows would be: one line, or more where that explains itself better.
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(untagged)]
+pub enum Empty {
+    Line(String),
+    Told { text: String, detail: String, symbol: &'static str },
+}
+impl Empty {
+    pub fn told(text: String, detail: String, symbol: &'static str) -> Self {
+        Self::Told { text, detail, symbol }
+    }
+}
+impl From<String> for Empty {
+    fn from(text: String) -> Self {
+        Self::Line(text)
+    }
+}
+impl From<&str> for Empty {
+    fn from(text: &str) -> Self {
+        Self::Line(text.into())
+    }
 }
 
 #[derive(Serialize, Clone, PartialEq, Debug, Default)]
@@ -52,7 +81,7 @@ pub struct Section {
 pub enum Body {
     List {
         sections: Vec<Section>,
-        empty: String,
+        empty: Empty,
     },
     Grid {
         sections: Vec<Section>,

@@ -28,6 +28,7 @@ impl Host for Browser {
     }
     fn look_changed(&self, _: &Look, _: &Appearance) {}
     fn drag(&self, _: Drag) {}
+    fn share(&self, _: String) {}
     fn quit(&self) {}
 }
 
@@ -36,6 +37,9 @@ fn main() {
     let host = Arc::new(Browser::default());
     let dir = std::env::var("AJAR_DEV_DATA").map(Into::into).unwrap_or_else(|_| std::env::temp_dir().join("ajar-dev"));
     let fake = Arc::new(Fake::sample());
+    if let Ok(home) = std::env::var("AJAR_DEV_HOME") {
+        *fake.home.lock().unwrap() = home;
+    }
     let app = App::new(fake.clone(), host.clone(), DataDir::new(dir), env!("CARGO_PKG_VERSION"));
     let root = std::path::PathBuf::from(std::env::var("AJAR_DEV_UI").unwrap_or_else(|_| "ui/dist".into()));
     let listener = TcpListener::bind(format!("127.0.0.1:{port}")).expect("port in use");
@@ -109,8 +113,9 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
         };
         return respond(stream, "application/json", answer.to_string().as_bytes());
     }
-    if let Some((pixels, id)) = path.strip_prefix("/icon/").and_then(|p| p.split_once("/clip%3A")) {
-        return match app.picture(&format!("clip:{id}"), pixels.parse().unwrap_or(64)) {
+    let ours = |kind: &str| path.strip_prefix("/icon/")?.split_once(&format!("/{kind}%3A")).map(|(n, id)| (n, format!("{kind}:{}", id.replace("%3A", ":"))));
+    if let Some((pixels, key)) = ours("clip").or_else(|| ours("look")) {
+        return match app.picture(&key, pixels.parse().unwrap_or(64)) {
             Some(png) => respond(stream, "image/png", &png),
             None => missing(stream),
         };

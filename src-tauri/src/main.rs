@@ -9,6 +9,8 @@ mod drag;
 #[cfg(windows)]
 mod drop;
 #[cfg(windows)]
+mod share;
+#[cfg(windows)]
 mod shell;
 #[cfg(windows)]
 mod tray;
@@ -17,6 +19,14 @@ mod windows_;
 
 #[cfg(windows)]
 fn main() {
+    use ajar_platform::file_index;
+    // The helper that lists the disk is this same program, and ends when it has.
+    let args: Vec<String> = std::env::args().collect();
+    if let [_, flag, out, request] = &args[..] {
+        if flag == file_index::FLAG {
+            std::process::exit(file_index::run_helper(out, request));
+        }
+    }
     shell::run();
 }
 

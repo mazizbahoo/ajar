@@ -3,10 +3,13 @@
 mod appearance;
 mod apps;
 mod clipboard;
+mod folders;
 mod icons;
 mod input;
 mod net;
 mod ocr;
+mod pdf;
+mod recycle;
 mod region;
 mod settings;
 mod shell;
@@ -16,6 +19,7 @@ use crate::*;
 use ::windows::Win32::System::Com::{
     CoInitializeEx, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
 };
+use ::windows::Win32::System::Threading::{BELOW_NORMAL_PRIORITY_CLASS, CREATE_NO_WINDOW};
 
 /// The shell's objects need COM on every thread that touches them. Threads here live briefly.
 pub(crate) fn com() {
@@ -32,11 +36,16 @@ pub(crate) fn wide(s: &str) -> Vec<u16> {
 #[derive(Default)]
 pub struct Windows {
     watch: std::sync::Mutex<Option<appearance::Watch>>,
+    /// The program that lists the disk when started with `--index`.
+    helper: Option<PathBuf>,
 }
 
 impl Windows {
     pub fn new() -> Self {
         Self::default()
+    }
+    pub fn with_helper(program: Option<PathBuf>) -> Self {
+        Self { helper: program, ..Self::default() }
     }
     /// Calls back on any change of theme, transparency or accent, for as long as this lives.
     pub fn watch_appearance(&self, changed: impl Fn() + Send + Sync + 'static) {
@@ -102,6 +111,43 @@ impl Platform for Windows {
         com();
         shell::facts(path)
     }
+    fn home_folder(&self) -> String {
+        std::env::var("USERPROFILE").unwrap_or_default()
+    }
+    fn build_index(
+        &self,
+        request: &ajar_core::files::Request,
+        out: &std::path::Path,
+        progress: &(dyn Fn(usize) + Sync),
+        cancelled: &std::sync::atomic::AtomicBool,
+    ) -> file_index::Outcome {
+        let Some(program) = &self.helper else {
+            return file_index::build_here(request, out, progress, cancelled);
+        };
+        let mut command = std::process::Command::new(program);
+        // No console window, and out of the way of whatever the user is doing.
+        std::os::windows::process::CommandExt::creation_flags(&mut command, CREATE_NO_WINDOW.0 | BELOW_NORMAL_PRIORITY_CLASS.0);
+        file_index::build_apart(command, request, out, progress, cancelled)
+    }
+    fn watch_folders(
+        &self,
+        roots: &[String],
+        changed: std::sync::Arc<dyn Fn(Vec<DiskChange>) + Send + Sync>,
+    ) -> Box<dyn Send> {
+        Box::new(folders::Watch::start(roots, changed))
+    }
+    fn recycle(&self, path: &str) -> Result<()> {
+        com();
+        recycle::recycle(path)
+    }
+    fn pdf_pages(&self, path: &str) -> Option<Vec<(f64, f64)>> {
+        let path = path.to_owned();
+        std::thread::spawn(move || pdf::pages(&path).ok()).join().ok()?
+    }
+    fn pdf_page(&self, path: &str, page: u32, pixels: u32) -> Option<Vec<u8>> {
+        let path = path.to_owned();
+        std::thread::spawn(move || pdf::page(&path, page, pixels).ok()).join().ok()?
+    }
     fn thumbnail(&self, path: &str, pixels: u32) -> Option<Vec<u8>> {
         com();
         icons::thumbnail(path, pixels)
@@ -164,6 +210,34 @@ mod tests {
                 .all(|f| f.ends_with('\\') && !f.contains('~')),
             "{temporary:?}"
         );
+    }
+    #[test]
+    fn changes_under_a_folder_are_told() {
+        let dir = tempfile::tempdir().unwrap();
+        // As the index spells it, which is also how Windows spells the folder itself.
+        let root = crate::disk::slashed(&dir.path().canonicalize().unwrap()).unwrap();
+        std::fs::create_dir(dir.path().join("sub")).unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let watch = Windows::new().watch_folders(&[root.clone()], std::sync::Arc::new(move |c| drop(tx.send(c))));
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        std::fs::write(dir.path().join("sub").join("new.txt"), "x").unwrap();
+        let wanted = DiskChange::Folder { path: format!("{root}/sub"), recursive: false };
+        let wait = std::time::Duration::from_secs(5);
+        while !rx.recv_timeout(wait).expect("a change").contains(&wanted) {}
+        drop(watch);
+        while rx.recv_timeout(std::time::Duration::from_millis(700)).is_ok() {}
+        std::fs::write(dir.path().join("late.txt"), "x").unwrap();
+        assert!(rx.recv_timeout(std::time::Duration::from_secs(1)).is_err(), "it still listens");
+    }
+    #[test]
+    fn a_file_goes_to_the_recycle_bin() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("old.txt");
+        std::fs::write(&file, "x").unwrap();
+        let w = Windows::new();
+        w.recycle(file.to_str().unwrap()).unwrap();
+        assert!(!file.exists());
+        assert!(w.recycle(file.to_str().unwrap()).unwrap_err().0.ends_with('.'));
     }
     #[test]
     fn a_missing_target_is_told_in_one_sentence() {

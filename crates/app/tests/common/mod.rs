@@ -41,6 +41,9 @@ impl Host for Shell {
     fn drag(&self, what: Drag) {
         self.0.lock().unwrap().push(format!("drag {what:?}"));
     }
+    fn share(&self, path: String) {
+        self.0.lock().unwrap().push(format!("share {path}"));
+    }
     fn quit(&self) {
         self.0.lock().unwrap().push("quit".into());
     }
@@ -88,7 +91,8 @@ impl Rig {
     }
     pub fn key(&self, chord: &str) {
         let (mods, key) = chord.rsplit_once('+').unwrap_or(("", chord));
-        let args = json!({ "key": key, "ctrl": mods.contains("ctrl"), "alt": mods.contains("alt"), "shift": mods.contains("shift") });
+        let args =
+            json!({ "key": key, "ctrl": mods.contains("ctrl"), "alt": mods.contains("alt"), "shift": mods.contains("shift") });
         self.app.handle("palette", "palette.key", args).unwrap();
     }
     pub fn send(&self, command: &str, args: Value) {

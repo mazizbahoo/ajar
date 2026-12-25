@@ -432,6 +432,13 @@ impl Core {
     pub fn open_clip(&mut self, item: &ClipItem) {
         self.with_clip_file(item, |p, path| p.open(path));
     }
+    pub fn quick_look_clip(&mut self, item: &ClipItem) {
+        // A copied picture's file is named by its id, which says nothing to anyone.
+        let title = (item.kind == ClipKind::Image).then(|| tr!("Image"));
+        if let Some(path) = item.path() {
+            self.toggle_quick_look(path, title);
+        }
+    }
     /// Unmarked, so the path enters the history like any other copy.
     pub fn copy_clip_path(&mut self, item: &ClipItem) {
         if let Some(path) = item.file_path().map(str::to_owned) {

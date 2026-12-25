@@ -1,44 +1,10 @@
 // Screenshots the interface in Chrome against the dev core: node scripts/ui/shots.mjs <out-dir>
 // It checks how the interface looks and answers keys. It proves nothing about Windows.
-import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { shots, tone } from './harness.mjs';
 
-const out = process.argv[2] ?? 'shots';
-const port = 4871;
-mkdirSync(out, { recursive: true });
-/** A second of A4, as the smallest sound file there is. */
-function tone(path) {
-  const rate = 8000;
-  const b = Buffer.alloc(44 + rate);
-  b.write('RIFF', 0); b.writeUInt32LE(36 + rate, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
-  b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate, 28);
-  b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(rate, 40);
-  for (let i = 0; i < rate; i++) b[44 + i] = 128 + 60 * Math.sin((2 * Math.PI * 440 * i) / rate);
-  writeFileSync(path, b);
-  return path;
-}
-const data = mkdtempSync(join(tmpdir(), 'ajar-shots-'));
-const core = spawn('target/debug/ajar-dev', [String(port)], { env: { ...process.env, AJAR_DEV_DATA: data }, stdio: ['ignore', 'pipe', 'inherit'] });
-await new Promise((ready) => core.stdout.once('data', ready));
-const browser = await chromium.launch();
-try {
-  const page = await browser.newPage({ viewport: { width: 1000, height: 560 }, deviceScaleFactor: 2 });
-  page.setDefaultTimeout(5000);
-  // A 404 is a picture this computer can't draw; the interface shows a glyph then.
-  const problems = [];
-  page.on('pageerror', (e) => problems.push(String(e)));
-  page.on('console', (m) => m.type() === 'error' && !m.text().includes('404') && problems.push(m.text()));
-  const call = (command, args = {}) => page.evaluate(([c, a]) => fetch(`/invoke/palette/${c}`, { method: 'POST', body: JSON.stringify(a) }), [command, args]);
-  const shot = async (name) => {
-    await page.waitForTimeout(350);
-    await page.screenshot({ path: join(out, `${name}.png`) });
-  };
-  await page.goto(`http://127.0.0.1:${port}/?view=palette`);
-  await page.waitForSelector('.panel', { state: "attached", timeout: 5000 });
+await shots(4871, async ({ page, call, shot, press, type, top, open, out, data }) => {
   await call('dev.show');
   await page.waitForTimeout(900);
   await shot('compact');
@@ -46,7 +12,7 @@ try {
   await shot('root');
   for (const name of ['Paint', 'Photos', 'Microsoft Edge']) {
     await page.keyboard.type(name);
-    await page.waitForFunction((n) => document.querySelector('.row .row-title')?.textContent === n, name);
+    await top(name);
     await page.keyboard.press('Control+Shift+F');
     await page.keyboard.press('Escape');
   }
@@ -68,16 +34,6 @@ try {
   await page.keyboard.press('Escape');
   await call('dev.show');
   await page.waitForTimeout(400);
-  // Slower than the interface answers, as a person is.
-  const press = async (key) => {
-    await page.keyboard.press(key);
-    await page.waitForTimeout(80);
-  };
-  const type = async (text) => {
-    await press('Control+A');
-    await page.keyboard.type(text);
-    await page.waitForTimeout(80);
-  };
   await type('1200 usd * 15%');
   await shot('calc-money');
   await type('72 kg to lb');
@@ -98,14 +54,12 @@ try {
   await shot('color-actions');
   await press('Escape');
   await type('calculator history');
-  await page.waitForFunction(() => document.querySelector('.row .row-title')?.textContent === 'Calculator History');
+  await top('Calculator History');
   await press('Enter');
   await shot('calc-history');
   await press('Control+Alt+Shift+X');
   await shot('dimmed');
-  const dialog = await browser.newPage({ viewport: { width: 420, height: 380 }, deviceScaleFactor: 2 });
-  dialog.on('pageerror', (e) => problems.push(String(e)));
-  await dialog.goto(`http://127.0.0.1:${port}/?view=dialog`);
+  const dialog = await open('dialog', 420, 380);
   await dialog.waitForSelector('.dialog');
   await dialog.waitForTimeout(500);
   await dialog.screenshot({ path: join(out, 'dialog.png') });
@@ -130,7 +84,7 @@ try {
   await copy({ text: '#7dd3fc80', from: 'visual studio code' });
   await copy({ text: Array.from({ length: 60 }, (_, i) => `Line ${i + 1} of a note that is long enough to scroll.`).join('\n') });
   await type('clipboard history');
-  await page.waitForFunction(() => document.querySelector('.row .row-title')?.textContent === 'Clipboard History');
+  await top('Clipboard History');
   await press('Enter');
   await page.waitForSelector('.clip-preview');
   await shot('clip-text');
@@ -150,9 +104,7 @@ try {
   await shot('clip-filter');
   await press('Escape');
   await press('Control+E');
-  const editor = await browser.newPage({ viewport: { width: 420, height: 480 }, deviceScaleFactor: 2 });
-  editor.on('pageerror', (e) => problems.push(String(e)));
-  await editor.goto(`http://127.0.0.1:${port}/?view=dialog`);
+  const editor = await open('dialog', 420, 480);
   await editor.waitForSelector('.dialog');
   await editor.waitForTimeout(500);
   await editor.screenshot({ path: join(out, 'clip-edit.png') });
@@ -173,7 +125,7 @@ try {
   await call('dev.show');
   await call('settings.set', { key: 'appearance', value: 'dark' });
   await type('search emoji');
-  await page.waitForFunction(() => document.querySelector('.row .row-title')?.textContent === 'Search Emoji & Symbols');
+  await top('Search Emoji & Symbols');
   await press('Enter');
   await page.waitForSelector('.emoji-cell');
   await shot('emoji');
@@ -212,10 +164,4 @@ try {
   await shot('light-solid');
   await call('settings.set', { key: 'appearance', value: 'dark' });
   await shot('dark-solid');
-  if (problems.length) throw new Error(problems.join('\n'));
-  console.log('ok');
-} finally {
-  await browser.close();
-  core.kill();
-  rmSync(data, { recursive: true, force: true });
-}
+});

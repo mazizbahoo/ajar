@@ -1,7 +1,7 @@
 //! Clipboard history: the entries on the left, the highlighted one on the right.
 
 use super::Screen;
-use crate::calculator::{date_bucket, instant};
+use crate::calculator::date_bucket;
 use crate::menu::{Menu, MenuItem};
 use crate::view::{Body, HeaderButton, Row as RowView, Section};
 use crate::Core;
@@ -44,7 +44,7 @@ fn row(item: &ClipItem, slot: Option<char>) -> RowView {
             (Icon::Picture { key: picture_key(item), symbol: kind.symbol().into() }, file_title(item))
         }
     };
-    RowView { id: item.id.clone(), icon: Some(icon), title, slot, style: Some("clip"), ..Default::default() }
+    RowView { id: item.id.clone(), icon: Some(icon), title, slot, style: Some("clip"), drags: true, ..Default::default() }
 }
 
 /// The path with the user's own folder written `~`.
@@ -70,6 +70,10 @@ fn header(item: &ClipItem) -> String {
     }
 }
 
+fn offers_quick_look(item: &ClipItem) -> bool {
+    item.path().is_some_and(|p| ajar_core::files::quick_looks(file_name(p), false))
+}
+
 pub struct Clipboard;
 
 impl Screen for Clipboard {
@@ -90,7 +94,7 @@ impl Screen for Clipboard {
                 _ => sections.push(Section { title: Some(title), rows: vec![view], ..Default::default() }),
             }
         }
-        Body::List { sections, empty: c.clip_filter().empty_message() }
+        Body::List { sections, empty: c.clip_filter().empty_message().into() }
     }
     fn detail(&self, c: &Core, i: usize) -> Option<Value> {
         let item = item(c, i)?;
@@ -147,20 +151,7 @@ impl Screen for Clipboard {
                 }
             }
         };
-        let (at, now) = (instant(item.created_at), instant(c.now()));
-        let calendar = &c.calc.calendar;
-        let clock = calendar.clock(at, true);
-        let (day, today) = (calendar.date(at), calendar.date(now));
-        add(
-            tr!("Copied"),
-            if day == today {
-                tr!("Today at %@", clock)
-            } else if day.tomorrow().is_ok_and(|d| d == today) {
-                tr!("Yesterday at %@", clock)
-            } else {
-                tr!("%@ at %@", calendar.text(at, "MMM d, yyyy"), clock)
-            },
-        );
+        add(tr!("Copied"), c.stamp(item.created_at, true));
         if let Some((name, icon)) = item.source.as_deref().and_then(|s| c.app_named(s)) {
             info.insert(0, json!({ "label": tr!("Source"), "value": name, "icon": icon }));
         }
@@ -213,6 +204,7 @@ impl Screen for Clipboard {
             }),
             Shortcut::Pin => item.map(|i| c.toggle_clip_pin(&i)),
             Shortcut::CopyText => of(ClipItem::offers_text_extraction).map(|i| c.copy_clip_words(&i)),
+            Shortcut::QuickLook => of(offers_quick_look).map(|i| c.quick_look_clip(&i)),
             Shortcut::ShowInFinder => of(|i| i.kind != ClipKind::Text).map(|i| c.reveal_clip(&i)),
             Shortcut::Edit => of(|i| i.kind == ClipKind::Text).map(|i| c.edit_clip(&i)),
             _ => None,
@@ -259,6 +251,9 @@ impl Screen for Clipboard {
         }
         if !is_text {
             items.push(run(tr!("Show in Explorer"), "folder", Core::reveal_clip).key(Shortcut::ShowInFinder));
+        }
+        if offers_quick_look(&item) {
+            items.push(run(tr!("Quick Look"), "eye", Core::quick_look_clip).key(Shortcut::QuickLook));
         }
         if item.kind == ClipKind::File {
             items.push(run(tr!("Open"), "arrow.up.forward.app", Core::open_clip));

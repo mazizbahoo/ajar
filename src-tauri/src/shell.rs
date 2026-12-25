@@ -43,6 +43,7 @@ thread_local! {
     static PALETTE: RefCell<Option<Palette>> = const { RefCell::new(None) };
     static HUD: RefCell<Option<Hud>> = const { RefCell::new(None) };
     static DIALOG: RefCell<Option<Dialog>> = const { RefCell::new(None) };
+    static QUICK_LOOK: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
 }
 
@@ -88,6 +89,14 @@ impl Host for Bridge {
         }
         if window == "dialog" {
             return overlay_window(&self.0, "dialog", message);
+        }
+        if window == "quicklook" {
+            // Nothing to close where nothing was opened.
+            if message["payload"].is_null() && !self.0.channels.lock().unwrap().contains_key("quicklook") {
+                self.0.waiting.lock().unwrap().entry("quicklook").and_modify(|m| *m = message);
+                return;
+            }
+            return overlay_window(&self.0, "quicklook", message);
         }
         let channels = self.0.channels.lock().unwrap();
         for (_, channel) in channels.iter().filter(|(label, _)| window == "*" || *label == window) {
@@ -154,6 +163,20 @@ impl Host for Bridge {
             s.later(move |app| app.with(|c| c.drag_ended(landed)));
         });
     }
+    fn share(&self, path: String) {
+        // Windows hands the file over on a thread of its own, which the main thread must not wait for.
+        let shell = self.0.clone();
+        std::thread::spawn(move || {
+            let item = crate::share::item(&path);
+            shell.on_main(move |s| {
+                let owner = s.handle.get_webview_window("palette").and_then(|w| w.hwnd().ok());
+                let shown = item.and_then(|i| crate::share::show(owner.unwrap_or_default(), i));
+                if shown.is_err() {
+                    s.later(|app| app.with(|c| c.report(&ajar_core::tr!("Windows could not open its share window."))));
+                }
+            });
+        });
+    }
     fn quit(&self) {
         // The worker writes what is unsaved, then the main loop ends.
         let handle = self.0.handle.clone();
@@ -180,17 +203,24 @@ fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
                 HUD.with(|h| *h.borrow_mut() = made);
             }
             _ => {
-                let made = Dialog::new(&s.handle).map_err(|e| eprintln!("dialog: {e}")).ok();
-                DIALOG.with(|d| *d.borrow_mut() = made);
+                let made = Dialog::new(&s.handle, label).map_err(|e| eprintln!("{label}: {e}")).ok();
+                cell(label).with(|d| *d.borrow_mut() = made);
             }
         });
     }
 }
 /// Out of its cell while it is used: showing a window re-enters this thread with its events.
-fn with_dialog(f: impl FnOnce(&mut Dialog)) {
-    if let Some(mut dialog) = DIALOG.with(|d| d.borrow_mut().take()) {
+fn with_dialog(label: &str, f: impl FnOnce(&mut Dialog)) {
+    if let Some(mut dialog) = cell(label).with(|d| d.borrow_mut().take()) {
         f(&mut dialog);
-        DIALOG.with(|d| *d.borrow_mut() = Some(dialog));
+        cell(label).with(|d| *d.borrow_mut() = Some(dialog));
+    }
+}
+fn cell(label: &str) -> &'static std::thread::LocalKey<RefCell<Option<Dialog>>> {
+    if label == "quicklook" {
+        &QUICK_LOOK
+    } else {
+        &DIALOG
     }
 }
 
@@ -199,9 +229,11 @@ fn sleep(s: &Arc<Shell>) {
     if let Some(p) = PALETTE.with(|p| p.borrow_mut().take()) {
         let _ = p.window.destroy();
     }
-    s.channels.lock().unwrap().remove("dialog");
-    if let Some(d) = DIALOG.with(|d| d.borrow_mut().take()) {
-        let _ = d.window.destroy();
+    for label in ["dialog", "quicklook"] {
+        s.channels.lock().unwrap().remove(label);
+        if let Some(d) = cell(label).with(|d| d.borrow_mut().take()) {
+            let _ = d.window.destroy();
+        }
     }
 }
 
@@ -225,14 +257,15 @@ fn subscribe(window: WebviewWindow, shell: State<'_, Arc<Shell>>, channel: Chann
 #[tauri::command]
 fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
     let shell = shell.inner().clone();
-    let is_dialog = window.label() == "dialog";
-    if !is_dialog && window.label() != "hud" {
+    let label = window.label().to_owned();
+    let is_dialog = label == "dialog" || label == "quicklook";
+    if !is_dialog && label != "hud" {
         return;
     }
     shell.clone().on_main(move |s| {
         let (translucent, animated) = (s.translucent.load(Ordering::SeqCst), s.animated.load(Ordering::SeqCst));
         if is_dialog {
-            with_dialog(|d| if size.width > 0.0 { d.show(size, translucent, animated) } else { d.hide() });
+            with_dialog(&label, |d| if size.width > 0.0 { d.show(size, translucent, animated) } else { d.hide() });
             if size.width <= 0.0 {
                 // The palette under it goes on where it was.
                 with_palette(&s.handle, false, |p| p.refocus());
@@ -331,7 +364,7 @@ fn data_dir() -> std::path::PathBuf {
 }
 
 pub fn run() {
-    let platform = Arc::new(Windows::new());
+    let platform = Arc::new(Windows::with_helper(std::env::current_exe().ok()));
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|handle, _args, _cwd| {
             if let Some(shell) = handle.try_state::<Arc<Shell>>() {
@@ -367,6 +400,9 @@ pub fn run() {
                 match window.label() {
                     "palette" => {
                         window.state::<Arc<Shell>>().later(|app| drop(app.handle("palette", "palette.blur", Value::Null)))
+                    }
+                    "quicklook" => {
+                        window.state::<Arc<Shell>>().later(|app| drop(app.handle("quicklook", "quicklook.blur", Value::Null)))
                     }
                     "dialog" => window.state::<Arc<Shell>>().later(|app| app.with(|c| c.dismiss_dialog())),
                     _ => {}

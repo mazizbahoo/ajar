@@ -31,6 +31,7 @@ dependencies = [
  "tauri-plugin-global-shortcut",
  "tauri-plugin-single-instance",
  "windows",
+ "windows-collections",
  "windows-numerics",
 ]
 
@@ -80,6 +81,7 @@ dependencies = [
  "tempfile",
  "ureq",
  "windows",
+ "windows-core",
 ]
 
 [[package]]

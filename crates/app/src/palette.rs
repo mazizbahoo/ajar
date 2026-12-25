@@ -155,6 +155,8 @@ impl Core {
             return;
         }
         self.close_menus();
+        self.close_quick_look();
+        self.lent = false;
         self.ui.bar = Default::default();
         self.palette.note_visible(false);
         self.ui.hidden_at = self.now();
@@ -331,6 +333,7 @@ impl Core {
             self.ui.told = state(self);
         }
         self.sync_clipboard();
+        self.sync_preview();
         let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
         self.sync_rates(card.as_ref());
         self.publish_palette(false);
@@ -620,7 +623,12 @@ impl Core {
             "editing" => self.palette.editing_field = args["on"].as_bool()?,
             // The user clicked elsewhere, so the focus is already where they want it.
             "blur" => {
-                if self.dialog().is_none() && !self.holding {
+                if std::mem::take(&mut self.lent) {
+                    return Some(Value::Null);
+                }
+                if self.previews.quick.is_some() {
+                    self.focus_moved();
+                } else if self.dialog().is_none() && !self.holding {
                     self.hide_palette(false);
                 }
             }

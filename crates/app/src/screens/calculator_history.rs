@@ -69,7 +69,7 @@ impl Screen for CalculatorHistory {
         }
         let empty =
             if c.palette.query().trim().is_empty() { tr!("No calculations yet") } else { tr!("No matching calculations") };
-        Body::List { sections, empty }
+        Body::List { sections, empty: empty.into() }
     }
     fn primary(&self, c: &Core, i: usize) -> Option<String> {
         match row(c, i) {

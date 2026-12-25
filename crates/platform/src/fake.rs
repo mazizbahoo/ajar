@@ -22,6 +22,9 @@ pub struct Fake {
     /// Words a picture holds, by path; any other path can't be read.
     pub words: Mutex<std::collections::HashMap<String, String>>,
     pub idle: Mutex<f64>,
+    /// The user's own folder. Tests point it at a real one.
+    pub home: Mutex<String>,
+    disk: DiskWatchers,
     /// Makes the next paste fail with this.
     pub paste_fails: Mutex<Option<String>>,
 }
@@ -42,7 +45,24 @@ impl Drop for Watching {
     }
 }
 
+type DiskWatcher = Arc<dyn Fn(Vec<DiskChange>) + Send + Sync>;
+type DiskWatchers = Arc<Mutex<Vec<(u64, Vec<String>, DiskWatcher)>>>;
+struct WatchingDisk(u64, DiskWatchers);
+impl Drop for WatchingDisk {
+    fn drop(&mut self) {
+        self.1.lock().unwrap().retain(|w| w.0 != self.0);
+    }
+}
+
 impl Fake {
+    /// The roots someone follows right now.
+    pub fn watched(&self) -> Vec<String> {
+        self.disk.lock().unwrap().iter().flat_map(|w| w.1.clone()).collect()
+    }
+    pub fn disk_changed(&self, changes: Vec<DiskChange>) {
+        let watchers: Vec<_> = self.disk.lock().unwrap().iter().map(|w| w.2.clone()).collect();
+        watchers.iter().for_each(|w| w(changes.clone()));
+    }
     pub fn sample() -> Self {
         let apps = [
             ("Windows Terminal", "console shell cmd powershell"),
@@ -74,6 +94,7 @@ impl Fake {
             apps: Mutex::new(apps),
             running: Mutex::new(["microsoft edge", "visual studio code"].map(String::from).into()),
             appearance: Mutex::new(Appearance { dark: true, taskbar_dark: true, transparency: true, ..Default::default() }),
+            home: Mutex::new("/nowhere".into()),
             ..Default::default()
         }
     }
@@ -179,16 +200,30 @@ impl Platform for Fake {
         if let Some(f) = self.files.lock().unwrap().get(path) {
             return f.clone();
         }
-        let meta = std::fs::metadata(path);
-        FileFacts {
-            exists: meta.is_ok(),
-            is_directory: meta.as_ref().is_ok_and(|m| m.is_dir()),
-            size: meta.ok().map(|m| m.len()),
-            type_name: None,
-        }
+        FileFacts::read(path)
     }
-    fn thumbnail(&self, _: &str, _: u32) -> Option<Vec<u8>> {
+    fn home_folder(&self) -> String {
+        self.home.lock().unwrap().clone()
+    }
+    fn watch_folders(&self, roots: &[String], changed: DiskWatcher) -> Box<dyn Send> {
+        let mut all = self.disk.lock().unwrap();
+        let id = all.last().map_or(1, |w| w.0 + 1);
+        all.push((id, roots.to_vec(), changed));
+        Box::new(WatchingDisk(id, self.disk.clone()))
+    }
+    fn recycle(&self, path: &str) -> Result<()> {
+        self.log(format!("recycle {path}"));
+        let gone = if std::path::Path::new(path).is_dir() { std::fs::remove_dir_all(path) } else { std::fs::remove_file(path) };
+        gone.map_err(|_| Error("It is no longer there.".into()))
+    }
+    fn pdf_pages(&self, _: &str) -> Option<Vec<(f64, f64)>> {
         None
+    }
+    fn pdf_page(&self, _: &str, _: u32, _: u32) -> Option<Vec<u8>> {
+        None
+    }
+    fn thumbnail(&self, path: &str, _: u32) -> Option<Vec<u8>> {
+        path.ends_with(".png").then(|| std::fs::read(path).ok()).flatten()
     }
     fn volatile_folders(&self) -> (Vec<String>, Option<String>) {
         (vec!["C:\\Temp\\".into()], Some("C:\\Packages".into()))

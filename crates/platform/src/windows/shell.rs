@@ -57,9 +57,10 @@ pub fn reveal(path: &str) -> Result<()> {
 }
 
 pub fn facts(path: &str) -> FileFacts {
-    let Ok(meta) = std::fs::metadata(path) else {
-        return FileFacts::default();
-    };
+    let facts = FileFacts::read(path);
+    if !facts.exists {
+        return facts;
+    }
     let name = wide(path);
     let mut info = SHFILEINFOW::default();
     let named = unsafe {
@@ -73,10 +74,8 @@ pub fn facts(path: &str) -> FileFacts {
     };
     let end = info.szTypeName.iter().position(|c| *c == 0).unwrap_or(0);
     FileFacts {
-        exists: true,
-        is_directory: meta.is_dir(),
-        size: meta.is_file().then(|| meta.len()),
         type_name: (named != 0 && end > 0).then(|| String::from_utf16_lossy(&info.szTypeName[..end])),
+        ..facts
     }
 }
 

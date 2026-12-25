@@ -185,7 +185,7 @@ fn the_menu_offers_what_the_entry_can_do() {
         items
     };
     let ends = ["Paste to Notepad", "Copy to Clipboard", "Paste as Plain Text to Notepad", "Paste and Keep Window Open"];
-    let file = [&ends[..], &["Pin Entry", "Show in Explorer", "Open", "Copy Path", "Delete Entry", "Delete All Entries"]].concat();
+    let file = [&ends[..], &["Pin Entry", "Show in Explorer", "Quick Look", "Open", "Copy Path", "Delete Entry", "Delete All Entries"]].concat();
     assert_eq!(titles(&r), file);
     r.until(|r| info(r, "Size").as_deref() == Some("1.30 KB"));
     assert_eq!(info(&r, "Path").as_deref(), Some("C:\\a\\b.txt"));

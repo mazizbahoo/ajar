@@ -1,11 +1,12 @@
 //! Root search: favorites, suggestions, every category, and the fallbacks under a typed query.
 
-use super::Screen;
+use super::{files, Screen};
 use crate::menu::{Menu, MenuItem};
 use crate::view::{Body, Row as RowView, Section};
 use crate::Core;
 use ajar_core::calc::CalcResult;
 use ajar_core::color::{ColorFormat, ColorValue};
+use ajar_core::files::FileResult;
 use ajar_core::launcher::index::Context;
 use ajar_core::launcher::stores::favorite_digit;
 use ajar_core::launcher::*;
@@ -19,6 +20,7 @@ pub enum Row {
     Calc(CalcResult),
     Color(ColorValue),
     Entry(AppEntry),
+    File(FileResult),
     Fallback(Fallback, AppEntry),
 }
 
@@ -28,7 +30,17 @@ impl Row {
             Row::Calc(_) => "calc-card".into(),
             Row::Color(_) => "color-card".into(),
             Row::Entry(e) => e.id.clone(),
+            // An app can have the same path as a file that was found.
+            Row::File(f) => format!("file-{}", f.path),
             Row::Fallback(f, _) => format!("fallback-{}", f.id()),
+        }
+    }
+    /// What Favorites keeps it by, for a row that can be one.
+    fn favorite_key(&self) -> Option<String> {
+        match self {
+            Row::Entry(e) if !e.is_query_driven() => Some(e.preference_key().into()),
+            Row::File(f) => Some(f.favorite_key()),
+            _ => None,
         }
     }
 }
@@ -50,15 +62,22 @@ impl Rows {
     }
 }
 
-type CacheKey = (String, [u64; 6]);
+type CacheKey = (String, [u64; 7]);
 #[derive(Default)]
 pub struct Cache(std::cell::RefCell<Option<(CacheKey, Arc<Rows>)>>);
 
 fn rows(c: &Core) -> Arc<Rows> {
     // Suggestions and usage move with time, but no faster than anyone could see.
     let minute = (c.now() / 60.0) as u64;
-    let moved =
-        [c.index.revision, c.defaults.revision, c.ranking.revision, c.calc.rates.revision, c.calc.region_revision, minute];
+    let moved = [
+        c.index.revision,
+        c.defaults.revision,
+        c.ranking.revision,
+        c.calc.rates.revision,
+        c.calc.region_revision,
+        c.files.revision,
+        minute,
+    ];
     let key = (c.palette.query().to_owned(), moved);
     if let Some((k, rows)) = &*c.launcher_cache.0.borrow() {
         if *k == key {
@@ -80,7 +99,7 @@ fn ordered(c: &Core) -> Results {
 fn build(c: &Core) -> Rows {
     let query = c.palette.query();
     let r = ordered(c);
-    let mut out = Rows { favorites: r.favorites, ..Default::default() };
+    let mut out = Rows::default();
     // The answer to what was typed leads, whatever else matches it.
     if let Some(result) = c.answer(query) {
         out.sections.push((tr!("Calculator"), 0, false));
@@ -91,13 +110,18 @@ fn build(c: &Core) -> Rows {
     }
     out.first = out.rows.len();
     let mut entries = r.entries.into_iter();
+    let apps: Vec<AppEntry> = entries.by_ref().take(r.favorites).collect();
+    out.rows.extend(favorites(c, query, apps));
+    out.favorites = out.rows.len() - out.first;
+    if out.favorites > 0 {
+        out.sections.push((tr!("Favorites"), out.first, false));
+    }
     let mut lead = |out: &mut Rows, title: &str, n: usize| {
         if n > 0 {
             out.sections.push((title.into(), out.rows.len(), false));
             out.rows.extend(entries.by_ref().take(n).map(Row::Entry));
         }
     };
-    lead(&mut out, "Favorites", r.favorites);
     lead(&mut out, Kind::Meeting.descriptor().section_title, r.meetings);
     lead(&mut out, "Suggestions", r.suggestions);
     lead(&mut out, "Results", r.matches);
@@ -109,12 +133,29 @@ fn build(c: &Core) -> Rows {
             out.sections.push((kind.descriptor().section_title.into(), start, false));
         }
     }
+    let found = c.launcher_files(query);
+    if !found.is_empty() {
+        out.sections.push((tr!("Files"), out.rows.len(), false));
+        out.rows.extend(found.into_iter().map(Row::File));
+    }
     let fallbacks = c.fallbacks(query);
     if !fallbacks.is_empty() {
         out.sections.push((Fallback::section_title(query, 72), out.rows.len(), true));
         out.rows.extend(fallbacks.into_iter().map(|(f, e)| Row::Fallback(f, e)));
     }
     out
+}
+
+/// Apps and files in the one order the user gave them.
+fn favorites(c: &Core, query: &str, apps: Vec<AppEntry>) -> Vec<Row> {
+    let files = if query.trim().is_empty() { c.favorite_files() } else { vec![] };
+    if files.is_empty() {
+        return apps.into_iter().map(Row::Entry).collect();
+    }
+    let mut rows: Vec<Row> = apps.into_iter().map(Row::Entry).chain(files.into_iter().map(Row::File)).collect();
+    let keys = Favorites::keys(&c.defaults);
+    rows.sort_by_key(|r| r.favorite_key().and_then(|k| keys.iter().position(|x| *x == k)));
+    rows
 }
 
 /// More than anyone scrolls through; the rest is a keystroke away.
@@ -135,18 +176,24 @@ impl Launcher {
             _ => None,
         }
     }
+    fn file(&self, c: &Core, i: usize) -> Option<FileResult> {
+        match rows(c).rows.get(i) {
+            Some(Row::File(f)) => Some(f.clone()),
+            _ => None,
+        }
+    }
     fn select(&self, c: &mut Core, i: usize) {
         c.palette.selection = i;
         c.palette.preserve_selection();
         c.palette.tokens.follow += 1;
     }
     fn toggle_favorite(&self, c: &mut Core, i: usize) -> bool {
-        let Some(e) = self.entry(c, i).filter(|e| !e.is_query_driven()) else {
+        let Some(key) = rows(c).rows.get(i).and_then(Row::favorite_key) else {
             return false;
         };
         let at_rest = c.palette.query().trim().is_empty();
         let removed = rows(c).favorite(i);
-        Favorites::toggle(&mut c.defaults, e.preference_key());
+        Favorites::toggle(&mut c.defaults, &key);
         // A typed query pins no favorites, so nothing moved and the highlight stays.
         if at_rest {
             let last = rows(c).favorites.saturating_sub(1);
@@ -190,6 +237,9 @@ impl Screen for Launcher {
     fn body(&self, c: &Core) -> Body {
         let made = rows(c);
         let view = |i: usize, row: &Row| {
+            if let Row::File(f) = row {
+                return RowView { slot: made.favorite(i).and_then(favorite_digit), ..files::row(f, true) };
+            }
             let card = match row {
                 Row::Calc(r) => Some(c.calc_card(r)),
                 Row::Color(v) => Some(color_card(v)),
@@ -209,6 +259,7 @@ impl Screen for Launcher {
                 trailing: Some(e.kind.descriptor().label.into()),
                 slot: made.favorite(i).and_then(favorite_digit),
                 running: is_entry && c.is_running(e),
+                drags: is_entry && dragged(e).is_some(),
                 ..Default::default()
             }
         };
@@ -236,6 +287,8 @@ impl Screen for Launcher {
             Some(Row::Calc(_)) => tr!("Copy Answer"),
             Some(Row::Color(_)) => tr!("Copy Color"),
             Some(Row::Entry(e)) => e.kind.descriptor().open_verb.into(),
+            Some(Row::File(f)) if f.is_directory => tr!("Open Folder"),
+            Some(Row::File(_)) => tr!("Open File"),
             Some(Row::Fallback(f, _)) => f.open_verb().into(),
             None => "Open Application".into(),
         })
@@ -246,6 +299,7 @@ impl Screen for Launcher {
             Some(Row::Calc(r)) => c.copy_answer(&r),
             Some(Row::Color(v)) => c.copy(&ColorFormat::primary(&v).write(&v)),
             Some(Row::Entry(e)) => c.launch(&e),
+            Some(Row::File(f)) => c.open_file(&f),
             Some(Row::Fallback(f, _)) => c.run_fallback(&f),
             None => {}
         }
@@ -254,6 +308,10 @@ impl Screen for Launcher {
     fn secondary(&self, c: &mut Core, i: usize) -> bool {
         if let Some(r) = self.calc(c, i) {
             return c.chain_answer(&r);
+        }
+        if let Some(f) = self.file(c, i) {
+            c.reveal(&f.native());
+            return true;
         }
         let Some(e) = self.entry(c, i).filter(|e| e.kind.descriptor().can_reveal) else {
             return false;
@@ -268,7 +326,24 @@ impl Screen for Launcher {
         c.palette.restored_launcher_selection(ids.iter().map(String::as_str))
     }
 
+    fn drag(&self, c: &Core, i: usize) -> Option<crate::Drag> {
+        match rows(c).rows.get(i)? {
+            Row::Entry(e) => dragged(e),
+            Row::File(f) => Some(crate::Drag::File(f.native())),
+            _ => None,
+        }
+    }
+    fn query_changed(&self, c: &mut Core) {
+        c.search_files_from_launcher();
+    }
+
     fn perform(&self, c: &mut Core, s: Shortcut, i: usize) -> bool {
+        // Favorites are the launcher's own to toggle: it keeps the highlight among them.
+        if let Some(f) = self.file(c, i).filter(|_| s != Shortcut::ToggleFavorite) {
+            if files::perform(c, s, &f) {
+                return true;
+            }
+        }
         match s {
             Shortcut::FavoriteSlot(n) => {
                 let made = rows(c);
@@ -316,6 +391,7 @@ impl Screen for Launcher {
             Row::Calc(r) => return r.is_actionable().then(|| c.calc_menu(r)),
             Row::Color(v) => return Some(color_menu(v)),
             Row::Entry(e) => e.clone(),
+            Row::File(f) => return Some(files::menu(c, f, Some(favorite_items(c, &made, i)))),
             Row::Fallback(f, e) => {
                 let run = f.clone();
                 return Some(Menu::new(
@@ -350,26 +426,7 @@ impl Screen for Launcher {
         }
         let persistent = !e.is_query_driven();
         if persistent {
-            let favorite = Favorites::contains(&c.defaults, e.preference_key());
-            let (title, symbol) = if favorite { ("Remove from Favorites", "star.slash") } else { ("Add to Favorites", "star") };
-            items.push(MenuItem::new(title, symbol, act(Shortcut::ToggleFavorite)).section().key(Shortcut::ToggleFavorite));
-            let place = made.favorite(i);
-            if place.is_some_and(|p| p > 0) {
-                items.push(
-                    MenuItem::new("Move Favorite Up", "arrow.up", move |c| {
-                        move_favorite(c, -1, i);
-                    })
-                    .caps(&["Ctrl", "Alt", "↑"]),
-                );
-            }
-            if place.is_some_and(|p| p + 1 < made.favorites) {
-                items.push(
-                    MenuItem::new("Move Favorite Down", "arrow.down", move |c| {
-                        move_favorite(c, 1, i);
-                    })
-                    .caps(&["Ctrl", "Alt", "↓"]),
-                );
-            }
+            items.extend(favorite_items(c, &made, i));
         }
         if c.deep_link(&e).is_some() {
             items.push(MenuItem::new("Copy Deeplink", "link", act(Shortcut::CopyFile)).key(Shortcut::CopyFile));
@@ -402,6 +459,34 @@ impl Screen for Launcher {
     }
 }
 
+/// An app is carried by the shortcut or program it is started with; Store apps have neither.
+fn dragged(e: &AppEntry) -> Option<crate::Drag> {
+    let on_disk = e.kind == Kind::Application && e.target.as_bytes().get(1) == Some(&b':');
+    on_disk.then(|| crate::Drag::File(e.target.clone()))
+}
+fn favorite_items(c: &Core, made: &Rows, i: usize) -> Vec<MenuItem> {
+    let is_favorite = made.rows[i].favorite_key().is_some_and(|k| Favorites::contains(&c.defaults, &k));
+    let (title, symbol) =
+        if is_favorite { (tr!("Remove from Favorites"), "star.slash") } else { (tr!("Add to Favorites"), "star") };
+    let toggle = move |c: &mut Core| {
+        Launcher.toggle_favorite(c, i);
+    };
+    let mut items = vec![MenuItem::new(title, symbol, toggle).section().key(Shortcut::ToggleFavorite)];
+    let place = made.favorite(i);
+    let go = move |delta: isize| {
+        move |c: &mut Core| {
+            move_favorite(c, delta, i);
+        }
+    };
+    if place.is_some_and(|p| p > 0) {
+        items.push(MenuItem::new(tr!("Move Favorite Up"), "arrow.up", go(-1)).caps(&["Ctrl", "Alt", "↑"]));
+    }
+    if place.is_some_and(|p| p + 1 < made.favorites) {
+        items.push(MenuItem::new(tr!("Move Favorite Down"), "arrow.down", go(1)).caps(&["Ctrl", "Alt", "↓"]));
+    }
+    items
+}
+
 fn color_card(color: &ColorValue) -> serde_json::Value {
     let primary = ColorFormat::primary(color);
     serde_json::json!({ "kind": "color", "left": [[primary.write(color), false]], "leftBadge": primary.title(),
@@ -432,10 +517,7 @@ pub fn move_favorite(c: &mut Core, delta: isize, i: usize) -> bool {
     let Some(target) = target.map(|t| made.first + t) else {
         return false;
     };
-    let key = |n: usize| match &made.rows[n] {
-        Row::Entry(e) | Row::Fallback(_, e) => e.preference_key().to_owned(),
-        Row::Calc(_) | Row::Color(_) => String::new(),
-    };
+    let key = |n: usize| made.rows[n].favorite_key().unwrap_or_default();
     Favorites::exchange(&mut c.defaults, &key(i), &key(target));
     Launcher.select(c, target);
     true

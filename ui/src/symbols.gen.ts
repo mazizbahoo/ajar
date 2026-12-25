@@ -3,6 +3,7 @@ import {
   ALargeSmall,
   Accessibility,
   AppWindow,
+  Archive,
   ArchiveRestore,
   ArrowDown,
   ArrowDownToLine,
@@ -199,6 +200,7 @@ import {
 } from 'lucide-react';
 
 export const symbols: Record<string, LucideIcon> = {
+  'archivebox': Archive,
   'accessibility': Accessibility,
   'accessibility.fill': Accessibility,
   'airplane': Plane,

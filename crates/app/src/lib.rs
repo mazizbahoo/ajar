@@ -4,10 +4,12 @@ pub mod calculator;
 pub mod clipboard;
 pub mod emoji;
 pub mod dialog;
+pub mod files;
 pub mod media;
 pub mod menu;
 mod palette;
 pub mod pictures;
+pub mod preview;
 pub mod screens;
 mod store;
 pub mod view;
@@ -39,6 +41,8 @@ pub trait Host: Send + Sync + 'static {
     fn look_changed(&self, look: &view::Look, appearance: &Appearance);
     /// Hands `what` to the pointer, whose button is down on the palette. Afterwards `Core::drag_ended` hears.
     fn drag(&self, what: Drag);
+    /// Windows' own window for sending a file to someone.
+    fn share(&self, path: String);
     fn quit(&self);
 }
 
@@ -99,10 +103,14 @@ pub struct Core {
     pub calc: calculator::Calculator,
     pub clip: clipboard::Clipboard,
     pub emoji: emoji::Emoji,
+    pub files: files::Files,
+    pub previews: preview::Previews,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
     holding: bool,
+    /// Lent to a window of Windows' own: the next loss of focus is not a click away.
+    lent: bool,
     dialog: Option<dialog::Dialog>,
     dialog_id: u64,
     ids: u64,
@@ -158,8 +166,11 @@ impl App {
                 calc,
                 clip: clipboard::Clipboard::new(&data),
                 emoji: emoji::Emoji::new(&data.read(FREQUENT_EMOJI), &data.read(PINNED_EMOJI)),
+                files: files::Files::new(data.path()),
+                previews: Default::default(),
                 target: None,
                 holding: false,
+                lent: false,
                 dialog: None,
                 dialog_id: 0,
                 ids: 0,
@@ -176,6 +187,8 @@ impl App {
             c.publish_builtin();
             c.apply_clipboard_enabled();
             c.apply_emoji_enabled();
+            c.apply_files_policy();
+            c.apply_files_enabled();
             c.refresh_apps();
         });
         app
@@ -205,6 +218,11 @@ impl App {
         result
     }
 
+    /// Only looks: nothing is saved or drawn after it.
+    pub(crate) fn with_state<R>(&self, f: impl FnOnce(&Core) -> R) -> R {
+        f(&self.lock())
+    }
+
     /// Writes everything still waiting, before the process goes.
     pub fn flush(&self) {
         self.saver.flush();
@@ -224,6 +242,9 @@ impl App {
     }
     /// The PNG behind an icon key, or behind an entry of the clipboard history.
     pub fn picture(&self, key: &str, pixels: u32) -> Option<Vec<u8>> {
+        if let Some(look) = key.strip_prefix("look:") {
+            return self.look_picture(look, pixels);
+        }
         let Some(id) = key.strip_prefix("clip:") else {
             return self.platform().icon(key, pixels);
         };
@@ -236,6 +257,9 @@ impl App {
     }
     /// The film or sound a history entry points at. Nothing else on the disk is ever served.
     pub fn media(&self, id: &str) -> Option<String> {
+        if let Some(look) = id.strip_prefix("look-") {
+            return self.look_media(look);
+        }
         let item = self.lock().clip.store.item(id)?;
         item.file_path()
             .filter(|p| ajar_core::clipboard::can_play(p))
@@ -351,6 +375,7 @@ impl Core {
                 self.defaults.bool(Key::ClipboardEnabled)
             }
             CommandId::SearchEmoji => self.defaults.bool(Key::EmojiEnabled),
+            CommandId::SearchFiles => self.defaults.bool(Key::FileSearchEnabled),
             _ => false,
         }
     }
@@ -445,6 +470,7 @@ impl Core {
             CommandId::ClipboardHistory => self.show_palette(PaletteMode::Clipboard, false, None),
             CommandId::PasteSequentially => self.paste_sequentially(),
             CommandId::SearchEmoji => self.show_palette(PaletteMode::Emoji, false, None),
+            CommandId::SearchFiles => self.show_palette(PaletteMode::FileSearch, false, None),
             _ => {}
         }
     }
@@ -476,8 +502,13 @@ impl Core {
         }
     }
     pub fn run_fallback(&mut self, fallback: &Fallback) {
-        if let Fallback::Builtin(b) = fallback {
-            self.run_command(b.command());
+        let query = self.palette.query().to_owned();
+        match fallback {
+            Fallback::Builtin(b) if b.command() == CommandId::SearchFiles => {
+                self.show_palette(PaletteMode::FileSearch, false, Some(&query))
+            }
+            Fallback::Builtin(b) => self.run_command(b.command()),
+            Fallback::Quicklink(_) => {}
         }
     }
     pub fn open_settings(&mut self, tab: Option<&str>) {
@@ -563,7 +594,15 @@ impl Core {
         if let Some(rest) = command.strip_prefix("dialog.") {
             return self.dialog_intent(rest, args).ok_or_else(bad);
         }
+        if let Some(rest) = command.strip_prefix("quicklook.") {
+            return self.quick_look_intent(rest).ok_or_else(bad);
+        }
         Ok(match command {
+            "fileIndex" => self.files.status.view(),
+            "fileIndex.rebuild" => {
+                self.rebuild_index();
+                Value::Null
+            }
             "look" => json!(self.look()),
             "settings.set" => {
                 let key = args["key"]
@@ -604,6 +643,7 @@ impl Core {
         self.defaults.set(key, value);
         self.publish_builtin();
         self.clipboard_setting_changed(key);
+        self.files_setting_changed(key);
         if key == Key::EmojiEnabled {
             self.apply_emoji_enabled();
         }

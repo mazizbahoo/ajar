@@ -5,9 +5,10 @@ use crate::disk::LocalDisk;
 use ajar_core::files::crawl::{crawl, Progress};
 use ajar_core::files::snapshot::{self, Snapshot};
 use ajar_core::files::{Policy, Request};
-use std::io::{BufWriter, Write};
+use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::path::Path;
-use std::sync::atomic::Ordering;
+use std::process::Stdio;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// `ajar.exe --index <file> <request>` makes an index and ends.
 pub const FLAG: &str = "--index";
@@ -62,6 +63,56 @@ pub fn build(request: Request, out: &Path, progress: &Progress) -> Outcome {
             Outcome::Failed
         }
     }
+}
+
+/// Makes it inside this process, for tests and as the last resort.
+pub fn build_here(request: &Request, out: &Path, progress: &(dyn Fn(usize) + Sync), cancelled: &AtomicBool) -> Outcome {
+    let (state, done) = (Progress::default(), AtomicBool::new(false));
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            while !done.load(Ordering::SeqCst) {
+                if cancelled.load(Ordering::SeqCst) {
+                    state.cancelled.store(true, Ordering::Relaxed);
+                }
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        });
+        let outcome = build(request.clone(), out, &state);
+        done.store(true, Ordering::SeqCst);
+        progress(state.listed.load(Ordering::Relaxed) as usize);
+        outcome
+    })
+}
+
+/// Runs `program --index` and follows it. Stopping it is ending its process.
+pub fn build_apart(
+    mut program: std::process::Command,
+    request: &Request,
+    out: &Path,
+    progress: &(dyn Fn(usize) + Sync),
+    cancelled: &AtomicBool,
+) -> Outcome {
+    let Ok(request) = serde_json::to_string(request) else { return Outcome::Failed };
+    let started = program
+        .arg(FLAG)
+        .arg(out)
+        .arg(request)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn();
+    let Ok(mut child) = started else { return Outcome::Failed };
+    // It speaks every tenth of a second, which is as long as stopping it takes.
+    for line in child.stdout.take().into_iter().flat_map(|o| BufReader::new(o).lines()).map_while(|l| l.ok()) {
+        if cancelled.load(Ordering::SeqCst) {
+            let _ = child.kill();
+            break;
+        }
+        if let Ok(n) = line.trim().parse() {
+            progress(n);
+        }
+    }
+    Outcome::from_code(child.wait().ok().and_then(|s| s.code()))
 }
 
 /// The helper process: prints how many it has listed every 100 ms, and answers its exit code.

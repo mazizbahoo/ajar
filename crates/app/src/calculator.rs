@@ -131,6 +131,20 @@ fn syntax(text: &str) -> Value {
 }
 
 impl Core {
+    /// A moment on its own: `Today at 3:04 PM`, `Dec 24, 2026 at 3:04 PM`.
+    pub fn stamp(&self, at: f64, seconds: bool) -> String {
+        let (at, now) = (instant(at), instant(self.now()));
+        let calendar = &self.calc.calendar;
+        let clock = calendar.clock(at, seconds);
+        let (day, today) = (calendar.date(at), calendar.date(now));
+        if day == today {
+            tr!("Today at %@", clock)
+        } else if day.tomorrow().is_ok_and(|d| d == today) {
+            tr!("Yesterday at %@", clock)
+        } else {
+            tr!("%@ at %@", calendar.text(at, "MMM d, yyyy"), clock)
+        }
+    }
     pub fn number_format(&self) -> NumberFormat {
         if self.defaults.str(Key::CalcNumberStyle) == "english" { NumberFormat::ENGLISH } else { self.calc.system }
     }
