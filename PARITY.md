@@ -136,7 +136,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-category-search | Category search | launcher | to do | – |
 | F-launcher-contextual-commands | Contextual commands | launcher | to do | – |
 | F-launcher-files | Files | launcher | to do | – |
-| F-launcher-fallbacks | Fallbacks | launcher | to do | – |
+| F-launcher-fallbacks | Fallbacks | launcher | partial | launcher tests (order, switches, passing the query on), quicklinks test; Quick AI and Define Word come with their features, the pane with Settings |
 | F-launcher-user-aliases | User aliases | launcher | to do | – |
 | F-launcher-alternate-names | Alternate names | launcher | to do | – |
 | F-launcher-learned-ranking | Learned ranking | launcher | to do | – |

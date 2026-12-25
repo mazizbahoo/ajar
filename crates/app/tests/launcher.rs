@@ -1,7 +1,9 @@
 //! Drives the whole app the way a person would, on the made-up computer.
 mod common;
 use ajar_app::*;
+use ajar_core::launcher::Fallback;
 use ajar_core::palette::{PaletteMode, Presentation};
+use ajar_core::settings::Key;
 use common::Rig;
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -253,4 +255,60 @@ fn the_history_lists_answers_and_clears_only_when_confirmed() {
     r.app.handle("dialog", "dialog.confirm", json!({ "id": 2 })).unwrap();
     assert!(r.titles().is_empty());
     wait_for(&r, |v| v["dimmed"] == false);
+}
+
+// ---- Fallbacks
+
+/// What stands under the header, below every result.
+fn fallbacks(r: &Rig) -> Vec<String> {
+    let body = r.shell.2.lock().unwrap().clone();
+    let sections = body["sections"].as_array().unwrap();
+    let Some(last) = sections.last().filter(|s| s["title"].as_str().is_some_and(|t| t.starts_with("Use “"))) else { return vec![] };
+    last["rows"].as_array().unwrap().iter().map(|r| r["title"].as_str().unwrap().to_owned()).collect()
+}
+fn choose(r: &Rig, title: &str) {
+    let i = r.titles().iter().rposition(|t| t == title).unwrap();
+    r.send("palette.activate", json!({ "i": i, "twice": true }));
+}
+#[test]
+fn fallbacks_trail_every_query_and_follow_their_features() {
+    let r = Rig::expanded();
+    assert_eq!(fallbacks(&r), [""; 0], "nothing typed, nothing to pass on");
+    r.send("palette.query", json!({ "text": "zzzz" }));
+    assert_eq!(fallbacks(&r), ["Run Shell Command"], "file search is off at first");
+    r.app.with(|c| c.set_setting(Key::FileSearchEnabled, true.into()));
+    r.send("palette.query", json!({ "text": "paint" }));
+    assert_eq!(fallbacks(&r), ["Search Files", "Run Shell Command"]);
+    assert_eq!(r.selected(), "Paint", "a fallback never leads");
+}
+#[test]
+fn their_order_and_switches_are_kept() {
+    let r = Rig::expanded();
+    r.app.with(|c| {
+        c.set_setting(Key::FileSearchEnabled, true.into());
+        let all: Vec<String> = c.fallbacks("x").into_iter().map(|(f, _)| f.id()).rev().collect();
+        Fallback::set_order(&mut c.defaults, all);
+    });
+    r.send("palette.query", json!({ "text": "zzzz" }));
+    assert_eq!(fallbacks(&r), ["Run Shell Command", "Search Files"]);
+    r.app.with(|c| {
+        let id = c.fallbacks("x")[0].0.id();
+        Fallback::set_enabled(&mut c.defaults, &id, false);
+    });
+    r.send("palette.query", json!({ "text": "zzz" }));
+    assert_eq!(fallbacks(&r), ["Search Files"]);
+}
+#[test]
+fn a_fallback_takes_the_query_along() {
+    let r = Rig::expanded();
+    r.app.with(|c| c.set_setting(Key::FileSearchEnabled, true.into()));
+    r.send("palette.query", json!({ "text": "budget 2026" }));
+    choose(&r, "Search Files");
+    assert_eq!((&r.view()["mode"], &r.view()["query"]), (&json!("fileSearch"), &json!("budget 2026")));
+    r.app.toggle_palette();
+    r.app.toggle_palette();
+    r.send("palette.query", json!({ "text": "echo hi" }));
+    choose(&r, "Run Shell Command");
+    assert_eq!(r.view()["visible"], false);
+    r.until(|r| r.shell.0.lock().unwrap().iter().any(|e| e.starts_with("window output")));
 }
