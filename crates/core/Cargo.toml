@@ -1,0 +1,20 @@
+[package]
+name = "ajar-core"
+description = "Pure logic for Ajar: no OS calls, clock and environment injected"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+unicode-normalization = "0.1"
+unicode-general-category = "1"
+unicode-segmentation = "1"
+pinyin = "0.10"
+any_ascii = "0.3"
+
+[dev-dependencies]
+tempfile = "3"

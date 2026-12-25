@@ -1,0 +1,29 @@
+{
+  "name": "Ajar",
+  "tagline": "Every app, already ajar.",
+  "appId": "io.github.mazizbahoo.ajar",
+  "urlScheme": "ajar",
+  "executable": "ajar",
+  "packagePrefix": "ajar-",
+  "repository": "https://github.com/mazizbahoo/ajar",
+  "copyright": "Copyright (C) 2026 mazizbahoo",
+  "accent": "#7C3AED",
+  "accentOnDark": "#A78BFA",
+  "websiteFonts": {
+    "heading": "Bricolage Grotesque",
+    "body": "Instrument Sans",
+    "mono": "JetBrains Mono"
+  },
+  "logo": {
+    "svg": "brand/logo.svg",
+    "favicon": "brand/favicon.svg",
+    "png512": "brand/png/logo-512.png",
+    "png1024": "brand/png/logo-1024.png",
+    "appleTouch": "brand/png/apple-touch-icon-180.png",
+    "ico": "brand/ajar.ico",
+    "trayLightIco": "brand/tray-light.ico",
+    "trayDarkIco": "brand/tray-dark.ico",
+    "trayLightSvg": "brand/tray-light.svg",
+    "trayDarkSvg": "brand/tray-dark.svg"
+  }
+}

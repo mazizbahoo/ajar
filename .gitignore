@@ -1,0 +1,9 @@
+/target
+node_modules
+dist
+/website/out
+/website/.next
+/ui/public/brand
+.DS_Store
+*.log
+/ci-out
