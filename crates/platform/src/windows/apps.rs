@@ -65,6 +65,46 @@ pub fn installed() -> Vec<AppInfo> {
     out
 }
 
+fn created(path: &Path) -> Option<f64> {
+    let at = std::fs::metadata(path).ok()?.created().ok()?;
+    at.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs_f64())
+}
+fn on_disk(path: &Path) -> Option<IShellItem2> {
+    let name = crate::windows::wide(path.to_str()?);
+    unsafe { SHCreateItemFromParsingName(PCWSTR(name.as_ptr()), None) }.ok()
+}
+pub fn version(path: &Path) -> Option<String> {
+    text(&on_disk(path)?, &PKEY_FileVersion)
+}
+/// A program or shortcut in one of the user's own folders.
+pub fn describe_file(path: &Path) -> Option<AppInfo> {
+    let item = on_disk(path)?;
+    let is_link = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk"));
+    let program = match is_link {
+        true => text(&item, &PKEY_Link_TargetParsingPath).map(PathBuf::from),
+        false => Some(path.to_owned()),
+    };
+    let name = path.file_stem()?.to_string_lossy().into_owned();
+    let id = path.to_string_lossy().into_owned();
+    if !is_app(&name, &id, program.as_deref()) {
+        return None;
+    }
+    // What the program calls itself finds it too, whatever its file is called.
+    let own = program.as_deref().and_then(on_disk).and_then(|i| text(&i, &PKEY_FileDescription));
+    Some(AppInfo {
+        target: id.clone(),
+        identity: Some(program.as_deref().unwrap_or(path).to_string_lossy().to_lowercase()),
+        version: program.as_deref().and_then(version),
+        folder: path.parent().map(|p| p.to_string_lossy().into_owned()),
+        keywords: own.filter(|o| !o.eq_ignore_ascii_case(&name)).into_iter().collect(),
+        installed_at: created(path),
+        alternate_titles: vec![],
+        executable: program,
+        name,
+        id,
+    })
+}
+
 unsafe fn describe(item: &IShellItem) -> Option<AppInfo> {
     let name = owned(item.GetDisplayName(SIGDN_NORMALDISPLAY).ok()?)?;
     let id = owned(item.GetDisplayName(SIGDN_PARENTRELATIVEPARSING).ok()?)?;
@@ -77,11 +117,7 @@ unsafe fn describe(item: &IShellItem) -> Option<AppInfo> {
     // `Family_hash!App` names a packaged app; anything else is a classic one, known by its executable.
     let packaged = id.contains('!') && !id.contains('\\');
     let identity = if packaged { id.clone() } else { executable.as_ref()?.to_string_lossy().into_owned() };
-    let disk = executable.as_ref().and_then(|p| std::fs::metadata(p).ok());
-    let installed_at = disk
-        .and_then(|m| m.created().ok())
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|d| d.as_secs_f64());
+    let installed_at = executable.as_deref().and_then(created);
     let stem = executable.as_ref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().into_owned());
     let folder = executable.as_ref().and_then(|p| p.parent()).map(|p| p.to_string_lossy().into_owned());
     let target = format!("shell:AppsFolder\\{id}");
@@ -110,5 +146,12 @@ mod tests {
         assert!(!is_app("Uninstall Foo", "x", Some(Path::new("C:\\a\\u.exe"))));
         assert!(!is_app("Foo Manual", "x", Some(Path::new("C:\\a\\m.pdf"))));
         assert!(!is_app("Foo on the web", "https://foo", None));
+    }
+    #[test]
+    fn a_program_of_ones_own_is_known_by_its_file_and_by_its_words() {
+        crate::windows::com();
+        let app = describe_file(Path::new("C:\\Windows\\System32\\notepad.exe")).unwrap();
+        assert_eq!((app.name.as_str(), app.identity.as_deref()), ("notepad", Some("c:\\windows\\system32\\notepad.exe")));
+        assert!(app.version.is_some_and(|v| v.starts_with("10.")), "no version");
     }
 }

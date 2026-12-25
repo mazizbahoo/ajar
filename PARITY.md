@@ -122,24 +122,24 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-icloud-sync-setup-on-a-new-mac | Setup on a new Mac | icloud-sync | to do | – |
 | F-icloud-sync-what-syncs | What syncs | icloud-sync | to do | – |
 | F-icloud-sync-cloudkit | CloudKit | icloud-sync | to do | – |
-| F-launcher-search-scopes | Search scopes | launcher | to do | – |
-| F-launcher-search-fields | Search fields | launcher | to do | – |
-| F-launcher-ranking | Ranking | launcher | to do | – |
-| F-launcher-the-scorer | The scorer | launcher | to do | – |
-| F-launcher-sensitivity | Sensitivity | launcher | to do | – |
-| F-launcher-the-comparator | The comparator | launcher | to do | – |
-| F-launcher-kind-priority-and-boosts | Kind priority and boosts | launcher | to do | – |
-| F-launcher-one-fold-everywhere | One fold, everywhere | launcher | to do | – |
+| F-launcher-search-scopes | Search scopes | launcher | partial | launcher_scopes.rs and launcher tests; the list itself comes with Settings |
+| F-launcher-search-fields | Search fields | launcher | done | core launcher_fuzz.rs, the original's cases |
+| F-launcher-ranking | Ranking | launcher | done | core launcher_fuzz.rs, the original's cases |
+| F-launcher-the-scorer | The scorer | launcher | done | core launcher_fuzz.rs, the original's cases |
+| F-launcher-sensitivity | Sensitivity | launcher | done | core launcher_fuzz.rs, the original's cases |
+| F-launcher-the-comparator | The comparator | launcher | done | core launcher_fuzz.rs, the original's cases |
+| F-launcher-kind-priority-and-boosts | Kind priority and boosts | launcher | done | core launcher_fuzz.rs, the original's cases |
+| F-launcher-one-fold-everywhere | One fold, everywhere | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-names-in-the-user-s-language | Names in the user's language | launcher | to do | – |
-| F-launcher-non-latin-names | Non-Latin names | launcher | to do | – |
-| F-launcher-subtitles | Subtitles | launcher | to do | – |
-| F-launcher-category-search | Category search | launcher | to do | – |
+| F-launcher-non-latin-names | Non-Latin names | launcher | done | core launcher_fuzz.rs, the original's cases |
+| F-launcher-subtitles | Subtitles | launcher | done | core launcher_fuzz.rs, the original's cases |
+| F-launcher-category-search | Category search | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-contextual-commands | Contextual commands | launcher | to do | – |
 | F-launcher-files | Files | launcher | to do | – |
 | F-launcher-fallbacks | Fallbacks | launcher | partial | launcher tests (order, switches, passing the query on), quicklinks test; Quick AI and Define Word come with their features, the pane with Settings |
-| F-launcher-user-aliases | User aliases | launcher | to do | – |
+| F-launcher-user-aliases | User aliases | launcher | partial | core launcher_index.rs; the field to edit one comes with Settings |
 | F-launcher-alternate-names | Alternate names | launcher | to do | – |
-| F-launcher-learned-ranking | Learned ranking | launcher | to do | – |
+| F-launcher-learned-ranking | Learned ranking | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-the-empty-list | The empty list | launcher | to do | – |
 | F-launcher-suggestions | Suggestions | launcher | to do | – |
 | F-launcher-system-actions | System actions | launcher | partial | app tests in system_actions.rs; the Windows calls await a run |
@@ -155,10 +155,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-notes-commands | Notes commands | launcher | to do | – |
 | F-launcher-pane-owned-commands | Pane-owned commands | launcher | to do | – |
 | F-launcher-navigation-commands | Navigation commands | launcher | to do | – |
-| F-launcher-favorites | Favorites | launcher | to do | – |
+| F-launcher-favorites | Favorites | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-widgets-and-the-start-of-the-results | Widgets and the start of the results | launcher | to do | – |
-| F-launcher-digit-slots | ⌘-digit slots | launcher | to do | – |
-| F-launcher-hiding-one-result | Hiding one result | launcher | to do | – |
+| F-launcher-digit-slots | ⌘-digit slots | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
+| F-launcher-hiding-one-result | Hiding one result | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-reveal-in-finder | Reveal in Finder | launcher | to do | – |
 | F-launcher-dragging-an-application-out | Dragging an application out | launcher | to do | – |
 | F-launcher-quitting-and-restarting-apps | Quitting and restarting apps | launcher | to do | – |

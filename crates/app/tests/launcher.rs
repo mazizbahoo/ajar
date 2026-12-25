@@ -312,3 +312,49 @@ fn a_fallback_takes_the_query_along() {
     assert_eq!(r.view()["visible"], false);
     r.until(|r| r.shell.0.lock().unwrap().iter().any(|e| e.starts_with("window output")));
 }
+
+// ---- Search scopes
+
+fn subtitles(r: &Rig, name: &str) -> Vec<Option<String>> {
+    r.app.with(|c| c.index.entries().iter().filter(|e| e.name == name).map(|e| e.subtitle.clone()).collect())
+}
+#[test]
+fn a_folder_of_ones_own_is_searched_and_can_replace_the_start_menu() {
+    let r = Rig::expanded();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("Rufus.exe"), "").unwrap();
+    let folder = dir.path().to_str().unwrap().to_owned();
+    r.app.with(|c| c.set_setting(Key::SearchScopes, json!(["shell:AppsFolder", folder])));
+    let has = |r: &Rig, name: &str| r.app.with(|c| c.index.entries().iter().any(|e| e.name == name));
+    r.until(|r| has(r, "Rufus"));
+    assert!(has(&r, "Paint"));
+    // Two changes in a row: the last one counts, even in the middle of a scan.
+    r.app.with(|c| {
+        c.set_setting(Key::SearchScopes, json!([]));
+        c.set_setting(Key::SearchScopes, json!([folder]));
+    });
+    r.until(|r| has(r, "Rufus") && !has(r, "Paint"));
+}
+#[test]
+fn installations_of_one_name_say_what_tells_them_apart() {
+    let r = Rig::new();
+    let copy = |folder: &str, version: Option<&str>| ajar_platform::AppInfo {
+        id: format!("{folder}/studio.exe"),
+        name: "Android Studio".into(),
+        identity: Some(folder.to_lowercase()),
+        version: version.map(Into::into),
+        folder: Some(folder.into()),
+        ..Default::default()
+    };
+    let scan = |apps: Vec<ajar_platform::AppInfo>| {
+        let count = apps.len();
+        *r.fake.apps.lock().unwrap() = apps;
+        r.app.with(|c| c.refresh_apps());
+        r.until(|r| subtitles(r, "Android Studio").len() == count);
+        subtitles(&r, "Android Studio")
+    };
+    let told = scan(vec![copy("Backup", Some("2026.1")), copy("Old", Some("2025.2")), copy("Stable", Some("2026.1")), copy("Zip", None)]);
+    let words: Vec<&str> = told.iter().map(|t| t.as_deref().unwrap()).collect();
+    assert_eq!(words, ["2026.1 · Backup", "2025.2", "2026.1 · Stable", "Zip"]);
+    assert_eq!(scan(vec![copy("Stable", Some("2026.1"))]), [None], "one alone needs no more words");
+}

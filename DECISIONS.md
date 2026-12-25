@@ -152,3 +152,9 @@ Each app is asked to close and never ended by force.
 
 **Percentages.** Volume follows the way Windows' regional format writes a percentage.
 The original takes the same from the Mac's region.
+
+**Search scopes.** The first one is the Start menu's own list, which also holds the Microsoft Store's apps; folders and single programs can follow.
+In a folder, `.exe` files and shortcuts take the place of app bundles, one subfolder deep and the newest version first, as in the original.
+
+**Several copies of one app.** Windows gives apps no shared identifier, so each copy counts as an app of its own.
+Copies with one name tell their version or folder apart, as the original does.

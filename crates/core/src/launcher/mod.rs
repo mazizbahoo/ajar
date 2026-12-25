@@ -9,6 +9,7 @@ pub mod matching;
 pub mod naming;
 pub mod order;
 pub mod ranking;
+pub mod scopes;
 pub mod stores;
 pub mod suggestions;
 pub mod tint;

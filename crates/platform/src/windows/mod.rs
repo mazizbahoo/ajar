@@ -62,9 +62,9 @@ impl Windows {
 }
 
 impl Platform for Windows {
-    fn apps(&self) -> Vec<AppInfo> {
+    fn apps(&self, scopes: &[String]) -> Vec<AppInfo> {
         com();
-        apps::installed()
+        crate::scopes::gather(scopes, &self.home_folder(), apps::installed, &apps::version, apps::describe_file)
     }
     fn region(&self) -> Region {
         region::read()
@@ -236,7 +236,7 @@ mod tests {
 
     #[test]
     fn finds_apps_with_names_and_icons() {
-        let apps = Windows::new().apps();
+        let apps = Windows::new().apps(&ajar_core::launcher::scopes::defaults());
         assert!(apps.len() > 5, "only {} apps", apps.len());
         let notepad = apps
             .iter()

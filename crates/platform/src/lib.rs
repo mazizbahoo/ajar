@@ -4,6 +4,7 @@ pub mod commands;
 pub mod disk;
 pub mod fake;
 pub mod file_index;
+pub mod scopes;
 pub mod system;
 #[cfg(windows)]
 pub mod windows;
@@ -270,7 +271,8 @@ impl Choose {
 }
 
 pub trait Platform: Send + Sync + 'static {
-    fn apps(&self) -> Vec<AppInfo>;
+    /// The apps the user's search scopes hold, see `ajar_core::launcher::scopes`.
+    fn apps(&self, scopes: &[String]) -> Vec<AppInfo>;
     fn settings_pages(&self) -> Vec<AppInfo>;
     /// Identities, as `AppInfo::identity` spells them, of apps that show a window.
     fn running(&self) -> HashSet<String>;

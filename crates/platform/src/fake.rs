@@ -183,8 +183,12 @@ impl Fake {
 }
 
 impl Platform for Fake {
-    fn apps(&self) -> Vec<AppInfo> {
-        self.apps.lock().unwrap().clone()
+    fn apps(&self, scopes: &[String]) -> Vec<AppInfo> {
+        let describe = |p: &std::path::Path| {
+            let id = p.to_str()?.to_owned();
+            Some(AppInfo { target: id.clone(), name: p.file_stem()?.to_str()?.into(), identity: Some(id.to_lowercase()), id, ..Default::default() })
+        };
+        crate::scopes::gather(scopes, &self.home_folder(), || self.apps.lock().unwrap().clone(), &|_| None, describe)
     }
     fn settings_pages(&self) -> Vec<AppInfo> {
         [("Display", "display"), ("Sound", "sound"), ("Bluetooth & devices", "bluetooth"), ("Personalization", "personalization")]

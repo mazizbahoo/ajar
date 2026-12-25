@@ -147,6 +147,8 @@ pub struct Core {
     pub launcher_cache: screens::launcher::Cache,
     pub(crate) ui: palette::Ui,
     scanning: bool,
+    /// The scopes changed during a scan.
+    scan_again: bool,
     version: String,
 }
 
@@ -214,6 +216,7 @@ impl App {
                 launcher_cache: Default::default(),
                 ui: Default::default(),
                 scanning: false,
+                scan_again: false,
                 version: version.into(),
             }),
             saver: store::Saver::start(data.clone()),
@@ -451,8 +454,10 @@ impl Core {
         if std::mem::replace(&mut self.scanning, true) {
             return;
         }
+        self.scan_again = false;
+        let scopes = self.search_scopes();
         self.background(
-            |p| (p.apps(), p.settings_pages(), p.running()),
+            move |p| (p.apps(&scopes), p.settings_pages(), p.running()),
             |c, (apps, pages, running)| {
                 c.scanning = false;
                 c.running = running;
@@ -461,8 +466,19 @@ impl Core {
                     Kind::SystemSettings,
                     pages.into_iter().map(settings_entry).collect(),
                 );
+                if c.scan_again {
+                    c.refresh_apps();
+                }
             },
         );
+    }
+
+    pub fn search_scopes(&self) -> Vec<String> {
+        if self.defaults.get(Key::SearchScopes).is_array() {
+            self.defaults.list(Key::SearchScopes)
+        } else {
+            scopes::defaults()
+        }
     }
 
     pub fn is_running(&self, e: &AppEntry) -> bool {
@@ -767,6 +783,10 @@ impl Core {
         self.snippets_setting_changed(key);
         self.quicklinks_setting_changed(key);
         self.custom_commands_setting_changed(key);
+        if key == Key::SearchScopes {
+            self.scan_again = true;
+            self.refresh_apps();
+        }
         if key == Key::EmojiEnabled {
             self.apply_emoji_enabled();
         }
@@ -781,17 +801,20 @@ impl Core {
 
 /// Discovered apps as launcher rows. Same-named installs say what tells them apart; the newest leads.
 fn app_entries(apps: Vec<AppInfo>) -> Vec<AppEntry> {
-    let mut by_name: BTreeMap<String, usize> = BTreeMap::new();
+    // The versions of all that share a name.
+    let mut by_name: BTreeMap<String, Vec<Option<String>>> = BTreeMap::new();
     for a in &apps {
-        *by_name.entry(ajar_core::text::fold(&a.name)).or_default() += 1;
+        by_name.entry(ajar_core::text::fold(&a.name)).or_default().push(a.version.clone());
     }
     let mut out: Vec<AppEntry> = apps
         .into_iter()
         .map(|a| {
-            let twin = by_name[&ajar_core::text::fold(&a.name)] > 1;
+            let twins = &by_name[&ajar_core::text::fold(&a.name)];
             let mut e = AppEntry::new(a.id.clone(), a.name, Kind::Application, Icon::file(a.id));
-            if twin {
-                let parts: Vec<String> = [a.version, a.folder].into_iter().flatten().collect();
+            if twins.len() > 1 {
+                // The version alone will do where it differs.
+                let told = a.version.is_some() && twins.iter().filter(|v| **v == a.version).count() == 1;
+                let parts: Vec<String> = [a.version, a.folder.filter(|_| !told)].into_iter().flatten().collect();
                 e.subtitle = Some(parts.join(" · ")).filter(|s| !s.is_empty());
             }
             e.target = a.target;
