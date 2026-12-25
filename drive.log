@@ -1,61 +1,69 @@
-FAIL  starts hidden: the palette page never happened
-FAIL  Alt+Space shows the compact bar with the focus: Cannot read properties of undefined (reading 'evaluate')
-FAIL  Alt+Space again hides it: Cannot read properties of undefined (reading 'evaluate')
-FAIL  warm show is measured: Cannot read properties of undefined (reading 'evaluate')
-FAIL  lists real apps with icons: Cannot read properties of undefined (reading 'evaluate')
-FAIL  finds, opens and learns an app: Cannot read properties of undefined (reading 'keyboard')
-FAIL  actions menu quits it: Cannot read properties of undefined (reading 'evaluate')
-FAIL  a click elsewhere dismisses it: Cannot read properties of undefined (reading 'evaluate')
-FAIL  keystrokes are measured: Cannot read properties of undefined (reading 'evaluate')
-FAIL  dark, background followWindows, transparency on: Cannot read properties of undefined (reading 'evaluate')
-FAIL  dark, background followWindows, transparency off: Cannot read properties of undefined (reading 'evaluate')
-FAIL  dark, background translucent, transparency on: Cannot read properties of undefined (reading 'evaluate')
-FAIL  dark, background translucent, transparency off: Cannot read properties of undefined (reading 'evaluate')
-FAIL  dark, background solid, transparency on: Cannot read properties of undefined (reading 'evaluate')
-FAIL  dark, background solid, transparency off: Cannot read properties of undefined (reading 'evaluate')
-FAIL  light, background followWindows, transparency on: Cannot read properties of undefined (reading 'evaluate')
-FAIL  light, background followWindows, transparency off: Cannot read properties of undefined (reading 'evaluate')
-FAIL  light, background translucent, transparency on: Cannot read properties of undefined (reading 'evaluate')
-FAIL  light, background translucent, transparency off: Cannot read properties of undefined (reading 'evaluate')
-FAIL  light, background solid, transparency on: Cannot read properties of undefined (reading 'evaluate')
-FAIL  light, background solid, transparency off: Cannot read properties of undefined (reading 'evaluate')
-FAIL  a second start shows the running one: Cannot read properties of undefined (reading 'evaluate')
+ok    starts hidden
+ok    Alt+Space shows the compact bar with the focus
+ok    Alt+Space again hides it
+ok    warm show is measured
+FAIL  lists real apps with icons: no icon loaded
+ok    finds, opens and learns an app
+ok    actions menu quits it
+ok    a click elsewhere dismisses it
+ok    keystrokes are measured
+ok    dark, background followWindows, transparency on
+FAIL  dark, background followWindows, transparency off: the solid look never happened
+ok    dark, background translucent, transparency on
+FAIL  dark, background translucent, transparency off: the solid look never happened
+FAIL  dark, background solid, transparency on: the solid look never happened
+FAIL  dark, background solid, transparency off: the solid look never happened
+ok    light, background followWindows, transparency on
+FAIL  light, background followWindows, transparency off: the solid look never happened
+ok    light, background translucent, transparency on
+FAIL  light, background translucent, transparency off: the solid look never happened
+FAIL  light, background solid, transparency on: the solid look never happened
+FAIL  light, background solid, transparency off: the solid look never happened
+ok    a second start shows the running one
 ok    memory is measured warm
 {
+  "warmShowMs": {
+    "median": 23,
+    "worst": 29,
+    "all": [
+      21,
+      22,
+      22,
+      23,
+      23,
+      23,
+      26,
+      26,
+      29,
+      29
+    ]
+  },
+  "apps": 0,
+  "keystrokeMs": {
+    "median": 11,
+    "worst": 24.4
+  },
   "memoryWarmMB": {
-    "total": 65.6,
+    "total": 91,
     "parts": [
-      "ajar:6",
-      "msedgewebview2:25.6",
-      "msedgewebview2:2.1",
+      "ajar:8.9",
+      "msedgewebview2:26",
+      "msedgewebview2:1.9",
       "msedgewebview2:7.5",
-      "msedgewebview2:5.9",
+      "msedgewebview2:6",
       "msedgewebview2:2.7",
-      "msedgewebview2:15.8"
+      "msedgewebview2:38"
     ]
   },
   "failures": [
-    "starts hidden",
-    "Alt+Space shows the compact bar with the focus",
-    "Alt+Space again hides it",
-    "warm show is measured",
     "lists real apps with icons",
-    "finds, opens and learns an app",
-    "actions menu quits it",
-    "a click elsewhere dismisses it",
-    "keystrokes are measured",
-    "dark, background followWindows, transparency on",
     "dark, background followWindows, transparency off",
-    "dark, background translucent, transparency on",
     "dark, background translucent, transparency off",
     "dark, background solid, transparency on",
     "dark, background solid, transparency off",
-    "light, background followWindows, transparency on",
     "light, background followWindows, transparency off",
-    "light, background translucent, transparency on",
     "light, background translucent, transparency off",
     "light, background solid, transparency on",
-    "light, background solid, transparency off",
-    "a second start shows the running one"
+    "light, background solid, transparency off"
   ]
 }

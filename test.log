@@ -6,48 +6,48 @@
    Compiling serde_core v1.0.230
    Compiling windows-link v0.2.1
    Compiling zmij v1.0.23
-   Compiling equivalent v1.0.3
-   Compiling hashbrown v0.17.2
-   Compiling serde v1.0.230
    Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
    Compiling syn v3.0.10
    Compiling indexmap v2.15.0
+   Compiling memchr v2.8.4
    Compiling foldhash v0.2.0
    Compiling itoa v1.0.19
-   Compiling memchr v2.8.4
    Compiling syn v2.0.119
-   Compiling unicode-general-category v1.1.0
    Compiling pinyin v0.10.0
+   Compiling unicode-general-category v1.1.0
    Compiling windows-strings v0.5.1
    Compiling windows-result v0.4.1
    Compiling simd-adler32 v0.3.10
    Compiling tinyvec v1.13.3
    Compiling cfg-if v1.0.5
    Compiling unicode-normalization v0.1.26
+   Compiling crc32fast v1.5.6
    Compiling any_ascii v0.3.3
    Compiling adler2 v2.0.1
-   Compiling crc32fast v1.5.6
    Compiling miniz_oxide v0.9.1
    Compiling windows-threading v0.2.1
-   Compiling miniz_oxide v0.8.9
    Compiling flate2 v1.1.11
+   Compiling miniz_oxide v0.8.9
    Compiling fdeflate v0.3.7
    Compiling bitflags v2.13.2
    Compiling png v0.18.1
    Compiling getrandom v0.4.4
    Compiling windows-sys v0.61.2
    Compiling serde_derive v1.0.230
-   Compiling once_cell v1.21.4
    Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
    Compiling tempfile v3.27.0
    Compiling ajar-extension v0.1.0 (D:\a\ajar\ajar\crates\extension)
    Compiling windows-implement v0.60.2
    Compiling windows-interface v0.59.3
    Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
    Compiling windows-core v0.62.2
+   Compiling windows-collections v0.3.2
    Compiling windows-numerics v0.3.1
    Compiling windows-future v0.3.2
-   Compiling windows-collections v0.3.2
    Compiling windows v0.62.2
    Compiling ajar-platform v0.1.0 (D:\a\ajar\ajar\crates\platform)
    Compiling ajar-app v0.1.0 (D:\a\ajar\ajar\crates\app)
@@ -60,7 +60,7 @@ warning: unused dependency `serde_json`
    = note: `cargo::unused_dependencies` is set to `warn` by default
 help: consider removing the dependency on `serde_json`
 warning: `ajar-platform` (manifest) generated 1 warning
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 15s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 18s
      Running unittests src\lib.rs (target\debug\build\ajar-app/c7b5c94b98f7cb85\out\ajar_app-c7b5c94b98f7cb85.exe)
 
 running 0 tests
@@ -75,22 +75,23 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running tests\launcher.rs (target\debug\build\ajar-app/a0ee9c9d76545cab\out\launcher-a0ee9c9d76545cab.exe)
 
-running 7 tests
-test hiding_a_row_keeps_the_place ... ok
+running 8 tests
 test compact_first_then_typing_expands_and_escape_collapses ... ok
+test hiding_a_row_keeps_the_place ... ok
 test favorites_toggle_move_and_answer_their_digits ... ok
-test the_actions_menu_searches_runs_and_closes ... ok
 test return_opens_the_best_match_and_learns_it ... ok
+test shift_escape_goes_to_root_search_from_anywhere ... ok
+test the_actions_menu_searches_runs_and_closes ... ok
 test the_background_follows_windows_unless_told_otherwise ... ok
 test preferences_and_learning_survive_a_restart ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
 
      Running unittests src\lib.rs (target\debug\build\ajar-core/e9461dc131a9ddac\out\ajar_core-e9461dc131a9ddac.exe)
 
 running 4 tests
-test text::tests::natural_order_is_numeric ... ok
 test palette::windows_keys::tests::no_two_roles_share_a_chord ... ok
+test text::tests::natural_order_is_numeric ... ok
 test text::tests::hangul_folds_the_same_composed_or_decomposed ... ok
 test text::tests::the_shared_fold_ignores_width_and_language ... ok
 
@@ -99,26 +100,26 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests\launcher_fuzz.rs (target\debug\build\ajar-core/fdc4a53238194cda\out\launcher_fuzz-fdc4a53238194cda.exe)
 
 running 21 tests
+test a_distinct_subtitle_is_searchable_in_both_orders ... ok
 test a_later_alias_word_helps_only_when_its_score_is_strong_enough ... ok
 test aliases_and_subtitles_have_their_own_ranking_signals ... ok
-test a_distinct_subtitle_is_searchable_in_both_orders ... ok
 test alignment_distinguishes_exact_names_missing_letters_and_separators ... ok
-test alignment_frecency_and_kind_break_ties_in_order ... ok
 test browse_order_prefers_usage_then_alias_then_kind_then_title ... ok
+test alignment_frecency_and_kind_break_ties_in_order ... ok
 test boosts_and_learned_terms_compete_with_the_name ... ok
 test defaults_fill_suggestions_by_priority_after_frequently_used_apps ... ok
 test category_queries_expand_by_word_prefix ... ok
-test dense_index ... ok
 test joining_search_text_preserves_camel_case_word_starts ... ok
-test a_recent_pick_learns_the_typed_query_and_shorter_prefixes ... ok
 test names_and_alternate_titles_rank_while_keywords_only_find ... ok
 test profile_drops_repeated_names_and_placeholders_and_keeps_alternate_scripts ... ok
 test search_text_folds_and_romanizes_names ... ok
 test sensitivity_filters_the_alignment ... ok
+test dense_index ... ok
 test suggestions_are_capped_and_exclude_shortcuts_and_already_aliased_defaults ... ok
 test the_alignment_produces_the_pinned_score ... ok
-test the_shared_matcher_classifies_each_alignment ... ok
 test the_fresh_install_slots_come_before_frequently_used_apps ... ok
+test the_shared_matcher_classifies_each_alignment ... ok
+test a_recent_pick_learns_the_typed_query_and_shorter_prefixes ... ok
 test extending_a_query_narrows_matches_and_keeps_scores_bounded ... ok
 
 test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
@@ -129,13 +130,13 @@ running 8 tests
 test fallback_identity_and_order ... ok
 test every_default_parses_and_every_key_round_trips ... ok
 test a_category_name_lists_the_category ... ok
+test an_alias_wins_and_usage_breaks_ties ... ok
 test slots_and_the_compact_bar_list ... ok
 test the_fallback_header_elides_the_middle ... ok
-test an_alias_wins_and_usage_breaks_ties ... ok
 test favorites_lead_then_the_rest_and_hidden_entries_vanish ... ok
 test five_thousand_entries_answer_well_inside_a_frame ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
 
      Running tests\launcher_ranking.rs (target\debug\build\ajar-core/bc6f4ddb6e496f33\out\launcher_ranking-bc6f4ddb6e496f33.exe)
 
@@ -144,9 +145,9 @@ test a_later_anchor_scores_higher_until_both_visits_floor ... ok
 test import_keeps_only_live_entries_with_keys ... ok
 test reload_prunes_floored_entries_and_preserves_live_visits ... ok
 test resetting_entries_invalidates_ranking_only_for_an_actual_change ... ok
-test learned_terms_use_the_same_fold_as_matching ... ok
 test the_newest_three_distinct_terms_stay_until_the_visit_ages_out ... ok
 test visits_add_one_hundred_and_decay_with_a_ten_day_half_life ... ok
+test learned_terms_use_the_same_fold_as_matching ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -154,19 +155,19 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 25 tests
 test a_bar_slid_off_an_edge_is_restorable_while_the_minimum_shows ... ok
+test a_directly_opened_command_returns_to_an_empty_search ... ok
 test a_drop_comes_back_on_its_own_display_only ... ok
 test a_form_is_shown_by_a_native_editor_or_an_extensions_form ... ok
-test a_directly_opened_command_returns_to_an_empty_search ... ok
 test a_multi_line_paste_collapses_to_one_line ... ok
-test a_prepared_screen_is_a_root ... ok
 test a_preserved_selection_survives_until_the_filter_or_query_moves ... ok
+test a_prepared_screen_is_a_root ... ok
 test an_expanded_compact_root_collapses_before_it_closes ... ok
 test chat_history_and_new_chats ... ok
 test chords_resolve_as_the_original_reads_them ... ok
 test closing_discards_extension_input_even_when_the_query_is_preserved ... ok
 test disabling_a_screen_closes_it_and_skips_it_on_the_way_back ... ok
-test home_centres_below_the_top_margin_and_is_restorable ... ok
 test each_press_undoes_the_innermost_step ... ok
+test home_centres_below_the_top_margin_and_is_restorable ... ok
 test leaving_an_editor_restores_its_browser ... ok
 test only_an_empty_compact_launcher_can_show_widgets_alone ... ok
 test returning_to_search_uses_only_the_launcher_query ... ok
@@ -197,7 +198,7 @@ test windows::tests::a_missing_target_is_told_in_one_sentence ... ok
 test windows::tests::finds_apps_with_names_and_icons ... ok
 test windows::tests::opens_sees_and_quits_an_app ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.89s
 
    Doc-tests ajar_app
 
