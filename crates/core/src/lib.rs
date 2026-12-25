@@ -7,6 +7,7 @@ pub mod l10n;
 
 pub mod brand;
 pub mod calc;
+pub mod clipboard;
 pub mod color;
 pub mod launcher;
 pub mod palette;
