@@ -1,41 +1,40 @@
 {
   "warmShowMs": {
-    "median": 25,
-    "worst": 33,
+    "median": 27,
+    "worst": 36,
     "all": [
-      20,
       21,
-      21,
-      22,
-      24,
-      25,
-      25,
+      23,
+      26,
+      26,
+      26,
+      27,
       31,
-      33,
-      33
+      34,
+      35,
+      36
     ]
   },
-  "apps": 4,
+  "apps": 7,
   "keystrokeMs": {
-    "median": 10.4,
-    "worst": 17.1
+    "median": 7.6,
+    "worst": 13.3
   },
+  "timeCard": "7:07 PMUTC4:07 AM (tomorrow)Tokyo",
   "memoryWarmMB": {
-    "total": 104.7,
+    "total": 135.4,
     "parts": [
-      "ajar:12.4",
-      "msedgewebview2:28.5",
-      "msedgewebview2:2.2",
-      "msedgewebview2:6.5",
-      "msedgewebview2:7.7",
-      "msedgewebview2:2.8",
-      "msedgewebview2:44.6"
+      "ajar:14.9",
+      "msedgewebview2:28.1",
+      "msedgewebview2:2",
+      "msedgewebview2:9.3",
+      "msedgewebview2:6.2",
+      "msedgewebview2:2.7",
+      "msedgewebview2:51.5",
+      "msedgewebview2:20.7"
     ]
   },
   "failures": [
-    "dark, background followWindows, transparency off",
-    "dark, background translucent, transparency off",
-    "light, background followWindows, transparency off",
-    "light, background translucent, transparency off"
+    "money converts with live rates"
   ]
 }
