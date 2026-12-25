@@ -2,7 +2,11 @@
 //!
 //! Ported from Tinycast (AGPL-3.0), Copyright (C) 2026 Abue Ammar. See NOTICE.md.
 
+#[macro_use]
+pub mod l10n;
+
 pub mod brand;
+pub mod calc;
 pub mod launcher;
 pub mod palette;
 pub mod settings;

@@ -176,7 +176,7 @@ fn sleep(s: &Arc<Shell>) {
 
 #[tauri::command(async)]
 fn call(window: WebviewWindow, shell: State<'_, Arc<Shell>>, command: String, args: Value) -> Result<Value, String> {
-    let app = shell.app.get().ok_or("Ajar is still starting.")?;
+    let app = shell.app.get().ok_or(concat!(ajar_core::brand!(), " is still starting."))?;
     app.handle(window.label(), &command, args)
 }
 
@@ -237,10 +237,8 @@ fn start_drag(window: WebviewWindow, shell: State<'_, Arc<Shell>>) {
 
 /// `icon://localhost/<pixels>/<key>`: only what the shell calls an icon ever comes back.
 fn icon(platform: &dyn Platform, path: &str) -> Response<Vec<u8>> {
-    let found = path.trim_start_matches('/').split_once('/').and_then(|(pixels, key)| {
-        let key = percent_decode(key);
-        platform.icon(&key, pixels.parse().ok()?)
-    });
+    let path = percent_decode(path.trim_start_matches('/'));
+    let found = path.split_once('/').and_then(|(pixels, key)| platform.icon(key, pixels.parse().ok()?));
     let response = Response::builder().header("Access-Control-Allow-Origin", "http://tauri.localhost");
     match found {
         Some(png) => response.header("Content-Type", "image/png").header("Cache-Control", "max-age=3600").body(png),

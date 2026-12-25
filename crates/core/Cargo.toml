@@ -13,3 +13,6 @@ unicode-normalization = "0.1"
 unicode-general-category = "1"
 pinyin = "0.10"
 any_ascii = "0.3"
+jiff = { version = "1.1", default-features = false, features = ["std", "tz-fat", "tzdb-bundle-always"] }
+icu_calendar = "2.4.0"
+unicode-segmentation = "1.14.0"

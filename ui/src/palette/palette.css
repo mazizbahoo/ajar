@@ -46,7 +46,7 @@
   position: absolute;
   inset: 0;
   border-radius: var(--radius-panel);
-  background: var(--color-panel-scrim);
+  background: var(--panel-ground);
   box-shadow: var(--panel-rim);
 }
 [data-host='browser'] .panel-ground,
@@ -470,7 +470,7 @@
 }
 .capsule,
 .bead {
-  background: var(--color-panel-scrim);
+  background: var(--panel-ground);
   box-shadow: var(--panel-rim);
 }
 .capsule {

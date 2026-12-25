@@ -1,0 +1,10527 @@
+{
+"Arithmetic.arithmeticReadsEveryOperatorSpelling": [
+{
+"query": "2+2",
+"kind": "display",
+"expected": "4"
+},
+{
+"query": "5*7",
+"kind": "display",
+"expected": "35"
+},
+{
+"query": "100/4",
+"kind": "display",
+"expected": "25"
+},
+{
+"query": "2^10",
+"kind": "display",
+"expected": "1,024"
+},
+{
+"query": "2^3^2",
+"kind": "display",
+"expected": "512"
+},
+{
+"query": "2 square root of 9",
+"kind": "display",
+"expected": "6"
+},
+{
+"query": "square root of 25m2",
+"kind": "display",
+"expected": "5 m"
+},
+{
+"query": "cube root of -8m3",
+"kind": "display",
+"expected": "-2 m"
+},
+{
+"query": "cube root of 8%",
+"kind": "display",
+"expected": "0.430886938"
+},
+{
+"query": "cube root of -8%",
+"kind": "display",
+"expected": "-0.430886938"
+},
+{
+"query": "2 * (3 + 4) << 1",
+"kind": "display",
+"expected": "28"
+},
+{
+"query": "1 ≤ 2",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "2 ≠ 3",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "2 ⊻ 3",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "1µs to ns",
+"kind": "display",
+"expected": "1,000 ns"
+},
+{
+"query": "1μs to ns",
+"kind": "display",
+"expected": "1,000 ns"
+},
+{
+"query": "2 + 2",
+"kind": "display",
+"expected": "4"
+},
+{
+"query": "10 colón to usd",
+"kind": "error",
+"expected": "No exchange rate for CRC."
+},
+{
+"query": "-9007199254740992 + 0",
+"kind": "copy",
+"expected": "-9007199254740992"
+},
+{
+"query": "-0 * 1234",
+"kind": "copy",
+"expected": "0"
+},
+{
+"query": "10k +",
+"kind": "expression",
+"expected": "10k +"
+},
+{
+"query": "45+",
+"kind": "expression",
+"expected": "45+"
+},
+{
+"query": "(2)+",
+"kind": "expression",
+"expected": "(2)+"
+},
+{
+"query": "2m / 2m to hex",
+"kind": "display",
+"expected": "0x1"
+},
+{
+"query": "2**2",
+"kind": "display",
+"expected": "4"
+},
+{
+"query": "2**10",
+"kind": "display",
+"expected": "1,024"
+},
+{
+"query": "2**3**2",
+"kind": "display",
+"expected": "512"
+},
+{
+"query": "(5+2)*3",
+"kind": "display",
+"expected": "21"
+},
+{
+"query": "5!",
+"kind": "display",
+"expected": "120"
+},
+{
+"query": "3!!",
+"kind": "display",
+"expected": "720"
+},
+{
+"query": "-5+3",
+"kind": "display",
+"expected": "-2"
+},
+{
+"query": "-2^2",
+"kind": "display",
+"expected": "-4"
+},
+{
+"query": "10/4",
+"kind": "display",
+"expected": "2.5"
+},
+{
+"query": "1/3",
+"kind": "display",
+"expected": "0.3333333333"
+},
+{
+"query": "2.5 * 4",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "1,000 + 234",
+"kind": "display",
+"expected": "1,234"
+}
+],
+"Arithmetic.anAttachedKIsAThousandsSuffix": [
+{
+"query": "10k",
+"kind": "display",
+"expected": "10,000"
+},
+{
+"query": "10k",
+"kind": "copy",
+"expected": "10000"
+},
+{
+"query": "2.5K",
+"kind": "display",
+"expected": "2,500"
+},
+{
+"query": "10k + 500",
+"kind": "display",
+"expected": "10,500"
+},
+{
+"query": "10k * 2",
+"kind": "display",
+"expected": "20,000"
+},
+{
+"query": "10k",
+"kind": "badges",
+"source": "Expression",
+"target": "Result"
+}
+],
+"Arithmetic.magnitudeWordsScaleTheNumberBeforeThem": [
+{
+"query": "13 million",
+"kind": "display",
+"expected": "13,000,000"
+},
+{
+"query": "1.5 billion",
+"kind": "copy",
+"expected": "1500000000"
+},
+{
+"query": "2 Thousand + 1",
+"kind": "display",
+"expected": "2,001"
+},
+{
+"query": "3million / 2",
+"kind": "display",
+"expected": "1,500,000"
+},
+{
+"query": "13 million idr to usd",
+"kind": "display",
+"expected": "720.10 USD"
+},
+{
+"query": "1.5 million idr to sgd",
+"kind": "display",
+"expected": "112.17 SGD"
+},
+{
+"query": "IDR 13 million to usd",
+"kind": "display",
+"expected": "720.10 USD"
+},
+{
+"query": "10% of 2 million",
+"kind": "display",
+"expected": "200,000"
+},
+{
+"query": "13 million +",
+"kind": "expression",
+"expected": "13 million +"
+},
+{
+"query": "13 million",
+"kind": "badges",
+"source": "Expression",
+"target": "Result"
+},
+{
+"query": "million",
+"kind": "noResult"
+},
+{
+"query": "2 * million",
+"kind": "noResult"
+},
+{
+"query": "(2 + 3) million",
+"kind": "noResult"
+},
+{
+"query": "13 millions",
+"kind": "noResult"
+},
+{
+"query": "13 million2",
+"kind": "noResult"
+},
+{
+"query": "1e308 billion",
+"kind": "noResult"
+},
+{
+"query": "10 milliseconds to s",
+"kind": "display",
+"expected": "0.01 s"
+},
+{
+"query": "1,5 million",
+"kind": "display",
+"expected": "1.500.000",
+"separators": "italian"
+}
+],
+"Arithmetic.exponentShorthandIsANumber": [
+{
+"query": "1e6 + 1",
+"kind": "display",
+"expected": "1,000,001"
+},
+{
+"query": "1.5e-3 * 2",
+"kind": "display",
+"expected": "0.003"
+},
+{
+"query": "2.5e8 / 2",
+"kind": "display",
+"expected": "125,000,000"
+},
+{
+"query": "1E6 + 1",
+"kind": "display",
+"expected": "1,000,001"
+},
+{
+"query": "1e6",
+"kind": "display",
+"expected": "1,000,000"
+},
+{
+"query": "10em",
+"kind": "display",
+"expected": "160 px"
+},
+{
+"query": "1e3k + 1",
+"kind": "display",
+"expected": "1,000,001"
+}
+],
+"Arithmetic.integersStayExactUpToTwoToTheFiftyThird": [
+{
+"query": "2^49",
+"kind": "display",
+"expected": "562,949,953,421,312"
+},
+{
+"query": "2^50",
+"kind": "display",
+"expected": "1,125,899,906,842,624"
+},
+{
+"query": "2^50",
+"kind": "copy",
+"expected": "1125899906842624"
+},
+{
+"query": "999999999999999 + 1",
+"kind": "display",
+"expected": "1,000,000,000,000,000"
+},
+{
+"query": "123456789 * 123456789",
+"kind": "display",
+"expected": "1.524157875e+16"
+}
+],
+"Arithmetic.functionsAndConstantsEvaluate": [
+{
+"query": "sqrt(64)",
+"kind": "display",
+"expected": "8"
+},
+{
+"query": "sqrt 64",
+"kind": "display",
+"expected": "8"
+},
+{
+"query": "sqrt 64 + 36",
+"kind": "display",
+"expected": "44"
+},
+{
+"query": "log(1000)",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "ln(e)",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "sin(30deg)",
+"kind": "display",
+"expected": "0.5"
+},
+{
+"query": "cos(60deg)",
+"kind": "display",
+"expected": "0.5"
+},
+{
+"query": "tan(45deg)",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "sin(pi/2)",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "abs(-4)",
+"kind": "display",
+"expected": "4"
+},
+{
+"query": "floor(2.7)",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "ceil(2.1)",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "round(2.5)",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "SQRT(64)",
+"kind": "display",
+"expected": "8"
+},
+{
+"query": "2*pi",
+"kind": "display",
+"expected": "6.283185307"
+},
+{
+"query": "π*2",
+"kind": "display",
+"expected": "6.283185307"
+},
+{
+"query": "e^2",
+"kind": "display",
+"expected": "7.389056099"
+}
+],
+"Arithmetic.juxtapositionMultipliesLikeAnExplicitTimes": [
+{
+"query": "4(2+3)",
+"kind": "display",
+"expected": "20"
+},
+{
+"query": "(2+3)(2+3)",
+"kind": "display",
+"expected": "25"
+},
+{
+"query": "2pi",
+"kind": "display",
+"expected": "6.283185307"
+},
+{
+"query": "2π",
+"kind": "display",
+"expected": "6.283185307"
+},
+{
+"query": "2sqrt(9)",
+"kind": "display",
+"expected": "6"
+},
+{
+"query": "2(3+1)+1",
+"kind": "display",
+"expected": "9"
+},
+{
+"query": "10π ^e",
+"kind": "display",
+"expected": "224.5915772"
+},
+{
+"query": "3x3",
+"kind": "display",
+"expected": "9"
+},
+{
+"query": "3 x 3",
+"kind": "display",
+"expected": "9"
+},
+{
+"query": "3X3",
+"kind": "display",
+"expected": "9"
+},
+{
+"query": "3 x -2",
+"kind": "display",
+"expected": "-6"
+},
+{
+"query": "2xpi",
+"kind": "display",
+"expected": "6.283185307"
+},
+{
+"query": "2xsin(pi/2)",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "6/2x(1+2)",
+"kind": "display",
+"expected": "9"
+},
+{
+"query": "10 x",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "$5 x 2",
+"kind": "display",
+"expected": "10.00 USD"
+},
+{
+"query": "x",
+"kind": "noResult"
+},
+{
+"query": "x3",
+"kind": "noResult"
+},
+{
+"query": "3x",
+"kind": "noResult"
+},
+{
+"query": "2(3)kg",
+"kind": "display",
+"expected": "6 kg"
+},
+{
+"query": "2*(3)kg",
+"kind": "display",
+"expected": "6 kg"
+},
+{
+"query": "2(3)kg x 2",
+"kind": "display",
+"expected": "12 kg"
+}
+],
+"Arithmetic.scientificNotationOnlyWhenTheExponentHugsTheMantissa": [
+{
+"query": "1e5",
+"kind": "display",
+"expected": "100,000"
+},
+{
+"query": "2e10",
+"kind": "display",
+"expected": "20,000,000,000"
+},
+{
+"query": "1E5",
+"kind": "display",
+"expected": "100,000"
+},
+{
+"query": "1.5e3",
+"kind": "display",
+"expected": "1,500"
+},
+{
+"query": "3e+2",
+"kind": "display",
+"expected": "300"
+},
+{
+"query": "1e-5",
+"kind": "copy",
+"expected": "1e-05"
+},
+{
+"query": "2e10/2",
+"kind": "display",
+"expected": "10,000,000,000"
+},
+{
+"query": "1e5 to hex",
+"kind": "display",
+"expected": "0x186A0"
+},
+{
+"query": "5e-3km",
+"kind": "display",
+"expected": "0.003106855961 mi"
+},
+{
+"query": "2e",
+"kind": "display",
+"expected": "5.436563657"
+},
+{
+"query": "1 e",
+"kind": "display",
+"expected": "2.718281828"
+},
+{
+"query": "1e400",
+"kind": "noResult"
+},
+{
+"query": "1e308k",
+"kind": "noResult"
+},
+{
+"query": "-1e308k",
+"kind": "noResult"
+},
+{
+"query": "1e308k to hex",
+"kind": "noResult"
+},
+{
+"query": "1e308 * 2 > 1",
+"kind": "noResult"
+},
+{
+"query": "1e308m + 1e308m > 0m",
+"kind": "noResult"
+},
+{
+"query": "1e308m == 1e308km",
+"kind": "noResult"
+},
+{
+"query": "(1e308 * 2) ^ 0",
+"kind": "noResult"
+},
+{
+"query": "1e305k",
+"kind": "display",
+"expected": "1e+308"
+},
+{
+"query": "1e5e5",
+"kind": "noResult"
+}
+],
+"Arithmetic.aPercentApplies": [
+{
+"query": "20% of 450",
+"kind": "display",
+"expected": "90"
+},
+{
+"query": "450 + 20%",
+"kind": "display",
+"expected": "540"
+},
+{
+"query": "450 - 15%",
+"kind": "display",
+"expected": "382.5"
+},
+{
+"query": "20%",
+"kind": "display",
+"expected": "0.2"
+}
+],
+"Arithmetic.aRemainderIsSpelledOutOrSpaced": [
+{
+"query": "10 mod 3",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "17 mod 5",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "10k mod 3",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "-10 mod 3",
+"kind": "display",
+"expected": "-1"
+},
+{
+"query": "2 + 10 mod 3",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "10 mod 0",
+"kind": "noResult"
+},
+{
+"query": "10 % 3",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "12 % 5",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "2 + 10 % 3",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "(2 + 3) % 2",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "12%(2+3)",
+"kind": "display",
+"expected": "0.6"
+},
+{
+"query": "15% 80",
+"kind": "noResult"
+},
+{
+"query": "10%3",
+"kind": "noResult"
+},
+{
+"query": "10 % 3%",
+"kind": "noResult"
+},
+{
+"query": "10% 20%",
+"kind": "noResult"
+},
+{
+"query": "molar mass of cococococococococococococococococococococococococococococococox",
+"kind": "noResult"
+},
+{
+"query": "molar mass of H99999999999999999999",
+"kind": "noResult"
+}
+],
+"Arithmetic.aParenthesizedPhraseIsAnOperand": [
+{
+"query": "15% decrease from 813",
+"kind": "display",
+"expected": "691.05"
+},
+{
+"query": "(15% tip on $80) / 2",
+"kind": "display",
+"expected": "6.00 USD"
+},
+{
+"query": "((15% off 80) + 2) * 2",
+"kind": "display",
+"expected": "140"
+},
+{
+"query": "(25% off $60) split 3",
+"kind": "display",
+"expected": "15.00 USD"
+},
+{
+"query": "(c4 to hz) * 2",
+"kind": "display",
+"expected": "523.2511306 Hz"
+},
+{
+"query": "(2m)",
+"kind": "display",
+"expected": "2 m"
+},
+{
+"query": "(15% tip on $80)",
+"kind": "display",
+"expected": "12.00 USD"
+},
+{
+"query": "(pi)",
+"kind": "display",
+"expected": "3.141592654"
+},
+{
+"query": "(µs)",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur / (2 +)",
+"kind": "noResult"
+},
+{
+"query": "15% increase on 813",
+"kind": "display",
+"expected": "934.95"
+},
+{
+"query": "450 + 20% - 5",
+"kind": "display",
+"expected": "535"
+}
+],
+"Arithmetic.numberBasesConvert": [
+{
+"query": "0b1010",
+"kind": "badges",
+"source": "Binary",
+"target": "Decimal"
+},
+{
+"query": "0o17",
+"kind": "badges",
+"source": "Octal",
+"target": "Decimal"
+},
+{
+"query": "0B1010 +",
+"kind": "badges",
+"source": "Binary",
+"target": "Decimal"
+},
+{
+"query": "0O17 +",
+"kind": "badges",
+"source": "Octal",
+"target": "Decimal"
+},
+{
+"query": "1.00000000004m to pm +",
+"kind": "copy",
+"expected": "1000000000040 pm"
+},
+{
+"query": "1.00000000004m to pm **",
+"kind": "copy",
+"expected": "1000000000040 pm"
+},
+{
+"query": "1.00000000004m to pm + =",
+"kind": "copy",
+"expected": "1000000000040 pm"
+},
+{
+"query": "1.00000000004m to pm + +",
+"kind": "copy",
+"expected": "1000000000040 pm"
+},
+{
+"query": "1.00000000004 * 1e12 to hex +",
+"kind": "copy",
+"expected": "0xE8D4A51028"
+},
+{
+"query": "255 to hex",
+"kind": "display",
+"expected": "0xFF"
+},
+{
+"query": "255 to binary",
+"kind": "display",
+"expected": "0b11111111"
+},
+{
+"query": "0xff to decimal",
+"kind": "display",
+"expected": "255"
+},
+{
+"query": "0b1010 to decimal",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "255 to octal",
+"kind": "display",
+"expected": "0o377"
+},
+{
+"query": "0xff",
+"kind": "display",
+"expected": "255"
+}
+],
+"Arithmetic.wordsBareNumbersAndHalfTypedInputHaveNoResult": [
+{
+"query": "safari",
+"kind": "noResult"
+},
+{
+"query": "1password",
+"kind": "noResult"
+},
+{
+"query": "45",
+"kind": "noResult"
+},
+{
+"query": "3.14",
+"kind": "noResult"
+},
+{
+"query": "pi",
+"kind": "noResult"
+},
+{
+"query": "e",
+"kind": "noResult"
+},
+{
+"query": "10km to",
+"kind": "noResult"
+},
+{
+"query": "10 to mi",
+"kind": "noResult"
+},
+{
+"query": "45+",
+"kind": "display",
+"expected": "45"
+},
+{
+"query": "sqrt()",
+"kind": "noResult"
+},
+{
+"query": "2.5!",
+"kind": "noResult"
+},
+{
+"query": "",
+"kind": "noResult"
+}
+],
+"Arithmetic.multiArgumentFunctionsBitwiseOperatorsAndComparisons": [
+{
+"query": "hypot(3,4)",
+"kind": "display",
+"expected": "5"
+},
+{
+"query": "2hypot(3,4)",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "round(3.14159,2)",
+"kind": "display",
+"expected": "3.14"
+},
+{
+"query": "round(1234,-2)",
+"kind": "display",
+"expected": "1,200"
+},
+{
+"query": "log(8,2)",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "gcd(12,18,8)",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "lcm(4,6)",
+"kind": "display",
+"expected": "12"
+},
+{
+"query": "atan2(1,1)*4",
+"kind": "display",
+"expected": "3.141592654"
+},
+{
+"query": "root(-8,3)",
+"kind": "display",
+"expected": "-2"
+},
+{
+"query": "hypot(3m,400cm)",
+"kind": "display",
+"expected": "5 m"
+},
+{
+"query": "min(1km,999m)",
+"kind": "display",
+"expected": "0.999 km"
+},
+{
+"query": "sum(1km,500m)",
+"kind": "display",
+"expected": "1.5 km"
+},
+{
+"query": "round(2.567km,1)",
+"kind": "display",
+"expected": "2.6 km"
+},
+{
+"query": "min(1km,1hr)",
+"kind": "error",
+"expected": "Cannot compare values with different dimensions."
+},
+{
+"query": "gcd(1.5,2)",
+"kind": "noResult"
+},
+{
+"query": "lcm(9223372036854775807,2)",
+"kind": "noResult"
+},
+{
+"query": "round(1,9999)",
+"kind": "noResult"
+},
+{
+"query": "1 << 8",
+"kind": "display",
+"expected": "256"
+},
+{
+"query": "256 >> 2",
+"kind": "display",
+"expected": "64"
+},
+{
+"query": "6 & 3",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "5 xor 3",
+"kind": "display",
+"expected": "6"
+},
+{
+"query": "5 XOR 3",
+"kind": "display",
+"expected": "6"
+},
+{
+"query": "~1",
+"kind": "display",
+"expected": "-2"
+},
+{
+"query": "1 | 2 == 3",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "~1 == -2",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "1km == 1000m",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "30min >= 1hr",
+"kind": "display",
+"expected": "false"
+},
+{
+"query": "1 << 64",
+"kind": "noResult"
+},
+{
+"query": "1 << -1",
+"kind": "noResult"
+},
+{
+"query": "1 << 63",
+"kind": "noResult"
+},
+{
+"query": "9007199254740993 & 1",
+"kind": "noResult"
+},
+{
+"query": "0x20000000000001 & 1",
+"kind": "noResult"
+},
+{
+"query": "5 mod 2 == 1",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "1 << 8 == 256",
+"kind": "expression",
+"expected": "1 << 8 == 256"
+},
+{
+"query": "(1 == 1)kg",
+"kind": "noResult"
+},
+{
+"query": "-(1 == 1)",
+"kind": "noResult"
+},
+{
+"query": "sqrt(1 == 1)",
+"kind": "noResult"
+}
+],
+"Arithmetic.theCopyIsUngroupedAndTheExpressionIsEchoed": [
+{
+"query": "1234567*1",
+"kind": "display",
+"expected": "1,234,567"
+},
+{
+"query": "1234567*1",
+"kind": "copy",
+"expected": "1234567"
+},
+{
+"query": "10km to mi",
+"kind": "copy",
+"expected": "6.213711922 mi"
+},
+{
+"query": "-1234.5-0.25",
+"kind": "display",
+"expected": "-1,234.75"
+},
+{
+"query": "3*3",
+"kind": "expression",
+"expected": "3×3"
+},
+{
+"query": "10km to mi",
+"kind": "expression",
+"expected": "10 km"
+},
+{
+"query": "10km to mi",
+"kind": "badges",
+"source": "Kilometers",
+"target": "Miles"
+},
+{
+"query": "100 C to F",
+"kind": "badges",
+"source": "Celsius",
+"target": "Fahrenheit"
+}
+],
+"Arithmetic.aTrailingOperatorKeepsTheLastResult": [
+{
+"query": "10 +",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "10 -",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "10 *",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "10 /",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "10 ^",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "10k +",
+"kind": "display",
+"expected": "10,000"
+},
+{
+"query": "10k +",
+"kind": "copy",
+"expected": "10000"
+},
+{
+"query": "10kg *",
+"kind": "display",
+"expected": "10 kg"
+},
+{
+"query": "10kg + 500g +",
+"kind": "display",
+"expected": "10,500 g"
+},
+{
+"query": "(10kg + 500g) *",
+"kind": "display",
+"expected": "10,500 g"
+},
+{
+"query": "10kg * 3% +",
+"kind": "display",
+"expected": "0.3 kg"
+},
+{
+"query": "20% of 450 +",
+"kind": "display",
+"expected": "90"
+},
+{
+"query": "10 +",
+"kind": "badges",
+"source": "Expression",
+"target": "Result"
+},
+{
+"query": "10kg *",
+"kind": "badges",
+"source": "Expression",
+"target": "Kilograms"
+},
+{
+"query": "+",
+"kind": "noResult"
+},
+{
+"query": "10 + nonsense",
+"kind": "noResult"
+},
+{
+"query": "10 + (",
+"kind": "noResult"
+},
+{
+"query": "10 of",
+"kind": "noResult"
+}
+],
+"Arithmetic.splittingSharesTheUnroundedWhole": [
+{
+"query": "85 + 20% split 3",
+"kind": "display",
+"expected": "34"
+},
+{
+"query": "split 120 between 4",
+"kind": "display",
+"expected": "30"
+},
+{
+"query": "split $120 between 4",
+"kind": "display",
+"expected": "30.00 USD"
+},
+{
+"query": "$120 split 4",
+"kind": "display",
+"expected": "30.00 USD",
+"region": "GBP"
+},
+{
+"query": "120 split 4 ways",
+"kind": "display",
+"expected": "30"
+},
+{
+"query": "120 / 4 people",
+"kind": "display",
+"expected": "30"
+},
+{
+"query": "20% tip on 85 split 3",
+"kind": "display",
+"expected": "5.666666667"
+},
+{
+"query": "10 kg split 4",
+"kind": "display",
+"expected": "2.5 kg"
+},
+{
+"query": "eur 99 among 3 friends",
+"kind": "display",
+"expected": "33.00 EUR"
+},
+{
+"query": "$1 / 6 split 2",
+"kind": "display",
+"expected": "0.08 USD"
+},
+{
+"query": "150 min to timespan split 2",
+"kind": "display",
+"expected": "1 hr 15 min"
+},
+{
+"query": "$120 to eur split 4",
+"kind": "display",
+"expected": "27.60 EUR"
+},
+{
+"query": "85 + 20% split 3",
+"kind": "badges",
+"source": "Expression",
+"target": "Per Person"
+},
+{
+"query": "split screen",
+"kind": "noResult"
+},
+{
+"query": "120 split 0",
+"kind": "noResult"
+},
+{
+"query": "split",
+"kind": "noResult"
+}
+],
+"Arithmetic.theBadgesNameWhatWasCalculated": [
+{
+"query": "2*128 to hex",
+"kind": "display",
+"expected": "0x100"
+},
+{
+"query": "10*5 to hex",
+"kind": "display",
+"expected": "0x32"
+},
+{
+"query": "20% off 500",
+"kind": "display",
+"expected": "400"
+},
+{
+"query": "50 as % of 200",
+"kind": "display",
+"expected": "25%"
+},
+{
+"query": "255 to hex",
+"kind": "badges",
+"source": "Decimal",
+"target": "Hexadecimal"
+},
+{
+"query": "0xff to decimal",
+"kind": "badges",
+"source": "Hexadecimal",
+"target": "Decimal"
+},
+{
+"query": "3*3",
+"kind": "badges",
+"source": "Expression",
+"target": "Result"
+},
+{
+"query": "20% off 500",
+"kind": "badges",
+"source": "Expression",
+"target": "Discounted"
+}
+],
+"Arithmetic.moreFunctionsAndConstantsEvaluate": [
+{
+"query": "cot(1)",
+"kind": "display",
+"expected": "0.6420926159"
+},
+{
+"query": "sec(1)",
+"kind": "display",
+"expected": "1.850815718"
+},
+{
+"query": "csc(1)",
+"kind": "display",
+"expected": "1.188395106"
+},
+{
+"query": "asin(1)",
+"kind": "display",
+"expected": "1.570796327"
+},
+{
+"query": "acos(1)",
+"kind": "display",
+"expected": "0"
+},
+{
+"query": "arctan(1)",
+"kind": "display",
+"expected": "0.7853981634"
+},
+{
+"query": "sinh(1)",
+"kind": "display",
+"expected": "1.175201194"
+},
+{
+"query": "tanh(0)",
+"kind": "display",
+"expected": "0"
+},
+{
+"query": "cbrt(27)",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "log2(1024)",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "exp(0)",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "sign(-5)",
+"kind": "display",
+"expected": "-1"
+},
+{
+"query": "trunc(3.7)",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "2 tau",
+"kind": "display",
+"expected": "12.56637061"
+},
+{
+"query": "phi * 2",
+"kind": "display",
+"expected": "3.236067977"
+},
+{
+"query": "10 sec to min",
+"kind": "display",
+"expected": "0.1666666667 min"
+},
+{
+"query": "30 sec + 1 min",
+"kind": "display",
+"expected": "1.5 min"
+}
+],
+"Arithmetic.tipsAndRatios": [
+{
+"query": "15% tip on 42",
+"kind": "display",
+"expected": "6.3"
+},
+{
+"query": "20% tip of 80",
+"kind": "display",
+"expected": "16"
+},
+{
+"query": "50 is what % of 200",
+"kind": "display",
+"expected": "25%"
+},
+{
+"query": "30 is 20% of what",
+"kind": "display",
+"expected": "150"
+},
+{
+"query": "ratio of 3 to 5",
+"kind": "display",
+"expected": "3 : 5"
+},
+{
+"query": "ratio of 4 to 6",
+"kind": "display",
+"expected": "2 : 3"
+},
+{
+"query": "ratio of 1920 to 1080",
+"kind": "display",
+"expected": "16 : 9"
+},
+{
+"query": "15% tip on 42",
+"kind": "badges",
+"source": "Expression",
+"target": "Tip"
+}
+],
+"Arithmetic.listAggregatesAndSnapping": [
+{
+"query": "average of 10, 20, 30",
+"kind": "display",
+"expected": "20"
+},
+{
+"query": "avg of 1 and 2 and 3",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "sum of 10, 20, 30",
+"kind": "display",
+"expected": "60"
+},
+{
+"query": "max of 4, 9, 2",
+"kind": "display",
+"expected": "9"
+},
+{
+"query": "min of 4, 9, 2",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "sum of 2*3, 4",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "round 47 to nearest 5",
+"kind": "display",
+"expected": "45"
+},
+{
+"query": "round 12.3 to nearest 0.5",
+"kind": "display",
+"expected": "12.5"
+},
+{
+"query": "1,000 + 234",
+"kind": "display",
+"expected": "1,234"
+},
+{
+"query": "average of 5",
+"kind": "noResult"
+},
+{
+"query": "10,5",
+"kind": "noResult"
+}
+],
+"Arithmetic.malformedInputAFuzzerFoundHasNoResult": [
+{
+"query": "round is next round to",
+"kind": "noResult"
+},
+{
+"query": ": from to at sf",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "round to",
+"kind": "noResult"
+},
+{
+"query": "round 5 to",
+"kind": "noResult"
+},
+{
+"query": ": at sf",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "is what % of",
+"kind": "noResult"
+},
+{
+"query": "tip on",
+"kind": "noResult"
+}
+],
+"Arithmetic.spokenRootsAndPowers": [
+{
+"query": "square root of 625",
+"kind": "display",
+"expected": "25"
+},
+{
+"query": "square root of 64",
+"kind": "display",
+"expected": "8"
+},
+{
+"query": "cube root of 27",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "2 power 10",
+"kind": "display",
+"expected": "1,024"
+},
+{
+"query": "2 power 3 power 2",
+"kind": "display",
+"expected": "512"
+}
+],
+"Units.unitsConvert": [
+{
+"query": "10km to mi",
+"kind": "display",
+"expected": "6.213711922 mi"
+},
+{
+"query": "10 km in miles",
+"kind": "display",
+"expected": "6.213711922 mi"
+},
+{
+"query": "5ft in cm",
+"kind": "display",
+"expected": "152.4 cm"
+},
+{
+"query": "1 m to ft",
+"kind": "display",
+"expected": "3.280839895 ft"
+},
+{
+"query": "10 cm in in",
+"kind": "display",
+"expected": "3.937007874 in"
+},
+{
+"query": "10 in in cm",
+"kind": "display",
+"expected": "25.4 cm"
+},
+{
+"query": "16 oz to lb",
+"kind": "display",
+"expected": "1 lb"
+},
+{
+"query": "2.2 lbs to kg",
+"kind": "display",
+"expected": "0.997903214 kg"
+},
+{
+"query": "100 C to F",
+"kind": "display",
+"expected": "212 °F"
+},
+{
+"query": "32F to C",
+"kind": "display",
+"expected": "0 °C"
+},
+{
+"query": "273.15K to C",
+"kind": "display",
+"expected": "0 °C"
+},
+{
+"query": "273.15 K to C",
+"kind": "display",
+"expected": "0 °C"
+},
+{
+"query": "10 k to c",
+"kind": "display",
+"expected": "-263.15 °C"
+},
+{
+"query": "0 F to C",
+"kind": "display",
+"expected": "-17.77777778 °C"
+},
+{
+"query": "300 K to C",
+"kind": "display",
+"expected": "26.85 °C"
+},
+{
+"query": "90min to hr",
+"kind": "display",
+"expected": "1.5 hr"
+},
+{
+"query": "2hr to min",
+"kind": "display",
+"expected": "120 min"
+},
+{
+"query": "1day to sec",
+"kind": "display",
+"expected": "86,400 s"
+},
+{
+"query": "1 week to hr",
+"kind": "display",
+"expected": "168 hr"
+},
+{
+"query": "3 months to days",
+"kind": "display",
+"expected": "91.310625 day"
+},
+{
+"query": "3.5 years to days",
+"kind": "display",
+"expected": "1,278.34875 day"
+},
+{
+"query": "3.5 years to days",
+"kind": "copy",
+"expected": "1278.34875 day"
+},
+{
+"query": "1month in days",
+"kind": "display",
+"expected": "30.436875 day"
+},
+{
+"query": "1mo -> s",
+"kind": "display",
+"expected": "2,629,746 s"
+},
+{
+"query": "1YEAR to s",
+"kind": "display",
+"expected": "31,556,952 s"
+},
+{
+"query": "1yr to months",
+"kind": "display",
+"expected": "12 mo"
+},
+{
+"query": "12 months to years",
+"kind": "display",
+"expected": "1 yr"
+},
+{
+"query": "365.2425 days to year",
+"kind": "display",
+"expected": "1 yr"
+},
+{
+"query": "-0.5 years to months",
+"kind": "display",
+"expected": "-6 mo"
+},
+{
+"query": "0 months to days",
+"kind": "display",
+"expected": "0 day"
+},
+{
+"query": "(1 year + 6 months) to days",
+"kind": "display",
+"expected": "547.86375 day"
+},
+{
+"query": "3.5 years to days",
+"kind": "badges",
+"source": "Years",
+"target": "Days"
+},
+{
+"query": "2 acre to m2",
+"kind": "display",
+"expected": "8,093.712845 m²"
+},
+{
+"query": "1 m² to ft²",
+"kind": "display",
+"expected": "10.76391042 ft²"
+},
+{
+"query": "2L -> mL",
+"kind": "display",
+"expected": "2,000 mL"
+},
+{
+"query": "1 cup to tbsp",
+"kind": "display",
+"expected": "16 tbsp"
+},
+{
+"query": "1 gal to L",
+"kind": "display",
+"expected": "3.785411784 L"
+},
+{
+"query": "1 GiB to MB",
+"kind": "display",
+"expected": "1,073.741824 MB"
+},
+{
+"query": "1 GB to MiB",
+"kind": "display",
+"expected": "953.6743164 MiB"
+},
+{
+"query": "8 bit to byte",
+"kind": "display",
+"expected": "1 B"
+},
+{
+"query": "2*5 km to mi",
+"kind": "display",
+"expected": "6.213711922 mi"
+}
+],
+"Units.convertingAcrossDimensionsIsAnError": [
+{
+"query": "10kg to sec",
+"kind": "error",
+"expected": "Cannot convert Weight to Time."
+},
+{
+"query": "100 mL to km",
+"kind": "error",
+"expected": "Cannot convert Volume to Length."
+},
+{
+"query": "1 GB to hr",
+"kind": "error",
+"expected": "Cannot convert Digital Storage to Time."
+},
+{
+"query": "1 year to kg",
+"kind": "error",
+"expected": "Cannot convert Time to Weight."
+}
+],
+"Units.aBareQuantityAnswersInItsCompanionUnit": [
+{
+"query": "1m",
+"kind": "display",
+"expected": "3 feet 3.37007874 inches"
+},
+{
+"query": "1m",
+"kind": "expression",
+"expected": "1 m"
+},
+{
+"query": "1m",
+"kind": "badges",
+"source": "Meters",
+"target": "Feet"
+},
+{
+"query": "1hr",
+"kind": "display",
+"expected": "60 min"
+},
+{
+"query": "1hr",
+"kind": "badges",
+"source": "Hours",
+"target": "Minutes"
+},
+{
+"query": "3 weeks",
+"kind": "display",
+"expected": "21 day"
+},
+{
+"query": "3 days",
+"kind": "display",
+"expected": "72 hr"
+},
+{
+"query": "3 months",
+"kind": "display",
+"expected": "91.310625 day"
+},
+{
+"query": "3.5 years",
+"kind": "display",
+"expected": "1,278.34875 day"
+},
+{
+"query": "3 months",
+"kind": "badges",
+"source": "Months",
+"target": "Days"
+},
+{
+"query": "3.5 years",
+"kind": "badges",
+"source": "Years",
+"target": "Days"
+},
+{
+"query": "5ft",
+"kind": "display",
+"expected": "1.524 m"
+},
+{
+"query": "100g",
+"kind": "display",
+"expected": "3.527396195 oz"
+},
+{
+"query": "2*3 kg",
+"kind": "display",
+"expected": "6 kg"
+},
+{
+"query": "20 celsius",
+"kind": "display",
+"expected": "68 °F"
+},
+{
+"query": "50cm",
+"kind": "display",
+"expected": "19.68503937 in"
+},
+{
+"query": "100 c",
+"kind": "display",
+"expected": "212 °F"
+},
+{
+"query": "32f",
+"kind": "display",
+"expected": "0 °C"
+},
+{
+"query": "10C",
+"kind": "display",
+"expected": "50 °F"
+},
+{
+"query": "10ºC",
+"kind": "display",
+"expected": "50 °F"
+},
+{
+"query": "50 ºf",
+"kind": "display",
+"expected": "10 °C"
+},
+{
+"query": "5 k",
+"kind": "noResult"
+}
+],
+"Units.addingQuantitiesAnswersInTheLastUnitTyped": [
+{
+"query": "10kg + 5kg",
+"kind": "display",
+"expected": "15 kg"
+},
+{
+"query": "10kg + 5kg",
+"kind": "copy",
+"expected": "15 kg"
+},
+{
+"query": "10kg + 5kg",
+"kind": "expression",
+"expected": "10 kg + 5 kg"
+},
+{
+"query": "10kg * 3%",
+"kind": "expression",
+"expected": "10 kg × 3%"
+},
+{
+"query": "(10kg + 5kg) * 3%",
+"kind": "expression",
+"expected": "(10 kg + 5 kg) × 3%"
+},
+{
+"query": "-5kg + 2kg",
+"kind": "expression",
+"expected": "-5 kg + 2 kg"
+},
+{
+"query": "5 feet 3 inches",
+"kind": "expression",
+"expected": "5 ft 3 in"
+},
+{
+"query": "hypot(3m,400cm)",
+"kind": "expression",
+"expected": "hypot(3 m, 400 cm)"
+},
+{
+"query": "min(1km,999m)",
+"kind": "expression",
+"expected": "min(1 km, 999 m)"
+},
+{
+"query": "round(2.567km,1)",
+"kind": "expression",
+"expected": "round(2.567 km, 1)"
+},
+{
+"query": "2*sqrt(9)m",
+"kind": "expression",
+"expected": "2 × sqrt(9) m"
+},
+{
+"query": "cube root of -8m3",
+"kind": "expression",
+"expected": "cube root of -8 m³"
+},
+{
+"query": "15% of -2kg",
+"kind": "expression",
+"expected": "15% of -2 kg"
+},
+{
+"query": "10kg - 5kg",
+"kind": "expression",
+"expected": "10 kg - 5 kg"
+},
+{
+"query": "2 * 5feet 3inches",
+"kind": "expression",
+"expected": "2 × 5 ft 3 in"
+},
+{
+"query": "10kg + 5kg",
+"kind": "badges",
+"source": "Expression",
+"target": "Kilograms"
+},
+{
+"query": "10kg + 10g",
+"kind": "display",
+"expected": "10,010 g"
+},
+{
+"query": "10kg + 500g",
+"kind": "display",
+"expected": "10,500 g"
+},
+{
+"query": "500g + 1kg",
+"kind": "display",
+"expected": "1.5 kg"
+},
+{
+"query": "500g + 1kg",
+"kind": "copy",
+"expected": "1.5 kg"
+},
+{
+"query": "10lb + 5kg",
+"kind": "display",
+"expected": "9.5359237 kg"
+},
+{
+"query": "1m + 50cm",
+"kind": "display",
+"expected": "150 cm"
+},
+{
+"query": "2hr + 30min",
+"kind": "display",
+"expected": "150 min"
+},
+{
+"query": "1GiB + 512MiB",
+"kind": "display",
+"expected": "1,536 MiB"
+},
+{
+"query": "1L - 250mL",
+"kind": "display",
+"expected": "750 mL"
+},
+{
+"query": "-5kg + 2kg",
+"kind": "display",
+"expected": "-3 kg"
+},
+{
+"query": "-(2kg + 500g)",
+"kind": "display",
+"expected": "-2,500 g"
+},
+{
+"query": "10 pounds + 5 pounds",
+"kind": "display",
+"expected": "15 lb"
+},
+{
+"query": "1m² + 10ft²",
+"kind": "display",
+"expected": "20.76391042 ft²"
+},
+{
+"query": "1L + 1cup",
+"kind": "display",
+"expected": "5.226752838 cup"
+},
+{
+"query": "1GB + 1GiB",
+"kind": "display",
+"expected": "1.931322575 GiB"
+},
+{
+"query": "90deg + 1rad",
+"kind": "display",
+"expected": "2.570796327 rad"
+},
+{
+"query": "60mph + 10kmh",
+"kind": "display",
+"expected": "106.56064 km/h"
+},
+{
+"query": "1bar + 10psi",
+"kind": "display",
+"expected": "24.50377377 psi"
+},
+{
+"query": "1Gbps + 500Mbps",
+"kind": "display",
+"expected": "1,500 Mbps"
+}
+],
+"Units.scalarArithmeticKeepsTheUnit": [
+{
+"query": "10kg + 2 * 5kg",
+"kind": "display",
+"expected": "20 kg"
+},
+{
+"query": "(10kg + 5kg) * 2",
+"kind": "display",
+"expected": "30 kg"
+},
+{
+"query": "2 * (3kg + 500g)",
+"kind": "display",
+"expected": "7,000 g"
+},
+{
+"query": "20kg / 2 + 3kg",
+"kind": "display",
+"expected": "13 kg"
+},
+{
+"query": "20kg / (2 + 3)",
+"kind": "display",
+"expected": "4 kg"
+},
+{
+"query": "5kg * 3",
+"kind": "display",
+"expected": "15 kg"
+},
+{
+"query": "10kg / 4",
+"kind": "display",
+"expected": "2.5 kg"
+},
+{
+"query": "5kg / 2kg",
+"kind": "display",
+"expected": "2.5"
+},
+{
+"query": "5kg / 2kg",
+"kind": "badges",
+"source": "Expression",
+"target": "Result"
+},
+{
+"query": "5kg / 500g",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "1kg / 3",
+"kind": "display",
+"expected": "0.3333333333 kg"
+},
+{
+"query": "10kg * (2 + 3)",
+"kind": "display",
+"expected": "50 kg"
+},
+{
+"query": "10kg / (2 * 5)",
+"kind": "display",
+"expected": "1 kg"
+},
+{
+"query": "(10kg * 3) / 5kg",
+"kind": "display",
+"expected": "6"
+},
+{
+"query": "10kg / (5kg / 2)",
+"kind": "display",
+"expected": "4"
+},
+{
+"query": "(2kg + 500g) * 4",
+"kind": "display",
+"expected": "10,000 g"
+},
+{
+"query": "(20kg - 5kg) / 3",
+"kind": "display",
+"expected": "5 kg"
+}
+],
+"Units.aPercentScalesAQuantity": [
+{
+"query": "10kg + 20%",
+"kind": "display",
+"expected": "12 kg"
+},
+{
+"query": "10kg - 20%",
+"kind": "display",
+"expected": "8 kg"
+},
+{
+"query": "10kg * 20%",
+"kind": "display",
+"expected": "2 kg"
+},
+{
+"query": "10kg * 3%",
+"kind": "display",
+"expected": "0.3 kg"
+},
+{
+"query": "3% * 10kg",
+"kind": "display",
+"expected": "0.3 kg"
+},
+{
+"query": "10kg * 0%",
+"kind": "display",
+"expected": "0 kg"
+},
+{
+"query": "10kg * -3%",
+"kind": "display",
+"expected": "-0.3 kg"
+},
+{
+"query": "10kg / 25%",
+"kind": "display",
+"expected": "40 kg"
+},
+{
+"query": "10kg / 200%",
+"kind": "display",
+"expected": "5 kg"
+},
+{
+"query": "10kg * 3% + 1kg",
+"kind": "display",
+"expected": "1.3 kg"
+},
+{
+"query": "(10kg + 5kg) * 3%",
+"kind": "display",
+"expected": "0.45 kg"
+},
+{
+"query": "10kg * 3% to g",
+"kind": "display",
+"expected": "300 g"
+},
+{
+"query": "10kg * 3% to g",
+"kind": "copy",
+"expected": "300 g"
+},
+{
+"query": "20% of (10kg + 5kg)",
+"kind": "display",
+"expected": "3 kg"
+},
+{
+"query": "3% of 10kg",
+"kind": "display",
+"expected": "0.3 kg"
+},
+{
+"query": "10kg / 0%",
+"kind": "noResult"
+},
+{
+"query": "19m + 47%",
+"kind": "display",
+"expected": "27.93 m"
+}
+],
+"Units.aPartialAfterAConversionEchoesTheTypedText": [
+{
+"query": "10km to mi *",
+"kind": "expression",
+"expected": "10km to mi ×"
+},
+{
+"query": "10km to mi *",
+"kind": "display",
+"expected": "6.213711922 mi"
+},
+{
+"query": "255 to hex +",
+"kind": "expression",
+"expected": "255 to hex +"
+},
+{
+"query": "0xff -",
+"kind": "badges",
+"source": "Hexadecimal",
+"target": "Decimal"
+},
+{
+"query": "0xff -",
+"kind": "display",
+"expected": "255"
+}
+],
+"Units.aConversionSuffixAppliesToTheWholeExpression": [
+{
+"query": "(1kg + 500g) to lb",
+"kind": "display",
+"expected": "3.306933933 lb"
+},
+{
+"query": "10kg + 500g to lb",
+"kind": "display",
+"expected": "23.14853753 lb"
+},
+{
+"query": "(10lb + 5kg) to kg",
+"kind": "display",
+"expected": "9.5359237 kg"
+},
+{
+"query": "(1m + 50cm) to ft",
+"kind": "display",
+"expected": "4.921259843 ft"
+},
+{
+"query": "(1kg + 500g) to lb",
+"kind": "badges",
+"source": "Expression",
+"target": "Pounds"
+},
+{
+"query": "(1kg + 500g) to m",
+"kind": "error",
+"expected": "Cannot convert Weight to Length."
+}
+],
+"Units.aCompositeReadsAsOneQuantity": [
+{
+"query": "5 feet 3 inches to cm",
+"kind": "display",
+"expected": "160.02 cm"
+},
+{
+"query": "5 feet 3 inches",
+"kind": "display",
+"expected": "5.25 ft"
+},
+{
+"query": "1hr 30min",
+"kind": "display",
+"expected": "1.5 hr"
+},
+{
+"query": "5feet + 1m",
+"kind": "display",
+"expected": "2.524 m"
+},
+{
+"query": "5feet + 1m",
+"kind": "badges",
+"source": "Expression",
+"target": "Meters"
+},
+{
+"query": "1kg + 500g + 2lb",
+"kind": "display",
+"expected": "5.306933933 lb"
+},
+{
+"query": "2 * 5kg",
+"kind": "display",
+"expected": "10 kg"
+},
+{
+"query": "3 * 2m",
+"kind": "display",
+"expected": "6 m"
+}
+],
+"Units.temperaturesOnlyCombineInOneUnit": [
+{
+"query": "20 celsius + 10 celsius",
+"kind": "display",
+"expected": "30 °C"
+},
+{
+"query": "68 fahrenheit - 32 fahrenheit",
+"kind": "display",
+"expected": "36 °F"
+},
+{
+"query": "20 celsius + 50 fahrenheit",
+"kind": "error",
+"expected": "Cannot combine temperatures with different units."
+}
+],
+"Units.aBareNumberAgainstAQuantityTakesItsUnit": [
+{
+"query": "1kg + 1m",
+"kind": "error",
+"expected": "Cannot add Weight and Length."
+},
+{
+"query": "1kg + 1hr",
+"kind": "error",
+"expected": "Cannot add Weight and Time."
+},
+{
+"query": "1kg + 1",
+"kind": "display",
+"expected": "2 kg"
+},
+{
+"query": "10kg + 5",
+"kind": "display",
+"expected": "15 kg"
+},
+{
+"query": "5kg+5",
+"kind": "display",
+"expected": "10 kg"
+},
+{
+"query": "5 + 10kg",
+"kind": "display",
+"expected": "15 kg"
+},
+{
+"query": "$10 + 5",
+"kind": "display",
+"expected": "15.00 USD"
+},
+{
+"query": "5kg+5",
+"kind": "badges",
+"source": "Expression",
+"target": "Kilograms"
+},
+{
+"query": "10kg + -20%",
+"kind": "display",
+"expected": "9.8 kg"
+}
+],
+"Units.compoundUnitsMultiplyAndDivide": [
+{
+"query": "1hr 30",
+"kind": "noResult"
+},
+{
+"query": "5 feet 3",
+"kind": "noResult"
+},
+{
+"query": "1kg * 1m",
+"kind": "display",
+"expected": "1 kg·m"
+},
+{
+"query": "1cm/m",
+"kind": "display",
+"expected": "0.01"
+},
+{
+"query": "sqrt(4m) to cm^0.5",
+"kind": "display",
+"expected": "20 cm^0.5"
+},
+{
+"query": "1 kg/m3 to g/cm3",
+"kind": "display",
+"expected": "0.001 g/cm³"
+},
+{
+"query": "10m * 2s to cm*s",
+"kind": "display",
+"expected": "2,000 cm·s"
+},
+{
+"query": "2kg / 4m3",
+"kind": "display",
+"expected": "0.5 kg/m³"
+},
+{
+"query": "1kg/m3 + 1g/cm3",
+"kind": "display",
+"expected": "1.001 g/cm³"
+},
+{
+"query": "100 USD / 4hr",
+"kind": "display",
+"expected": "25 USD/hr"
+},
+{
+"query": "25 USD/hr * 8hr",
+"kind": "display",
+"expected": "200.00 USD"
+},
+{
+"query": "8hr * 25 USD/hr",
+"kind": "display",
+"expected": "200.00 USD"
+},
+{
+"query": "25 USD/hr to EUR/min",
+"kind": "display",
+"expected": "0.3833333333 EUR/min"
+}
+],
+"Units.perAndArithmeticWordsAreSpokenOperators": [
+{
+"query": "5 usd per gallon to eur per liter",
+"kind": "display",
+"expected": "1.215191441 EUR/L"
+},
+{
+"query": "5 usd per gallon in eur per liter",
+"kind": "display",
+"expected": "1.215191441 EUR/L"
+},
+{
+"query": "5 USD/gal to EUR/L",
+"kind": "display",
+"expected": "1.215191441 EUR/L"
+},
+{
+"query": "60 miles per hour to km/h",
+"kind": "display",
+"expected": "96.56064 km/h"
+},
+{
+"query": "50 usd per hour",
+"kind": "display",
+"expected": "50 USD/hr"
+},
+{
+"query": "10 divided by 2",
+"kind": "display",
+"expected": "5"
+},
+{
+"query": "10 plus 5",
+"kind": "display",
+"expected": "15"
+},
+{
+"query": "10 minus 3",
+"kind": "display",
+"expected": "7"
+},
+{
+"query": "6 times 7",
+"kind": "display",
+"expected": "42"
+},
+{
+"query": "10 multiplied by 3",
+"kind": "display",
+"expected": "30"
+},
+{
+"query": "pages per",
+"kind": "noResult"
+},
+{
+"query": "world times 5",
+"kind": "noResult"
+}
+],
+"Units.volumesAndFlowRatesDerive": [
+{
+"query": "25 USD/hr / 23 EUR/hr",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "25 USD/hr to EUR/hr",
+"kind": "error",
+"expected": "Exchange rates unavailable — check your connection.",
+"offline": true
+},
+{
+"query": "2 celsius * 3m",
+"kind": "error",
+"expected": "Multiplication of these unit values is not supported."
+},
+{
+"query": "1 / 1kg",
+"kind": "display",
+"expected": "1 kg^-1"
+},
+{
+"query": "(2m)^2",
+"kind": "display",
+"expected": "4 m²"
+},
+{
+"query": "5m * 4m to ft2",
+"kind": "display",
+"expected": "215.2782083 ft²"
+},
+{
+"query": "2m * 30cm",
+"kind": "display",
+"expected": "0.6 m²"
+},
+{
+"query": "2m * 3m * 4m to l",
+"kind": "display",
+"expected": "24,000 L"
+},
+{
+"query": "1 ft³ to l",
+"kind": "display",
+"expected": "28.31684659 L"
+},
+{
+"query": "1m3",
+"kind": "display",
+"expected": "1,000 L"
+},
+{
+"query": "1cm3",
+"kind": "display",
+"expected": "1 mL"
+},
+{
+"query": "1dm³ to l",
+"kind": "display",
+"expected": "1 L"
+},
+{
+"query": "(2dm)^3 to l",
+"kind": "display",
+"expected": "8 L"
+},
+{
+"query": "1dL to cl",
+"kind": "display",
+"expected": "10 cL"
+},
+{
+"query": "3 * 2cl 5ml to ml",
+"kind": "display",
+"expected": "75 mL"
+},
+{
+"query": "1 fl oz to ml",
+"kind": "display",
+"expected": "29.57352956 mL"
+},
+{
+"query": "250ml to fl oz",
+"kind": "display",
+"expected": "8.453505675 fl oz"
+},
+{
+"query": "2m * 30cm * 40cm to l",
+"kind": "display",
+"expected": "240 L"
+},
+{
+"query": "pi * (10cm)^2 * 30cm to l",
+"kind": "display",
+"expected": "9.424777961 L"
+},
+{
+"query": "4/3 * pi * (10cm)^3 to l",
+"kind": "display",
+"expected": "4.188790205 L"
+},
+{
+"query": "500l / (2m * 1m) to cm",
+"kind": "display",
+"expected": "25 cm"
+},
+{
+"query": "cbrt(8l) to cm",
+"kind": "display",
+"expected": "20 cm"
+},
+{
+"query": "10l / 2min to l/min",
+"kind": "display",
+"expected": "5 L/min"
+},
+{
+"query": "10l/min * 30s to l",
+"kind": "display",
+"expected": "5 L"
+},
+{
+"query": "150l / 10l/min to duration",
+"kind": "display",
+"expected": "15 min"
+},
+{
+"query": "1m³/h to l/min",
+"kind": "display",
+"expected": "16.66666667 L/min"
+},
+{
+"query": "60l/min to m3/h",
+"kind": "display",
+"expected": "3.6 m³/h"
+},
+{
+"query": "2gpm to l/min",
+"kind": "display",
+"expected": "7.570823568 L/min"
+},
+{
+"query": "10l + 2l/min",
+"kind": "error",
+"expected": "Cannot add Volume and Volume Flow Rate."
+},
+{
+"query": "1m3/x",
+"kind": "noResult"
+}
+],
+"Units.bitAndByteRatesConvert": [
+{
+"query": "100 Mbps to MB/s",
+"kind": "display",
+"expected": "12.5 MB/s"
+},
+{
+"query": "1 MiB/s to Mbps",
+"kind": "display",
+"expected": "8.388608 Mbps"
+},
+{
+"query": "1GB / 10MB/s to s",
+"kind": "display",
+"expected": "100 s"
+},
+{
+"query": "500 Mbps in MBps",
+"kind": "display",
+"expected": "62.5 MBps"
+},
+{
+"query": "500 Mbps in MBps",
+"kind": "copy",
+"expected": "62.5 MBps"
+},
+{
+"query": "500 Mbps in MBps",
+"kind": "expression",
+"expected": "500 Mbps"
+},
+{
+"query": "500 Mbps in MBps",
+"kind": "badges",
+"source": "Megabits per Second",
+"target": "Megabytes per Second"
+},
+{
+"query": "62.5 MBps to Mbps",
+"kind": "display",
+"expected": "500 Mbps"
+},
+{
+"query": "500Mbps -> MBps",
+"kind": "display",
+"expected": "62.5 MBps"
+},
+{
+"query": "500 Mbps → MBps",
+"kind": "display",
+"expected": "62.5 MBps"
+},
+{
+"query": "8 bps to Bps",
+"kind": "display",
+"expected": "1 Bps"
+},
+{
+"query": "8 Kbps to kBps",
+"kind": "display",
+"expected": "1 kBps"
+},
+{
+"query": "1 KBps to kbps",
+"kind": "display",
+"expected": "8 Kbps"
+},
+{
+"query": "1 Gbps to GBps",
+"kind": "display",
+"expected": "0.125 GBps"
+},
+{
+"query": "1 TBps to Tbps",
+"kind": "display",
+"expected": "8 Tbps"
+},
+{
+"query": "1 MBps to kBps",
+"kind": "display",
+"expected": "1,000 kBps"
+},
+{
+"query": "1 GBps to MBps",
+"kind": "display",
+"expected": "1,000 MBps"
+},
+{
+"query": "1 TBps to GBps",
+"kind": "display",
+"expected": "1,000 GBps"
+},
+{
+"query": "1 MBps to MB/s",
+"kind": "display",
+"expected": "1 MB/s"
+},
+{
+"query": "8 Mb/s to MBps",
+"kind": "display",
+"expected": "1 MBps"
+},
+{
+"query": "1 MiB/s to MBps",
+"kind": "display",
+"expected": "1.048576 MBps"
+},
+{
+"query": "MBps Mbps",
+"kind": "display",
+"expected": "8 Mbps"
+},
+{
+"query": "1 Bps",
+"kind": "display",
+"expected": "8 bps"
+},
+{
+"query": "1 kBps",
+"kind": "display",
+"expected": "8 Kbps"
+},
+{
+"query": "1 MBps",
+"kind": "display",
+"expected": "8 Mbps"
+},
+{
+"query": "1 GBps",
+"kind": "display",
+"expected": "8 Gbps"
+},
+{
+"query": "1 TBps",
+"kind": "display",
+"expected": "8 Tbps"
+},
+{
+"query": "500 Mbps + 62.5 MBps",
+"kind": "display",
+"expected": "125 MBps"
+},
+{
+"query": "1GB / 10MBps to s",
+"kind": "display",
+"expected": "100 s"
+}
+],
+"Units.lessCommonUnitsConvert": [
+{
+"query": "8kbit to B",
+"kind": "display",
+"expected": "1,000 B"
+},
+{
+"query": "1um to nm",
+"kind": "display",
+"expected": "1,000 nm"
+},
+{
+"query": "1 GHz to MHz",
+"kind": "display",
+"expected": "1,000 MHz"
+},
+{
+"query": "500 microseconds to ms",
+"kind": "display",
+"expected": "0.5 ms"
+},
+{
+"query": "1ton to kg",
+"kind": "display",
+"expected": "1,000 kg"
+},
+{
+"query": "1stone to kg",
+"kind": "display",
+"expected": "6.35029318 kg"
+},
+{
+"query": "1nmi to km",
+"kind": "display",
+"expected": "1.852 km"
+},
+{
+"query": "1ukgal to l",
+"kind": "display",
+"expected": "4.54609 L"
+},
+{
+"query": "1ukpint to ml",
+"kind": "display",
+"expected": "568.26125 mL"
+},
+{
+"query": "100hp to kw",
+"kind": "display",
+"expected": "74.56998716 kW"
+},
+{
+"query": "3000rpm to hz",
+"kind": "display",
+"expected": "50 Hz"
+},
+{
+"query": "1btu to kj",
+"kind": "display",
+"expected": "1.055055853 kJ"
+},
+{
+"query": "1lbf to n",
+"kind": "display",
+"expected": "4.448221615 N"
+}
+],
+"Units.pixelDensityRelatesPixelsToLength": [
+{
+"query": "3000px / 300ppi to inches",
+"kind": "display",
+"expected": "10 in"
+},
+{
+"query": "5in * 300PPI",
+"kind": "display",
+"expected": "1,500 px"
+},
+{
+"query": "5in * 300ppi",
+"kind": "copy",
+"expected": "1500px"
+},
+{
+"query": "300ppi * 5in",
+"kind": "display",
+"expected": "1,500 px"
+},
+{
+"query": "3000 pixels / 10in to ppi",
+"kind": "display",
+"expected": "300 ppi"
+},
+{
+"query": "3000px / 10in",
+"kind": "badges",
+"source": "Expression",
+"target": "Pixels per Inch"
+},
+{
+"query": "3000px / 300px/in to cm",
+"kind": "display",
+"expected": "25.4 cm"
+},
+{
+"query": "300ppi to px/cm",
+"kind": "display",
+"expected": "118.1102362 px/cm"
+},
+{
+"query": "100px/cm to ppi",
+"kind": "display",
+"expected": "254 ppi"
+},
+{
+"query": "1px/mm to ppi",
+"kind": "display",
+"expected": "25.4 ppi"
+},
+{
+"query": "100px/m * 1m",
+"kind": "display",
+"expected": "100 px"
+},
+{
+"query": "300ppi",
+"kind": "display",
+"expected": "118.1102362 px/cm"
+},
+{
+"query": "1920px * 1080px",
+"kind": "display",
+"expected": "2,073,600 px²"
+},
+{
+"query": "sqrt(9px²)",
+"kind": "display",
+"expected": "3 px"
+},
+{
+"query": "sqrt((3840px)^2 + (2160px)^2) / 27in",
+"kind": "display",
+"expected": "163.1783089 ppi"
+},
+{
+"query": "(300ppi * 2.54cm) / 300px",
+"kind": "display",
+"expected": "1"
+},
+{
+"query": "3000px to cm",
+"kind": "error",
+"expected": "Cannot convert Pixels to Length."
+},
+{
+"query": "10px + 1in",
+"kind": "error",
+"expected": "Cannot add Pixels and Length."
+},
+{
+"query": "3000px / 0ppi",
+"kind": "noResult"
+},
+{
+"query": "pixels",
+"kind": "noResult"
+}
+],
+"Units.aRemIsSixteenPixels": [
+{
+"query": "16px to rem",
+"kind": "display",
+"expected": "1 rem"
+},
+{
+"query": "1.5rem to px",
+"kind": "display",
+"expected": "24 px"
+},
+{
+"query": "1.5rem to px",
+"kind": "copy",
+"expected": "24px"
+},
+{
+"query": "24px",
+"kind": "copy",
+"expected": "1.5rem"
+},
+{
+"query": "2000rem",
+"kind": "copy",
+"expected": "32000px"
+},
+{
+"query": "1rem + 8px",
+"kind": "copy",
+"expected": "24px"
+},
+{
+"query": "300ppi to px/cm",
+"kind": "copy",
+"expected": "118.1102362 px/cm"
+},
+{
+"query": "rem to px",
+"kind": "display",
+"expected": "16 px"
+},
+{
+"query": "rem px",
+"kind": "display",
+"expected": "16 px"
+},
+{
+"query": "24px",
+"kind": "display",
+"expected": "1.5 rem"
+},
+{
+"query": "24px",
+"kind": "badges",
+"source": "Pixels",
+"target": "REM"
+},
+{
+"query": "2rem",
+"kind": "display",
+"expected": "32 px"
+},
+{
+"query": "2em",
+"kind": "display",
+"expected": "32 px"
+},
+{
+"query": "0.875 rems",
+"kind": "display",
+"expected": "14 px"
+},
+{
+"query": "1em to rem",
+"kind": "display",
+"expected": "1 rem"
+},
+{
+"query": "1rem + 8px",
+"kind": "display",
+"expected": "24 px"
+},
+{
+"query": "8px + 1rem",
+"kind": "display",
+"expected": "1.5 rem"
+},
+{
+"query": "2rem * 3",
+"kind": "display",
+"expected": "6 rem"
+},
+{
+"query": "32px / 1rem",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "48rem / 96ppi to in",
+"kind": "display",
+"expected": "8 in"
+},
+{
+"query": "1rem to cm",
+"kind": "error",
+"expected": "Cannot convert Pixels to Length."
+},
+{
+"query": "rem",
+"kind": "noResult"
+}
+],
+"Units.powersAndRatesDeriveUnits": [
+{
+"query": "20m2 / 4m",
+"kind": "display",
+"expected": "5 m"
+},
+{
+"query": "sqrt(25m2)",
+"kind": "display",
+"expected": "5 m"
+},
+{
+"query": "cbrt(-8m3)",
+"kind": "display",
+"expected": "-2 m"
+},
+{
+"query": "pi * (2m)^2 to m2",
+"kind": "display",
+"expected": "12.56637061 m²"
+},
+{
+"query": "sin(30deg) * 10m",
+"kind": "display",
+"expected": "5 m"
+},
+{
+"query": "100km / 2h to km/h",
+"kind": "display",
+"expected": "50 km/h"
+},
+{
+"query": "90km/h * 20min to km",
+"kind": "display",
+"expected": "30 km"
+},
+{
+"query": "100km / 50km/h to h",
+"kind": "display",
+"expected": "2 hr"
+},
+{
+"query": "1GB / 100mbps to s",
+"kind": "display",
+"expected": "80 s"
+}
+],
+"Units.energyPowerAndElectricityDerive": [
+{
+"query": "1500w * 2h to kwh",
+"kind": "display",
+"expected": "3 kWh"
+},
+{
+"query": "5 watt * 3h 30min",
+"kind": "display",
+"expected": "17.5 Wh"
+},
+{
+"query": "3h 30min * 5 watt",
+"kind": "display",
+"expected": "17.5 Wh"
+},
+{
+"query": "5 watt * 3h 30min to kwh",
+"kind": "display",
+"expected": "0.0175 kWh"
+},
+{
+"query": "5 watt * 3h 30min to j",
+"kind": "display",
+"expected": "63,000 J"
+},
+{
+"query": "5 watt * 3h 30min",
+"kind": "copy",
+"expected": "17.5 Wh"
+},
+{
+"query": "5w * 3h 30min + 2wh",
+"kind": "display",
+"expected": "19.5 Wh"
+},
+{
+"query": "2kw * 3h 30min",
+"kind": "display",
+"expected": "7 kWh"
+},
+{
+"query": "5w * 30s",
+"kind": "display",
+"expected": "150 J"
+},
+{
+"query": "12V * 2A",
+"kind": "display",
+"expected": "24 W"
+},
+{
+"query": "12V / 6ohm",
+"kind": "display",
+"expected": "2 A"
+},
+{
+"query": "12V / 2A",
+"kind": "display",
+"expected": "6 Ω"
+},
+{
+"query": "2A * 6Ω",
+"kind": "display",
+"expected": "12 V"
+},
+{
+"query": "24W / 12V",
+"kind": "display",
+"expected": "2 A"
+},
+{
+"query": "500mA * 3h 30min",
+"kind": "display",
+"expected": "1,750 mAh"
+},
+{
+"query": "2000mAh / 500mA to hours",
+"kind": "display",
+"expected": "4 hr"
+},
+{
+"query": "12V * 2Ah to wh",
+"kind": "display",
+"expected": "24 Wh"
+},
+{
+"query": "10Wh / 5V to mah",
+"kind": "display",
+"expected": "2,000 mAh"
+},
+{
+"query": "3600 coulombs to ah",
+"kind": "display",
+"expected": "1 Ah"
+},
+{
+"query": "1mW to W",
+"kind": "display",
+"expected": "0.001 W"
+},
+{
+"query": "500mA",
+"kind": "display",
+"expected": "0.5 A"
+},
+{
+"query": "1MW to W",
+"kind": "display",
+"expected": "1,000,000 W"
+},
+{
+"query": "1MWh to kwh",
+"kind": "display",
+"expected": "1,000 kWh"
+},
+{
+"query": "1mΩ to ohm",
+"kind": "display",
+"expected": "0.001 Ω"
+},
+{
+"query": "1MΩ to ohm",
+"kind": "display",
+"expected": "1,000,000 Ω"
+},
+{
+"query": "2 * 5feet 3inches",
+"kind": "display",
+"expected": "10.5 ft"
+},
+{
+"query": "90km / 1h 30min to km/h",
+"kind": "display",
+"expected": "60 km/h"
+},
+{
+"query": "2 * 1h 30min 15s to s",
+"kind": "display",
+"expected": "10,830 s"
+},
+{
+"query": "5w * 3h + 30min",
+"kind": "error",
+"expected": "Cannot add Energy and Time."
+},
+{
+"query": "5w * 3h 30",
+"kind": "noResult"
+}
+],
+"Units.mechanicsAndFrequencyDerive": [
+{
+"query": "10n / 2m2 to pa",
+"kind": "display",
+"expected": "5 Pa"
+},
+{
+"query": "10m/s / 2s",
+"kind": "display",
+"expected": "5 m/s²"
+},
+{
+"query": "2kg * 3m/s²",
+"kind": "display",
+"expected": "6 N"
+},
+{
+"query": "1 / 20ms to hz",
+"kind": "display",
+"expected": "50 Hz"
+},
+{
+"query": "100 / s to hz",
+"kind": "display",
+"expected": "100 Hz"
+},
+{
+"query": "1000 / (3/s)",
+"kind": "display",
+"expected": "333.3333333 s"
+},
+{
+"query": "65535 / (100/s) to minutes",
+"kind": "display",
+"expected": "10.9225 min"
+},
+{
+"query": "1000 / 3 / s",
+"kind": "display",
+"expected": "333.3333333 Hz"
+},
+{
+"query": "100 / sec",
+"kind": "noResult"
+},
+{
+"query": "(1hr + 30min) to timespan",
+"kind": "display",
+"expected": "1 hr 30 min"
+},
+{
+"query": "100km / 40km/h to duration",
+"kind": "display",
+"expected": "2 hr 30 min"
+},
+{
+"query": "1m / 0s",
+"kind": "noResult"
+},
+{
+"query": "(2m)^0.5",
+"kind": "display",
+"expected": "1.414213562 m^0.5"
+},
+{
+"query": "sqrt(4kg)",
+"kind": "display",
+"expected": "2 kg^0.5"
+},
+{
+"query": "1kg!",
+"kind": "noResult"
+}
+],
+"Units.aPartialUnitExpressionKeepsItsUnit": [
+{
+"query": "10kg +",
+"kind": "display",
+"expected": "10 kg"
+},
+{
+"query": "10kg +",
+"kind": "copy",
+"expected": "10 kg"
+},
+{
+"query": "10kg +",
+"kind": "expression",
+"expected": "10 kg +"
+},
+{
+"query": "10kg +",
+"kind": "badges",
+"source": "Expression",
+"target": "Kilograms"
+},
+{
+"query": "10kg + nonsense",
+"kind": "noResult"
+},
+{
+"query": "10unknown + 5unknown",
+"kind": "noResult"
+},
+{
+"query": "10kg / 0",
+"kind": "noResult"
+},
+{
+"query": "1234kg + 1kg",
+"kind": "display",
+"expected": "1,235 kg"
+},
+{
+"query": "1234kg + 1kg",
+"kind": "copy",
+"expected": "1235 kg"
+}
+],
+"Units.anglesConvert": [
+{
+"query": "1 deg",
+"kind": "display",
+"expected": "0.01745329252 rad"
+},
+{
+"query": "1 deg",
+"kind": "expression",
+"expected": "1 deg"
+},
+{
+"query": "1 deg",
+"kind": "badges",
+"source": "Degrees",
+"target": "Radians"
+},
+{
+"query": "90 deg to rad",
+"kind": "display",
+"expected": "1.570796327 rad"
+},
+{
+"query": "1 rad to deg",
+"kind": "display",
+"expected": "57.29577951 deg"
+},
+{
+"query": "1 turn to deg",
+"kind": "display",
+"expected": "360 deg"
+},
+{
+"query": "200 grad to deg",
+"kind": "display",
+"expected": "180 deg"
+}
+],
+"Units.aNumberlessConversionImpliesOne": [
+{
+"query": "day to s",
+"kind": "display",
+"expected": "86,400 s"
+},
+{
+"query": "deg to rad",
+"kind": "display",
+"expected": "0.01745329252 rad"
+},
+{
+"query": "m to ft",
+"kind": "display",
+"expected": "3.280839895 ft"
+},
+{
+"query": "day s",
+"kind": "display",
+"expected": "86,400 s"
+},
+{
+"query": "day s",
+"kind": "badges",
+"source": "Days",
+"target": "Seconds"
+},
+{
+"query": "days s",
+"kind": "display",
+"expected": "86,400 s"
+},
+{
+"query": "hr min",
+"kind": "display",
+"expected": "60 min"
+},
+{
+"query": "m s",
+"kind": "noResult"
+}
+],
+"Units.speedsAndDataRatesConvert": [
+{
+"query": "100 kmh to mph",
+"kind": "display",
+"expected": "62.13711922 mph"
+},
+{
+"query": "60 mph to kmh",
+"kind": "display",
+"expected": "96.56064 km/h"
+},
+{
+"query": "100 mbps to kbps",
+"kind": "display",
+"expected": "100,000 Kbps"
+},
+{
+"query": "100 kmh to mph",
+"kind": "badges",
+"source": "Kilometers per Hour",
+"target": "Miles per Hour"
+}
+],
+"Units.fuelEconomyAndPaceInvert": [
+{
+"query": "36 mpg",
+"kind": "display",
+"expected": "15.30517347 km/L"
+},
+{
+"query": "36 mpg",
+"kind": "badges",
+"source": "Miles per Gallon",
+"target": "Kilometers per Liter"
+},
+{
+"query": "15 km/l to mpg",
+"kind": "display",
+"expected": "35.2821875 mpg"
+},
+{
+"query": "100 mi / 4 gal to mpg",
+"kind": "display",
+"expected": "25 mpg"
+},
+{
+"query": "24.5 l / 350 km to l/100km",
+"kind": "display",
+"expected": "7 L/100km"
+},
+{
+"query": "1 / 36 mpg to l/100km",
+"kind": "display",
+"expected": "6.533738426 L/100km"
+},
+{
+"query": "30 mpg to l/100km",
+"kind": "display",
+"expected": "7.840486111 L/100km"
+},
+{
+"query": "6.5 l/100km to mpg",
+"kind": "display",
+"expected": "36.18685897 mpg"
+},
+{
+"query": "8 l/100km to km/l",
+"kind": "display",
+"expected": "12.5 km/L"
+},
+{
+"query": "10 km/h to min/km",
+"kind": "display",
+"expected": "6 min/km"
+},
+{
+"query": "6 min/km to km/h",
+"kind": "display",
+"expected": "10 km/h"
+},
+{
+"query": "10 mph to min/mi",
+"kind": "display",
+"expected": "6 min/mi"
+},
+{
+"query": "0 mpg to l/100km",
+"kind": "noResult"
+},
+{
+"query": "1 hz to s",
+"kind": "error",
+"expected": "Cannot convert Frequency to Time."
+},
+{
+"query": "10 km to min/km",
+"kind": "error",
+"expected": "Cannot convert Length to Compound Units."
+},
+{
+"query": "10 mpg to kg",
+"kind": "error",
+"expected": "Cannot convert Fuel Economy to Weight."
+},
+{
+"query": "1 m2 to mpg",
+"kind": "error",
+"expected": "Cannot convert Area to Fuel Economy."
+},
+{
+"query": "10 mpg to m2",
+"kind": "error",
+"expected": "Cannot convert Fuel Economy to Area."
+},
+{
+"query": "10 m2 to m^-2",
+"kind": "error",
+"expected": "Cannot convert Area to Compound Units."
+},
+{
+"query": "1 ha to mpg",
+"kind": "error",
+"expected": "Cannot convert Area to Fuel Economy."
+},
+{
+"query": "5m * 4m to mpg",
+"kind": "error",
+"expected": "Cannot convert Area to Fuel Economy."
+},
+{
+"query": "100 mi / 4 gal to l/100km",
+"kind": "display",
+"expected": "9.408583333 L/100km"
+},
+{
+"query": "24.5 l / 350 km to mpg",
+"kind": "display",
+"expected": "33.60208333 mpg"
+},
+{
+"query": "(24.5 l / 350 km) to km/l",
+"kind": "display",
+"expected": "14.28571429 km/L"
+},
+{
+"query": "0 mi / 4 gal to l/100km",
+"kind": "noResult"
+}
+],
+"Units.pressureAndDataRatesPickATarget": [
+{
+"query": "5 mbar",
+"kind": "display",
+"expected": "0.07251886887 psi"
+},
+{
+"query": "5 kPa",
+"kind": "display",
+"expected": "0.7251886887 psi"
+},
+{
+"query": "5 hPa",
+"kind": "display",
+"expected": "0.07251886887 psi"
+},
+{
+"query": "5 mmHg",
+"kind": "display",
+"expected": "0.0966838873 psi"
+},
+{
+"query": "5 Torr",
+"kind": "display",
+"expected": "0.09668387352 psi"
+},
+{
+"query": "100 bps",
+"kind": "display",
+"expected": "0.1 Kbps"
+},
+{
+"query": "1 Tbps",
+"kind": "display",
+"expected": "1,000 Gbps"
+}
+],
+"Units.aKnownSlashedRateStaysWhole": [
+{
+"query": "100 km/h to mph",
+"kind": "display",
+"expected": "62.13711922 mph"
+},
+{
+"query": "60 mph in km/h",
+"kind": "display",
+"expected": "96.56064 km/h"
+},
+{
+"query": "5 m/s to km/h",
+"kind": "display",
+"expected": "18 km/h"
+},
+{
+"query": "100 km/h",
+"kind": "display",
+"expected": "62.13711922 mph"
+},
+{
+"query": "100 km/h to mph",
+"kind": "expression",
+"expected": "100 km/h"
+},
+{
+"query": "5 m/s to km/h",
+"kind": "badges",
+"source": "Meters per Second",
+"target": "Kilometers per Hour"
+},
+{
+"query": "100 mbit/s to mbps",
+"kind": "display",
+"expected": "100 Mbps"
+},
+{
+"query": "10/2",
+"kind": "display",
+"expected": "5"
+},
+{
+"query": "6/2(1+2)",
+"kind": "display",
+"expected": "9"
+},
+{
+"query": "10 m / 2",
+"kind": "display",
+"expected": "5 m"
+},
+{
+"query": "1 km/x",
+"kind": "noResult"
+}
+],
+"Units.aWorkdayIsEightHours": [
+{
+"query": "55h in workdays",
+"kind": "display",
+"expected": "6.875 workdays"
+},
+{
+"query": "3 workdays in hours",
+"kind": "display",
+"expected": "24 hr"
+},
+{
+"query": "2 businessdays to hours",
+"kind": "display",
+"expected": "16 hr"
+},
+{
+"query": "55h in workdays",
+"kind": "badges",
+"source": "Hours",
+"target": "Workdays"
+}
+],
+"Units.aTimespanBreaksADuration": [
+{
+"query": "145 mins to timespan",
+"kind": "display",
+"expected": "2 hr 25 min"
+},
+{
+"query": "1 month to timespan",
+"kind": "display",
+"expected": "4 wk 2 day 10 hr 29 min 6 s"
+},
+{
+"query": "8700 s to timespan",
+"kind": "display",
+"expected": "2 hr 25 min"
+},
+{
+"query": "90000 s to timespan",
+"kind": "display",
+"expected": "1 day 1 hr"
+},
+{
+"query": "55 h to timespan",
+"kind": "display",
+"expected": "2 day 7 hr"
+},
+{
+"query": "1000000 s to timespan",
+"kind": "display",
+"expected": "1 wk 4 day 13 hr 46 min 40 s"
+},
+{
+"query": "145 mins to timespan",
+"kind": "badges",
+"source": "Minutes",
+"target": "Timespan"
+},
+{
+"query": "10 km to timespan",
+"kind": "noResult"
+}
+],
+"Units.aTrailingToConvertsTheWholeExpression": [
+{
+"query": "10kg to lb + 3lb",
+"kind": "display",
+"expected": "25.04622622 lb"
+},
+{
+"query": "10kg to lb - 1lb",
+"kind": "display",
+"expected": "21.04622622 lb"
+},
+{
+"query": "100 km/h to mph + 3mph",
+"kind": "display",
+"expected": "65.13711922 mph"
+},
+{
+"query": "10km to mi + 3mi",
+"kind": "display",
+"expected": "9.213711922 mi"
+},
+{
+"query": "10kg to lb + 3lb + 1lb",
+"kind": "display",
+"expected": "26.04622622 lb"
+},
+{
+"query": "10km to mi + 3mi to km",
+"kind": "display",
+"expected": "14.828032 km"
+},
+{
+"query": "10kg to lb + 3",
+"kind": "display",
+"expected": "25.04622622 lb"
+},
+{
+"query": "1kg to m + 3",
+"kind": "error",
+"expected": "Cannot convert Weight to Length."
+},
+{
+"query": "10kg + 500g to lb",
+"kind": "display",
+"expected": "23.14853753 lb"
+},
+{
+"query": "1kg + 1kg to g",
+"kind": "display",
+"expected": "2,000 g"
+},
+{
+"query": "2hr + 30min to min",
+"kind": "display",
+"expected": "150 min"
+}
+],
+"Currency.aRateWithNoTargetAnswersInTheRegionCurrency": [
+{
+"query": "5 usd per gallon",
+"kind": "display",
+"expected": "3.95 GBP/gal",
+"region": "GBP"
+},
+{
+"query": "$5/gal",
+"kind": "display",
+"expected": "3.95 GBP/gal",
+"region": "GBP"
+},
+{
+"query": "5 usd per gallon",
+"kind": "display",
+"expected": "5 USD/gal"
+},
+{
+"query": "5 USD/gal to GBP/gal",
+"kind": "display",
+"expected": "3.95 GBP/gal"
+},
+{
+"query": "100 USD / 4hr",
+"kind": "display",
+"expected": "25 USD/hr",
+"region": "GBP"
+},
+{
+"query": "5 usd per gallon to eur per liter",
+"kind": "display",
+"expected": "1.215191441 EUR/L",
+"region": "GBP"
+}
+],
+"Currency.currencyConvertsAgainstTheSnapshot": [
+{
+"query": "1 euro to dollars",
+"kind": "display",
+"expected": "1.09 USD"
+},
+{
+"query": "1 euro to dollars",
+"kind": "expression",
+"expected": "1 EUR"
+},
+{
+"query": "1 euro to dollars",
+"kind": "badges",
+"source": "Euro",
+"target": "US Dollar"
+},
+{
+"query": "50 GBP in euros",
+"kind": "display",
+"expected": "58.23 EUR"
+},
+{
+"query": "100 dollars to yen",
+"kind": "display",
+"expected": "15,700.00 JPY"
+},
+{
+"query": "100 usd -> eur",
+"kind": "display",
+"expected": "92.00 EUR"
+},
+{
+"query": "2*50 usd to eur",
+"kind": "display",
+"expected": "92.00 EUR"
+},
+{
+"query": "eur to usd",
+"kind": "display",
+"expected": "1.09 USD"
+},
+{
+"query": "100 dollars to yen",
+"kind": "copy",
+"expected": "15700.00 JPY"
+},
+{
+"query": "100 usd eur",
+"kind": "display",
+"expected": "92.00 EUR"
+},
+{
+"query": "100 usd eur",
+"kind": "display",
+"expected": "92.00 EUR",
+"region": "GBP"
+},
+{
+"query": "2*50 usd eur",
+"kind": "display",
+"expected": "92.00 EUR"
+},
+{
+"query": "€20 gbp",
+"kind": "display",
+"expected": "17.17 GBP"
+},
+{
+"query": "USD1K eur",
+"kind": "display",
+"expected": "920.00 EUR"
+},
+{
+"query": "10 pounds euros",
+"kind": "display",
+"expected": "11.65 EUR"
+},
+{
+"query": "5 usd npr",
+"kind": "error",
+"expected": "No exchange rate for NPR."
+},
+{
+"query": "usd eur",
+"kind": "noResult"
+},
+{
+"query": "try all",
+"kind": "noResult"
+},
+{
+"query": "10 usd kg",
+"kind": "noResult"
+},
+{
+"query": "100/4 usd to eur",
+"kind": "display",
+"expected": "23.00 EUR"
+},
+{
+"query": "100/4 usd eur",
+"kind": "display",
+"expected": "23.00 EUR"
+},
+{
+"query": "-5 pounds to euros",
+"kind": "display",
+"expected": "-5.82 EUR"
+},
+{
+"query": "2*50 pounds to euros",
+"kind": "display",
+"expected": "116.46 EUR"
+},
+{
+"query": "-5 pounds to kg",
+"kind": "display",
+"expected": "-2.26796185 kg"
+},
+{
+"query": "100/4 usd to npr",
+"kind": "error",
+"expected": "No exchange rate for NPR."
+},
+{
+"query": "100/4 usd to eur",
+"kind": "error",
+"expected": "Exchange rates unavailable — check your connection.",
+"offline": true
+},
+{
+"query": "10 kg + 5 usd to eur",
+"kind": "error",
+"expected": "Cannot add Weight and Currency."
+},
+{
+"query": "€20 to GBP",
+"kind": "display",
+"expected": "17.17 GBP"
+},
+{
+"query": "20€ to GBP",
+"kind": "display",
+"expected": "17.17 GBP"
+},
+{
+"query": "USD1K to EUR",
+"kind": "display",
+"expected": "920.00 EUR"
+},
+{
+"query": "1kUSD to EUR",
+"kind": "display",
+"expected": "920.00 EUR"
+},
+{
+"query": "£50 in dollars",
+"kind": "display",
+"expected": "63.29 USD"
+},
+{
+"query": "$100 to yen",
+"kind": "display",
+"expected": "15,700.00 JPY"
+},
+{
+"query": "400K xof in €",
+"kind": "display",
+"expected": "609.80 EUR"
+},
+{
+"query": "400K xof to €",
+"kind": "display",
+"expected": "609.80 EUR"
+},
+{
+"query": "400K XOF in €",
+"kind": "display",
+"expected": "609.80 EUR"
+},
+{
+"query": "400Kxof to eur",
+"kind": "display",
+"expected": "609.80 EUR"
+},
+{
+"query": "400000 XoF to eur",
+"kind": "display",
+"expected": "609.80 EUR"
+},
+{
+"query": "xof 400K to €",
+"kind": "display",
+"expected": "609.80 EUR"
+},
+{
+"query": "400K xof in €",
+"kind": "copy",
+"expected": "609.80 EUR"
+},
+{
+"query": "400K xof in €",
+"kind": "badges",
+"source": "West African CFA Franc",
+"target": "Euro"
+},
+{
+"query": "100 xrp to usd",
+"kind": "display",
+"expected": "50.00 USD"
+},
+{
+"query": "100XRP to usd",
+"kind": "display",
+"expected": "50.00 USD"
+},
+{
+"query": "2 x 100xrp to usd",
+"kind": "display",
+"expected": "100.00 USD"
+},
+{
+"query": "-100 xrp to usd",
+"kind": "display",
+"expected": "-50.00 USD"
+},
+{
+"query": "400K xof in €",
+"kind": "error",
+"expected": "Exchange rates unavailable — check your connection.",
+"offline": true
+},
+{
+"query": "100 xofx to eur",
+"kind": "noResult"
+}
+],
+"Currency.subCentAmountsWidenInsteadOfCollapsing": [
+{
+"query": "1 jpy to usd",
+"kind": "display",
+"expected": "0.006369 USD"
+},
+{
+"query": "1 idr to usd",
+"kind": "display",
+"expected": "0.00005539 USD"
+},
+{
+"query": "1 idr to usd",
+"kind": "copy",
+"expected": "0.00005539 USD"
+}
+],
+"Currency.aUnitOutranksACurrencyAndAnUnquotedCodeHasNoRate": [
+{
+"query": "10 pounds to kilograms",
+"kind": "display",
+"expected": "4.5359237 kg"
+},
+{
+"query": "10 pounds",
+"kind": "display",
+"expected": "4.5359237 kg"
+},
+{
+"query": "10 pounds to euros",
+"kind": "display",
+"expected": "11.65 EUR"
+},
+{
+"query": "10 pounds to euros",
+"kind": "badges",
+"source": "British Pound",
+"target": "Euro"
+},
+{
+"query": "10 usd to kg",
+"kind": "error",
+"expected": "Cannot convert Currency to Weight."
+},
+{
+"query": "10 kg to usd",
+"kind": "error",
+"expected": "Cannot convert Weight to Currency."
+},
+{
+"query": "5 usd to npr",
+"kind": "error",
+"expected": "No exchange rate for NPR."
+},
+{
+"query": "1 eur to usd",
+"kind": "error",
+"expected": "Exchange rates unavailable — check your connection.",
+"offline": true
+},
+{
+"query": "10 usd to nonsense",
+"kind": "noResult"
+},
+{
+"query": "usd",
+"kind": "noResult"
+},
+{
+"query": "btc",
+"kind": "noResult"
+},
+{
+"query": "5 usd to zmw",
+"kind": "error",
+"expected": "No exchange rate for ZMW."
+},
+{
+"query": "5 usd to afn",
+"kind": "error",
+"expected": "No exchange rate for AFN."
+}
+],
+"Currency.currencyNamesResolveFromTheGeneratedTable": [
+{
+"query": "1 hrk to usd",
+"kind": "noResult"
+},
+{
+"query": "1 kuna to usd",
+"kind": "noResult"
+},
+{
+"query": "1 chf to usd",
+"kind": "badges",
+"source": "Swiss Franc",
+"target": "US Dollar"
+},
+{
+"query": "1 aed to usd",
+"kind": "badges",
+"source": "UAE Dirham",
+"target": "US Dollar"
+},
+{
+"query": "1 zloty to usd",
+"kind": "error",
+"expected": "No exchange rate for PLN."
+},
+{
+"query": "1 forint to usd",
+"kind": "error",
+"expected": "No exchange rate for HUF."
+},
+{
+"query": "1 taka to usd",
+"kind": "error",
+"expected": "No exchange rate for BDT."
+},
+{
+"query": "1 rand to usd",
+"kind": "error",
+"expected": "No exchange rate for ZAR."
+},
+{
+"query": "1 krónur to usd",
+"kind": "error",
+"expected": "No exchange rate for ISK."
+},
+{
+"query": "1 kronur to usd",
+"kind": "error",
+"expected": "No exchange rate for ISK."
+},
+{
+"query": "1 franc to usd",
+"kind": "display",
+"expected": "1.23 USD"
+},
+{
+"query": "1 peso to usd",
+"kind": "error",
+"expected": "No exchange rate for MXN."
+},
+{
+"query": "1 krona to usd",
+"kind": "noResult"
+},
+{
+"query": "1 rmb to usd",
+"kind": "error",
+"expected": "No exchange rate for CNY."
+},
+{
+"query": "1 renminbi to usd",
+"kind": "error",
+"expected": "No exchange rate for CNY."
+},
+{
+"query": "1 ntd to usd",
+"kind": "error",
+"expected": "No exchange rate for TWD."
+},
+{
+"query": "1299 usd to ntd",
+"kind": "error",
+"expected": "No exchange rate for TWD."
+},
+{
+"query": "50 quid to usd",
+"kind": "noResult"
+},
+{
+"query": "100 bucks to eur",
+"kind": "noResult"
+},
+{
+"query": "1 rights to usd",
+"kind": "noResult"
+},
+{
+"query": "-0.0000000000001 usd to eur",
+"kind": "display",
+"expected": "0.00 EUR"
+},
+{
+"query": "0 usd to eur",
+"kind": "display",
+"expected": "0.00 EUR"
+},
+{
+"query": "-5 usd to eur",
+"kind": "display",
+"expected": "-4.60 EUR"
+},
+{
+"query": "1 cup to ml",
+"kind": "display",
+"expected": "236.5882365 mL"
+}
+],
+"Currency.moneyArithmeticKeepsTheCurrency": [
+{
+"query": "10$",
+"kind": "display",
+"expected": "10.00 USD"
+},
+{
+"query": "10$",
+"kind": "expression",
+"expected": "10 USD"
+},
+{
+"query": "10$",
+"kind": "badges",
+"source": "Expression",
+"target": "US Dollar"
+},
+{
+"query": "$10 + $5",
+"kind": "display",
+"expected": "15.00 USD"
+},
+{
+"query": "10$ + 5$",
+"kind": "display",
+"expected": "15.00 USD"
+},
+{
+"query": "$10 + €5",
+"kind": "display",
+"expected": "14.20 EUR"
+},
+{
+"query": "€5 + $10",
+"kind": "display",
+"expected": "15.43 USD"
+},
+{
+"query": "$10 + €5",
+"kind": "expression",
+"expected": "10 USD + 5 EUR"
+},
+{
+"query": "10$ + 5€",
+"kind": "expression",
+"expected": "10 USD + 5 EUR"
+},
+{
+"query": "$10 * 2",
+"kind": "display",
+"expected": "20.00 USD"
+},
+{
+"query": "$10 / 4",
+"kind": "display",
+"expected": "2.50 USD"
+},
+{
+"query": "$10 / $2",
+"kind": "display",
+"expected": "5"
+},
+{
+"query": "$100 * 3%",
+"kind": "display",
+"expected": "3.00 USD"
+},
+{
+"query": "3% * $100",
+"kind": "display",
+"expected": "3.00 USD"
+},
+{
+"query": "$100 / 25%",
+"kind": "display",
+"expected": "400.00 USD"
+},
+{
+"query": "($100 * 3%) to eur",
+"kind": "display",
+"expected": "2.76 EUR"
+},
+{
+"query": "($10 + $5) to eur",
+"kind": "display",
+"expected": "13.80 EUR"
+}
+],
+"Currency.aParenthesizedConversionIsAQuantity": [
+{
+"query": "(20 eur to usd) * 30",
+"kind": "display",
+"expected": "652.17 USD"
+},
+{
+"query": "(20 eur to usd) * 20",
+"kind": "display",
+"expected": "434.78 USD"
+},
+{
+"query": "(20 sgd to usd) * 30",
+"kind": "display",
+"expected": "444.44 USD"
+},
+{
+"query": "2 * (20 eur to usd)",
+"kind": "display",
+"expected": "43.48 USD"
+},
+{
+"query": "(20 eur to usd) / 2",
+"kind": "display",
+"expected": "10.87 USD"
+},
+{
+"query": "(eur to usd) * 2",
+"kind": "display",
+"expected": "2.17 USD"
+},
+{
+"query": "(20 eur to usd) + (10 gbp to usd)",
+"kind": "display",
+"expected": "34.40 USD"
+},
+{
+"query": "((20 eur to usd) + 1) * 2",
+"kind": "display",
+"expected": "45.48 USD"
+},
+{
+"query": "(10km to mi) * 2",
+"kind": "display",
+"expected": "12.42742384 mi"
+},
+{
+"query": "(1hr + 30min to s) * 2",
+"kind": "display",
+"expected": "10,800 s"
+},
+{
+"query": "(20 eur to usd) * 30",
+"kind": "expression",
+"expected": "(20 EUR to USD) × 30"
+},
+{
+"query": "(20 eur to usd) * 30",
+"kind": "badges",
+"source": "Expression",
+"target": "US Dollar"
+},
+{
+"query": "(20 eur to usd) *",
+"kind": "display",
+"expected": "21.74 USD"
+},
+{
+"query": "(10 kg to usd) * 2",
+"kind": "error",
+"expected": "Cannot convert Weight to Currency."
+}
+],
+"Currency.arithmeticContinuesAfterAConversion": [
+{
+"query": "($10 + $5) to npr",
+"kind": "error",
+"expected": "No exchange rate for NPR."
+},
+{
+"query": "(1kg + 500g) to usd",
+"kind": "error",
+"expected": "Cannot convert Weight to Currency."
+},
+{
+"query": "20 eur to usd * 30",
+"kind": "display",
+"expected": "652.17 USD"
+},
+{
+"query": "20 eur to usd / 2",
+"kind": "display",
+"expected": "10.87 USD"
+},
+{
+"query": "20 eur to usd + 5 usd",
+"kind": "display",
+"expected": "26.74 USD"
+},
+{
+"query": "1000 usd in eur/12",
+"kind": "display",
+"expected": "76.67 EUR"
+},
+{
+"query": "1000 usd in eur/12",
+"kind": "copy",
+"expected": "76.67 EUR"
+},
+{
+"query": "1000 usd in eur/12",
+"kind": "expression",
+"expected": "1000 USD in EUR ÷ 12"
+},
+{
+"query": "1000 usd in eur/12",
+"kind": "badges",
+"source": "Expression",
+"target": "Euro"
+},
+{
+"query": "1000USD in EUR/12",
+"kind": "display",
+"expected": "76.67 EUR"
+},
+{
+"query": "$1000 in €/12",
+"kind": "display",
+"expected": "76.67 EUR"
+},
+{
+"query": "1000 usd to eur * 2",
+"kind": "display",
+"expected": "1,840.00 EUR"
+},
+{
+"query": "1000 usd → eur / 4",
+"kind": "display",
+"expected": "230.00 EUR"
+},
+{
+"query": "1000 usd -> eur / 4",
+"kind": "display",
+"expected": "230.00 EUR"
+},
+{
+"query": "1000 usd in eur + 20",
+"kind": "display",
+"expected": "940.00 EUR"
+},
+{
+"query": "1000 usd in eur - 20",
+"kind": "display",
+"expected": "900.00 EUR"
+},
+{
+"query": "1000 usd in eur * 3%",
+"kind": "display",
+"expected": "27.60 EUR"
+},
+{
+"query": "1000 usd in eur / 25%",
+"kind": "display",
+"expected": "3,680.00 EUR"
+},
+{
+"query": "1000 usd in eur / (2 + 3)",
+"kind": "display",
+"expected": "184.00 EUR"
+},
+{
+"query": "1000 usd in eur / -2",
+"kind": "display",
+"expected": "-460.00 EUR"
+},
+{
+"query": "1000 usd in eur / 2^3",
+"kind": "display",
+"expected": "115.00 EUR"
+},
+{
+"query": "1000 usd in eur / 2 * 3 + 5",
+"kind": "display",
+"expected": "1,385.00 EUR"
+},
+{
+"query": "(1000 usd in eur / 12) * 3",
+"kind": "display",
+"expected": "230.00 EUR"
+},
+{
+"query": "1000 usd in eur / 12 +",
+"kind": "display",
+"expected": "76.67 EUR"
+},
+{
+"query": "1000 usd in eur /",
+"kind": "display",
+"expected": "920.00 EUR"
+},
+{
+"query": "1 btc in usd / 12",
+"kind": "display",
+"expected": "5,000.00 USD"
+},
+{
+"query": "1200 xof in eur / 2",
+"kind": "display",
+"expected": "0.91 EUR"
+},
+{
+"query": "10km to m / 4",
+"kind": "display",
+"expected": "2,500 m"
+},
+{
+"query": "10in in cm / 2",
+"kind": "display",
+"expected": "12.7 cm"
+},
+{
+"query": "20 pounds to kg / 2",
+"kind": "display",
+"expected": "4.5359237 kg"
+},
+{
+"query": "500 Mbps in MBps / 2",
+"kind": "display",
+"expected": "31.25 MBps"
+},
+{
+"query": "1hr to min * 2",
+"kind": "display",
+"expected": "120 min"
+},
+{
+"query": "20 celsius to fahrenheit / 2",
+"kind": "display",
+"expected": "34 °F"
+},
+{
+"query": "10 celsius + 20 fahrenheit in celsius + 5 celsius",
+"kind": "display",
+"expected": "8.333333333 °C"
+},
+{
+"query": "100km/h in m/s / 2",
+"kind": "display",
+"expected": "13.88888889 m/s"
+},
+{
+"query": "25 USD/hr in EUR/min * 2",
+"kind": "display",
+"expected": "0.7666666667 EUR/min"
+},
+{
+"query": "2m2 in cm^2 / 2",
+"kind": "display",
+"expected": "10,000 cm²"
+},
+{
+"query": "1kg/m3 in g/cm3 * 2",
+"kind": "display",
+"expected": "0.002 g/cm³"
+},
+{
+"query": "100km/h in m/s + 2m/s",
+"kind": "display",
+"expected": "29.77777778 m/s"
+},
+{
+"query": "1000 usd / 12 in eur",
+"kind": "display",
+"expected": "76.67 EUR"
+},
+{
+"query": "1000 usd + 200 usd in eur",
+"kind": "display",
+"expected": "1,104.00 EUR"
+}
+],
+"Currency.aMidExpressionConversionTakesTheWholeTermBeforeIt": [
+{
+"query": "2 * 500 usd in eur / 4",
+"kind": "display",
+"expected": "230.00 EUR"
+},
+{
+"query": "1000 usd / 4 to eur / 2",
+"kind": "display",
+"expected": "115.00 EUR"
+},
+{
+"query": "1000 usd in eur / 2 to gbp + 1 gbp",
+"kind": "display",
+"expected": "396.00 GBP"
+},
+{
+"query": "5 ft 3 in in cm / 2",
+"kind": "display",
+"expected": "80.01 cm"
+},
+{
+"query": "5 ft 3 in in cm + 1 cm",
+"kind": "display",
+"expected": "161.02 cm"
+},
+{
+"query": "100 km / 2 h in m/s / 2",
+"kind": "display",
+"expected": "6.944444444 m/s"
+},
+{
+"query": "2m * 3m to cm2 + 1 cm2",
+"kind": "display",
+"expected": "60,001 cm²"
+},
+{
+"query": "round(1000 usd in eur)",
+"kind": "display",
+"expected": "920.00 EUR"
+},
+{
+"query": "max(1000 usd in eur, 900 eur)",
+"kind": "display",
+"expected": "920.00 EUR"
+},
+{
+"query": "min(10 kg to lb, 30 lb)",
+"kind": "display",
+"expected": "22.04622622 lb"
+},
+{
+"query": "max(1.000 usd in eur; 900 eur)",
+"kind": "display",
+"expected": "920,00 EUR",
+"separators": "italian"
+},
+{
+"query": "1000 usd in eur > 900 eur",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "10 kg to lb == 10 kg",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "1000 usd in eur & 3",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur)",
+"kind": "noResult"
+},
+{
+"query": "10 kg to lb to oz",
+"kind": "noResult"
+},
+{
+"query": "1.000 usd in eur / 12",
+"kind": "display",
+"expected": "76,67 EUR",
+"separators": "italian"
+},
+{
+"query": "1000 usd in eur / 0",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur / 0%",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur / (2 - 2)",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur / nonsense",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur / (2 +)",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur / 2 nonsense",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur nonsense / 2",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur / 1e-999",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in eur / 1e308 * 1e308 * 1e308",
+"kind": "noResult"
+},
+{
+"query": "100km/h in m/s nonsense / 2",
+"kind": "noResult"
+},
+{
+"query": "100km/h in m/s / (2 +)",
+"kind": "noResult"
+},
+{
+"query": "1000 usd in npr / 12",
+"kind": "error",
+"expected": "No exchange rate for NPR."
+},
+{
+"query": "1000 usd in eur / 12",
+"kind": "error",
+"expected": "Exchange rates unavailable — check your connection.",
+"offline": true
+},
+{
+"query": "10kg in usd / 2",
+"kind": "error",
+"expected": "Cannot convert Weight to Currency."
+},
+{
+"query": "100km/h in kg/s / 2",
+"kind": "error",
+"expected": "Cannot convert Speed to Compound Units."
+},
+{
+"query": "$10 +",
+"kind": "display",
+"expected": "10.00 USD"
+},
+{
+"query": "$10 +",
+"kind": "badges",
+"source": "Expression",
+"target": "US Dollar"
+},
+{
+"query": "$5(2)",
+"kind": "display",
+"expected": "10.00 USD"
+},
+{
+"query": "5(2)$",
+"kind": "display",
+"expected": "10.00 USD"
+},
+{
+"query": "$5(2) to eur",
+"kind": "display",
+"expected": "9.20 EUR"
+},
+{
+"query": "$10 + 5kg",
+"kind": "error",
+"expected": "Cannot add Currency and Weight."
+},
+{
+"query": "$10 + $5",
+"kind": "display",
+"expected": "15.00 USD",
+"offline": true
+},
+{
+"query": "$100 * 3%",
+"kind": "display",
+"expected": "3.00 USD",
+"offline": true
+},
+{
+"query": "10$",
+"kind": "display",
+"expected": "10.00 USD",
+"offline": true
+},
+{
+"query": "$10 / $2",
+"kind": "display",
+"expected": "5",
+"offline": true
+},
+{
+"query": "1 btc to sats",
+"kind": "display",
+"expected": "100,000,000.00 SATS",
+"offline": true
+},
+{
+"query": "10000 sats to btc",
+"kind": "display",
+"expected": "0.0001 BTC",
+"offline": true
+},
+{
+"query": "10 usd to usd",
+"kind": "display",
+"expected": "10.00 USD",
+"offline": true
+},
+{
+"query": "split $120 between 4",
+"kind": "display",
+"expected": "30.00 USD",
+"offline": true
+}
+],
+"Currency.cryptoIsPricedByTheSameTable": [
+{
+"query": "1 btc to usd",
+"kind": "display",
+"expected": "60,000.00 USD"
+},
+{
+"query": "1 bitcoin to usd",
+"kind": "display",
+"expected": "60,000.00 USD"
+},
+{
+"query": "0.5 sol to eur",
+"kind": "display",
+"expected": "46.00 EUR"
+},
+{
+"query": "2 eth to gbp",
+"kind": "display",
+"expected": "3,160.00 GBP"
+},
+{
+"query": "1 eth to usd",
+"kind": "badges",
+"source": "Ethereum",
+"target": "US Dollar"
+},
+{
+"query": "1 usd to btc",
+"kind": "display",
+"expected": "0.00001667 BTC"
+},
+{
+"query": "1 usd to btc",
+"kind": "copy",
+"expected": "0.00001667 BTC"
+},
+{
+"query": "1 shib to usd",
+"kind": "error",
+"expected": "No exchange rate for SHIB."
+},
+{
+"query": "1 dash to usd",
+"kind": "error",
+"expected": "No exchange rate for DASH."
+},
+{
+"query": "1 neo to usd",
+"kind": "error",
+"expected": "No exchange rate for NEO."
+},
+{
+"query": "1 sol to usd",
+"kind": "badges",
+"source": "Solana",
+"target": "US Dollar"
+},
+{
+"query": "1 soles to usd",
+"kind": "error",
+"expected": "No exchange rate for PEN."
+},
+{
+"query": "1 btc to sats",
+"kind": "display",
+"expected": "100,000,000.00 SATS"
+},
+{
+"query": "1 usd to sats",
+"kind": "display",
+"expected": "1,666.67 SATS"
+},
+{
+"query": "1 eth to sats",
+"kind": "display",
+"expected": "3,333,333.33 SATS"
+},
+{
+"query": "10000 sats to usd",
+"kind": "display",
+"expected": "6.00 USD"
+},
+{
+"query": "10000 sats",
+"kind": "display",
+"expected": "501.00 INR",
+"region": "INR"
+},
+{
+"query": "1 eth to sats",
+"kind": "badges",
+"source": "Ethereum",
+"target": "Satoshi"
+}
+],
+"Currency.aBareAmountAnswersInTheRegionCurrency": [
+{
+"query": "1 usd",
+"kind": "display",
+"expected": "83.50 INR",
+"region": "INR"
+},
+{
+"query": "1 usd",
+"kind": "expression",
+"expected": "1 USD",
+"region": "INR"
+},
+{
+"query": "1 usd",
+"kind": "badges",
+"source": "US Dollar",
+"target": "Indian Rupee",
+"region": "INR"
+},
+{
+"query": "10$",
+"kind": "display",
+"expected": "835.00 INR",
+"region": "INR"
+},
+{
+"query": "1 btc",
+"kind": "display",
+"expected": "5,010,000.00 INR",
+"region": "INR"
+},
+{
+"query": "1 usd",
+"kind": "copy",
+"expected": "83.50 INR",
+"region": "INR"
+},
+{
+"query": "1 usd",
+"kind": "display",
+"expected": "0.92 EUR",
+"region": "USD"
+},
+{
+"query": "1 usd",
+"kind": "badges",
+"source": "US Dollar",
+"target": "Euro",
+"region": "USD"
+},
+{
+"query": "1 eur",
+"kind": "display",
+"expected": "1.09 USD",
+"region": "EUR"
+},
+{
+"query": "1 eur",
+"kind": "badges",
+"source": "Euro",
+"target": "US Dollar",
+"region": "EUR"
+},
+{
+"query": "1 usd",
+"kind": "display",
+"expected": "1.00 USD",
+"region": "NPR"
+},
+{
+"query": "1 usd",
+"kind": "display",
+"expected": "1.00 USD",
+"region": "ZZZ"
+},
+{
+"query": "1 usd",
+"kind": "display",
+"expected": "1.00 USD"
+},
+{
+"query": "$10 + €5",
+"kind": "display",
+"expected": "14.20 EUR",
+"region": "INR"
+},
+{
+"query": "$10 +",
+"kind": "display",
+"expected": "10.00 USD",
+"region": "INR"
+},
+{
+"query": "$10 +",
+"kind": "badges",
+"source": "Expression",
+"target": "US Dollar",
+"region": "INR"
+},
+{
+"query": "1 usd to eur",
+"kind": "display",
+"expected": "0.92 EUR",
+"region": "INR"
+},
+{
+"query": "10 pounds",
+"kind": "display",
+"expected": "4.5359237 kg",
+"region": "INR"
+},
+{
+"query": "usd",
+"kind": "noResult",
+"region": "INR"
+},
+{
+"query": "btc",
+"kind": "noResult",
+"region": "INR"
+}
+],
+"Dates.aCountdownToAMoment": [
+{
+"query": "hrs till 9am",
+"kind": "display",
+"expected": "8.7 hours",
+"offline": true
+},
+{
+"query": "hrs till 9am",
+"kind": "badges",
+"source": "12:18 AM",
+"target": "9:00 AM",
+"offline": true
+},
+{
+"query": "hrs till july",
+"kind": "display",
+"expected": "8,207.7 hours",
+"offline": true
+},
+{
+"query": "hrs till july",
+"kind": "badges",
+"source": "12:18 AM",
+"target": "12:00 AM",
+"offline": true
+},
+{
+"query": "days till 9april",
+"kind": "display",
+"expected": "259 days",
+"offline": true
+},
+{
+"query": "days till 9april",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Friday, 9 April, 2027",
+"offline": true
+},
+{
+"query": "days till july",
+"kind": "display",
+"expected": "342 days",
+"offline": true
+},
+{
+"query": "days till july",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Thursday, 1 July, 2027",
+"offline": true
+},
+{
+"query": "days until tomorrow",
+"kind": "display",
+"expected": "1 day",
+"offline": true
+}
+],
+"Dates.ordinalsAndADayMonthAfterUntilAreDates": [
+{
+"query": "days until 29th of october",
+"kind": "display",
+"expected": "97 days",
+"offline": true
+},
+{
+"query": "days until the 29th of october",
+"kind": "display",
+"expected": "97 days",
+"offline": true
+},
+{
+"query": "days until 29.10",
+"kind": "display",
+"expected": "97 days",
+"offline": true
+},
+{
+"query": "days until 29.10.",
+"kind": "display",
+"expected": "97 days",
+"offline": true
+},
+{
+"query": "days until 29/10",
+"kind": "display",
+"expected": "97 days",
+"offline": true
+},
+{
+"query": "days until 10/29",
+"kind": "display",
+"expected": "97 days",
+"offline": true
+},
+{
+"query": "days since 20.7",
+"kind": "display",
+"expected": "4 days",
+"offline": true
+},
+{
+"query": "october 28th",
+"kind": "display",
+"expected": "28 October",
+"offline": true
+},
+{
+"query": "29th of october",
+"kind": "display",
+"expected": "29 October",
+"offline": true
+},
+{
+"query": "oct 28th at 1pm",
+"kind": "display",
+"expected": "28 October at 1:00 PM",
+"offline": true
+},
+{
+"query": "29.10",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "5th",
+"kind": "noResult",
+"offline": true
+}
+],
+"Dates.relativeAndBoundaryDates": [
+{
+"query": "in 3 days",
+"kind": "display",
+"expected": "27 July",
+"offline": true
+},
+{
+"query": "in 2 weeks",
+"kind": "display",
+"expected": "7 August",
+"offline": true
+},
+{
+"query": "in 90 min",
+"kind": "display",
+"expected": "24 July at 1:48 AM",
+"offline": true
+},
+{
+"query": "in 5 cm",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "10 in in cm",
+"kind": "display",
+"expected": "25.4 cm",
+"offline": true
+},
+{
+"query": "next week",
+"kind": "display",
+"expected": "31 July",
+"offline": true
+},
+{
+"query": "last month",
+"kind": "display",
+"expected": "24 June",
+"offline": true
+},
+{
+"query": "next year",
+"kind": "display",
+"expected": "24 July, 2027",
+"offline": true
+},
+{
+"query": "days until next week",
+"kind": "display",
+"expected": "7 days",
+"offline": true
+},
+{
+"query": "end of month",
+"kind": "display",
+"expected": "31 July",
+"offline": true
+},
+{
+"query": "start of the month",
+"kind": "display",
+"expected": "1 July",
+"offline": true
+},
+{
+"query": "end of next month",
+"kind": "display",
+"expected": "31 August",
+"offline": true
+},
+{
+"query": "beginning of year",
+"kind": "display",
+"expected": "1 January",
+"offline": true
+},
+{
+"query": "end of year",
+"kind": "display",
+"expected": "31 December",
+"offline": true
+},
+{
+"query": "days until end of month",
+"kind": "display",
+"expected": "7 days",
+"offline": true
+},
+{
+"query": "end of week",
+"kind": "noResult",
+"offline": true
+}
+],
+"Dates.fixedDateOccasions": [
+{
+"query": "days until christmas",
+"kind": "display",
+"expected": "154 days",
+"offline": true
+},
+{
+"query": "days until new years eve",
+"kind": "display",
+"expected": "160 days",
+"offline": true
+},
+{
+"query": "days until valentine's day",
+"kind": "display",
+"expected": "205 days",
+"offline": true
+},
+{
+"query": "days since halloween",
+"kind": "display",
+"expected": "266 days",
+"offline": true
+},
+{
+"query": "christmas + 3 days",
+"kind": "display",
+"expected": "28 December",
+"offline": true
+},
+{
+"query": "christmas",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "easter",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "new years eve + 3 days",
+"kind": "display",
+"expected": "3 January, 2027",
+"offline": true
+},
+{
+"query": "new year's eve + 3 days",
+"kind": "display",
+"expected": "3 January, 2027",
+"offline": true
+},
+{
+"query": "valentines day + 3 days",
+"kind": "display",
+"expected": "17 February",
+"offline": true
+},
+{
+"query": "valentine's day + 3 days",
+"kind": "display",
+"expected": "17 February",
+"offline": true
+},
+{
+"query": "valentine’s day + 3 days",
+"kind": "display",
+"expected": "17 February",
+"offline": true
+},
+{
+"query": "hrs till christmas at 9am",
+"kind": "display",
+"expected": "8,757 hours",
+"offline": true,
+"now": "2026-12-25T12:00:00Z"
+},
+{
+"query": "new york",
+"kind": "noResult",
+"offline": true
+}
+],
+"Dates.factsAboutADate": [
+{
+"query": "week number",
+"kind": "display",
+"expected": "30",
+"offline": true
+},
+{
+"query": "what week is it",
+"kind": "display",
+"expected": "30",
+"offline": true
+},
+{
+"query": "week number of christmas",
+"kind": "display",
+"expected": "52",
+"offline": true
+},
+{
+"query": "day of year",
+"kind": "display",
+"expected": "205",
+"offline": true
+},
+{
+"query": "day of the year for dec 31",
+"kind": "display",
+"expected": "365",
+"offline": true
+},
+{
+"query": "week number",
+"kind": "badges",
+"source": "Friday, 24 July, 2026",
+"target": "Week of the Year",
+"offline": true
+},
+{
+"query": "age 1990-05-03",
+"kind": "display",
+"expected": "36 years",
+"offline": true
+},
+{
+"query": "born 3 may 1990",
+"kind": "display",
+"expected": "36 years",
+"offline": true
+},
+{
+"query": "age 1990-08-03",
+"kind": "display",
+"expected": "35 years",
+"offline": true
+},
+{
+"query": "age 3 may",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "age 2030-01-01",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "ages ago",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "weeks till 9april",
+"kind": "display",
+"expected": "37 weeks",
+"offline": true
+},
+{
+"query": "today + 3 weeks",
+"kind": "display",
+"expected": "14 August",
+"offline": true
+},
+{
+"query": "now + 90 min",
+"kind": "display",
+"expected": "24 July at 1:48 AM",
+"offline": true
+},
+{
+"query": "jul 4 - today",
+"kind": "display",
+"expected": "345 days",
+"offline": true
+},
+{
+"query": "jul 4 - today",
+"kind": "badges",
+"source": "Sunday, 4 July, 2027",
+"target": "Friday, 24 July",
+"offline": true
+}
+],
+"Dates.plainMathIsNotDateMath": [
+{
+"query": "10 - 3",
+"kind": "display",
+"expected": "7",
+"offline": true
+},
+{
+"query": "450 + 20%",
+"kind": "display",
+"expected": "540",
+"offline": true
+},
+{
+"query": "5/2 - 1/2",
+"kind": "display",
+"expected": "2",
+"offline": true
+},
+{
+"query": "3/4 - 1/4",
+"kind": "display",
+"expected": "0.5",
+"offline": true
+},
+{
+"query": "1/2 - 1/4",
+"kind": "display",
+"expected": "0.25",
+"offline": true
+},
+{
+"query": "9/4 - today",
+"kind": "display",
+"expected": "42 days",
+"offline": true
+},
+{
+"query": "today - 9/4",
+"kind": "display",
+"expected": "-42 days",
+"offline": true
+},
+{
+"query": "today - 1.1.2026 + 3",
+"kind": "display",
+"expected": "207 days",
+"offline": true
+},
+{
+"query": "today - 1.1.2026 + 1 week - 1",
+"kind": "display",
+"expected": "210 days",
+"offline": true
+},
+{
+"query": "(today - 1.1.2026 + 3) / 2",
+"kind": "display",
+"expected": "103.5 day",
+"offline": true
+},
+{
+"query": "(15:00 - 9:30) / 2",
+"kind": "display",
+"expected": "2.75 hr",
+"offline": true
+},
+{
+"query": "week 44 2026",
+"kind": "display",
+"expected": "Sun, 25 Oct – Sat, 31 Oct, 2026",
+"offline": true
+},
+{
+"query": "week 1",
+"kind": "display",
+"expected": "Sun, 28 Dec – Sat, 3 Jan, 2026",
+"offline": true
+},
+{
+"query": "week 54 2026",
+"kind": "noResult",
+"offline": true
+}
+],
+"Dates.aLoneWordNamingOneMomentAnswers": [
+{
+"query": "today",
+"kind": "display",
+"expected": "24 July",
+"offline": true
+},
+{
+"query": "tomorrow",
+"kind": "display",
+"expected": "25 July",
+"offline": true
+},
+{
+"query": "yesterday",
+"kind": "display",
+"expected": "23 July",
+"offline": true
+},
+{
+"query": "now",
+"kind": "display",
+"expected": "24 July at 12:18 AM",
+"offline": true
+},
+{
+"query": "tomorrow",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Saturday",
+"offline": true
+},
+{
+"query": "Today",
+"kind": "expression",
+"expected": "Today"
+},
+{
+"query": "time",
+"kind": "display",
+"expected": "12:18 AM",
+"offline": true
+},
+{
+"query": "time",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "UTC",
+"offline": true
+},
+{
+"query": "july",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "monday",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "noon",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "todays",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "times",
+"kind": "noResult",
+"offline": true
+}
+],
+"Dates.daysSinceAPastDate": [
+{
+"query": "days since 9jul",
+"kind": "display",
+"expected": "15 days",
+"offline": true
+},
+{
+"query": "days since 9jul",
+"kind": "badges",
+"source": "Thursday, 9 July",
+"target": "Friday, 24 July",
+"offline": true
+},
+{
+"query": "weeks since 3jul",
+"kind": "display",
+"expected": "3 weeks",
+"offline": true
+},
+{
+"query": "days since yesterday",
+"kind": "display",
+"expected": "1 day",
+"offline": true
+},
+{
+"query": "today + 3 weeks",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Friday",
+"offline": true
+}
+],
+"Dates.isoAndUnixTimestamps": [
+{
+"query": "1970-01-01T00:00:00Z to unix",
+"kind": "display",
+"expected": "0",
+"offline": true
+},
+{
+"query": "1970-01-01T01:00:00+01:00 to unix",
+"kind": "display",
+"expected": "0",
+"offline": true
+},
+{
+"query": "1970-01-01T00:00:00.125Z to unix ms",
+"kind": "display",
+"expected": "125",
+"offline": true
+},
+{
+"query": "1970-01-01T00:00:00.002Z to unix ms",
+"kind": "display",
+"expected": "2",
+"offline": true
+},
+{
+"query": "1969-12-31T23:59:59.999Z to unix ms",
+"kind": "display",
+"expected": "-1",
+"offline": true
+},
+{
+"query": "unix 1234567890.125 to unix ms",
+"kind": "display",
+"expected": "1,234,567,890,125",
+"offline": true
+},
+{
+"query": "1970-01-01T00:00:00Z + 1h to unix",
+"kind": "display",
+"expected": "3,600",
+"offline": true
+},
+{
+"query": "unix 0 to date",
+"kind": "display",
+"expected": "1 January, 1970 at 12:00 AM",
+"offline": true
+},
+{
+"query": "1970-01-01T00:00:00Z to date",
+"kind": "display",
+"expected": "1 January, 1970 at 12:00 AM",
+"offline": true
+},
+{
+"query": "1000 unix ms",
+"kind": "display",
+"expected": "1 January, 1970 at 12:00:01 AM",
+"offline": true
+},
+{
+"query": "unix -1",
+"kind": "display",
+"expected": "31 December, 1969 at 11:59:59 PM",
+"offline": true
+},
+{
+"query": "2026-07-24T07:30:00+02:00 + 30min",
+"kind": "display",
+"expected": "24 July at 6:00 AM",
+"offline": true
+},
+{
+"query": "2026-02-30T00:00:00Z",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "2026-07-24T00:00:00Z junk",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "unix 1e30",
+"kind": "noResult",
+"offline": true
+}
+],
+"Dates.aWeekdayInSomeWeeks": [
+{
+"query": "monday in 3 weeks",
+"kind": "display",
+"expected": "10 August",
+"offline": true
+},
+{
+"query": "monday in 1 week",
+"kind": "display",
+"expected": "27 July",
+"offline": true
+},
+{
+"query": "tuesday in 2 weeks",
+"kind": "display",
+"expected": "4 August",
+"offline": true
+},
+{
+"query": "friday in 2 weeks",
+"kind": "display",
+"expected": "7 August",
+"offline": true
+},
+{
+"query": "monday in 3 weeks",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Monday",
+"offline": true
+},
+{
+"query": "monday in 3 kg",
+"kind": "noResult"
+},
+{
+"query": "10 in in cm",
+"kind": "display",
+"expected": "25.4 cm"
+}
+],
+"Dates.dottedDatesAreDayFirst": [
+{
+"query": "19.2.27 + 3",
+"kind": "display",
+"expected": "22 February, 2027",
+"offline": true
+},
+{
+"query": "19.02.2027 + 3",
+"kind": "display",
+"expected": "22 February, 2027",
+"offline": true
+},
+{
+"query": "19.2.27 - 3",
+"kind": "display",
+"expected": "16 February, 2027",
+"offline": true
+},
+{
+"query": "31.12.26 + 1",
+"kind": "display",
+"expected": "1 January, 2027",
+"offline": true
+},
+{
+"query": "19.2.27 + 3 weeks",
+"kind": "display",
+"expected": "12 March, 2027",
+"offline": true
+},
+{
+"query": "19.2.27 + 3",
+"kind": "badges",
+"source": "Friday, 19 February, 2027",
+"target": "Monday",
+"offline": true
+},
+{
+"query": "1.5 + 3",
+"kind": "display",
+"expected": "4.5"
+},
+{
+"query": "99.99 + 0.01",
+"kind": "display",
+"expected": "100"
+},
+{
+"query": "1.2.3 + 1",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "1.5.5 + 3",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "30.2.27 + 1",
+"kind": "noResult",
+"offline": true
+}
+],
+"Dates.anOrdinalDotMarksADay": [
+{
+"query": "28. aug + 3",
+"kind": "display",
+"expected": "31 August",
+"offline": true
+},
+{
+"query": "28. august + 3",
+"kind": "display",
+"expected": "31 August",
+"offline": true
+},
+{
+"query": "28.aug + 3",
+"kind": "display",
+"expected": "31 August",
+"offline": true
+},
+{
+"query": "1. jan + 1",
+"kind": "display",
+"expected": "2 January",
+"offline": true
+},
+{
+"query": "28. aug 2027 + 3",
+"kind": "display",
+"expected": "31 August, 2027",
+"offline": true
+},
+{
+"query": "28. aug + 3",
+"kind": "badges",
+"source": "Friday, 28 August",
+"target": "Monday",
+"offline": true
+},
+{
+"query": "28.5 aug + 1",
+"kind": "noResult",
+"offline": true
+}
+],
+"Dates.aWrittenDayAnswersWithItsWeekday": [
+{
+"query": "25. aug",
+"kind": "display",
+"expected": "25 August",
+"offline": true
+},
+{
+"query": "25 aug",
+"kind": "display",
+"expected": "25 August",
+"offline": true
+},
+{
+"query": "aug 25",
+"kind": "display",
+"expected": "25 August",
+"offline": true
+},
+{
+"query": "25.8.27",
+"kind": "display",
+"expected": "25 August, 2027",
+"offline": true
+},
+{
+"query": "1. jan",
+"kind": "display",
+"expected": "1 January",
+"offline": true
+},
+{
+"query": "25. aug",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Tuesday",
+"offline": true
+},
+{
+"query": "25. aug + 3",
+"kind": "display",
+"expected": "28 August",
+"offline": true
+},
+{
+"query": "july",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "aug",
+"kind": "noResult",
+"offline": true
+}
+],
+"Dates.dateArithmeticChainsLeftToRight": [
+{
+"query": "17.2.26 + 100 week days - 4 + 2",
+"kind": "display",
+"expected": "5 July",
+"offline": true
+},
+{
+"query": "17.2.26 + 100 weekdays",
+"kind": "display",
+"expected": "7 July",
+"offline": true
+},
+{
+"query": "17.2.26 + 100 weekdays - 4",
+"kind": "display",
+"expected": "3 July",
+"offline": true
+},
+{
+"query": "today + 3 weeks - 2 days",
+"kind": "display",
+"expected": "12 August",
+"offline": true
+},
+{
+"query": "today + 5 + 2",
+"kind": "display",
+"expected": "31 July",
+"offline": true
+},
+{
+"query": "today + 1 day + 1 day + 1 day",
+"kind": "display",
+"expected": "27 July",
+"offline": true
+},
+{
+"query": "now + 90 min + 30 min",
+"kind": "display",
+"expected": "24 July at 2:18 AM",
+"offline": true
+},
+{
+"query": "3:45pm + 5 - 2",
+"kind": "display",
+"expected": "24 July at 6:45 PM",
+"offline": true
+},
+{
+"query": "17.2.26 + 100 week days - 4 + 2",
+"kind": "badges",
+"source": "Tuesday, 17 February",
+"target": "Sunday",
+"offline": true
+},
+{
+"query": "today + 3 weeks - kg",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "today + 5 - abc",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "jul 4 - today",
+"kind": "display",
+"expected": "345 days",
+"offline": true
+},
+{
+"query": "5 + 3 - 2",
+"kind": "display",
+"expected": "6"
+},
+{
+"query": "5/2 - 1/2",
+"kind": "display",
+"expected": "2"
+}
+],
+"Dates.aBareNumberTakesTheMomentsUnit": [
+{
+"query": "3:45pm + 5",
+"kind": "display",
+"expected": "24 July at 8:45 PM",
+"offline": true
+},
+{
+"query": "3:45pm - 2",
+"kind": "display",
+"expected": "24 July at 1:45 PM",
+"offline": true
+},
+{
+"query": "august 5 + 5",
+"kind": "display",
+"expected": "10 August",
+"offline": true
+},
+{
+"query": "august 5 - 5",
+"kind": "display",
+"expected": "31 July",
+"offline": true
+}
+],
+"Dates.aNamedMomentCarriesATimeOrQualifier": [
+{
+"query": "tomorrow at 9am",
+"kind": "display",
+"expected": "25 July at 9:00 AM",
+"offline": true
+},
+{
+"query": "next monday",
+"kind": "display",
+"expected": "27 July",
+"offline": true
+},
+{
+"query": "last friday",
+"kind": "display",
+"expected": "17 July",
+"offline": true
+},
+{
+"query": "tomorrow at 9am",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Saturday",
+"offline": true
+},
+{
+"query": "next monday at 7:30 + 5",
+"kind": "display",
+"expected": "27 July at 12:30 PM",
+"offline": true
+},
+{
+"query": "next monday at 7:30 + 1 day 2h 15min - 1",
+"kind": "display",
+"expected": "28 July at 8:45 AM",
+"offline": true
+},
+{
+"query": "tomorrow at 23:30 + 1.5 hours",
+"kind": "display",
+"expected": "26 July at 1:00 AM",
+"offline": true
+},
+{
+"query": "3 days from next monday at 7:30",
+"kind": "display",
+"expected": "30 July at 7:30 AM",
+"offline": true
+},
+{
+"query": "1h 30min ago",
+"kind": "display",
+"expected": "23 July at 10:48 PM",
+"offline": true
+},
+{
+"query": "31.1.26 at 7:30 + 1 month",
+"kind": "display",
+"expected": "28 February at 7:30 AM",
+"offline": true
+},
+{
+"query": "29.2.24 + 1 year",
+"kind": "display",
+"expected": "28 February, 2025",
+"offline": true
+},
+{
+"query": "today + 1 year 2 months - 1 day",
+"kind": "display",
+"expected": "23 September, 2027",
+"offline": true
+},
+{
+"query": "1. jan + 1 + 1",
+"kind": "display",
+"expected": "3 January",
+"offline": true
+},
+{
+"query": "hours till tomorrow at 7:30",
+"kind": "display",
+"expected": "31.2 hours",
+"offline": true
+},
+{
+"query": "hours since yesterday at noon",
+"kind": "display",
+"expected": "12.3 hours",
+"offline": true
+},
+{
+"query": "hours till friday at midnight",
+"kind": "display",
+"expected": "167.7 hours",
+"offline": true
+},
+{
+"query": "hours since friday at midnight",
+"kind": "display",
+"expected": "0.3 hours",
+"offline": true
+},
+{
+"query": "hours till jul 24 at midnight",
+"kind": "display",
+"expected": "8,759.7 hours",
+"offline": true
+},
+{
+"query": "next monday at 9:30 - next monday at 7:00",
+"kind": "display",
+"expected": "2 hr 30 min",
+"offline": true
+},
+{
+"query": "next monday at 9:30 - next monday at 7:00 to minutes",
+"kind": "display",
+"expected": "150 min",
+"offline": true
+},
+{
+"query": "2026-08-01 - 2026-07-24",
+"kind": "display",
+"expected": "8 days",
+"offline": true
+},
+{
+"query": "today at 9:30 - today at 7:00 to hours",
+"kind": "display",
+"expected": "2.5 hr",
+"offline": true
+},
+{
+"query": "now + 5 seconds",
+"kind": "display",
+"expected": "24 July at 12:18:05 AM",
+"offline": true
+},
+{
+"query": "next monday at\t7:30 + 5",
+"kind": "display",
+"expected": "27 July at 12:30 PM",
+"offline": true
+},
+{
+"query": "tomorrow - 5 weekdays",
+"kind": "display",
+"expected": "20 July",
+"offline": true
+},
+{
+"query": "today + 10000 weekdays",
+"kind": "display",
+"expected": "21 November, 2064",
+"offline": true
+}
+],
+"Dates.daylightSavingFollowsTheCalendar": [
+{
+"query": "2026-03-28 at 7:30 + 1 day",
+"kind": "display",
+"expected": "29 March at 7:30 AM",
+"offline": true,
+"zone": "Europe/Vienna"
+},
+{
+"query": "2026-03-28 at 7:30 + 24 hours",
+"kind": "display",
+"expected": "29 March at 8:30 AM",
+"offline": true,
+"zone": "Europe/Vienna"
+},
+{
+"query": "2026-03-29 at 7:30 - 2026-03-28 at 7:30 to hours",
+"kind": "display",
+"expected": "23 hr",
+"offline": true,
+"zone": "Europe/Vienna"
+},
+{
+"query": "2026-10-24 at 7:30 + 1 day",
+"kind": "display",
+"expected": "25 October at 7:30 AM",
+"offline": true,
+"zone": "Europe/Vienna"
+},
+{
+"query": "2026-10-25 at 7:30 - 2026-10-24 at 7:30 to hours",
+"kind": "display",
+"expected": "25 hr",
+"offline": true,
+"zone": "Europe/Vienna"
+},
+{
+"query": "1:00 - 3:00",
+"kind": "display",
+"expected": "-2 hr",
+"offline": true,
+"zone": "Europe/Vienna"
+},
+{
+"query": "2:30am vienna in london",
+"kind": "noResult",
+"offline": true,
+"now": "2026-03-29T00:00:00Z",
+"zone": "Europe/Vienna"
+}
+],
+"Dates.businessDaysSkipWeekends": [
+{
+"query": "today + 1 business day",
+"kind": "display",
+"expected": "27 July",
+"offline": true
+},
+{
+"query": "today + 5 business days",
+"kind": "display",
+"expected": "31 July",
+"offline": true
+},
+{
+"query": "today - 1 business day",
+"kind": "display",
+"expected": "23 July",
+"offline": true
+},
+{
+"query": "today - 3 business days",
+"kind": "display",
+"expected": "21 July",
+"offline": true
+},
+{
+"query": "tomorrow + 10 work days",
+"kind": "display",
+"expected": "7 August",
+"offline": true
+},
+{
+"query": "today + 15 workdays",
+"kind": "display",
+"expected": "14 August",
+"offline": true
+},
+{
+"query": "today + 5 weekdays",
+"kind": "display",
+"expected": "31 July",
+"offline": true
+},
+{
+"query": "today + 5 business days",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Friday",
+"offline": true
+},
+{
+"query": "today + 1 business day",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Monday",
+"offline": true
+},
+{
+"query": "5 weekdays from now",
+"kind": "display",
+"expected": "31 July",
+"offline": true
+},
+{
+"query": "10 business days from today",
+"kind": "display",
+"expected": "7 August",
+"offline": true
+},
+{
+"query": "3 days from today",
+"kind": "display",
+"expected": "27 July",
+"offline": true
+},
+{
+"query": "2 weeks ago",
+"kind": "display",
+"expected": "10 July",
+"offline": true
+},
+{
+"query": "3 days ago",
+"kind": "display",
+"expected": "21 July",
+"offline": true
+},
+{
+"query": "5 weekdays from now",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Friday",
+"offline": true
+},
+{
+"query": "august 26 2026 + 15 workdays",
+"kind": "display",
+"expected": "16 September",
+"offline": true
+},
+{
+"query": "august 26 2026 + 15 days",
+"kind": "display",
+"expected": "10 September",
+"offline": true
+},
+{
+"query": "26 august 2026 + 1 day",
+"kind": "display",
+"expected": "27 August",
+"offline": true
+},
+{
+"query": "august 26 2027 + 1 day",
+"kind": "display",
+"expected": "27 August, 2027",
+"offline": true
+},
+{
+"query": "55h in workdays",
+"kind": "display",
+"expected": "6.875 workdays"
+},
+{
+"query": "3 workdays in hours",
+"kind": "display",
+"expected": "24 hr"
+},
+{
+"query": "5 from 10",
+"kind": "noResult"
+}
+],
+"TimeZones.theTimeInAZone": [
+{
+"query": "time in tokyo",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "time in sf",
+"kind": "display",
+"expected": "5:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "what time is it in london",
+"kind": "display",
+"expected": "1:18 AM",
+"offline": true
+},
+{
+"query": "time in kolkata",
+"kind": "display",
+"expected": "5:48 AM",
+"offline": true
+},
+{
+"query": "time in utc",
+"kind": "display",
+"expected": "12:18 AM",
+"offline": true
+},
+{
+"query": "time in tokyo",
+"kind": "badges",
+"source": "UTC",
+"target": "Tokyo",
+"offline": true
+},
+{
+"query": "time in sf",
+"kind": "badges",
+"source": "UTC",
+"target": "Los Angeles",
+"offline": true
+}
+],
+"TimeZones.aNamedSourceZoneOverridesTheMacs": [
+{
+"query": "5pm london in sf",
+"kind": "display",
+"expected": "9:00 AM",
+"offline": true
+},
+{
+"query": "9:30am in nyc",
+"kind": "display",
+"expected": "5:30 AM",
+"offline": true
+},
+{
+"query": "5pm in tokyo",
+"kind": "display",
+"expected": "2:00 AM (tomorrow)",
+"offline": true
+},
+{
+"query": "5pm london in sf",
+"kind": "badges",
+"source": "London",
+"target": "Los Angeles",
+"offline": true
+}
+],
+"TimeZones.aDayAndClockResolveOnTheSourceZonesCalendar": [
+{
+"query": "oct 28 at 1pm et",
+"kind": "display",
+"expected": "Wednesday, 28 October at 5:00 PM",
+"offline": true
+},
+{
+"query": "October 28th at 1PM ET",
+"kind": "display",
+"expected": "Wednesday, 28 October at 5:00 PM",
+"offline": true
+},
+{
+"query": "nov 2 1pm et",
+"kind": "display",
+"expected": "Monday, 2 November at 6:00 PM",
+"offline": true
+},
+{
+"query": "2026-10-28 13:00 est",
+"kind": "display",
+"expected": "Wednesday, 28 October at 5:00 PM",
+"offline": true
+},
+{
+"query": "oct 28 1pm et in pst",
+"kind": "display",
+"expected": "Wednesday, 28 October at 10:00 AM",
+"offline": true
+},
+{
+"query": "oct 28 1pm new york in tokyo",
+"kind": "display",
+"expected": "Thursday, 29 October at 2:00 AM",
+"offline": true
+},
+{
+"query": "oct 28 1pm et + 2h",
+"kind": "display",
+"expected": "Wednesday, 28 October at 7:00 PM",
+"offline": true
+},
+{
+"query": "tomorrow 3pm pst",
+"kind": "display",
+"expected": "Friday, 24 July at 10:00 PM",
+"offline": true
+},
+{
+"query": "1pm et tomorrow",
+"kind": "display",
+"expected": "Friday, 24 July at 5:00 PM",
+"offline": true
+},
+{
+"query": "oct 28 at 1pm et",
+"kind": "badges",
+"source": "New York",
+"target": "UTC",
+"offline": true
+},
+{
+"query": "oct 28 at 1pm junk",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "oct 28 et",
+"kind": "noResult",
+"offline": true
+}
+],
+"TimeZones.anAttachedOffsetNamesAZone": [
+{
+"query": "10am utc+5",
+"kind": "display",
+"expected": "5:00 AM",
+"offline": true
+},
+{
+"query": "9am gmt-5 in tokyo",
+"kind": "display",
+"expected": "11:00 PM",
+"offline": true
+},
+{
+"query": "10am utc+5:30 in london",
+"kind": "display",
+"expected": "5:30 AM",
+"offline": true
+},
+{
+"query": "10am utc+5",
+"kind": "badges",
+"source": "UTC+5",
+"target": "UTC",
+"offline": true
+},
+{
+"query": "10am utc+5:30 in london",
+"kind": "badges",
+"source": "UTC+5:30",
+"target": "London",
+"offline": true
+},
+{
+"query": "10am utc+15",
+"kind": "noResult",
+"offline": true
+}
+],
+"TimeZones.aSpanConvertsBothEnds": [
+{
+"query": "9am-5pm et in cet",
+"kind": "display",
+"expected": "3:00 PM – 11:00 PM",
+"offline": true
+},
+{
+"query": "9am to 5pm et in tokyo",
+"kind": "display",
+"expected": "10:00 PM – 6:00 AM",
+"offline": true
+},
+{
+"query": "10pm-2am london in sf",
+"kind": "display",
+"expected": "2:00 PM – 6:00 PM",
+"offline": true
+},
+{
+"query": "9am-5pm in tokyo",
+"kind": "display",
+"expected": "6:00 PM – 2:00 AM",
+"offline": true
+},
+{
+"query": "oct 28 9am-5pm et in london",
+"kind": "display",
+"expected": "Wednesday, 28 October, 1:00 PM – 9:00 PM",
+"offline": true
+},
+{
+"query": "9am-5pm et in cet",
+"kind": "badges",
+"source": "New York",
+"target": "Paris",
+"offline": true
+},
+{
+"query": "9am-5pm",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "9am-5pm et in new york",
+"kind": "noResult",
+"offline": true
+}
+],
+"TimeZones.overnightSpansAndListsShareOneCard": [
+{
+"query": "9:30 am to 5:30 pm et in cet",
+"kind": "display",
+"expected": "3:30 PM – 11:30 PM",
+"offline": true
+},
+{
+"query": "tomorrow at 1:30 pm et in tokyo",
+"kind": "display",
+"expected": "Saturday, 25 July at 2:30 AM",
+"offline": true
+},
+{
+"query": "oct 31 9pm-5am et in london",
+"kind": "display",
+"expected": "Sunday, 1 November, 1:00 AM – 10:00 AM",
+"offline": true
+},
+{
+"query": "2026-03-07 11pm-2:30am et in london",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "dec 31 10pm-2am et in london",
+"kind": "display",
+"expected": "Friday, 1 January, 2027, 3:00 AM – 7:00 AM",
+"offline": true
+},
+{
+"query": "2026-03-08 2:30am et in london",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "1pm et in london, tokyo, sydney",
+"kind": "display",
+"expected": "6:00 PM · 2:00 AM (tomorrow) · 3:00 AM (tomorrow)",
+"offline": true
+},
+{
+"query": "1pm et in london, tokyo, sydney",
+"kind": "badges",
+"source": "New York",
+"target": "London · Tokyo · Sydney",
+"offline": true
+},
+{
+"query": "1pm et in london, tokyo, sydney",
+"kind": "copy",
+"expected": "London 6:00 PM, Tokyo 2:00 AM, Sydney 3:00 AM",
+"offline": true
+},
+{
+"query": "time in london, tokyo and sydney",
+"kind": "display",
+"expected": "1:18 AM · 9:18 AM · 10:18 AM",
+"offline": true
+},
+{
+"query": "1pm et in london, nowhere",
+"kind": "noResult",
+"offline": true
+}
+],
+"TimeZones.theClockFollowsTheLocalesHourCycle": [
+{
+"query": "time in tokyo",
+"kind": "display",
+"expected": "09:18",
+"offline": true,
+"locale": "en_US@hours=h23"
+},
+{
+"query": "5pm in tokyo",
+"kind": "display",
+"expected": "02:00 (tomorrow)",
+"offline": true,
+"locale": "en_US@hours=h23"
+},
+{
+"query": "unix -1",
+"kind": "display",
+"expected": "31 December, 1969 at 23:59:59",
+"offline": true,
+"locale": "en_US@hours=h23"
+},
+{
+"query": "now + 90 min",
+"kind": "display",
+"expected": "24 July at 01:48",
+"offline": true,
+"locale": "en_US@hours=h23"
+},
+{
+"query": "time in sf",
+"kind": "display",
+"expected": "17:18 (yesterday)",
+"offline": true,
+"locale": "en_GB"
+},
+{
+"query": "hrs till 9am",
+"kind": "badges",
+"source": "00:18",
+"target": "09:00",
+"offline": true,
+"locale": "en_GB"
+},
+{
+"query": "time in sf",
+"kind": "display",
+"expected": "5:18 pm (yesterday)",
+"offline": true,
+"locale": "en_GB@hours=h12"
+}
+],
+"TimeZones.aClockAtAPlaceConvertsToTheMacsZone": [
+{
+"query": "5:30 pm to London",
+"kind": "display",
+"expected": "6:30 PM",
+"offline": true
+},
+{
+"query": "5 pm in Tokyo",
+"kind": "display",
+"expected": "2:00 AM (tomorrow)",
+"offline": true
+},
+{
+"query": "5:30 am SF to London",
+"kind": "display",
+"expected": "1:30 PM",
+"offline": true
+},
+{
+"query": "12 am SF to London",
+"kind": "display",
+"expected": "8:00 AM",
+"offline": true
+},
+{
+"query": "12 pm SF to London",
+"kind": "display",
+"expected": "8:00 PM",
+"offline": true
+},
+{
+"query": "5:30 pm in SF to London + 30 min",
+"kind": "display",
+"expected": "2:00 AM (tomorrow)",
+"offline": true
+},
+{
+"query": "5:30 pm SF to London",
+"kind": "copy",
+"expected": "1:30 AM"
+},
+{
+"query": "13 pm SF to London",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "5:60 pm SF to London",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "5:30 pm SF + 30 min",
+"kind": "display",
+"expected": "1:00 AM (tomorrow)",
+"offline": true,
+"now": "2026-09-15T12:00:00Z"
+},
+{
+"query": "5:30pm SF - 2h",
+"kind": "display",
+"expected": "10:30 PM",
+"offline": true,
+"now": "2026-09-15T12:00:00Z"
+},
+{
+"query": "5:30pm in SF",
+"kind": "display",
+"expected": "10:30 AM",
+"offline": true,
+"now": "2026-09-15T12:00:00Z"
+},
+{
+"query": "5:30pm SF to London",
+"kind": "display",
+"expected": "1:30 AM (tomorrow)",
+"offline": true,
+"now": "2026-09-15T12:00:00Z"
+},
+{
+"query": "2:30 am SF",
+"kind": "noResult",
+"offline": true,
+"now": "2026-03-08T12:00:00Z"
+}
+],
+"TimeZones.aliasesCoverWhatIdentifiersDoNotSpell": [
+{
+"query": "time in nyc",
+"kind": "display",
+"expected": "8:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "time in cet",
+"kind": "display",
+"expected": "2:18 AM",
+"offline": true
+},
+{
+"query": "1 cup to ml",
+"kind": "display",
+"expected": "236.5882365 mL"
+},
+{
+"query": "time in xyzzy",
+"kind": "noResult"
+},
+{
+"query": "in tokyo",
+"kind": "noResult"
+}
+],
+"TimeZones.airportCodesNameZones": [
+{
+"query": "time in vie",
+"kind": "display",
+"expected": "2:18 AM",
+"offline": true
+},
+{
+"query": "time in lhr",
+"kind": "display",
+"expected": "1:18 AM",
+"offline": true
+},
+{
+"query": "time in nrt",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "time in sfo",
+"kind": "display",
+"expected": "5:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "time in vie",
+"kind": "badges",
+"source": "UTC",
+"target": "Vienna",
+"offline": true
+},
+{
+"query": "5pm vie in nrt",
+"kind": "display",
+"expected": "12:00 AM (tomorrow)",
+"offline": true
+},
+{
+"query": "10 mad to usd",
+"kind": "error",
+"expected": "No exchange rate for MAD."
+},
+{
+"query": "time in ist",
+"kind": "badges",
+"source": "UTC",
+"target": "Kolkata",
+"offline": true
+}
+],
+"TimeZones.aTrailingOffsetShiftsAZoneAnswer": [
+{
+"query": "5pm london in sf",
+"kind": "display",
+"expected": "9:00 AM",
+"offline": true
+},
+{
+"query": "5pm london in sf + 2h",
+"kind": "display",
+"expected": "11:00 AM",
+"offline": true
+},
+{
+"query": "5pm london in sf - 1 hour",
+"kind": "display",
+"expected": "8:00 AM",
+"offline": true
+},
+{
+"query": "5pm london in sf + 30 min",
+"kind": "display",
+"expected": "9:30 AM",
+"offline": true
+},
+{
+"query": "5pm london in sf + 2h",
+"kind": "badges",
+"source": "London",
+"target": "Los Angeles",
+"offline": true
+},
+{
+"query": "1 cup to ml",
+"kind": "display",
+"expected": "236.5882365 mL"
+},
+{
+"query": "5pm london in sf + 2 kg",
+"kind": "noResult"
+}
+],
+"TimeZones.crossingTheDateLineMovesTheDay": [
+{
+"query": "23:30 Pago Pago to Kiritimati",
+"kind": "badges",
+"source": "Pago Pago",
+"target": "Kiritimati",
+"offline": true
+},
+{
+"query": "00:30 Kiritimati to Pago Pago",
+"kind": "badges",
+"source": "Kiritimati",
+"target": "Pago Pago",
+"offline": true
+},
+{
+"query": "23:30 Pago Pago to Kiritimati",
+"kind": "copy",
+"expected": "12:30 AM"
+},
+{
+"query": "00:30 Kiritimati to Pago Pago",
+"kind": "copy",
+"expected": "11:30 PM"
+},
+{
+"query": "23:30 Pago Pago to Kiritimati + 30 min",
+"kind": "display",
+"expected": "1:00 AM (tomorrow)",
+"offline": true
+},
+{
+"query": "00:30 Kiritimati to Pago Pago + 30 min",
+"kind": "display",
+"expected": "12:00 AM (yesterday)",
+"offline": true
+}
+],
+"TimeZones.aZoneDifferenceCarriesTheOffset": [
+{
+"query": "diff paris",
+"kind": "display",
+"expected": "2:18 AM (+2h)",
+"offline": true
+},
+{
+"query": "time diff tokyo",
+"kind": "display",
+"expected": "9:18 AM (+9h)",
+"offline": true
+},
+{
+"query": "diff kolkata",
+"kind": "display",
+"expected": "5:48 AM (+5h 30m)",
+"offline": true
+},
+{
+"query": "diff paris",
+"kind": "badges",
+"source": "UTC",
+"target": "Paris",
+"offline": true
+},
+{
+"query": "diff xyzzy",
+"kind": "noResult"
+}
+],
+"TimeZones.aBareOffsetOnAClockIsHours": [
+{
+"query": "time in 4 hours",
+"kind": "display",
+"expected": "4:18 AM",
+"offline": true
+},
+{
+"query": "time in 90 min",
+"kind": "display",
+"expected": "1:48 AM",
+"offline": true
+},
+{
+"query": "time in 4 hours in san francisco",
+"kind": "display",
+"expected": "9:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "time in 4 hours in sf",
+"kind": "display",
+"expected": "9:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "time in 4 hours in sf",
+"kind": "badges",
+"source": "UTC",
+"target": "Los Angeles",
+"offline": true
+},
+{
+"query": "time in tokyo + 2",
+"kind": "display",
+"expected": "11:18 AM",
+"offline": true
+},
+{
+"query": "time in tokyo - 2",
+"kind": "display",
+"expected": "7:18 AM (tomorrow)",
+"offline": true
+},
+{
+"query": "5pm london in sf + 3",
+"kind": "display",
+"expected": "12:00 PM",
+"offline": true
+},
+{
+"query": "time in 4",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "5 + 3",
+"kind": "display",
+"expected": "8"
+}
+],
+"TimeZones.anyWhitespaceSeparatesTheWords": [
+{
+"query": "time in tokyo",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "time\tin\ttokyo",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "time in tokyo",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+}
+],
+"TimeZones.accentedPlaceNamesResolve": [
+{
+"query": "time in são paulo",
+"kind": "display",
+"expected": "9:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "time in sao paulo",
+"kind": "display",
+"expected": "9:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "time in zürich",
+"kind": "display",
+"expected": "2:18 AM",
+"offline": true
+}
+],
+"TimeZones.aCityTakesItsZonesClock": [
+{
+"query": "time in graz",
+"kind": "badges",
+"source": "UTC",
+"target": "Vienna",
+"offline": true
+},
+{
+"query": "time in salzburg",
+"kind": "badges",
+"source": "UTC",
+"target": "Vienna",
+"offline": true
+},
+{
+"query": "time in klagenfurt",
+"kind": "badges",
+"source": "UTC",
+"target": "Vienna",
+"offline": true
+},
+{
+"query": "time in hannover",
+"kind": "badges",
+"source": "UTC",
+"target": "Berlin",
+"offline": true
+},
+{
+"query": "time in stuttgart",
+"kind": "badges",
+"source": "UTC",
+"target": "Berlin",
+"offline": true
+},
+{
+"query": "time in basel",
+"kind": "badges",
+"source": "UTC",
+"target": "Zurich",
+"offline": true
+},
+{
+"query": "time in manchester",
+"kind": "badges",
+"source": "UTC",
+"target": "London",
+"offline": true
+},
+{
+"query": "time in florence",
+"kind": "badges",
+"source": "UTC",
+"target": "Rome",
+"offline": true
+},
+{
+"query": "time in lyon",
+"kind": "badges",
+"source": "UTC",
+"target": "Paris",
+"offline": true
+},
+{
+"query": "time in krakow",
+"kind": "badges",
+"source": "UTC",
+"target": "Warsaw",
+"offline": true
+},
+{
+"query": "time in düsseldorf",
+"kind": "badges",
+"source": "UTC",
+"target": "Berlin",
+"offline": true
+},
+{
+"query": "time in kraków",
+"kind": "badges",
+"source": "UTC",
+"target": "Warsaw",
+"offline": true
+},
+{
+"query": "time in malmö",
+"kind": "badges",
+"source": "UTC",
+"target": "Stockholm",
+"offline": true
+},
+{
+"query": "5pm graz in basel",
+"kind": "badges",
+"source": "Vienna",
+"target": "Zurich",
+"offline": true
+}
+],
+"TimeZones.aCountryAnswersWithItsMainClock": [
+{
+"query": "time in uk",
+"kind": "display",
+"expected": "1:18 AM",
+"offline": true
+},
+{
+"query": "Time in UK",
+"kind": "display",
+"expected": "1:18 AM",
+"offline": true
+},
+{
+"query": "time in united kingdom",
+"kind": "badges",
+"source": "UTC",
+"target": "London",
+"offline": true
+},
+{
+"query": "time in japan",
+"kind": "badges",
+"source": "UTC",
+"target": "Tokyo",
+"offline": true
+},
+{
+"query": "what time is it in germany",
+"kind": "badges",
+"source": "UTC",
+"target": "Berlin",
+"offline": true
+},
+{
+"query": "time in côte d’ivoire",
+"kind": "badges",
+"source": "UTC",
+"target": "Abidjan",
+"offline": true
+},
+{
+"query": "time in trinidad and tobago",
+"kind": "badges",
+"source": "UTC",
+"target": "Port of Spain",
+"offline": true
+},
+{
+"query": "5pm uk in japan",
+"kind": "display",
+"expected": "1:00 AM (tomorrow)",
+"offline": true
+},
+{
+"query": "time in uk + 2",
+"kind": "display",
+"expected": "3:18 AM",
+"offline": true
+},
+{
+"query": "time in usa",
+"kind": "badges",
+"source": "UTC",
+"target": "New York",
+"offline": true
+},
+{
+"query": "time in us",
+"kind": "badges",
+"source": "UTC",
+"target": "New York",
+"offline": true
+},
+{
+"query": "time in australia",
+"kind": "badges",
+"source": "UTC",
+"target": "Sydney",
+"offline": true
+},
+{
+"query": "time in canada",
+"kind": "badges",
+"source": "UTC",
+"target": "Toronto",
+"offline": true
+},
+{
+"query": "time in russia",
+"kind": "badges",
+"source": "UTC",
+"target": "Moscow",
+"offline": true
+},
+{
+"query": "time in uae",
+"kind": "badges",
+"source": "UTC",
+"target": "Dubai",
+"offline": true
+},
+{
+"query": "10 ms to us",
+"kind": "display",
+"expected": "10,000 µs"
+},
+{
+"query": "time in antarctica",
+"kind": "noResult",
+"offline": true
+}
+],
+"TimeZones.zoneWordsIgnoreCaseAndWhitespace": [
+{
+"query": "SF time",
+"kind": "display",
+"expected": "5:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "time SF",
+"kind": "display",
+"expected": "5:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "current time to Tokyo",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "what time is it to Tokyo",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "Tokyo time",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "  sF\tTiMe  ",
+"kind": "display",
+"expected": "5:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "San Francisco time",
+"kind": "display",
+"expected": "5:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "Tokyo\ntime",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "  TiMe\tSF  ",
+"kind": "display",
+"expected": "5:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "SF TiMe ZoNe",
+"kind": "display",
+"expected": "5:18 PM (yesterday)",
+"offline": true
+},
+{
+"query": "TimeZone\nIn\tTokyo",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "Canada\tTiMe ZoNe\tTo\nChina",
+"kind": "display",
+"expected": "8:00 PM",
+"offline": true,
+"now": "2026-09-15T12:00:00Z"
+}
+],
+"Phrases.aTightFractionBeforeAUnitIsOneAmount": [
+{
+"query": "5/16\" in mm",
+"kind": "display",
+"expected": "7.9375 mm"
+},
+{
+"query": "5/16 inch in mm",
+"kind": "display",
+"expected": "7.9375 mm"
+},
+{
+"query": "5/16 in to cm",
+"kind": "display",
+"expected": "0.79375 cm"
+},
+{
+"query": "3/8 in to mm",
+"kind": "display",
+"expected": "9.525 mm"
+},
+{
+"query": "1 1/2 cups to ml",
+"kind": "display",
+"expected": "354.8823548 mL"
+},
+{
+"query": "2 1/4 lb to g",
+"kind": "display",
+"expected": "1,020.582833 g"
+},
+{
+"query": "5'10\" in cm",
+"kind": "display",
+"expected": "177.8 cm"
+},
+{
+"query": "6′2″ to m",
+"kind": "display",
+"expected": "1.8796 m"
+},
+{
+"query": "1 / 20ms to hz",
+"kind": "display",
+"expected": "50 Hz"
+},
+{
+"query": "1 / 1kg",
+"kind": "display",
+"expected": "1 kg^-1"
+},
+{
+"query": "5/2 - 1/2",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "120 / 4 people",
+"kind": "display",
+"expected": "30"
+},
+{
+"query": "1 1/2",
+"kind": "noResult"
+},
+{
+"query": "5 3",
+"kind": "noResult"
+}
+],
+"Phrases.spokenPowersAndConversions": [
+{
+"query": "4 squared",
+"kind": "display",
+"expected": "16"
+},
+{
+"query": "3 cubed + 1",
+"kind": "display",
+"expected": "28"
+},
+{
+"query": "(2+1) squared",
+"kind": "display",
+"expected": "9"
+},
+{
+"query": "2 to the power of 10",
+"kind": "display",
+"expected": "1,024"
+},
+{
+"query": "10 km to m",
+"kind": "display",
+"expected": "10,000 m"
+}
+],
+"Phrases.aMagnitudeLetterOnlyScalesMoney": [
+{
+"query": "$2M / 4",
+"kind": "display",
+"expected": "500,000.00 USD"
+},
+{
+"query": "€1.5bn / 3",
+"kind": "display",
+"expected": "500,000,000.00 EUR"
+},
+{
+"query": "$5mb",
+"kind": "noResult"
+}
+],
+"Phrases.wordedRootsLogsAndUnits": [
+{
+"query": "root 4 of 81",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "root 3 of -27",
+"kind": "display",
+"expected": "-3"
+},
+{
+"query": "root 2 of -4",
+"kind": "noResult"
+},
+{
+"query": "log 81 base 3",
+"kind": "display",
+"expected": "4"
+},
+{
+"query": "cos(60°)",
+"kind": "display",
+"expected": "0.5"
+},
+{
+"query": "2 nautical miles to km",
+"kind": "display",
+"expected": "3.704 km"
+},
+{
+"query": "250 sq ft to m2",
+"kind": "display",
+"expected": "23.22576 m²"
+},
+{
+"query": "3 cubic feet to l",
+"kind": "display",
+"expected": "84.95053978 L"
+}
+],
+"Phrases.aRateOverTimeAnswersInItsNumerator": [
+{
+"query": "60 mph * 2.5 hours",
+"kind": "display",
+"expected": "150 mi"
+},
+{
+"query": "90km/h * 20min",
+"kind": "display",
+"expected": "30 km"
+},
+{
+"query": "10 l/min * 30 s",
+"kind": "display",
+"expected": "5 L"
+},
+{
+"query": "12 kg/day * 1 week",
+"kind": "display",
+"expected": "84 kg"
+}
+],
+"Phrases.asConvertsLikeTo": [
+{
+"query": "256 as hex",
+"kind": "display",
+"expected": "0x100"
+},
+{
+"query": "10 km as m",
+"kind": "display",
+"expected": "10,000 m"
+},
+{
+"query": "150 min as timespan",
+"kind": "display",
+"expected": "2 hr 30 min"
+}
+],
+"Phrases.percentPhrasesKeepTheAmountsUnit": [
+{
+"query": "15% on 80",
+"kind": "display",
+"expected": "92"
+},
+{
+"query": "15% on 80",
+"kind": "badges",
+"source": "Expression",
+"target": "Increased"
+},
+{
+"query": "25% off $60",
+"kind": "display",
+"expected": "45.00 USD"
+},
+{
+"query": "90 is 10% off what",
+"kind": "display",
+"expected": "100"
+},
+{
+"query": "$66 is 10% on what",
+"kind": "display",
+"expected": "60.00 USD"
+},
+{
+"query": "30 as a % of 120",
+"kind": "display",
+"expected": "25%"
+},
+{
+"query": "45 is what % off 50",
+"kind": "display",
+"expected": "10%"
+},
+{
+"query": "66 is what % on 60",
+"kind": "display",
+"expected": "10%"
+},
+{
+"query": "80 to 100 is what %",
+"kind": "display",
+"expected": "25%"
+},
+{
+"query": "80 to 60 as %",
+"kind": "display",
+"expected": "-25%"
+},
+{
+"query": "80 to 100 is what %",
+"kind": "badges",
+"source": "Expression",
+"target": "Percent Change"
+},
+{
+"query": "0.125 as %",
+"kind": "display",
+"expected": "12.5%"
+},
+{
+"query": "3/8 as percent",
+"kind": "display",
+"expected": "37.5%"
+},
+{
+"query": "1/8 is what %",
+"kind": "display",
+"expected": "12.5%"
+},
+{
+"query": "$30 is what % of $120",
+"kind": "display",
+"expected": "25%"
+},
+{
+"query": "750 m as % of 3 km",
+"kind": "display",
+"expected": "25%"
+},
+{
+"query": "half of 90",
+"kind": "display",
+"expected": "45"
+},
+{
+"query": "half of $90",
+"kind": "display",
+"expected": "45.00 USD"
+},
+{
+"query": "25% off $60 split 3",
+"kind": "display",
+"expected": "15.00 USD"
+}
+],
+"Phrases.wordedComparisons": [
+{
+"query": "gcd of 12 and 18",
+"kind": "display",
+"expected": "6"
+},
+{
+"query": "lcm of 4 and 6",
+"kind": "display",
+"expected": "12"
+},
+{
+"query": "larger of 3 and 7",
+"kind": "display",
+"expected": "7"
+},
+{
+"query": "smaller of 3 and 7",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "midpoint between 10 and 30",
+"kind": "display",
+"expected": "20"
+}
+],
+"Phrases.roundingAndFractionPhrases": [
+{
+"query": "2/3 to 3 dp",
+"kind": "display",
+"expected": "0.667"
+},
+{
+"query": "pi to 2 decimal places",
+"kind": "display",
+"expected": "3.14"
+},
+{
+"query": "2.5 rounded",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "2.5 rounded down",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "2.1 rounded up",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "44 to nearest 10",
+"kind": "display",
+"expected": "40"
+},
+{
+"query": "44 rounded up to nearest 10",
+"kind": "display",
+"expected": "50"
+},
+{
+"query": "$1,240 rounded to nearest hundred",
+"kind": "display",
+"expected": "1,200.00 USD"
+},
+{
+"query": "2.5 rounded",
+"kind": "badges",
+"source": "Expression",
+"target": "Rounded"
+},
+{
+"query": "0.625 as fraction",
+"kind": "display",
+"expected": "5/8"
+},
+{
+"query": "6/8 as a fraction",
+"kind": "display",
+"expected": "3/4"
+},
+{
+"query": "25% as fraction",
+"kind": "display",
+"expected": "1/4"
+},
+{
+"query": "pi as fraction",
+"kind": "noResult"
+},
+{
+"query": "0.625 as fraction",
+"kind": "badges",
+"source": "Expression",
+"target": "Fraction"
+}
+],
+"Phrases.compoundInterestAndLoans": [
+{
+"query": "$2,000 after 5 years at 4%",
+"kind": "display",
+"expected": "2,433.31 USD"
+},
+{
+"query": "$2,000 at 4% for 5 years compounding quarterly",
+"kind": "display",
+"expected": "2,440.38 USD"
+},
+{
+"query": "interest on $2,000 after 5 years at 4%",
+"kind": "display",
+"expected": "433.31 USD"
+},
+{
+"query": "$2,000 for 18 months at 4%",
+"kind": "display",
+"expected": "2,121.19 USD"
+},
+{
+"query": "monthly payment on $20,000 over 5 years at 6%",
+"kind": "display",
+"expected": "386.66 USD"
+},
+{
+"query": "total payment on $20,000 over 5 years at 6%",
+"kind": "display",
+"expected": "23,199.36 USD"
+},
+{
+"query": "monthly payment on 12000 over 1 year at 0%",
+"kind": "display",
+"expected": "1,000"
+},
+{
+"query": "$2,000 after 5 years at 4%",
+"kind": "badges",
+"source": "Expression",
+"target": "Future Value"
+}
+],
+"Phrases.aDurationBreaksIntoTwoUnits": [
+{
+"query": "2.75 hours in hours and minutes",
+"kind": "display",
+"expected": "2 hr 45 min"
+},
+{
+"query": "1.5 weeks in days and hours",
+"kind": "display",
+"expected": "10 day 12 hr"
+},
+{
+"query": "200 s in minutes and seconds",
+"kind": "display",
+"expected": "3 min 20 s"
+},
+{
+"query": "5 km in hours and minutes",
+"kind": "noResult"
+}
+],
+"Phrases.aSpanBetweenTwoMoments": [
+{
+"query": "may 1 to may 31",
+"kind": "display",
+"expected": "30 days",
+"offline": true
+},
+{
+"query": "may 1 through may 31",
+"kind": "display",
+"expected": "31 days",
+"offline": true
+},
+{
+"query": "weeks between june 1 and june 29",
+"kind": "display",
+"expected": "4 weeks",
+"offline": true
+},
+{
+"query": "from 9:15 to 17:45",
+"kind": "display",
+"expected": "8 hr 30 min",
+"offline": true
+},
+{
+"query": "10pm to 2am",
+"kind": "display",
+"expected": "4 hr",
+"offline": true
+},
+{
+"query": "10pm to 2am",
+"kind": "badges",
+"source": "Friday, 24 July at 10:00 PM",
+"target": "Saturday, 25 July at 2:00 AM",
+"offline": true
+},
+{
+"query": "hours from 8am to 6pm",
+"kind": "display",
+"expected": "10 hours",
+"offline": true
+},
+{
+"query": "workdays between july 27 and august 7",
+"kind": "display",
+"expected": "9 workdays",
+"offline": true
+},
+{
+"query": "august 3 to august 14 in workdays",
+"kind": "display",
+"expected": "9 workdays",
+"offline": true
+},
+{
+"query": "5/2 to 1/2",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "2 weeks after august 3",
+"kind": "display",
+"expected": "17 August",
+"offline": true
+},
+{
+"query": "3 days before christmas",
+"kind": "display",
+"expected": "22 December",
+"offline": true
+},
+{
+"query": "weekday on 1 january 2030",
+"kind": "display",
+"expected": "Tuesday",
+"offline": true
+},
+{
+"query": "weekday on 1 january 2030",
+"kind": "badges",
+"source": "1 January, 2030",
+"target": "Day of the Week",
+"offline": true
+},
+{
+"query": "days in february 2028",
+"kind": "display",
+"expected": "29 days",
+"offline": true
+},
+{
+"query": "days in april",
+"kind": "display",
+"expected": "30 days",
+"offline": true
+},
+{
+"query": "current timestamp",
+"kind": "display",
+"expected": "1,784,852,280",
+"offline": true
+},
+{
+"query": "1800000000 to date",
+"kind": "display",
+"expected": "15 January, 2027 at 8:00 AM",
+"offline": true
+},
+{
+"query": "1800000000000 to date",
+"kind": "display",
+"expected": "15 January, 2027 at 8:00 AM",
+"offline": true
+}
+],
+"Wording.spokenOperatorsAndMagnitudes": [
+{
+"query": "20 percent of 50",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "20 per cent of 50",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "3 raised to 4",
+"kind": "display",
+"expected": "81"
+},
+{
+"query": "3 raised to the power of 4",
+"kind": "display",
+"expected": "81"
+},
+{
+"query": "2 exponent 10",
+"kind": "display",
+"expected": "1,024"
+},
+{
+"query": "3 to the 4",
+"kind": "display",
+"expected": "81"
+},
+{
+"query": "56 to the nearest 10",
+"kind": "display",
+"expected": "60"
+},
+{
+"query": "squared root of 81",
+"kind": "display",
+"expected": "9"
+},
+{
+"query": "cubed root of 27",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "2 trillion",
+"kind": "display",
+"expected": "2,000,000,000,000"
+},
+{
+"query": "1.5 quadrillion",
+"kind": "copy",
+"expected": "1500000000000000"
+},
+{
+"query": "1 to the moon",
+"kind": "noResult"
+}
+],
+"Wording.aQuestionAsksAboutWhatFollows": [
+{
+"query": "what is 20% of 50",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "20% of 50?",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "calculate 2 + 3",
+"kind": "display",
+"expected": "5"
+},
+{
+"query": "what is 5 km in miles",
+"kind": "display",
+"expected": "3.106855961 mi"
+},
+{
+"query": "what is",
+"kind": "noResult"
+},
+{
+"query": "calculate",
+"kind": "noResult"
+}
+],
+"Wording.conversionsAskedInWords": [
+{
+"query": "convert 5 km into miles",
+"kind": "display",
+"expected": "3.106855961 mi"
+},
+{
+"query": "convert 10 kg to lb",
+"kind": "display",
+"expected": "22.04622622 lb"
+},
+{
+"query": "convert 100 usd eur",
+"kind": "display",
+"expected": "92.00 EUR"
+},
+{
+"query": "convert usd eur",
+"kind": "noResult"
+},
+{
+"query": "5 km is what in miles",
+"kind": "display",
+"expected": "3.106855961 mi"
+},
+{
+"query": "5 km is how many miles",
+"kind": "display",
+"expected": "3.106855961 mi"
+},
+{
+"query": "how many feet in a mile",
+"kind": "display",
+"expected": "5,280 ft"
+},
+{
+"query": "how many seconds are in a day",
+"kind": "display",
+"expected": "86,400 s"
+},
+{
+"query": "seconds in 3 days",
+"kind": "display",
+"expected": "259,200 s"
+},
+{
+"query": "cm in 5 inches",
+"kind": "display",
+"expected": "12.7 cm"
+},
+{
+"query": "how many feet in a mile",
+"kind": "badges",
+"source": "Miles",
+"target": "Feet"
+},
+{
+"query": "m in ft",
+"kind": "display",
+"expected": "3.280839895 ft"
+},
+{
+"query": "feet in mile",
+"kind": "display",
+"expected": "0.0001893939394 mi"
+},
+{
+"query": "exchange rate for usd to eur",
+"kind": "display",
+"expected": "0.92 EUR"
+},
+{
+"query": "rate for eur to usd",
+"kind": "display",
+"expected": "1.09 USD"
+},
+{
+"query": "how many",
+"kind": "noResult"
+},
+{
+"query": "convert",
+"kind": "noResult"
+},
+{
+"query": "xyz in a mile",
+"kind": "noResult"
+},
+{
+"query": "rate my app",
+"kind": "noResult"
+}
+],
+"Wording.spokenMath": [
+{
+"query": "remainder of 20 divided by 3",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "remainder of 20 divided by 3",
+"kind": "badges",
+"source": "Expression",
+"target": "Remainder"
+},
+{
+"query": "is 97 prime",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "is 91 a prime number",
+"kind": "display",
+"expected": "false"
+},
+{
+"query": "is prime 2",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "is 9007199254740881 prime",
+"kind": "display",
+"expected": "true"
+},
+{
+"query": "is 2.5 prime",
+"kind": "noResult"
+},
+{
+"query": "is prime",
+"kind": "noResult"
+},
+{
+"query": "prime video",
+"kind": "noResult"
+},
+{
+"query": "clamp 20 between 5 and 15",
+"kind": "display",
+"expected": "15"
+},
+{
+"query": "clamp 2 from 5 to 15",
+"kind": "display",
+"expected": "5"
+},
+{
+"query": "clamp 10 5 15",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "clamp 30 cm between 1 m and 2 m",
+"kind": "display",
+"expected": "1 m"
+},
+{
+"query": "clamp 20 between 15 and 5",
+"kind": "noResult"
+},
+{
+"query": "clamp",
+"kind": "noResult"
+},
+{
+"query": "6 is to 600 as what is to 8",
+"kind": "display",
+"expected": "0.08"
+},
+{
+"query": "6 is to 600 as 8 is to what",
+"kind": "display",
+"expected": "800"
+},
+{
+"query": "6 to 600 as 8 to what",
+"kind": "display",
+"expected": "800"
+},
+{
+"query": "2 km is to 4 km as what is to 10 kg",
+"kind": "display",
+"expected": "5 kg"
+},
+{
+"query": "5 choose 3",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "5 permutation 3",
+"kind": "display",
+"expected": "60"
+},
+{
+"query": "3 combinations of 5",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "3 permutations of 5",
+"kind": "display",
+"expected": "60"
+},
+{
+"query": "5 choose 3",
+"kind": "badges",
+"source": "Expression",
+"target": "Combinations"
+},
+{
+"query": "3 choose 5",
+"kind": "noResult"
+},
+{
+"query": "logarithm 81 base 3",
+"kind": "display",
+"expected": "4"
+},
+{
+"query": "logarithm of 20 to base 4",
+"kind": "display",
+"expected": "2.160964047"
+},
+{
+"query": "log base 2 of 1024",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "1000 is 10 to the power of what",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "4 to what power is 64",
+"kind": "display",
+"expected": "3"
+},
+{
+"query": "5 root of 32",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "5 as multiplier of 1",
+"kind": "display",
+"expected": "5x"
+},
+{
+"query": "5 is what multiplier of 1",
+"kind": "display",
+"expected": "5x"
+},
+{
+"query": "5 as multiplier on 1",
+"kind": "display",
+"expected": "4x"
+},
+{
+"query": "5 as multiplier off 10",
+"kind": "display",
+"expected": "0.5x"
+},
+{
+"query": "10 to 20 as multiplier",
+"kind": "display",
+"expected": "2x"
+},
+{
+"query": "10 to 20",
+"kind": "noResult"
+}
+],
+"Wording.statisticsKeepTheirUnits": [
+{
+"query": "median of 3, 1, 2",
+"kind": "display",
+"expected": "2"
+},
+{
+"query": "median of 1, 2, 3 and 4",
+"kind": "display",
+"expected": "2.5"
+},
+{
+"query": "count of 4, 8, 15, 16, 23, 42",
+"kind": "display",
+"expected": "6"
+},
+{
+"query": "standard deviation of 2, 4, 4, 4, 5, 5, 7, 9",
+"kind": "display",
+"expected": "2.138089935"
+},
+{
+"query": "std dev of 1, 2",
+"kind": "display",
+"expected": "0.7071067812"
+},
+{
+"query": "sum of 1 km and 500 m",
+"kind": "display",
+"expected": "1.5 km"
+},
+{
+"query": "midpoint of 2 and 32",
+"kind": "display",
+"expected": "17"
+},
+{
+"query": "halfway between 2 and 32",
+"kind": "display",
+"expected": "17"
+},
+{
+"query": "gcf of 20 and 30",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "greatest common divisor of 20 and 30",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "lowest common multiple of 4 and 6",
+"kind": "display",
+"expected": "12"
+},
+{
+"query": "median(1, 5, 2, 8)",
+"kind": "display",
+"expected": "3.5"
+},
+{
+"query": "median(3 km, 1 km, 2 km)",
+"kind": "display",
+"expected": "2 km"
+},
+{
+"query": "median of 3, 1, 2",
+"kind": "badges",
+"source": "Expression",
+"target": "Median"
+},
+{
+"query": "median",
+"kind": "noResult"
+},
+{
+"query": "sum of",
+"kind": "noResult"
+}
+],
+"Wording.percentPhrasings": [
+{
+"query": "20% from 100",
+"kind": "display",
+"expected": "20"
+},
+{
+"query": "take 20% off 100",
+"kind": "display",
+"expected": "80"
+},
+{
+"query": "20% off of 100",
+"kind": "display",
+"expected": "80"
+},
+{
+"query": "20% discount off $100",
+"kind": "display",
+"expected": "80.00 USD"
+},
+{
+"query": "20% markup on 50",
+"kind": "display",
+"expected": "60"
+},
+{
+"query": "15% tip on 42",
+"kind": "display",
+"expected": "6.3"
+},
+{
+"query": "20% of what is 30",
+"kind": "display",
+"expected": "150"
+},
+{
+"query": "20% off what is 30",
+"kind": "display",
+"expected": "37.5"
+},
+{
+"query": "20% on what is 30",
+"kind": "display",
+"expected": "25"
+},
+{
+"query": "what % is 25 of 100",
+"kind": "display",
+"expected": "25%"
+},
+{
+"query": "10 is % of 20",
+"kind": "display",
+"expected": "50%"
+},
+{
+"query": "10 is what % 20",
+"kind": "display",
+"expected": "50%"
+},
+{
+"query": "10 as % 20",
+"kind": "display",
+"expected": "50%"
+},
+{
+"query": "10 is what % with 20",
+"kind": "display",
+"expected": "33.33333333%"
+},
+{
+"query": "10 as discount off 20",
+"kind": "display",
+"expected": "50%"
+},
+{
+"query": "% change from 10 to 20",
+"kind": "display",
+"expected": "100%"
+},
+{
+"query": "% increase from 10 to 20",
+"kind": "display",
+"expected": "100%"
+},
+{
+"query": "% decrease from 20 to 10",
+"kind": "display",
+"expected": "-50%"
+},
+{
+"query": "what % change is 10 to 20",
+"kind": "display",
+"expected": "100%"
+},
+{
+"query": "15 as % after adding 3",
+"kind": "display",
+"expected": "25%"
+},
+{
+"query": "15 is what % after +3",
+"kind": "display",
+"expected": "25%"
+},
+{
+"query": "if 30 is 20%, what is 50%",
+"kind": "display",
+"expected": "75"
+},
+{
+"query": "if 30 is 20% what is 60",
+"kind": "display",
+"expected": "40%"
+},
+{
+"query": "if 20% is 30, what is 50%",
+"kind": "display",
+"expected": "75"
+},
+{
+"query": "4 out of 10",
+"kind": "display",
+"expected": "40%"
+},
+{
+"query": "10% tax on 100",
+"kind": "display",
+"expected": "110"
+},
+{
+"query": "10% tax of 110",
+"kind": "display",
+"expected": "11"
+},
+{
+"query": "10% tax in 110",
+"kind": "display",
+"expected": "10"
+},
+{
+"query": "20% vat in 120",
+"kind": "display",
+"expected": "20"
+},
+{
+"query": "10% sales tax on 100",
+"kind": "display",
+"expected": "110"
+},
+{
+"query": "$100 + 10% tax",
+"kind": "display",
+"expected": "110.00 USD"
+},
+{
+"query": "20% vat in 120",
+"kind": "badges",
+"source": "Expression",
+"target": "Tax"
+}
+],
+"Wording.roundingPhrasings": [
+{
+"query": "round 56.2 up",
+"kind": "display",
+"expected": "57"
+},
+{
+"query": "round 56.8 down",
+"kind": "display",
+"expected": "56"
+},
+{
+"query": "round 56 up to nearest 10",
+"kind": "display",
+"expected": "60"
+},
+{
+"query": "round 51 to next 10",
+"kind": "display",
+"expected": "60"
+},
+{
+"query": "round 59 down to last 10",
+"kind": "display",
+"expected": "50"
+},
+{
+"query": "round 56 up to 10",
+"kind": "display",
+"expected": "60"
+},
+{
+"query": "round 56.789 to 1 digit",
+"kind": "display",
+"expected": "56.8"
+},
+{
+"query": "round 3.14159 to 2 decimal points",
+"kind": "display",
+"expected": "3.14"
+},
+{
+"query": "3.3 to nearest quarter",
+"kind": "display",
+"expected": "3.25"
+},
+{
+"query": "round 3.14159 to nearest 8th",
+"kind": "display",
+"expected": "3.125"
+},
+{
+"query": "0.75 to fraction",
+"kind": "display",
+"expected": "3/4"
+},
+{
+"query": "0.375 as frac",
+"kind": "display",
+"expected": "3/8"
+},
+{
+"query": "round 56 to 10",
+"kind": "noResult"
+},
+{
+"query": "round up",
+"kind": "noResult"
+}
+],
+"Wording.numberFormsAndRadixes": [
+{
+"query": "1234567 to sci",
+"kind": "display",
+"expected": "1.234567e6"
+},
+{
+"query": "0.000123 to scientific notation",
+"kind": "display",
+"expected": "1.23e-4"
+},
+{
+"query": "-4500 to sci",
+"kind": "display",
+"expected": "-4.5e3"
+},
+{
+"query": "1234567 to sci",
+"kind": "copy",
+"expected": "1.234567e6"
+},
+{
+"query": "51.4772° to dms",
+"kind": "display",
+"expected": "51° 28′ 37.92″"
+},
+{
+"query": "1 rad to dms",
+"kind": "display",
+"expected": "57° 17′ 44.81″"
+},
+{
+"query": "5400 seconds to hms",
+"kind": "display",
+"expected": "1h 30m 0s"
+},
+{
+"query": "1.5e3 to number",
+"kind": "display",
+"expected": "1,500"
+},
+{
+"query": "2 to multiplier",
+"kind": "display",
+"expected": "2x"
+},
+{
+"query": "255 to base 7",
+"kind": "display",
+"expected": "513"
+},
+{
+"query": "35 to base 36",
+"kind": "display",
+"expected": "Z"
+},
+{
+"query": "255 to base 16",
+"kind": "display",
+"expected": "0xFF"
+},
+{
+"query": "255 to base 7",
+"kind": "badges",
+"source": "Decimal",
+"target": "Base 7"
+},
+{
+"query": "90 min to laptime",
+"kind": "display",
+"expected": "01:30:00"
+},
+{
+"query": "75.5 seconds to lap time",
+"kind": "display",
+"expected": "00:01:15.5"
+},
+{
+"query": "440 hz to pitch",
+"kind": "display",
+"expected": "A4"
+},
+{
+"query": "261.63 hz to pitch",
+"kind": "display",
+"expected": "C4"
+},
+{
+"query": "1 khz to note",
+"kind": "display",
+"expected": "B5"
+},
+{
+"query": "c4 to hz",
+"kind": "display",
+"expected": "261.6255653 Hz"
+},
+{
+"query": "4° in nautical miles",
+"kind": "display",
+"expected": "240 nmi"
+},
+{
+"query": "60 arcsec in nmi",
+"kind": "display",
+"expected": "1 nmi"
+},
+{
+"query": "240 nmi in degrees",
+"kind": "display",
+"expected": "4 deg"
+},
+{
+"query": "bb3 to hz",
+"kind": "display",
+"expected": "233.0818808 Hz"
+},
+{
+"query": "a4 paper",
+"kind": "noResult"
+},
+{
+"query": "1.75 as improper",
+"kind": "display",
+"expected": "7/4"
+},
+{
+"query": "1.75 as mixed number",
+"kind": "display",
+"expected": "1 3/4"
+},
+{
+"query": "0.5 as mixed",
+"kind": "display",
+"expected": "1/2"
+}
+],
+"Wording.constantsChemistryAndText": [
+{
+"query": "speed of light in km/s",
+"kind": "display",
+"expected": "299,792.458 km/s"
+},
+{
+"query": "speed of light in km/s",
+"kind": "badges",
+"source": "Speed Of Light",
+"target": "Kilometers per Second"
+},
+{
+"query": "speed of light",
+"kind": "display",
+"expected": "299,792,458 m/s"
+},
+{
+"query": "absolute zero in f",
+"kind": "display",
+"expected": "-459.67 °F"
+},
+{
+"query": "boltzmann constant",
+"kind": "display",
+"expected": "1.380649e-23 J/K"
+},
+{
+"query": "gravity falls",
+"kind": "noResult"
+},
+{
+"query": "molar mass of C6H12O6",
+"kind": "display",
+"expected": "180.156 g/mol"
+},
+{
+"query": "molar mass of",
+"kind": "noResult"
+},
+{
+"query": "molar mass of CuSO4·5H2O",
+"kind": "display",
+"expected": "249.677 g/mol"
+},
+{
+"query": "Ca(OH)2 molar mass",
+"kind": "display",
+"expected": "74.092 g/mol"
+},
+{
+"query": "molar mass of CO2",
+"kind": "display",
+"expected": "44.009 g/mol"
+},
+{
+"query": "molar mass of h2so4",
+"kind": "display",
+"expected": "98.072 g/mol"
+},
+{
+"query": "molar mass of co2",
+"kind": "noResult"
+},
+{
+"query": "molar mass of caco3",
+"kind": "noResult"
+},
+{
+"query": "molar mass of sio2",
+"kind": "noResult"
+},
+{
+"query": "molar mass of NaCl",
+"kind": "display",
+"expected": "58.44 g/mol"
+},
+{
+"query": "molar mass of Xx2",
+"kind": "noResult"
+},
+{
+"query": "molar mass of water",
+"kind": "noResult"
+},
+{
+"query": "iron molar mass",
+"kind": "noResult"
+},
+{
+"query": "molar mass of Carbon",
+"kind": "noResult"
+},
+{
+"query": "100 gr to g",
+"kind": "noResult"
+},
+{
+"query": "100 grains to g",
+"kind": "display",
+"expected": "6.479891 g"
+},
+{
+"query": "5:00 min/km in km/h",
+"kind": "display",
+"expected": "12 km/h"
+},
+{
+"query": "4:30 min/mi to km/h",
+"kind": "display",
+"expected": "21.45792 km/h"
+},
+{
+"query": "first 10 characters of \"hello\"",
+"kind": "display",
+"expected": "hello"
+},
+{
+"query": "last 2 words of \"one two three\"",
+"kind": "display",
+"expected": "two three"
+},
+{
+"query": "length of \"hello world\"",
+"kind": "display",
+"expected": "11"
+},
+{
+"query": "\"hello\" in uppercase",
+"kind": "display",
+"expected": "HELLO"
+},
+{
+"query": "5\" to cm",
+"kind": "display",
+"expected": "12.7 cm"
+},
+{
+"query": "5\" + 3\"x",
+"kind": "noResult"
+},
+{
+"query": "100 eV to J",
+"kind": "display",
+"expected": "1.602176634e-17 J"
+},
+{
+"query": "1 angstrom to nm",
+"kind": "display",
+"expected": "0.1 nm"
+},
+{
+"query": "1 therm to kWh",
+"kind": "display",
+"expected": "29.30011111 kWh"
+},
+{
+"query": "1 decade to years",
+"kind": "display",
+"expected": "10 yr"
+}
+],
+"Wording.pixelsAgainstPhysicalSize": [
+{
+"query": "3000 px to inches at 300 ppi",
+"kind": "display",
+"expected": "10 in"
+},
+{
+"query": "10 cm to px at 300 ppi",
+"kind": "display",
+"expected": "1,181.102362 px"
+},
+{
+"query": "ppi of 27 inch display at 3840x2160",
+"kind": "display",
+"expected": "163.1783089 ppi"
+},
+{
+"query": "ppi of 6.1 inch screen at 2532x1170",
+"kind": "display",
+"expected": "457.2543463 ppi"
+},
+{
+"query": "10 kg to lb at 300 ppi",
+"kind": "noResult"
+}
+],
+"Wording.twoUnitsOfOneKind": [
+{
+"query": "1.75 m to feet and inches",
+"kind": "display",
+"expected": "5 ft 8.897637795 in"
+},
+{
+"query": "1.75 m to ft in",
+"kind": "display",
+"expected": "5 ft 8.897637795 in"
+},
+{
+"query": "2.5 kg to lb & oz",
+"kind": "display",
+"expected": "5 lb 8.184904874 oz"
+},
+{
+"query": "100 months to years and months",
+"kind": "display",
+"expected": "8 yr 4 mo"
+},
+{
+"query": "-1.5 ft to ft and in",
+"kind": "display",
+"expected": "-1 ft 6 in"
+},
+{
+"query": "1.75 m to feet and inches",
+"kind": "badges",
+"source": "Meters",
+"target": "Feet and Inches"
+},
+{
+"query": "5 km to kg and g",
+"kind": "noResult"
+}
+],
+"Wording.ratesTransfersAndPlaybackSpeeds": [
+{
+"query": "$50/hr for 3 hours",
+"kind": "display",
+"expected": "150.00 USD"
+},
+{
+"query": "60 km/h for 30 min",
+"kind": "display",
+"expected": "30 km"
+},
+{
+"query": "$100,000/year for 3 months",
+"kind": "display",
+"expected": "25,000.00 USD"
+},
+{
+"query": "download 20 GB at 10 MB/s",
+"kind": "display",
+"expected": "33 min 20 s"
+},
+{
+"query": "transfer 1 TB at 100 Mbps",
+"kind": "display",
+"expected": "22 hr 13 min 20 s"
+},
+{
+"query": "1 hour at 2x",
+"kind": "display",
+"expected": "0.5 hr"
+},
+{
+"query": "90 min at 1.5× speed",
+"kind": "display",
+"expected": "60 min"
+},
+{
+"query": "time saved 1 hour at 1.5x",
+"kind": "display",
+"expected": "0.3333333333 hr"
+},
+{
+"query": "$50/hr is what per day",
+"kind": "display",
+"expected": "1,200.00 USD/day"
+},
+{
+"query": "$50/hr as per week",
+"kind": "display",
+"expected": "8,400.00 USD/week"
+},
+{
+"query": "60 km/h is how much per minute",
+"kind": "display",
+"expected": "1 km/min"
+},
+{
+"query": "10 kg for 3 hours",
+"kind": "noResult"
+},
+{
+"query": "download music",
+"kind": "noResult"
+},
+{
+"query": "1 hour at 2",
+"kind": "noResult"
+}
+],
+"Wording.growthAndFinance": [
+{
+"query": "present value of $1000 after 5 years at 5%",
+"kind": "display",
+"expected": "783.53 USD"
+},
+{
+"query": "500 invested 1000 returned",
+"kind": "display",
+"expected": "100%"
+},
+{
+"query": "annual return on 500 invested 1000 returned after 5 years",
+"kind": "display",
+"expected": "14.8698355%"
+},
+{
+"query": "annual return on 500 that grew to 1000 over 5 years",
+"kind": "display",
+"expected": "14.8698355%"
+},
+{
+"query": "investment required for $50000/year at 4%",
+"kind": "display",
+"expected": "1,250,000.00 USD"
+},
+{
+"query": "total interest on 10000 for 5 years at 6%",
+"kind": "display",
+"expected": "1,599.680918"
+},
+{
+"query": "monthly interest on 10000 for 5 years at 6%",
+"kind": "display",
+"expected": "26.66134863"
+},
+{
+"query": "20 after 5 years at 5% every year",
+"kind": "display",
+"expected": "25.52563125"
+},
+{
+"query": "20 after 5 years at 5% decay every year",
+"kind": "display",
+"expected": "15.47561875"
+},
+{
+"query": "20 after 10 years at 5% every 2 years",
+"kind": "display",
+"expected": "25.52563125"
+},
+{
+"query": "time from 20 to 30 at 5% every year",
+"kind": "display",
+"expected": "8.310386223 yr"
+},
+{
+"query": "time from 20 to 30 at 2 every day",
+"kind": "display",
+"expected": "5 day"
+},
+{
+"query": "days from 20 to 30 at 2 every week",
+"kind": "display",
+"expected": "35 day"
+},
+{
+"query": "growth every year from 20 to 30 over 5 years",
+"kind": "display",
+"expected": "8.44717712%"
+},
+{
+"query": "100 for 5 years",
+"kind": "noResult"
+}
+],
+"Wording.ingredientsBetweenWeightAndVolume": [
+{
+"query": "1 cup of flour in grams",
+"kind": "display",
+"expected": "125 g"
+},
+{
+"query": "200 g butter in cups",
+"kind": "display",
+"expected": "0.8810572687 cup"
+},
+{
+"query": "2 tbsp honey to g",
+"kind": "display",
+"expected": "42.375 g"
+},
+{
+"query": "500 g all purpose flour in cups",
+"kind": "display",
+"expected": "4 cup"
+},
+{
+"query": "density of honey",
+"kind": "display",
+"expected": "1.432869212 g/cm³"
+},
+{
+"query": "olive oil density",
+"kind": "display",
+"expected": "0.9129786129 g/cm³"
+},
+{
+"query": "1 cup of flour in grams",
+"kind": "badges",
+"source": "Flour",
+"target": "Grams"
+},
+{
+"query": "1 cup to ml",
+"kind": "display",
+"expected": "236.5882365 mL"
+},
+{
+"query": "1 cup of unicorn in grams",
+"kind": "noResult"
+},
+{
+"query": "honey",
+"kind": "noResult"
+}
+],
+"Wording.countsOverAPeriod": [
+{
+"query": "days left in the year",
+"kind": "display",
+"expected": "160 days",
+"offline": true
+},
+{
+"query": "days left in 2026",
+"kind": "display",
+"expected": "160 days",
+"offline": true
+},
+{
+"query": "days remaining in this month",
+"kind": "display",
+"expected": "7 days",
+"offline": true
+},
+{
+"query": "hours left in today",
+"kind": "display",
+"expected": "23.7 hours",
+"offline": true
+},
+{
+"query": "workdays left in this month",
+"kind": "display",
+"expected": "5 workdays",
+"offline": true
+},
+{
+"query": "days in 2028",
+"kind": "display",
+"expected": "366 days",
+"offline": true
+},
+{
+"query": "weeks in 2026",
+"kind": "display",
+"expected": "52.14285714 weeks",
+"offline": true
+},
+{
+"query": "workdays in march",
+"kind": "display",
+"expected": "22 workdays",
+"offline": true
+},
+{
+"query": "days left in 2027",
+"kind": "display",
+"expected": "365 days",
+"offline": true
+},
+{
+"query": "days left in 2026",
+"kind": "badges",
+"source": "2026",
+"target": "Remaining",
+"offline": true
+},
+{
+"query": "days left in 2025",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "days left",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "week of month",
+"kind": "display",
+"expected": "4",
+"offline": true
+},
+{
+"query": "day of the month on dec 25",
+"kind": "display",
+"expected": "25",
+"offline": true
+}
+],
+"Wording.spansAndNamedDays": [
+{
+"query": "whole weeks between jan 1 and mar 1",
+"kind": "display",
+"expected": "8 weeks",
+"offline": true
+},
+{
+"query": "from jan 1 through jan 31",
+"kind": "display",
+"expected": "31 days",
+"offline": true
+},
+{
+"query": "week of year",
+"kind": "display",
+"expected": "30",
+"offline": true
+},
+{
+"query": "halfway between jan 1 and mar 1",
+"kind": "display",
+"expected": "31 January",
+"offline": true
+},
+{
+"query": "midpoint between jan 1 2026 and dec 31 2026",
+"kind": "display",
+"expected": "2 July",
+"offline": true
+},
+{
+"query": "halfway between 9am and 5pm",
+"kind": "display",
+"expected": "24 July at 1:00 PM",
+"offline": true
+},
+{
+"query": "previous friday",
+"kind": "display",
+"expected": "17 July",
+"offline": true
+},
+{
+"query": "this friday",
+"kind": "display",
+"expected": "24 July",
+"offline": true
+},
+{
+"query": "this sunday",
+"kind": "display",
+"expected": "26 July",
+"offline": true
+},
+{
+"query": "tomorrow at midday",
+"kind": "display",
+"expected": "25 July at 12:00 PM",
+"offline": true
+},
+{
+"query": "5 p.m. + 2 hours",
+"kind": "display",
+"expected": "24 July at 7:00 PM",
+"offline": true
+},
+{
+"query": "days until xmas",
+"kind": "display",
+"expected": "154 days",
+"offline": true
+},
+{
+"query": "days until nye",
+"kind": "display",
+"expected": "160 days",
+"offline": true
+},
+{
+"query": "easter 2027",
+"kind": "display",
+"expected": "28 March, 2027",
+"offline": true
+},
+{
+"query": "easter 2038",
+"kind": "display",
+"expected": "25 April, 2038",
+"offline": true
+},
+{
+"query": "good friday 2027",
+"kind": "display",
+"expected": "26 March, 2027",
+"offline": true
+},
+{
+"query": "easter monday 2027",
+"kind": "display",
+"expected": "29 March, 2027",
+"offline": true
+},
+{
+"query": "orthodox easter 2027",
+"kind": "display",
+"expected": "2 May, 2027",
+"offline": true
+},
+{
+"query": "chinese new year 2027",
+"kind": "display",
+"expected": "6 February, 2027",
+"offline": true
+},
+{
+"query": "ramadan 2027",
+"kind": "display",
+"expected": "8 February, 2027 (±1 day)",
+"offline": true
+},
+{
+"query": "ramadan 2027",
+"kind": "copy",
+"expected": "8 February, 2027",
+"offline": true
+},
+{
+"query": "end of ramadan 2027",
+"kind": "display",
+"expected": "8 March, 2027 (±1 day)",
+"offline": true
+},
+{
+"query": "eid al-fitr 2027",
+"kind": "display",
+"expected": "9 March, 2027 (±1 day)",
+"offline": true
+},
+{
+"query": "eid ul fitr 2027",
+"kind": "display",
+"expected": "9 March, 2027 (±1 day)",
+"offline": true
+},
+{
+"query": "eid al-adha 2027",
+"kind": "display",
+"expected": "16 May, 2027 (±1 day)",
+"offline": true
+},
+{
+"query": "eid-ul-azha 2027",
+"kind": "display",
+"expected": "16 May, 2027 (±1 day)",
+"offline": true
+},
+{
+"query": "eid al-fitr 2033",
+"kind": "display",
+"expected": "3 January, 2033 (±1 day)",
+"offline": true
+},
+{
+"query": "days until eid al-adha",
+"kind": "display",
+"expected": "296 days (±1 day)",
+"offline": true
+},
+{
+"query": "days until eid al-adha",
+"kind": "copy",
+"expected": "296 days",
+"offline": true
+},
+{
+"query": "weekday on eid al-adha 2027",
+"kind": "display",
+"expected": "Sunday (±1 day)",
+"offline": true
+},
+{
+"query": "eid al-adha 2027",
+"kind": "badges",
+"source": "Friday, 24 July",
+"target": "Sunday",
+"offline": true
+},
+{
+"query": "eid",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "hanukkah 2026",
+"kind": "display",
+"expected": "4 December",
+"offline": true
+},
+{
+"query": "end of hanukkah 2026",
+"kind": "display",
+"expected": "12 December",
+"offline": true
+},
+{
+"query": "days until easter",
+"kind": "display",
+"expected": "247 days",
+"offline": true
+},
+{
+"query": "days until boxing day",
+"kind": "display",
+"expected": "155 days",
+"offline": true
+},
+{
+"query": "easter",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "easter egg",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "good friday",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "new timestamp",
+"kind": "display",
+"expected": "1,784,852,280",
+"offline": true
+},
+{
+"query": "now to iso",
+"kind": "display",
+"expected": "2026-07-24T00:18:00+00:00",
+"offline": true
+},
+{
+"query": "today + 3 days to iso8601",
+"kind": "display",
+"expected": "2026-07-27T00:00:00+00:00",
+"offline": true
+}
+],
+"Wording.zonesAskedInWords": [
+{
+"query": "date in tokyo",
+"kind": "display",
+"expected": "Friday, 24 July",
+"offline": true
+},
+{
+"query": "tokyo date",
+"kind": "display",
+"expected": "Friday, 24 July",
+"offline": true
+},
+{
+"query": "local time in tokyo",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "tokyo local time",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "time now in tokyo",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "time in tokyo now",
+"kind": "display",
+"expected": "9:18 AM",
+"offline": true
+},
+{
+"query": "time difference between london and tokyo",
+"kind": "display",
+"expected": "9:18 AM (+8h)",
+"offline": true
+},
+{
+"query": "diff london & tokyo",
+"kind": "display",
+"expected": "9:18 AM (+8h)",
+"offline": true
+},
+{
+"query": "diff london tokyo",
+"kind": "display",
+"expected": "9:18 AM (+8h)",
+"offline": true
+},
+{
+"query": "diff new york and san francisco",
+"kind": "display",
+"expected": "5:18 PM (-3h)",
+"offline": true
+},
+{
+"query": "time in tokyo when it's 5pm in london",
+"kind": "display",
+"expected": "1:00 AM (tomorrow)",
+"offline": true
+},
+{
+"query": "what time is it in tokyo when it is 9am in new york",
+"kind": "display",
+"expected": "10:00 PM",
+"offline": true
+},
+{
+"query": "local time",
+"kind": "noResult",
+"offline": true
+},
+{
+"query": "when it's 5pm",
+"kind": "noResult",
+"offline": true
+}
+],
+"Wording.wordedUnits": [
+{
+"query": "1 parsec to light years",
+"kind": "display",
+"expected": "3.261563777 ly"
+},
+{
+"query": "1 au to km",
+"kind": "display",
+"expected": "149,597,870.7 km"
+},
+{
+"query": "10 fathoms to m",
+"kind": "display",
+"expected": "18.288 m"
+},
+{
+"query": "1 furlong to m",
+"kind": "display",
+"expected": "201.168 m"
+},
+{
+"query": "1 metric cup to ml",
+"kind": "display",
+"expected": "250 mL"
+},
+{
+"query": "5 microliters to ml",
+"kind": "display",
+"expected": "0.005 mL"
+},
+{
+"query": "1 cubic mile to cubic km",
+"kind": "display",
+"expected": "4.168181825 km³"
+},
+{
+"query": "1 barrel to l",
+"kind": "display",
+"expected": "158.9872949 L"
+},
+{
+"query": "1 imperial tablespoon to ml",
+"kind": "display",
+"expected": "17.75816406 mL"
+},
+{
+"query": "1 troy ounce to g",
+"kind": "display",
+"expected": "31.1034768 g"
+},
+{
+"query": "1 carat to g",
+"kind": "display",
+"expected": "0.2 g"
+},
+{
+"query": "1 twh to gwh",
+"kind": "display",
+"expected": "1,000 GWh"
+},
+{
+"query": "1 ksi to psi",
+"kind": "display",
+"expected": "1,000 psi"
+},
+{
+"query": "100 rpm to rad/s",
+"kind": "display",
+"expected": "10.47197551 rad/s"
+},
+{
+"query": "1 farad to microfarads",
+"kind": "display",
+"expected": "1,000,000 µF"
+},
+{
+"query": "1 tesla to gauss",
+"kind": "display",
+"expected": "10,000 G"
+},
+{
+"query": "10 newton meters to pound feet",
+"kind": "display",
+"expected": "7.375621493 lb·ft"
+},
+{
+"query": "2 mol + 500 mmol",
+"kind": "display",
+"expected": "2,500 mmol"
+},
+{
+"query": "12 V * 2 s",
+"kind": "display",
+"expected": "24 Wb"
+},
+{
+"query": "1 microfarad * 1 kiloohm",
+"kind": "display",
+"expected": "0.001 s"
+},
+{
+"query": "1 exabyte to petabytes",
+"kind": "display",
+"expected": "1,000 PB"
+},
+{
+"query": "10 Nm to J",
+"kind": "error",
+"expected": "Cannot convert Torque to Energy."
+},
+{
+"query": "100 F to C",
+"kind": "display",
+"expected": "37.77777778 °C"
+},
+{
+"query": "5 H to hours",
+"kind": "display",
+"expected": "5 hr"
+},
+{
+"query": "10 nm to m",
+"kind": "display",
+"expected": "1e-08 m"
+},
+{
+"query": "5 lb in kg",
+"kind": "display",
+"expected": "2.26796185 kg"
+}
+],
+"NumberFormat.aDecimalCommaReadsAndWrites": [
+{
+"query": "2,3 + 1,5",
+"kind": "display",
+"expected": "3,8",
+"separators": "italian"
+},
+{
+"query": "1.234,56 + 0,44",
+"kind": "display",
+"expected": "1.235",
+"separators": "italian"
+},
+{
+"query": "10/4",
+"kind": "display",
+"expected": "2,5",
+"separators": "italian"
+},
+{
+"query": "1.234,56 + 0,44",
+"kind": "copy",
+"expected": "1235",
+"separators": "italian"
+},
+{
+"query": "10/4",
+"kind": "copy",
+"expected": "2,5",
+"separators": "italian"
+},
+{
+"query": "2^20",
+"kind": "display",
+"expected": "1.048.576",
+"separators": "italian"
+},
+{
+"query": "1.000.000 / 3",
+"kind": "display",
+"expected": "333.333,3333",
+"separators": "italian"
+},
+{
+"query": "1/3",
+"kind": "display",
+"expected": "0,3333333333",
+"separators": "italian"
+},
+{
+"query": ",5 + 1",
+"kind": "display",
+"expected": "1,5",
+"separators": "italian"
+},
+{
+"query": "1,5e3",
+"kind": "display",
+"expected": "1.500",
+"separators": "italian"
+},
+{
+"query": "2,5k",
+"kind": "display",
+"expected": "2.500",
+"separators": "italian"
+},
+{
+"query": "12.345.678 + 1",
+"kind": "display",
+"expected": "12.345.679",
+"separators": "italian"
+},
+{
+"query": "-1.234,5 * 2",
+"kind": "display",
+"expected": "-2.469",
+"separators": "italian"
+},
+{
+"query": "2 + 2 =",
+"kind": "display",
+"expected": "4",
+"separators": "italian"
+},
+{
+"query": "2^20",
+"kind": "copy",
+"expected": "1048576",
+"separators": "italian"
+},
+{
+"query": "1/3",
+"kind": "copy",
+"expected": "0,3333333333",
+"separators": "italian"
+}
+],
+"NumberFormat.functionArgumentsTakeASemicolon": [
+{
+"query": "max(2,5; 3)",
+"kind": "display",
+"expected": "3",
+"separators": "italian"
+},
+{
+"query": "max(2,5;3,5)",
+"kind": "display",
+"expected": "3,5",
+"separators": "italian"
+},
+{
+"query": "hypot(3;4)",
+"kind": "display",
+"expected": "5",
+"separators": "italian"
+},
+{
+"query": "round(3,14159; 2)",
+"kind": "display",
+"expected": "3,14",
+"separators": "italian"
+},
+{
+"query": "gcd(12;18;8)",
+"kind": "display",
+"expected": "2",
+"separators": "italian"
+},
+{
+"query": "log(8;2)",
+"kind": "display",
+"expected": "3",
+"separators": "italian"
+},
+{
+"query": "max(1.000; 999)",
+"kind": "display",
+"expected": "1.000",
+"separators": "italian"
+},
+{
+"query": "max(2,3)",
+"kind": "display",
+"expected": "2,3",
+"separators": "italian"
+},
+{
+"query": "hypot(3m;400cm)",
+"kind": "display",
+"expected": "5 m",
+"separators": "italian"
+},
+{
+"query": "hypot(3m;400cm)",
+"kind": "expression",
+"expected": "hypot(3 m; 400 cm)",
+"separators": "italian"
+},
+{
+"query": "max(2,5;3)",
+"kind": "expression",
+"expected": "max(2,5; 3)",
+"separators": "italian"
+},
+{
+"query": "max(2, 3)",
+"kind": "display",
+"expected": "3",
+"separators": "italian"
+},
+{
+"query": "average of 10; 20; 30",
+"kind": "display",
+"expected": "20",
+"separators": "italian"
+},
+{
+"query": "average of 10, 20, 30",
+"kind": "display",
+"expected": "20",
+"separators": "italian"
+},
+{
+"query": "sum of 1,5; 2,5",
+"kind": "display",
+"expected": "4",
+"separators": "italian"
+}
+],
+"NumberFormat.aNumberWithNoSingleReadingHasNoResult": [
+{
+"query": "1,2,3",
+"kind": "noResult",
+"separators": "italian"
+},
+{
+"query": "1.5 + 1",
+"kind": "noResult",
+"separators": "italian"
+},
+{
+"query": "1.23,4 + 1",
+"kind": "noResult",
+"separators": "italian"
+},
+{
+"query": "1,234.5 + 1",
+"kind": "noResult",
+"separators": "italian"
+},
+{
+"query": "12.34 * 2",
+"kind": "noResult",
+"separators": "italian"
+},
+{
+"query": "1.2345 + 1",
+"kind": "noResult",
+"separators": "italian"
+}
+],
+"NumberFormat.partialInputKeepsTheCard": [
+{
+"query": "1 + 2,",
+"kind": "display",
+"expected": "3",
+"separators": "italian"
+},
+{
+"query": "2,5 +",
+"kind": "display",
+"expected": "2,5",
+"separators": "italian"
+},
+{
+"query": "2,5 +",
+"kind": "expression",
+"expected": "2,5 +",
+"separators": "italian"
+},
+{
+"query": "1.234,5 *",
+"kind": "expression",
+"expected": "1234,5 ×",
+"separators": "italian"
+}
+],
+"NumberFormat.unitsCurrencyAndPercentRenderThroughTheFormat": [
+{
+"query": "1,5km to m",
+"kind": "display",
+"expected": "1.500 m",
+"separators": "italian"
+},
+{
+"query": "10kg + 500g",
+"kind": "display",
+"expected": "10.500 g",
+"separators": "italian"
+},
+{
+"query": "2,5 hours to min",
+"kind": "display",
+"expected": "150 min",
+"separators": "italian"
+},
+{
+"query": "5feet + 1m",
+"kind": "display",
+"expected": "2,524 m",
+"separators": "italian"
+},
+{
+"query": "1,5km to m",
+"kind": "copy",
+"expected": "1500 m",
+"separators": "italian"
+},
+{
+"query": "€1.234,50 to usd",
+"kind": "display",
+"expected": "1.341,85 USD",
+"separators": "italian"
+},
+{
+"query": "€1.234,50 to usd",
+"kind": "copy",
+"expected": "1341,85 USD",
+"separators": "italian"
+},
+{
+"query": "$10 + 5",
+"kind": "display",
+"expected": "15,00 USD",
+"separators": "italian"
+},
+{
+"query": "20% off 1.500",
+"kind": "display",
+"expected": "1.200",
+"separators": "italian"
+},
+{
+"query": "0x1000",
+"kind": "display",
+"expected": "4.096",
+"separators": "italian"
+},
+{
+"query": "255 to hex",
+"kind": "display",
+"expected": "0xFF",
+"separators": "italian"
+},
+{
+"query": "0x1000",
+"kind": "copy",
+"expected": "4096",
+"separators": "italian"
+},
+{
+"query": "1,5km to m",
+"kind": "expression",
+"expected": "1,5 km",
+"separators": "italian"
+}
+],
+"NumberFormat.datesAndClocksSkipTheNumberRewrite": [
+{
+"query": "1970-01-01T00:00:00Z + 1h to unix",
+"kind": "display",
+"expected": "3.600",
+"separators": "italian"
+},
+{
+"query": "hrs till 9am",
+"kind": "display",
+"expected": "8,7 hours",
+"separators": "italian"
+}
+],
+"NumberFormat.spaceGroupingIsTheNarrowNoBreakSpace": [
+{
+"query": "1 234,5 + 0,5",
+"kind": "display",
+"expected": "1 235",
+"separators": "french"
+},
+{
+"query": "2^20",
+"kind": "display",
+"expected": "1 048 576",
+"separators": "french"
+},
+{
+"query": "max(1,5; 2)",
+"kind": "display",
+"expected": "2",
+"separators": "french"
+},
+{
+"query": "1.5 + 1",
+"kind": "display",
+"expected": "2,5",
+"separators": "french"
+}
+],
+"NumberFormat.apostropheGroupingKeepsTheCommaForArguments": [
+{
+"query": "1’234.5 + 0.5",
+"kind": "display",
+"expected": "1’235",
+"separators": "swiss"
+},
+{
+"query": "max(1,2)",
+"kind": "display",
+"expected": "2",
+"separators": "swiss"
+},
+{
+"query": "1,000 + 234",
+"kind": "display",
+"expected": "1’234",
+"separators": "swiss"
+},
+{
+"query": "10/4",
+"kind": "display",
+"expected": "2.5",
+"separators": "swiss"
+}
+],
+"NumberFormat.indianGroupingIsThreeThenTwo": [
+{
+"query": "2000000 + 0",
+"kind": "display",
+"expected": "20,00,000",
+"separators": "indian"
+},
+{
+"query": "100000 + 0",
+"kind": "display",
+"expected": "1,00,000",
+"separators": "indian"
+},
+{
+"query": "12345678 + 0",
+"kind": "display",
+"expected": "1,23,45,678",
+"separators": "indian"
+},
+{
+"query": "123456789 + 0",
+"kind": "display",
+"expected": "12,34,56,789",
+"separators": "indian"
+},
+{
+"query": "123456.78 * 1",
+"kind": "display",
+"expected": "1,23,456.78",
+"separators": "indian"
+},
+{
+"query": "20,00,000 + 1",
+"kind": "display",
+"expected": "20,00,001",
+"separators": "indian"
+},
+{
+"query": "1,23,45,678 / 2",
+"kind": "display",
+"expected": "61,72,839",
+"separators": "indian"
+},
+{
+"query": "1/3",
+"kind": "display",
+"expected": "0.3333333333",
+"separators": "indian"
+},
+{
+"query": "2,000,000 + 1",
+"kind": "display",
+"expected": "20,00,001",
+"separators": "indian"
+},
+{
+"query": "2000000 + 0",
+"kind": "copy",
+"expected": "2000000",
+"separators": "indian"
+},
+{
+"query": "2,3 + 1,5",
+"kind": "display",
+"expected": "38",
+"separators": "indian"
+},
+{
+"query": "2000000 + 0",
+"kind": "display",
+"expected": "2.000.000",
+"separators": "indianComma"
+},
+{
+"query": "2.000.000 + 1",
+"kind": "display",
+"expected": "2.000.001",
+"separators": "indianComma"
+}
+],
+"NumberFormat.aFormatWithoutGroupingNeitherReadsNorWrites": [
+{
+"query": "1234,5 * 2",
+"kind": "display",
+"expected": "2469",
+"separators": "ungrouped"
+},
+{
+"query": "2^20",
+"kind": "display",
+"expected": "1048576",
+"separators": "ungrouped"
+},
+{
+"query": "1.234 + 1",
+"kind": "display",
+"expected": "2,234",
+"separators": "ungrouped"
+}
+],
+"NumberFormat.englishStaysByteForByte": [
+{
+"query": "1,000 + 234",
+"kind": "display",
+"expected": "1,234",
+"separators": "english"
+},
+{
+"query": "max(2,3)",
+"kind": "display",
+"expected": "3",
+"separators": "english"
+},
+{
+"query": "max(2;3)",
+"kind": "noResult",
+"separators": "english"
+}
+],
+"NumberFormat.aCallKeepsItsArgumentsInTheFormat": [
+{
+"query": "max(1,234)",
+"kind": "expression",
+"expected": "max(1,234)",
+"separators": "swiss"
+},
+{
+"query": "max(1;234)",
+"kind": "display",
+"expected": "234",
+"separators": "italian"
+}
+]
+}

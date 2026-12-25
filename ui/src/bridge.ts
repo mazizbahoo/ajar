@@ -36,15 +36,22 @@ function devBridge(): Bridge {
 
 async function tauriBridge(): Promise<Bridge> {
   const { invoke, convertFileSrc, Channel } = await import('@tauri-apps/api/core');
+  // The core knows one channel per window, so every listener here shares it.
+  const handlers = new Set<(event: string, payload: unknown) => void>();
+  let channel: InstanceType<typeof Channel<{ event: string; payload: unknown }>> | undefined;
   return {
     invoke: (command, args = {}) => invoke('call', { command, args }),
     listen(handler) {
-      const channel = new Channel<{ event: string; payload: unknown }>();
-      channel.onmessage = ({ event, payload }) => handler(event, payload);
-      void invoke('subscribe', { channel });
-      return () => undefined;
+      handlers.add(handler);
+      if (!channel) {
+        channel = new Channel();
+        channel.onmessage = ({ event, payload }) => handlers.forEach((h) => h(event, payload));
+        void invoke('subscribe', { channel });
+      }
+      return () => void handlers.delete(handler);
     },
-    iconUrl: (key, pixels) => convertFileSrc(`${pixels}/${encodeURIComponent(key)}`, 'icon'),
+    // Encoded whole by Tauri, so the key goes in as it is.
+    iconUrl: (key, pixels) => convertFileSrc(`${pixels}/${key}`, 'icon'),
     startDrag: () => void invoke('start_drag'),
     overlay: (width, height) => void invoke('overlay', { width, height }),
   };

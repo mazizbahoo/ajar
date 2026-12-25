@@ -218,6 +218,7 @@ hr {
   --glass-fill: rgb(60 60 62 / 0.52);
   --glass-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.16), inset 0 0.5px 0 rgb(255 255 255 / 0.22);
   --panel-rim: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  --panel-ground: var(--color-panel-scrim);
   --solid-panel: #1e1e20;
   --solid-menu: #2b2b2e;
 }
@@ -225,8 +226,17 @@ hr {
   --glass-fill: rgb(255 255 255 / 0.62);
   --glass-rim: inset 0 0 0 0.5px rgb(0 0 0 / 0.1), inset 0 0.5px 0 rgb(255 255 255 / 0.7);
   --panel-rim: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 0 0 0.5px rgb(0 0 0 / 0.14);
+  --panel-ground: var(--color-panel-scrim);
   --solid-panel: #f3f3f5;
   --solid-menu: #ffffff;
+}
+/* Windows' backdrop is the blurred desktop as it is. The original's glass also settles it towards the
+   theme's own ground, or ink would drown over a window of the other shade. */
+[data-host='app'][data-theme='dark'] {
+  --panel-ground: linear-gradient(var(--color-panel-scrim) 0 0), rgb(28 28 30 / 0.45);
+}
+[data-host='app'][data-theme='light'] {
+  --panel-ground: linear-gradient(var(--color-panel-scrim) 0 0), rgb(250 250 252 / 0.6);
 }
 
 [data-still] *,
