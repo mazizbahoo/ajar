@@ -358,3 +358,67 @@ fn installations_of_one_name_say_what_tells_them_apart() {
     assert_eq!(words, ["2026.1 · Backup", "2025.2", "2026.1 · Stable", "Zip"]);
     assert_eq!(scan(vec![copy("Stable", Some("2026.1"))]), [None], "one alone needs no more words");
 }
+
+// ---- What a row can do besides opening
+
+fn find(r: &Rig, text: &str, name: &str) {
+    r.send("palette.query", json!({ "text": text }));
+    assert_eq!(r.selected(), name);
+}
+#[test]
+fn a_running_app_is_quit_ended_or_started_again() {
+    let r = Rig::expanded();
+    let in_front = |identity: &str| *r.fake.front.lock().unwrap() = Some(ajar_platform::FrontApp { identity: identity.into(), ..Default::default() });
+    for (key, alt, shift, call, hides) in [
+        ("q", false, true, "quit microsoft edge Polite", "hide true"),
+        ("q", true, true, "quit microsoft edge Force", "hide true"),
+        ("r", false, false, "quit microsoft edge Polite", "hide false"),
+    ] {
+        r.fake.running.lock().unwrap().insert("microsoft edge".into());
+        r.app.with(|c| c.refresh_apps());
+        find(&r, "microsoft edge", "Microsoft Edge");
+        r.until(|r| r.app.with(|c| c.index.entries().iter().any(|e| e.name == "Microsoft Edge" && c.is_running(e))));
+        r.events();
+        if alt { press_alt(&r, key, shift) } else { press(&r, key, true, shift) }
+        r.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c == call));
+        assert!(r.events().contains(&hides.to_string()), "{key}");
+        r.app.toggle_palette();
+    }
+    r.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c.starts_with("open ")));
+    // One that isn't running leaves the chord alone.
+    r.fake.take_calls();
+    find(&r, "paint", "Paint");
+    press(&r, "q", true, true);
+    std::thread::sleep(Duration::from_millis(50));
+    assert!(r.fake.take_calls().is_empty() && r.view()["visible"] == true);
+    // The app that was in front has no focus to get back.
+    r.app.toggle_palette();
+    in_front("microsoft edge");
+    r.fake.running.lock().unwrap().insert("microsoft edge".into());
+    r.app.toggle_palette();
+    find(&r, "microsoft edge", "Microsoft Edge");
+    r.app.with(|c| c.refresh_apps());
+    r.until(|r| r.app.with(|c| c.index.entries().iter().any(|e| e.name == "Microsoft Edge" && c.is_running(e))));
+    r.events();
+    press(&r, "q", true, true);
+    r.until(|r| r.view()["visible"] == false);
+    assert!(r.events().contains(&"hide false".to_string()));
+}
+#[test]
+fn only_apps_are_carried_out_and_only_places_are_revealed() {
+    let r = Rig::expanded();
+    find(&r, "paint", "Paint");
+    r.events();
+    r.send("palette.drag", json!({ "i": 0 }));
+    assert!(r.events().iter().any(|e| e.starts_with("drag App(")));
+    r.app.with(|c| c.drag_ended(true));
+    assert_eq!(r.view()["visible"], false);
+    r.app.toggle_palette();
+    find(&r, "bluetooth & devices", "Bluetooth & devices");
+    r.events();
+    r.send("palette.drag", json!({ "i": 0 }));
+    assert!(!r.events().iter().any(|e| e.starts_with("drag")));
+    find(&r, "paint", "Paint");
+    press(&r, "Enter", true, false);
+    assert!(r.calls(1)[0].starts_with("reveal "));
+}

@@ -158,3 +158,6 @@ In a folder, `.exe` files and shortcuts take the place of app bundles, one subfo
 
 **Several copies of one app.** Windows gives apps no shared identifier, so each copy counts as an app of its own.
 Copies with one name tell their version or folder apart, as the original does.
+
+**Dragging an app out.** The row carries the app's entry in the Start menu, so Windows makes a shortcut where it lands.
+Handing over the program's file would copy it away from the files it needs.

@@ -553,10 +553,8 @@ impl Screen for Launcher {
     }
 }
 
-/// An app is carried by the shortcut or program it is started with; Store apps have neither.
 fn dragged(e: &AppEntry) -> Option<crate::Drag> {
-    let on_disk = e.kind == Kind::Application && e.target.as_bytes().get(1) == Some(&b':');
-    on_disk.then(|| crate::Drag::File(e.target.clone()))
+    e.kind.descriptor().can_drag_out.then(|| crate::Drag::App(e.target.clone()))
 }
 fn favorite_items(c: &Core, made: &Rows, i: usize) -> Vec<MenuItem> {
     let is_favorite = made.rows[i].favorite_key().is_some_and(|k| Favorites::contains(&c.defaults, &k));

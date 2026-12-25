@@ -72,6 +72,8 @@ pub struct Window {
 /// What a row carries when it is dragged into another app.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Drag {
+    /// By its address in the Start menu's list. Windows makes a shortcut where it lands.
+    App(String),
     File(String),
     /// A browser takes the address, a text field the text.
     Link {
@@ -657,7 +659,9 @@ impl Core {
         let Some(identity) = e.bundle_id.clone() else {
             return;
         };
-        self.hide_palette(!reopen);
+        // Nothing is left to go back to when the app in front is the one that goes.
+        let was_in_front = self.paste_target().is_some_and(|f| f.identity == identity);
+        self.hide_palette(!reopen && !was_in_front);
         let target = e.target.clone();
         self.act(move |p| {
             p.quit(&identity, mode)?;
@@ -668,9 +672,7 @@ impl Core {
                     }
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
-                return Err(Error(
-                    "The app is still open, so it was not restarted.".into(),
-                ));
+                // It refused, or is asking what to do with unsaved work: it stays, and nothing starts.
             }
             Ok(())
         });

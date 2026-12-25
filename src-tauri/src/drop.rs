@@ -14,7 +14,7 @@ pub fn hand_over(owner: Option<HWND>, what: &Drag) -> Result<bool> {
     let effects = DROPEFFECT_COPY | DROPEFFECT_LINK;
     unsafe {
         let data: IDataObject = match what {
-            Drag::File(path) => {
+            Drag::File(path) | Drag::App(path) => {
                 let item: IShellItem = SHCreateItemFromParsingName(&HSTRING::from(path), None)?;
                 item.BindToHandler(None, &BHID_DataObject)?
             }

@@ -159,9 +159,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-widgets-and-the-start-of-the-results | Widgets and the start of the results | launcher | to do | – |
 | F-launcher-digit-slots | ⌘-digit slots | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-hiding-one-result | Hiding one result | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
-| F-launcher-reveal-in-finder | Reveal in Finder | launcher | to do | – |
-| F-launcher-dragging-an-application-out | Dragging an application out | launcher | to do | – |
-| F-launcher-quitting-and-restarting-apps | Quitting and restarting apps | launcher | to do | – |
+| F-launcher-reveal-in-finder | Reveal in Finder | launcher | done | app launcher.rs |
+| F-launcher-dragging-an-application-out | Dragging an application out | launcher | partial | app launcher.rs; the drop itself awaits a Windows run |
+| F-launcher-quitting-and-restarting-apps | Quitting and restarting apps | launcher | done | app launcher.rs |
 | F-mcp-transports | Transports | mcp | to do | – |
 | F-mcp-http-oauth | HTTP OAuth | mcp | to do | – |
 | F-mcp-tool-names | Tool names | mcp | to do | – |
