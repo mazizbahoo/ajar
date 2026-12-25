@@ -1,5 +1,7 @@
 //! Ajar's state and behaviour. One `Core` behind one lock; the shells only pass events in and views out.
 
+pub mod calculator;
+pub mod dialog;
 pub mod menu;
 mod palette;
 pub mod screens;
@@ -72,11 +74,20 @@ pub struct Core {
     /// Global shortcuts by entry id, as key caps.
     pub hotkeys: BTreeMap<String, Vec<String>>,
     pub running: HashSet<String>,
+    pub calc: calculator::Calculator,
+    dialog: Option<dialog::Dialog>,
+    dialog_id: u64,
+    ids: u64,
     pub launcher_cache: screens::launcher::Cache,
     pub(crate) ui: palette::Ui,
     scanning: bool,
     version: String,
 }
+
+const PREFERENCES: &str = "preferences.json";
+const RANKING: &str = "ranking.json";
+const CALCULATIONS: &str = "calculator-history.json";
+const RATES: &str = "currency-rates.json";
 
 pub struct App {
     core: Mutex<Core>,
@@ -87,9 +98,10 @@ pub struct App {
 impl App {
     pub fn new(platform: Arc<dyn Platform>, host: Arc<dyn Host>, data: DataDir, version: &str) -> Arc<Self> {
         let now = platform.now();
-        let defaults = Defaults::from_json(&data.read("preferences.json"));
-        let ranking = LauncherRankingStore::from_json(&data.read("ranking.json"), now);
+        let defaults = Defaults::from_json(&data.read(PREFERENCES));
+        let ranking = LauncherRankingStore::from_json(&data.read(RANKING), now);
         let appearance = platform.appearance();
+        let calc = calculator::Calculator::new(&data.read(RATES), &data.read(CALCULATIONS), platform.region());
         let app = Arc::new_cyclic(|weak| App {
             core: Mutex::new(Core {
                 cx: Ctx { platform, host, app: weak.clone() },
@@ -100,6 +112,10 @@ impl App {
                 appearance,
                 hotkeys: BTreeMap::new(),
                 running: HashSet::new(),
+                calc,
+                dialog: None,
+                dialog_id: 0,
+                ids: 0,
                 launcher_cache: Default::default(),
                 ui: Default::default(),
                 scanning: false,
@@ -124,15 +140,14 @@ impl App {
     /// Runs `f` on the state, then saves and redraws whatever it changed.
     pub fn with<R>(&self, f: impl FnOnce(&mut Core) -> R) -> R {
         let mut c = self.lock();
-        let before = (c.defaults.revision, c.ranking.revision);
+        let before = c.files();
         let look = c.look();
         let result = f(&mut c);
         c.sync_palette();
-        if c.defaults.revision != before.0 {
-            self.saver.put("preferences.json", c.defaults.to_json());
-        }
-        if c.ranking.revision != before.1 {
-            self.saver.put("ranking.json", c.ranking.to_json());
+        for (now, was) in c.files().into_iter().zip(before) {
+            if now != was {
+                self.saver.put(now.0, c.file(now.0));
+            }
         }
         let now = c.look();
         if now != look {
@@ -176,6 +191,32 @@ impl Core {
         &self.version
     }
 
+    /// Everything kept in a file, with a number that moves when it changes.
+    fn files(&self) -> [(&'static str, u64); 4] {
+        [
+            (PREFERENCES, self.defaults.revision),
+            (RANKING, self.ranking.revision),
+            (CALCULATIONS, self.calc.history.revision),
+            (RATES, self.calc.rates.revision),
+        ]
+    }
+    fn file(&self, name: &str) -> String {
+        match name {
+            PREFERENCES => self.defaults.to_json(),
+            RANKING => self.ranking.to_json(),
+            CALCULATIONS => self.calc.history.to_json(),
+            _ => self.calc.rates.to_json(),
+        }
+    }
+    /// An id no other record on this computer has.
+    pub fn new_id(&mut self) -> String {
+        self.ids += 1;
+        format!("{:x}-{:x}", (self.now() * 1000.0) as u64, self.ids)
+    }
+
+    pub fn later(&self, wait: std::time::Duration, then: impl FnOnce(&mut Core) + Send + 'static) {
+        self.background(move |_| std::thread::sleep(wait), |c, ()| then(c));
+    }
     /// Runs `work` off the lock and hands its answer back under it.
     pub fn background<R: Send + 'static>(
         &self,
@@ -218,7 +259,7 @@ impl Core {
 
     /// Whether a command has something to run: its feature is built and switched on.
     pub fn offers(&self, command: CommandId) -> bool {
-        matches!(command, CommandId::Settings | CommandId::About | CommandId::Quit)
+        matches!(command, CommandId::Settings | CommandId::About | CommandId::Quit | CommandId::CalculatorHistory)
     }
 
     pub fn refresh_apps(&mut self) {
@@ -295,6 +336,7 @@ impl Core {
             CommandId::Settings => self.open_settings(None),
             CommandId::About => self.open_settings(Some("about")),
             CommandId::Quit => self.cx.host.quit(),
+            CommandId::CalculatorHistory => self.show_palette(PaletteMode::CalculatorHistory, false, None),
             _ => {}
         }
     }
@@ -378,6 +420,9 @@ impl Core {
         let bad = || Error(format!("Unknown request {command}."));
         if let Some(rest) = command.strip_prefix("palette.") {
             return self.palette_intent(rest, args).ok_or_else(bad);
+        }
+        if let Some(rest) = command.strip_prefix("dialog.") {
+            return self.dialog_intent(rest, args).ok_or_else(bad);
         }
         Ok(match command {
             "look" => json!(self.look()),

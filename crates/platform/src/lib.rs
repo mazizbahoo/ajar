@@ -60,6 +60,56 @@ pub struct Appearance {
     pub reduced_motion: bool,
 }
 
+/// How the user's region writes things.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Region {
+    pub decimal: String,
+    pub grouping: Option<String>,
+    /// Digits in the last group, then in each before it where that differs.
+    pub primary: usize,
+    pub secondary: Option<usize>,
+    /// ISO 4217.
+    pub currency: Option<String>,
+    /// An IANA zone, such as `Europe/Rome`.
+    pub zone: String,
+    /// 1 is Sunday.
+    pub first_weekday: i64,
+    /// The days of January a year's first week needs.
+    pub first_week_days: i64,
+    /// `h:mm tt` or `HH:mm`.
+    pub clock: String,
+    pub am: String,
+    pub pm: String,
+}
+impl Default for Region {
+    fn default() -> Self {
+        Self {
+            decimal: ".".into(),
+            grouping: Some(",".into()),
+            primary: 3,
+            secondary: None,
+            currency: Some("USD".into()),
+            zone: "UTC".into(),
+            first_weekday: 1,
+            first_week_days: 1,
+            clock: "h:mm tt".into(),
+            am: "AM".into(),
+            pm: "PM".into(),
+        }
+    }
+}
+
+/// Why a request came back with nothing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NetError {
+    /// The computer has no connection at all.
+    Offline,
+    TimedOut,
+    Failed,
+    /// The server answered with this instead of 200.
+    Status(u16),
+}
+
 pub trait Platform: Send + Sync + 'static {
     fn apps(&self) -> Vec<AppInfo>;
     fn settings_pages(&self) -> Vec<AppInfo>;
@@ -73,6 +123,9 @@ pub trait Platform: Send + Sync + 'static {
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()>;
     fn copy_text(&self, text: &str) -> Result<()>;
     fn appearance(&self) -> Appearance;
+    fn region(&self) -> Region;
+    /// Reads one small public page over HTTPS.
+    fn download(&self, url: &str, timeout: std::time::Duration) -> std::result::Result<Vec<u8>, NetError>;
     /// Unix seconds.
     fn now(&self) -> f64 {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())

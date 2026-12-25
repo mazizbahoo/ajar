@@ -12,6 +12,8 @@ pub type Action = Arc<dyn Fn(&mut Core) + Send + Sync>;
 pub struct MenuItem {
     pub title: String,
     pub symbol: String,
+    /// What the row would yield, written beside its title.
+    pub detail: Option<String>,
     pub caps: Vec<String>,
     pub starts_section: bool,
     pub section_title: Option<String>,
@@ -27,6 +29,7 @@ impl MenuItem {
         Self {
             title: title.into(),
             symbol: symbol.into(),
+            detail: None,
             caps: vec![],
             starts_section: false,
             section_title: None,
@@ -43,6 +46,10 @@ impl MenuItem {
     }
     pub fn caps(mut self, caps: &[&str]) -> Self {
         self.caps = caps.iter().map(|s| s.to_string()).collect();
+        self
+    }
+    pub fn detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = Some(detail.into());
         self
     }
     pub fn section(mut self) -> Self {
@@ -127,6 +134,7 @@ impl Menu {
 pub struct ItemView {
     title: String,
     symbol: String,
+    detail: Option<String>,
     caps: Vec<String>,
     starts_section: bool,
     section_title: Option<String>,
@@ -140,6 +148,7 @@ impl From<&MenuItem> for ItemView {
         Self {
             title: i.title.clone(),
             symbol: i.symbol.clone(),
+            detail: i.detail.clone(),
             caps: i.caps.clone(),
             starts_section: i.starts_section,
             section_title: i.section_title.clone(),

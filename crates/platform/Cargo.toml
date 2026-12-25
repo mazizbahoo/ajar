@@ -8,14 +8,16 @@ repository.workspace = true
 
 [dependencies]
 serde.workspace = true
-serde_json.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 png = "0.18"
+ureq = { version = "3", default-features = false, features = ["native-tls", "gzip"] }
 windows = { version = "0.62", features = [
     "Foundation",
+    "Globalization",
     "UI_ViewManagement",
     "Win32_Foundation",
+    "Win32_Globalization",
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",
     "Win32_Security",

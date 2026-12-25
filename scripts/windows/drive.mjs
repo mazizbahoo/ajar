@@ -169,6 +169,58 @@ try {
     results.keystrokeMs = { median: times[7], worst: times.at(-1) };
     await page.keyboard.press('Escape');
   });
+  const shown = async () => {
+    if (!(await visible())) await ask('press alt+space');
+    await until('the palette', visible);
+    await wait(150);
+  };
+  const type = async (text) => {
+    await shown();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type(text);
+  };
+  const other = (name) => browser.contexts()[0].pages().find((p) => p.url().includes(`view=${name}`));
+  const card = () => page.evaluate(() => document.querySelector('.lead-card')?.textContent ?? '');
+  await step('a sum is answered, copied and kept', async () => {
+    await type('72 kg to lb');
+    await until('the card', async () => (await card()).includes('158.7328288 lb'));
+    await shot('06-calculator');
+    await page.keyboard.press('Enter');
+    await until('the copy', async () => (await ask('clipboard')) === '158.7328288 lb');
+  });
+  await step('money converts with live rates', async () => {
+    await type('100 usd to eur');
+    await until('the rate', async () => /\d EUR/.test(await card()), 12000);
+    results.currencyCard = await card();
+    await shot('07-currency');
+  });
+  await step('the clock follows this PC', async () => {
+    await type('time in tokyo');
+    await until('the card', async () => (await card()).includes('Tokyo'));
+    results.timeCard = await card();
+  });
+  await step('clearing the history asks first', async () => {
+    await type('calculator history');
+    await until('the command', async () => (await titles())[0] === 'Calculator History');
+    await page.keyboard.press('Enter');
+    await until('the history', async () => (await titles())[0] === '72 kg');
+    await page.keyboard.press('Control+Alt+Shift+X');
+    await until('the dialog', async () => (await other('dialog')?.$('.dialog')) != null);
+    await wait(300);
+    if ((await ask('front')) !== 'ajar') throw new Error('the dialog has no focus');
+    if (!(await visible())) throw new Error('the palette left');
+    await shot('08-dialog');
+    await ask('press escape');
+    await until('the dialog to close', async () => (await other('dialog')?.$('.dialog')) == null);
+    if ((await titles())[0] !== '72 kg') throw new Error('Esc cleared it');
+    await wait(200);
+    await ask('press ctrl+alt+shift+x');
+    await until('the dialog again', async () => (await other('dialog')?.$('.dialog')) != null);
+    await wait(300);
+    await ask('press enter');
+    await until('an empty history', async () => (await titles()).length === 0);
+    await page.keyboard.press('Escape');
+  });
   const looks = [
     ['followWindows', 1, 'translucent'],
     ['followWindows', 0, 'solid'],

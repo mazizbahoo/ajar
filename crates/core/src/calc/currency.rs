@@ -146,40 +146,28 @@ impl Feed {
     fn of(code: &str) -> Self {
         if crypto_codes().any(|c| c == code) { Self::Crypto } else { Self::Fiat }
     }
-    /// Reads what the feed sent; `None` for anything that is not a usable price list.
+    /// Reads a public price list, `{"data":{"currency":"USD","rates":{"EUR":"0.9"}}}`: units bought by one
+    /// of the base. Each feed keeps only its own kind of money; `None` when nothing in it is usable.
     pub fn snapshot(self, data: &[u8], now: f64) -> Option<Snapshot> {
         #[derive(Deserialize)]
         struct Reply {
-            success: bool,
-            source: Option<String>,
-            quotes: Option<HashMap<String, f64>>,
-            target: Option<String>,
-            rates: Option<HashMap<String, f64>>,
+            data: Prices,
         }
-        let reply: Reply = serde_json::from_slice(data).ok().filter(|r: &Reply| r.success)?;
-        let good = |r: f64| r > 0.0 && r.is_finite();
-        let mut rates = HashMap::new();
-        let base = match self {
-            Self::Fiat => {
-                let base = reply.source?;
-                for (pair, rate) in reply.quotes? {
-                    if let Some(code) = pair.strip_prefix(&base).filter(|_| pair.chars().count() == 6 && good(rate)) {
-                        rates.insert(code.to_owned(), rate);
-                    }
-                }
-                base
-            }
-            // Coins are quoted the other way round, in base units per coin.
-            Self::Crypto => {
-                let quoted = reply.rates?;
-                for code in crypto_codes() {
-                    if let Some(price) = quoted.get(code).filter(|p| good(**p) && good(1.0 / **p)) {
-                        rates.insert(code.to_owned(), 1.0 / price);
-                    }
-                }
-                reply.target?
-            }
-        };
+        #[derive(Deserialize)]
+        struct Prices {
+            currency: String,
+            rates: HashMap<String, String>,
+        }
+        let Prices { currency: base, rates } = serde_json::from_slice::<Reply>(data).ok()?.data;
+        let rates: HashMap<String, f64> = rates
+            .into_iter()
+            .filter(|(code, _)| match self {
+                Self::Fiat => Self::of(code) == self && by_name(&code.to_lowercase()).is_some_and(|c| c.code == *code),
+                Self::Crypto => Self::of(code) == self,
+            })
+            .filter_map(|(code, rate)| Some((code, rate.parse::<f64>().ok()?)))
+            .filter(|(code, rate)| *code != base && *rate > 0.0 && rate.is_finite())
+            .collect();
         (base.chars().count() == 3 && !rates.is_empty()).then_some(Snapshot { base, rates, fetched_at: now })
     }
 }

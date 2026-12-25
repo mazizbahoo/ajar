@@ -3,6 +3,8 @@
 mod appearance;
 mod apps;
 mod icons;
+mod net;
+mod region;
 mod settings;
 mod shell;
 mod windows_of;
@@ -41,6 +43,12 @@ impl Platform for Windows {
     fn apps(&self) -> Vec<AppInfo> {
         com();
         apps::installed()
+    }
+    fn region(&self) -> Region {
+        region::read()
+    }
+    fn download(&self, url: &str, timeout: std::time::Duration) -> std::result::Result<Vec<u8>, NetError> {
+        net::download(url, timeout)
     }
     fn settings_pages(&self) -> Vec<AppInfo> {
         settings::pages()

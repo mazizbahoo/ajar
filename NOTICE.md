@@ -12,3 +12,11 @@ Ajar as a whole is licensed under AGPL-3.0-or-later; see [LICENSE](LICENSE).
 - **Inter**, Copyright The Inter Project Authors, SIL Open Font License 1.1.
 - **Lucide**, Copyright Lucide Contributors, ISC License. Parts derive from Feather, MIT License,
   Copyright Cole Bemis.
+
+## Bundled data
+
+- **Time zone cities**, from the IANA time zone database's `zone.tab`, public domain.
+- **Currency and region names**, from the Unicode CLDR, Copyright Unicode, Inc., Unicode License v3.
+- **Ingredient weights**, grams per cup from USDA FoodData Central, public domain (CC0 1.0).
+
+Exchange rates come from Coinbase's public rate table when a calculation needs them, and are not redistributed.

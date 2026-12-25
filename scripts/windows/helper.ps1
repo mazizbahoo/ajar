@@ -15,7 +15,7 @@ public static class Native {
 }
 '@
 [void][Native]::SetProcessDPIAware()
-$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; enter = 0x0D; win = 0x5B; d = 0x44 }
+$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56 }
 while ($null -ne ($line = [Console]::In.ReadLine())) {
   $c, $rest = $line -split ' ', 2
   try {
@@ -40,6 +40,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
         [void][Native]::GetWindowThreadProcessId($h, [ref]$p)
         $answer = (Get-Process -Id $p).ProcessName
       }
+      'clipboard' { $answer = "$(Get-Clipboard -Raw)" -replace '\s+', ' ' }
       'transparency' {
         Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize EnableTransparency ([int]$rest)
         # What the Settings app does after writing the value.

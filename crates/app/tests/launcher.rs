@@ -232,3 +232,115 @@ fn shift_escape_goes_to_root_search_from_anywhere() {
     assert_eq!(r.view()["query"], "");
     assert_eq!(r.view()["visible"], true);
 }
+
+// ---- The calculator and its neighbours
+
+fn wait_for(r: &Rig, f: impl Fn(&Value) -> bool) -> Value {
+    r.until(|r| f(&r.view()));
+    r.view()
+}
+fn card(r: &Rig) -> Value {
+    r.shell.2.lock().unwrap()["sections"][0]["rows"][0]["card"].clone()
+}
+fn type_text(r: &Rig, text: &str) {
+    r.app.handle("palette", "palette.query", json!({ "text": text })).unwrap();
+}
+fn press(r: &Rig, key: &str, ctrl: bool, shift: bool) {
+    r.app.handle("palette", "palette.key", json!({ "key": key, "ctrl": ctrl, "shift": shift })).unwrap();
+}
+/// Control keys the original pairs with ⌃.
+fn press_alt(r: &Rig, key: &str, shift: bool) {
+    r.app.handle("palette", "palette.key", json!({ "key": key, "ctrl": true, "alt": true, "shift": shift })).unwrap();
+}
+
+#[test]
+fn a_sum_leads_the_results_and_enter_copies_it() {
+    let r = Rig::expanded();
+    type_text(&r, "1000 + 250");
+    assert_eq!(card(&r)["right"], json!([["1,250", false]]));
+    assert_eq!(r.view()["selection"], 0);
+    assert_eq!(r.view()["primary"]["title"], "Copy Answer");
+    press(&r, "Enter", false, false);
+    r.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c == "copy 1250"));
+    r.app.with(|c| assert_eq!(c.calc.history.entries()[0].result, "1,250"));
+}
+#[test]
+fn ctrl_enter_chains_the_answer_and_a_clock_does_not_chain() {
+    let r = Rig::expanded();
+    type_text(&r, "12 * 12");
+    press(&r, "Enter", true, false);
+    assert_eq!((&r.view()["query"], &r.view()["visible"]), (&json!("144"), &json!(true)));
+    type_text(&r, "time in tokyo");
+    press(&r, "Enter", true, false);
+    assert_eq!(r.view()["query"], "time in tokyo");
+    type_text(&r, "2 + 3");
+    press(&r, "Enter", true, true);
+    r.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c == "copy 2 + 3 = 5"));
+}
+#[test]
+fn a_colour_shows_its_card_and_offers_every_notation() {
+    let r = Rig::expanded();
+    type_text(&r, "#ff5733");
+    assert_eq!(card(&r)["css"], "rgba(255, 87, 51, 1)");
+    assert_eq!(r.view()["primary"]["title"], "Copy Color");
+    r.app.handle("palette", "palette.actions", Value::Null).unwrap();
+    let menu = r.view()["menu"].clone();
+    assert_eq!(menu["header"], "Copy Color as…");
+    assert_eq!(menu["items"].as_array().unwrap().len(), 4);
+    assert_eq!(menu["items"][1]["detail"], "rgba(255, 87, 51, 1)");
+    r.app.handle("palette", "palette.menuRun", json!({ "i": 1 })).unwrap();
+    r.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c == "copy rgba(255, 87, 51, 1)"));
+}
+#[test]
+fn a_conversion_fetches_rates_once_and_only_when_asked() {
+    let r = Rig::expanded();
+    type_text(&r, "2 + 2");
+    let page = br#"{"data":{"currency":"USD","rates":{"EUR":"0.9"}}}"#.to_vec();
+    r.fake.pages.lock().unwrap().insert(ajar_app::calculator::RATES_URL.into(), page);
+    type_text(&r, "10 usd to eur");
+    assert_eq!(card(&r)["message"], "Fetching exchange rates…");
+    assert_eq!(r.view()["primary"], Value::Null);
+    r.until(|r| card(r)["right"] == json!([["9.00 EUR", false]]));
+    assert!(card(&r)["rates"]["note"].as_str().unwrap().starts_with("Updated today at "));
+    type_text(&r, "20 usd to eur");
+    assert_eq!(card(&r)["right"], json!([["18.00 EUR", false]]));
+    let downloads = r.fake.calls.lock().unwrap().iter().filter(|c| c.starts_with("download")).count();
+    assert_eq!(downloads, 1);
+}
+#[test]
+fn typing_on_before_the_pause_asks_for_no_rates() {
+    let r = Rig::expanded();
+    type_text(&r, "10 usd to eur");
+    type_text(&r, "10 usd to e");
+    std::thread::sleep(Duration::from_millis(350));
+    assert!(!r.fake.calls.lock().unwrap().iter().any(|c| c.starts_with("download")));
+    // With no connection the card says so instead of waiting for ever.
+    type_text(&r, "10 usd to eur");
+    r.until(|r| card(r)["message"].as_str().is_some_and(|m| m != "Fetching exchange rates…"));
+}
+#[test]
+fn the_history_lists_answers_and_clears_only_when_confirmed() {
+    let r = Rig::expanded();
+    for sum in ["1 + 1", "2 + 2"] {
+        type_text(&r, sum);
+        press(&r, "Enter", true, false);
+    }
+    r.app.with(|c| c.run_command(ajar_core::launcher::CommandId::CalculatorHistory));
+    assert_eq!(r.titles(), ["2 + 2", "1 + 1"]);
+    // One click selects and two copy.
+    r.app.handle("palette", "palette.activate", json!({ "i": 1 })).unwrap();
+    assert_eq!((&r.view()["selection"], &r.view()["visible"]), (&json!(1), &json!(true)));
+    press_alt(&r, "x", true);
+    let asked = |r: &Rig| r.app.with(|c| c.dialog().map(|d| d.title.clone()));
+    assert_eq!(asked(&r).as_deref(), Some("Clear calculation history?"));
+    assert_eq!(r.view()["dimmed"], true);
+    // The palette loses the focus to its own question, which must not dismiss it.
+    r.app.handle("palette", "palette.blur", Value::Null).unwrap();
+    assert_eq!(r.view()["visible"], true);
+    r.app.handle("dialog", "dialog.cancel", json!({ "id": 1 })).unwrap();
+    assert_eq!((asked(&r), r.titles().len()), (None, 2));
+    press_alt(&r, "x", true);
+    r.app.handle("dialog", "dialog.confirm", json!({ "id": 2 })).unwrap();
+    assert!(r.titles().is_empty());
+    wait_for(&r, |v| v["dimmed"] == false);
+}

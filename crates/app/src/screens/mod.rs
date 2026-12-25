@@ -1,10 +1,12 @@
 //! One screen per palette mode. A screen holds no state: it reads and changes `Core`.
 
+pub mod calculator_history;
 pub mod launcher;
 
 use crate::menu::Menu;
 use crate::view::{Body, HeaderButton};
 use crate::Core;
+use ajar_core::calc::CalcResult;
 use ajar_core::palette::{PaletteMode, Shortcut};
 
 pub trait Screen: Sync {
@@ -59,6 +61,14 @@ pub trait Screen: Sync {
     }
     /// The text or the filter moved, or the screen just opened.
     fn query_changed(&self, _: &mut Core) {}
+    /// Whether one click on a row only selects it.
+    fn click_selects(&self, _: &Core, _: usize) -> bool {
+        false
+    }
+    /// The calculator card on show, which may be waiting for exchange rates.
+    fn live_answer(&self, _: &Core) -> Option<CalcResult> {
+        None
+    }
     /// The header's pop-up buttons, the first of which Ctrl P opens.
     fn header_buttons(&self, _: &Core) -> Vec<HeaderButton> {
         vec![]
@@ -87,6 +97,7 @@ impl Screen for Missing {
 pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
     match mode {
         PaletteMode::Launcher => &launcher::Launcher,
+        PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
         _ => &Missing,
     }
 }

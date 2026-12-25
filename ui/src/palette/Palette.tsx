@@ -47,6 +47,7 @@ export function Palette({ look }: { look: Look }) {
       <Header view={view} compact={compact} />
       {!compact && <BottomBar view={view} />}
       <MenuLayer menu={view.menu} scale={look.scale} />
+      <div className="dimming" data-on={view.dimmed || undefined} />
     </main>
     </>
   );

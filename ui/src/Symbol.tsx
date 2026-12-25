@@ -33,5 +33,5 @@ export function Symbol({ name, size, weight = 2 }: { name: string; size?: number
     );
   }
   const Glyph = symbols[name] ?? symbols['questionmark.square.dashed']!;
-  return <Glyph className="symbol" strokeWidth={weight} style={{ width: size, height: size }} aria-hidden />;
+  return <Glyph className="symbol" data-symbol={name} strokeWidth={weight} style={{ width: size, height: size }} aria-hidden />;
 }

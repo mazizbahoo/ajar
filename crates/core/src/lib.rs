@@ -7,7 +7,9 @@ pub mod l10n;
 
 pub mod brand;
 pub mod calc;
+pub mod color;
 pub mod launcher;
 pub mod palette;
 pub mod settings;
 pub mod text;
+pub mod volume;

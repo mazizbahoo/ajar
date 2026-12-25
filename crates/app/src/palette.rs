@@ -131,6 +131,9 @@ impl Core {
         if self.palette.mode() == PaletteMode::Launcher {
             self.refresh_apps();
         }
+        if !visible {
+            self.background(|p| p.region(), Core::region_is);
+        }
     }
     /// The screen under becomes the back step; the launcher is the root and never has one.
     pub fn navigate(&mut self, mode: PaletteMode) {
@@ -304,6 +307,8 @@ impl Core {
             self.land(true);
             self.ui.told = Some((self.palette.mode(), self.palette.query_generation, self.palette.tokens.reset));
         }
+        let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
+        self.sync_rates(card.as_ref());
         self.publish_palette(false);
         if self.palette.is_visible() {
             let frame = self.frame();
@@ -521,8 +526,16 @@ impl Core {
             "menuQuery" => self.set_menu_query(args["text"].as_str()?),
             "key" => self.key(serde_json::from_value(args).ok()?),
             "activate" => {
-                self.palette.selection = index()?;
-                self.activate(index()?);
+                let i = index()?;
+                self.palette.selection = i;
+                if args["twice"] == true || !self.screen().click_selects(self, i) {
+                    self.activate(i);
+                }
+            }
+            "refreshRates" => {
+                if let Some(r) = self.screen().live_answer(self) {
+                    self.refresh_rates(&r.rate_feeds, true);
+                }
             }
             "actionsAt" => {
                 self.close_menus();
@@ -558,7 +571,11 @@ impl Core {
             "tab" => self.cycle_mode(),
             "editing" => self.palette.editing_field = args["on"].as_bool()?,
             // The user clicked elsewhere, so the focus is already where they want it.
-            "blur" => self.hide_palette(false),
+            "blur" => {
+                if self.dialog().is_none() {
+                    self.hide_palette(false);
+                }
+            }
             _ => return None,
         }
         Some(Value::Null)
@@ -615,6 +632,8 @@ impl Core {
             rows,
             can_go_back: self.palette.can_go_back(),
             back_help: if self.palette.can_go_back() { "Esc to go back or Shift Esc to go to root search".into() } else { "Esc to close or Shift Esc to go to root search".into() },
+            click_selects: s.click_selects(self, i),
+            dimmed: self.dialog().is_some(),
             hides_field: !collapsed && s.hides_field(self),
             quick_ai_hint: hint,
             header: if collapsed { vec![] } else { self.header_buttons() },

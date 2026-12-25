@@ -11,6 +11,9 @@ pub struct Fake {
     pub running: Mutex<HashSet<String>>,
     pub appearance: Mutex<Appearance>,
     pub clock: Mutex<Option<f64>>,
+    pub region: Mutex<Region>,
+    /// What each address answers; any other one is offline.
+    pub pages: Mutex<std::collections::HashMap<String, Vec<u8>>>,
 }
 
 impl Fake {
@@ -96,6 +99,13 @@ impl Platform for Fake {
     }
     fn appearance(&self) -> Appearance {
         self.appearance.lock().unwrap().clone()
+    }
+    fn region(&self) -> Region {
+        self.region.lock().unwrap().clone()
+    }
+    fn download(&self, url: &str, _: std::time::Duration) -> std::result::Result<Vec<u8>, NetError> {
+        self.log(format!("download {url}"));
+        self.pages.lock().unwrap().get(url).cloned().ok_or(NetError::Offline)
     }
     fn now(&self) -> f64 {
         self.clock.lock().unwrap().unwrap_or_else(|| {

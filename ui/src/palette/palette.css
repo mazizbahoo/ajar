@@ -518,3 +518,151 @@
   background: var(--color-compact-shortcut-selection-tint) !important;
   color: var(--color-compact-shortcut-selected-ink);
 }
+.menu-detail {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-size: var(--type-key-cap-size);
+}
+
+/* Lead cards */
+.lead-card {
+  position: absolute;
+  top: 0;
+  left: var(--space-md);
+  right: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xxxl) var(--space-xl);
+  border-radius: var(--radius-card);
+  background: var(--color-card-fill);
+}
+[data-hover] .lead-card:hover {
+  background: linear-gradient(var(--color-card-fill) 0 0), var(--color-row-hover);
+}
+.lead-card[aria-selected='true'],
+[data-hover] .lead-card[aria-selected='true']:hover {
+  background: linear-gradient(var(--color-card-fill) 0 0), var(--color-selection);
+}
+.lead-card > .symbol {
+  width: calc(16px * var(--scale));
+  height: calc(16px * var(--scale));
+  color: var(--color-text-tertiary);
+}
+.card-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 0 var(--space-md);
+}
+.card-text {
+  overflow: hidden;
+  max-width: 100%;
+  height: calc(27px * var(--scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 calc(var(--type-calc-result-size) * var(--shrink)) / calc(27px * var(--scale)) var(--font);
+}
+.card-text[data-strong] {
+  font-weight: 600;
+}
+.card-text i {
+  font-style: normal;
+  color: var(--color-text-tertiary);
+}
+.card-badge {
+  overflow: hidden;
+  max-width: 100%;
+  padding: var(--space-xxs) var(--space-sm);
+  border-radius: var(--radius-key-cap);
+  background: var(--color-control-surface);
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 var(--type-key-cap-size) / calc(13px * var(--scale)) var(--font);
+}
+.card-message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  height: calc(16px * var(--scale));
+  color: var(--color-text-secondary);
+}
+[data-refreshing] .symbol,
+.card-message .symbol[data-symbol='progress.indicator'] {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+.card-rates {
+  position: absolute;
+  right: var(--space-lg);
+  bottom: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-tertiary);
+  font: var(--type-compact-key-cap-weight) var(--type-compact-key-cap-size) / 1.2 var(--font);
+}
+.card-rates[data-dated],
+.card-rates button:hover {
+  color: var(--color-text-secondary);
+}
+.card-rates button {
+  color: var(--color-text-tertiary);
+}
+.card-rates .symbol {
+  width: calc(10px * var(--scale));
+  height: calc(10px * var(--scale));
+}
+.card-swatch {
+  align-self: stretch;
+}
+.card-swatch span {
+  flex: 1;
+  width: 108px;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  background: linear-gradient(var(--color) 0 0), repeating-conic-gradient(rgb(128 128 128 / 0.5) 0 25%, rgb(255 255 255 / 0.5) 0 50%) 0 0 / 12px 12px;
+}
+.row[data-style='calculation'] .row-title {
+  color: var(--color-text-secondary);
+}
+.row[data-style='calculation'] .row-kind {
+  color: var(--color-text-primary);
+  font-size: var(--type-row-title-size);
+  font-weight: 600;
+}
+
+/* A question stands over the palette. */
+.dimming {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-dialog-dimming);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-dialog-exit) ease-out;
+}
+.dimming[data-on] {
+  opacity: 1;
+  transition-duration: var(--duration-dialog-enter);
+}
+.row-icon > .symbol {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.row[data-style='calculation'] .row-icon {
+  color: var(--color-text-secondary);
+}

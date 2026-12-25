@@ -1,3 +1,14 @@
+/** An overlay's own shape, so its glass fits. A width of -1 starts its exit and 0 ends it. */
+export interface Overlay {
+  width: number;
+  height: number;
+  radius?: number;
+  /** Higher on the screen, where the volume shows. */
+  raised?: boolean;
+  /** Takes clicks, which overlays otherwise let through. */
+  interactive?: boolean;
+}
+
 /** The one door to the core. The app, the browser preview and the website each stand behind it. */
 export interface Bridge {
   invoke<T = unknown>(command: string, args?: unknown): Promise<T>;
@@ -6,8 +17,7 @@ export interface Bridge {
   iconUrl(key: string, pixels: number): string;
   /** Moves the window with the pointer, where there is a window. */
   startDrag?(): void;
-  /** An overlay's own size, so its glass fits; -1 when it starts to leave and 0 once it has gone. */
-  overlay?(width: number, height: number): void;
+  overlay?(size: Overlay): void;
 }
 
 const params = new URLSearchParams(location.search);
@@ -15,8 +25,11 @@ export const view = params.get('view') ?? 'palette';
 export const isTauri = '__TAURI_INTERNALS__' in window;
 
 function devBridge(): Bridge {
+  let listening: Promise<unknown> = Promise.resolve();
   return {
     async invoke<T>(command: string, args: unknown = {}) {
+      // An intent sent before the stream opens would have its answer lost.
+      await listening;
       const answer = await fetch(`/invoke/${view}/${command}`, { method: 'POST', body: JSON.stringify(args) });
       const { ok, error } = (await answer.json()) as { ok: T; error?: string };
       if (error) throw new Error(error);
@@ -24,6 +37,7 @@ function devBridge(): Bridge {
     },
     listen(handler) {
       const source = new EventSource(`/events/${view}`);
+      listening = new Promise((open) => (source.onopen = open));
       source.onmessage = (m) => {
         const { event, payload } = JSON.parse(m.data as string) as { event: string; payload: unknown };
         handler(event, payload);
@@ -53,7 +67,7 @@ async function tauriBridge(): Promise<Bridge> {
     // Encoded whole by Tauri, so the key goes in as it is.
     iconUrl: (key, pixels) => convertFileSrc(`${pixels}/${key}`, 'icon'),
     startDrag: () => void invoke('start_drag'),
-    overlay: (width, height) => void invoke('overlay', { width, height }),
+    overlay: (size) => void invoke('overlay', { size }),
   };
 }
 

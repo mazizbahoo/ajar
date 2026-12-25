@@ -251,9 +251,9 @@ fn history_redraws_in_the_format() {
 
 // Money.
 
-const FIAT_FEED: &[u8] = br#"{"success":true,"source":"USD","quotes":{"USDEUR":0.9,"EURGBP":0.8,"USDBAD":-1}}"#;
+const FIAT_FEED: &[u8] = br#"{"data":{"currency":"USD","rates":{"EUR":"0.9","BTC":"0.00005","GBP":"-1","00":"3","NOTE":"x"}}}"#;
 /// Quoted the other way round: 1 BTC costs 20,000 USD, so the table holds 0.00005.
-const CRYPTO_FEED: &[u8] = br#"{"success":true,"target":"USD","rates":{"BTC":20000}}"#;
+const CRYPTO_FEED: &[u8] = br#"{"data":{"currency":"USD","rates":{"EUR":"0.9","BTC":"0.00005"}}}"#;
 fn money(amount: f64, code: &str) -> Payload {
     Payload::money(amount, code)
 }
@@ -275,13 +275,13 @@ fn feeds_drop_what_is_unrelated_and_price_through_one_base() {
     let fiat = Feed::Fiat.snapshot(FIAT_FEED, 0.0).unwrap();
     assert_eq!(fiat.rates, HashMap::from([("EUR".to_owned(), 0.9)]));
     let crypto = Feed::Crypto.snapshot(CRYPTO_FEED, 0.0).unwrap();
-    assert_eq!(crypto.rates, HashMap::from([("BTC".to_owned(), 1.0 / 20_000.0)]));
+    assert_eq!(crypto.rates, HashMap::from([("BTC".to_owned(), 0.00005)]));
     let ask = Ask { rates: Rates { fiat: Some(fiat), crypto: Some(crypto) }, ..Ask::default() };
     assert_eq!(ask.ask("1 btc to eur").unwrap().payload, money(18_000.0, "EUR"));
 }
 #[test]
 fn currencies_with_different_bases_cannot_be_combined() {
-    let euro_coins = br#"{"success":true,"target":"EUR","rates":{"BTC":20000}}"#;
+    let euro_coins = br#"{"data":{"currency":"EUR","rates":{"BTC":"0.00005"}}}"#;
     let crypto = Feed::Crypto.snapshot(euro_coins, 0.0);
     let ask = Ask { rates: Rates { fiat: rates().fiat, crypto }, ..Ask::default() };
     assert!(!ask.ask("1 btc to gbp").unwrap().is_actionable());
@@ -291,10 +291,10 @@ fn currencies_with_different_bases_cannot_be_combined() {
 #[test]
 fn a_feed_with_nothing_usable_is_refused() {
     let feeds = [
-        (Feed::Fiat, r#"{"success":true,"source":"USD","quotes":{}}"#),
-        (Feed::Fiat, r#"{"success":false,"source":"USD","quotes":{"USDEUR":0.9}}"#),
-        (Feed::Crypto, r#"{"success":true,"target":"USD","rates":{"BTC":0,"ETH":-1}}"#),
-        (Feed::Crypto, r#"{"success":false,"target":"USD","rates":{"BTC":100}}"#),
+        (Feed::Fiat, r#"{"data":{"currency":"USD","rates":{}}}"#),
+        (Feed::Fiat, r#"{"errors":[{"id":"rate_limit","message":"Slow down"}]}"#),
+        (Feed::Crypto, r#"{"data":{"currency":"USD","rates":{"BTC":"0","ETH":"-1"}}}"#),
+        (Feed::Crypto, r#"{"data":{"currency":"USD","rates":{"EUR":"0.9"}}}"#),
     ];
     for (feed, json) in feeds {
         assert!(feed.snapshot(json.as_bytes(), 0.0).is_none(), "{json}");

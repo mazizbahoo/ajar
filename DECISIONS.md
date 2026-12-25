@@ -22,3 +22,27 @@ Windows measures from the top left, and flipping at one boundary would only invi
 
 **Unset or mistyped preference.** Reads as its default instead of failing.
 This is what the original gets from `UserDefaults`.
+
+**Exchange rates.** Fetched from Coinbase's public rate table, which covers money and crypto, only when a sum needs one.
+The original asks its author's own server, which isn't ours to use; Coinbase needs no key and gets nothing but the request.
+
+**Dates and zones.** `jiff` with its bundled time zones, and `icu_calendar`; names and clock patterns are passed in.
+The engine stays pure and gives the same answer in a test on any machine.
+
+**Interface text.** The English sentence is the lookup key, as in the original's string catalogue.
+Its translations can then be carried over without inventing ids.
+
+**Overlay windows.** The readout and the dialog get a window when there is something to show.
+An idle app keeps one hidden WebView2 page instead of three.
+
+**Clear glass.** On Windows the panel puts a thin material tint between the acrylic and the 40% scrim.
+Raw acrylic is greyer than macOS glass, and white text lost contrast over bright windows.
+
+**Minimise-to-root key.** The original's ⌘Esc became Shift+Esc.
+Ctrl+Esc opens the Start menu and Windows never passes it on.
+
+**Enter in dialogs.** Enter presses the default button, or the button reached with Tab.
+macOS uses Space for the second case, but Windows users expect Enter to press what is focused.
+
+**Test driver.** The `drive` feature opens a debugging port so CI can drive the real window. Releases are built without it.
+Nothing else lets a script look inside WebView2 while it sends real key presses.

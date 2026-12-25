@@ -6,6 +6,7 @@ import { KeyCaps } from '../KeyCaps';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { PaletteView, Row, Section } from '../types';
+import { cardHeight, LeadCard } from './LeadCard';
 
 type Line = { top: number; height: number } & ({ header: Section; first: boolean } | { row: Row; index: number });
 
@@ -24,7 +25,7 @@ function layout(sections: Section[], scale: number): { lines: Line[]; height: nu
       top += height;
     }
     for (const row of section.rows) {
-      const height = px(38);
+      const height = row.card ? cardHeight(row.card, px) : px(38);
       rowLine.push(lines.length);
       lines.push({ top, height, row, index: rowLine.length - 1 });
       top += height;
@@ -111,14 +112,18 @@ function SectionHeader({ section, first, top }: { section: Section; first: boole
 
 const ResultRow = memo(
   function ResultRow({ row, index, top, selected }: { row: Row; index: number; top: number; selected: boolean }) {
+    if (row.card) {
+      return <LeadCard card={row.card} index={index} top={top} selected={selected} />;
+    }
     return (
       <div
         className="row"
+        data-style={row.style}
         role="option"
         id={`row-${index}`}
         aria-selected={selected}
         style={{ transform: `translateY(${top}px)` }}
-        onClick={() => send('palette.activate', { i: index })}
+        onClick={(e) => send('palette.activate', { i: index, twice: e.detail > 1 })}
         onContextMenu={(e) => {
           e.preventDefault();
           send('palette.actionsAt', { i: index });

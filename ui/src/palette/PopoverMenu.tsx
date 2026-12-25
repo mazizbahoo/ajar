@@ -124,6 +124,7 @@ function PopoverMenu({ menu, closing, scale }: { menu: Menu; closing: boolean; s
                       </span>
                     )}
                     <span className="menu-title">{item.title}</span>
+                    {item.detail && <span className="menu-detail">{item.detail}</span>}
                     {item.caps.length > 0 && <KeyCaps caps={item.caps} />}
                     {item.submenu && <Symbol name="chevron.right" />}
                     {item.checked && <Symbol name="checkmark" />}

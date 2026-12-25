@@ -16,8 +16,29 @@ export interface Row {
   trailing?: string;
   slot?: string;
   running?: boolean;
-  card?: { kind: string } & Record<string, unknown>;
+  card?: Card;
+  style?: string;
 }
+/** Text in runs; true dims the words that only join the values. */
+export type Runs = [string, boolean][];
+export interface CalcCard {
+  kind: 'calc';
+  left?: Runs;
+  right?: Runs;
+  leftBadge?: string | null;
+  rightBadge?: string | null;
+  message?: string;
+  loading?: boolean;
+  rates?: { note: string; dated: boolean; refreshing: boolean; help: string };
+}
+export interface ColorCard {
+  kind: 'color';
+  left: Runs;
+  leftBadge: string;
+  css: string;
+}
+export type Card = CalcCard | ColorCard;
+
 export interface Section {
   title?: string;
   subtitle?: string;
@@ -32,6 +53,7 @@ export type Body =
 export interface MenuItem {
   title: string;
   symbol: string;
+  detail: string | null;
   caps: string[];
   startsSection: boolean;
   sectionTitle: string | null;
@@ -63,6 +85,8 @@ export interface PaletteView {
   rows: number;
   canGoBack: boolean;
   backHelp: string;
+  clickSelects: boolean;
+  dimmed: boolean;
   hidesField: boolean;
   quickAiHint: boolean;
   header: { id: string; title: string; icon: Icon; help: string; open: boolean }[];

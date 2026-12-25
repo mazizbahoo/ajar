@@ -1,7 +1,7 @@
 //! Joins the core to Windows. The core's lock is never taken on the main thread: windows report to a
 //! worker, and the core answers by posting back, so neither can wait for the other.
 
-use crate::windows_::{Hud, Palette};
+use crate::windows_::{Dialog, Hud, Overlay, Palette};
 use crate::{drag, tray};
 use ajar_app::view::Look;
 use ajar_app::{App, DataDir, Host, PaletteFrame};
@@ -30,7 +30,8 @@ pub struct Shell {
     app: OnceLock<Arc<App>>,
     jobs: Sender<Job>,
     channels: Mutex<HashMap<String, Channel<Value>>>,
-    waiting_hud: Mutex<Option<Value>>,
+    /// What windows still being made will want first.
+    waiting: Mutex<HashMap<&'static str, Value>>,
     translucent: AtomicBool,
     animated: AtomicBool,
     /// Moves on every show and hide, so a delayed step can tell it is out of date.
@@ -41,6 +42,7 @@ thread_local! {
     /// The main thread's own: windows and the glass behind them.
     static PALETTE: RefCell<Option<Palette>> = const { RefCell::new(None) };
     static HUD: RefCell<Option<Hud>> = const { RefCell::new(None) };
+    static DIALOG: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
 }
 
@@ -82,7 +84,10 @@ impl Host for Bridge {
     fn emit(&self, window: &str, event: &str, payload: Value) {
         let message = json!({ "event": event, "payload": payload });
         if window == "hud" {
-            return hud(&self.0, message);
+            return overlay_window(&self.0, "hud", message);
+        }
+        if window == "dialog" {
+            return overlay_window(&self.0, "dialog", message);
         }
         let channels = self.0.channels.lock().unwrap();
         for (_, channel) in channels.iter().filter(|(label, _)| window == "*" || *label == window) {
@@ -151,19 +156,33 @@ impl Host for Bridge {
     }
 }
 
-/// The readout's window exists only around a message, so an idle app keeps no webview for it.
-fn hud(shell: &Arc<Shell>, message: Value) {
-    if let Some(channel) = shell.channels.lock().unwrap().get("hud") {
+/// Readouts and questions get their windows when there is something to show, so an idle app keeps none.
+fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
+    let channels = shell.channels.lock().unwrap();
+    if let Some(channel) = channels.get(label) {
         let _ = channel.send(message);
         return;
     }
     // Kept for the window being made, which takes it as soon as it listens.
-    let making = shell.waiting_hud.lock().unwrap().replace(message).is_some();
+    let making = shell.waiting.lock().unwrap().insert(label, message).is_some();
     if !making {
-        shell.on_main(|s| {
-            let made = Hud::new(&s.handle).map_err(|e| eprintln!("hud: {e}")).ok();
-            HUD.with(|h| *h.borrow_mut() = made);
+        shell.on_main(move |s| match label {
+            "hud" => {
+                let made = Hud::new(&s.handle).map_err(|e| eprintln!("hud: {e}")).ok();
+                HUD.with(|h| *h.borrow_mut() = made);
+            }
+            _ => {
+                let made = Dialog::new(&s.handle).map_err(|e| eprintln!("dialog: {e}")).ok();
+                DIALOG.with(|d| *d.borrow_mut() = made);
+            }
         });
+    }
+}
+/// Out of its cell while it is used: showing a window re-enters this thread with its events.
+fn with_dialog(f: impl FnOnce(&mut Dialog)) {
+    if let Some(mut dialog) = DIALOG.with(|d| d.borrow_mut().take()) {
+        f(&mut dialog);
+        DIALOG.with(|d| *d.borrow_mut() = Some(dialog));
     }
 }
 
@@ -171,6 +190,10 @@ fn sleep(s: &Arc<Shell>) {
     s.channels.lock().unwrap().remove("palette");
     if let Some(p) = PALETTE.with(|p| p.borrow_mut().take()) {
         let _ = p.window.destroy();
+    }
+    s.channels.lock().unwrap().remove("dialog");
+    if let Some(d) = DIALOG.with(|d| d.borrow_mut().take()) {
+        let _ = d.window.destroy();
     }
 }
 
@@ -182,26 +205,33 @@ fn call(window: WebviewWindow, shell: State<'_, Arc<Shell>>, command: String, ar
 
 #[tauri::command]
 fn subscribe(window: WebviewWindow, shell: State<'_, Arc<Shell>>, channel: Channel<Value>) {
-    if window.label() == "hud" {
-        if let Some(message) = shell.waiting_hud.lock().unwrap().take() {
-            let _ = channel.send(message);
-        }
+    // Held throughout, so nothing falls between what waited and what comes next.
+    let mut channels = shell.channels.lock().unwrap();
+    if let Some(message) = shell.waiting.lock().unwrap().remove(window.label()) {
+        let _ = channel.send(message);
     }
-    shell.channels.lock().unwrap().insert(window.label().into(), channel);
+    channels.insert(window.label().into(), channel);
 }
 
-/// The readout tells how large its pill came out, that it is leaving (-1), or that it has gone (0).
+/// An overlay tells how large it came out, that it is leaving, or that it has gone.
 #[tauri::command]
-fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, width: f64, height: f64) {
-    if window.label() != "hud" {
+fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
+    let shell = shell.inner().clone();
+    let is_dialog = window.label() == "dialog";
+    if !is_dialog && window.label() != "hud" {
         return;
     }
-    let shell = shell.inner().clone();
     shell.clone().on_main(move |s| {
-        let translucent = s.translucent.load(Ordering::SeqCst);
-        if width > 0.0 {
-            HUD.with(|h| h.borrow_mut().as_mut().map(|h| h.show(width, height, translucent)));
-        } else if width < 0.0 {
+        let (translucent, animated) = (s.translucent.load(Ordering::SeqCst), s.animated.load(Ordering::SeqCst));
+        if is_dialog {
+            with_dialog(|d| if size.width > 0.0 { d.show(size, translucent, animated) } else { d.hide() });
+            if size.width <= 0.0 {
+                // The palette under it goes on where it was.
+                with_palette(&s.handle, false, |p| p.refocus());
+            }
+        } else if size.width > 0.0 {
+            HUD.with(|h| h.borrow_mut().as_mut().map(|h| h.show(size, translucent)));
+        } else if size.width < 0.0 {
             HUD.with(|h| h.borrow().as_ref().map(Hud::leave));
         } else {
             s.channels.lock().unwrap().remove("hud");
@@ -304,8 +334,12 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![call, subscribe, start_drag, overlay])
         .on_window_event(|window, event| {
             // Clicking anywhere else dismisses the palette.
-            if let (WindowEvent::Focused(false), "palette") = (event, window.label()) {
-                window.state::<Arc<Shell>>().later(|app| drop(app.handle("palette", "palette.blur", Value::Null)));
+            if let WindowEvent::Focused(false) = event {
+                match window.label() {
+                    "palette" => window.state::<Arc<Shell>>().later(|app| drop(app.handle("palette", "palette.blur", Value::Null))),
+                    "dialog" => window.state::<Arc<Shell>>().later(|app| app.with(|c| c.dismiss_dialog())),
+                    _ => {}
+                }
             }
         })
         .setup(move |tauri| {
@@ -315,7 +349,7 @@ pub fn run() {
                 app: OnceLock::new(),
                 jobs,
                 channels: Default::default(),
-                waiting_hud: Default::default(),
+                waiting: Default::default(),
                 translucent: AtomicBool::new(false),
                 animated: AtomicBool::new(true),
                 visit: AtomicU64::new(0),

@@ -180,6 +180,11 @@ impl Palette {
             }
         }
     }
+    pub fn refocus(&self) {
+        if self.shown {
+            let _ = self.window.set_focus();
+        }
+    }
     /// The panel's own corner on the screen, in logical units.
     pub fn corner(&self) -> Option<Point> {
         let mut r = windows::Win32::Foundation::RECT::default();
@@ -188,43 +193,120 @@ impl Palette {
     }
 }
 
-/// One sentence on a pill above the taskbar. It never takes the focus or a click.
+/// What an overlay page says about itself.
+#[derive(serde::Deserialize, Clone, Copy)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Overlay {
+    pub width: f64,
+    pub height: f64,
+    pub radius: f64,
+    pub raised: bool,
+    pub interactive: bool,
+}
+impl Default for Overlay {
+    fn default() -> Self {
+        Self { width: 0.0, height: 0.0, radius: 0.0, raised: false, interactive: false }
+    }
+}
+
+/// One question, centred where the pointer is. The page measures itself first, then this fits around it.
+pub struct Dialog {
+    pub window: WebviewWindow,
+    backdrop: Option<Backdrop>,
+    shown: bool,
+}
+impl Dialog {
+    pub fn new(app: &AppHandle) -> tauri::Result<Self> {
+        let window = create(app, "dialog", "dialog")?;
+        let hwnd = window.hwnd()?;
+        let backdrop = Backdrop::new(hwnd).ok();
+        // Wide enough for any dialog to find its own height in.
+        let _ = unsafe { SetWindowPos(hwnd, None, 0, 0, 900, 900, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE) };
+        Ok(Self { window, backdrop, shown: false })
+    }
+    pub fn show(&mut self, o: Overlay, translucent: bool, animated: bool) {
+        let (Ok(hwnd), Some(d)) = (self.window.hwnd(), Display::under_cursor()) else { return };
+        let px = |v: f64| (v * d.scale).round() as i32;
+        let (w, h) = (o.width + 2.0 * MARGIN, o.height + 2.0 * MARGIN);
+        if !self.shown {
+            // An exactly centred dialog reads low, so it stands a little above the middle.
+            let (x, y) = (d.work.mid_x() - w / 2.0, d.work.y + (d.work.h - h) / 2.0 - d.work.h * 0.08);
+            for _ in 0..2 {
+                let _ = unsafe { SetWindowPos(hwnd, None, px(x), px(y), px(w), px(h), SWP_NOZORDER | SWP_NOACTIVATE) };
+            }
+        } else {
+            let _ = unsafe { SetWindowPos(hwnd, None, 0, 0, px(w), px(h), SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE) };
+        }
+        if let (Some(b), true) = (&mut self.backdrop, translucent) {
+            let s = |v: f64| (v * d.scale) as f32;
+            let _ = b.shapes(&[Shape { x: s(MARGIN), y: s(MARGIN), w: s(o.width), h: s(o.height), radius: s(o.radius) }]);
+            let _ = b.fade(1.0, if animated && !self.shown { 0.12 } else { 0.0 });
+        }
+        if !self.shown {
+            self.shown = true;
+            let _ = self.window.show();
+            let _ = self.window.set_focus();
+        }
+    }
+    pub fn hide(&mut self) {
+        self.shown = false;
+        if let Some(b) = &self.backdrop {
+            let _ = b.fade(0.0, 0.0);
+        }
+        let _ = self.window.hide();
+        if let Ok(hwnd) = self.window.hwnd() {
+            let _ = unsafe { SetWindowPos(hwnd, None, 0, 0, 900, 900, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE) };
+        }
+    }
+}
+
+/// A readout above the taskbar: a sentence on a pill, or the volume on a box. It never takes the focus.
 pub struct Hud {
     pub window: WebviewWindow,
     backdrop: Option<Backdrop>,
-    scale: f64,
-    width: f64,
 }
-const HUD_HEIGHT: f64 = 64.0;
+/// Room for the largest readout at the largest interface size.
+const HUD: (f64, f64) = (504.0, 132.0);
 const EDGE_OFFSET: f64 = 48.0;
+const RAISED: f64 = 0.12;
 impl Hud {
     pub fn new(app: &AppHandle) -> tauri::Result<Self> {
         let window = create(app, "hud", "hud")?;
         window.set_ignore_cursor_events(true)?;
         let hwnd = window.hwnd()?;
         let backdrop = Backdrop::new(hwnd).ok();
-        let (mut scale, width) = (1.0, 420.0 * 1.2);
-        if let Some(d) = Display::focused() {
-            scale = d.scale;
-            let px = |v: f64| (v * scale).round() as i32;
-            let (x, y) = (d.work.mid_x() - width / 2.0 - MARGIN, d.work.max_y() - EDGE_OFFSET - HUD_HEIGHT - MARGIN);
-            let (w, h) = (width + 2.0 * MARGIN, HUD_HEIGHT + 2.0 * MARGIN);
-            for _ in 0..2 {
-                let _ = unsafe { SetWindowPos(hwnd, None, px(x), px(y), px(w), px(h), SWP_NOZORDER | SWP_NOACTIVATE) };
-            }
-        }
-        Ok(Self { window, backdrop, scale, width })
+        let hud = Self { window, backdrop };
+        hud.stand(hwnd, false);
+        Ok(hud)
     }
-    /// The pill stands centred on the bottom edge of its window, inside the margin.
-    pub fn show(&mut self, width: f64, height: f64, translucent: bool) {
+    fn stand(&self, hwnd: HWND, raised: bool) -> f64 {
+        let Some(d) = Display::focused() else { return 1.0 };
+        let px = |v: f64| (v * d.scale).round() as i32;
+        let bottom = d.work.max_y() - if raised { d.work.h * RAISED } else { EDGE_OFFSET };
+        let (x, y) = (d.work.mid_x() - HUD.0 / 2.0 - MARGIN, bottom - HUD.1 - MARGIN);
+        let (w, h) = (HUD.0 + 2.0 * MARGIN, HUD.1 + 2.0 * MARGIN);
+        for _ in 0..2 {
+            let _ = unsafe { SetWindowPos(hwnd, None, px(x), px(y), px(w), px(h), SWP_NOZORDER | SWP_NOACTIVATE) };
+        }
+        d.scale
+    }
+    /// The readout stands centred on the bottom edge of its window, inside the margin.
+    pub fn show(&mut self, o: Overlay, translucent: bool) {
+        let Ok(hwnd) = self.window.hwnd() else { return };
+        let scale = self.stand(hwnd, o.raised);
+        let s = |v: f64| (v * scale) as f32;
+        let (x, y) = (MARGIN + (HUD.0 - o.width) / 2.0, MARGIN + HUD.1 - o.height);
         if let (Some(b), true) = (&mut self.backdrop, translucent) {
-            let s = |v: f64| (v * self.scale) as f32;
-            let (x, y) = (MARGIN + (self.width - width) / 2.0, MARGIN + HUD_HEIGHT - height);
-            let _ = b.shapes(&[Shape { x: s(x), y: s(y), w: s(width), h: s(height), radius: s(height / 2.0) }]);
+            let _ = b.shapes(&[Shape { x: s(x), y: s(y), w: s(o.width), h: s(o.height), radius: s(o.radius) }]);
             let _ = b.fade(1.0, 0.18);
         }
-        if let Ok(hwnd) = self.window.hwnd() {
-            let _ = unsafe { ShowWindow(hwnd, SW_SHOWNOACTIVATE) };
+        // A readout with a button takes clicks, but only where the readout itself is.
+        let _ = self.window.set_ignore_cursor_events(!o.interactive);
+        unsafe {
+            let p = |v: f64| (v * scale).round() as i32;
+            let region = o.interactive.then(|| CreateRectRgn(p(x), p(y), p(x + o.width), p(y + o.height)));
+            SetWindowRgn(hwnd, region, true);
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         }
     }
     pub fn leave(&self) {

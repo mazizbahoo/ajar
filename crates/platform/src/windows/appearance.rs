@@ -1,17 +1,18 @@
 use crate::Appearance;
 use windows::core::{w, Result, PCWSTR};
 use windows::Foundation::TypedEventHandler;
-use windows::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
+use windows::Win32::System::Registry::*;
 use windows::Win32::UI::Accessibility::{HCF_HIGHCONTRASTON, HIGHCONTRASTW};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::UI::ViewManagement::{AccessibilitySettings, UISettings};
 
+const PERSONALIZE: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
+
 /// `None` when Windows has never written the value.
 fn theme_flag(name: PCWSTR) -> Option<bool> {
     let (mut value, mut size) = (0u32, 4u32);
-    let key = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
     let out = Some(&mut value as *mut u32 as *mut _);
-    unsafe { RegGetValueW(HKEY_CURRENT_USER, key, name, RRF_RT_REG_DWORD, None, out, Some(&mut size)) }
+    unsafe { RegGetValueW(HKEY_CURRENT_USER, PERSONALIZE, name, RRF_RT_REG_DWORD, None, out, Some(&mut size)) }
         .is_ok()
         .then_some(value != 0)
 }
@@ -29,7 +30,8 @@ pub fn current() -> Appearance {
     Appearance {
         dark: !theme_flag(w!("AppsUseLightTheme")).unwrap_or(true),
         taskbar_dark: !theme_flag(w!("SystemUsesLightTheme")).unwrap_or(true),
-        transparency: transparency.unwrap_or(false),
+        // Windows also turns effects off by itself, in battery saver for one, but is late to say the switch moved.
+        transparency: transparency.unwrap_or(false) && theme_flag(w!("EnableTransparency")).unwrap_or(true),
         high_contrast: contrast.dwFlags.contains(HCF_HIGHCONTRASTON),
         reduced_motion: !animates.as_bool(),
     }
@@ -55,6 +57,17 @@ impl Watch {
             f();
             Ok(())
         }))?;
+        // The theme and the transparency switch. The thread sleeps in the wait and lives as long as the app.
+        let f = changed.clone();
+        std::thread::spawn(move || unsafe {
+            let mut key = HKEY::default();
+            if RegOpenKeyExW(HKEY_CURRENT_USER, PERSONALIZE, None, KEY_NOTIFY, &mut key).is_err() {
+                return;
+            }
+            while RegNotifyChangeKeyValue(key, false, REG_NOTIFY_CHANGE_LAST_SET, None, false).is_ok() {
+                f();
+            }
+        });
         accessibility.HighContrastChanged(&TypedEventHandler::new(move |_, _| {
             changed();
             Ok(())

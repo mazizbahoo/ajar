@@ -1,0 +1,230 @@
+/* The window is larger than the dialog by a margin, where the shadow falls. */
+[data-view='dialog'] #root {
+  display: grid;
+  place-items: center;
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+  width: var(--size-dialog-compact-width);
+  padding: var(--space-dialog-inset);
+  border-radius: var(--radius-panel);
+  background: var(--panel-ground);
+  box-shadow: var(--panel-rim), 0 0 0 0.5px rgb(0 0 0 / 0.4), 0 14px 32px rgb(0 0 0 / 0.3);
+  animation: dialog-in var(--spring-window, 0.18s ease-out);
+}
+[data-background='solid'] .dialog {
+  background: var(--solid-panel);
+}
+[data-host='browser'][data-view='dialog'] body {
+  background: radial-gradient(120% 90% at 20% 10%, #4a7bb5, transparent), radial-gradient(100% 120% at 90% 90%, #b5647c, transparent), #27304a;
+}
+[data-host='browser'][data-background='translucent'] .dialog {
+  backdrop-filter: blur(40px) saturate(1.5);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.dialog:focus {
+  outline: 0;
+}
+.dialog[data-wide] {
+  width: var(--size-dialog-width);
+}
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+  padding: var(--space-xs) var(--space-xs) 0;
+}
+.dialog-symbol {
+  --tint: var(--color-text-secondary);
+  display: grid;
+  place-items: center;
+  width: var(--size-dialog-symbol-container);
+  height: var(--size-dialog-symbol-container);
+  border-radius: var(--radius-dialog-symbol);
+  color: var(--tint);
+  background: rgb(from var(--tint) r g b / 0.18);
+}
+.dialog-symbol[data-tone='neutral'] {
+  background: rgb(from var(--color-text-primary) r g b / 0.07);
+}
+.dialog-symbol[data-tone='success'] {
+  --tint: var(--color-success);
+}
+.dialog-symbol[data-tone='danger'] {
+  --tint: var(--color-destructive);
+}
+.dialog-symbol .symbol {
+  width: var(--size-dialog-symbol);
+  height: var(--size-dialog-symbol);
+}
+.dialog-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.dialog h1 {
+  font: var(--type-panel-title-weight) var(--type-panel-title-size) / 1.25 var(--font);
+}
+.dialog p {
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-title-size);
+  overflow-wrap: anywhere;
+}
+.dialog-actions {
+  display: flex;
+  gap: var(--space-md);
+}
+.dialog-actions[data-stacked] {
+  flex-direction: column;
+}
+.modal-button {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-dialog-button-height);
+  padding: 0 var(--space-xl);
+  border-radius: 99px;
+  background: var(--color-control-surface);
+  color: var(--color-text-primary);
+  font-size: var(--type-row-trailing-size);
+  white-space: nowrap;
+  transition: background var(--duration-hover) ease-out;
+}
+.dialog-actions[data-stacked] .modal-button {
+  flex: none;
+  white-space: normal;
+}
+.modal-button:hover {
+  background: var(--color-control-hover);
+}
+.modal-button:active {
+  background: var(--color-control-pressed);
+}
+.modal-button:focus-visible {
+  box-shadow: 0 0 0 2px rgb(from var(--color-primary-action) r g b / 0.6);
+}
+.modal-button[data-role='cancel'] {
+  color: var(--color-text-secondary);
+}
+.modal-button[data-role='primary'] {
+  --tint: var(--color-primary-action);
+}
+.modal-button[data-role='destructive'] {
+  --tint: var(--color-destructive);
+}
+.modal-button:is([data-role='primary'], [data-role='destructive']) {
+  color: var(--tint);
+  background: rgb(from var(--tint) r g b / 0.2);
+}
+.modal-button:is([data-role='primary'], [data-role='destructive']):hover {
+  background: rgb(from var(--tint) r g b / 0.28);
+}
+.modal-button:is([data-role='primary'], [data-role='destructive']):active {
+  background: rgb(from var(--tint) r g b / 0.36);
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+}
+.volume .symbol {
+  width: var(--size-menu-icon);
+}
+.volume span {
+  width: var(--size-volume-readout);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.volume input {
+  flex: 1;
+  appearance: none;
+  height: 20px;
+  background: linear-gradient(90deg, var(--color-text-primary) calc(var(--level) * 100%), var(--color-control-surface) 0) center / 100% 4px no-repeat;
+}
+.volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 16px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+.dialog-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+.dialog-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.dialog-fields label > span {
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+}
+.dialog-field,
+.dialog-text {
+  width: 100%;
+  height: var(--size-dialog-button-height);
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-row);
+  background: var(--color-control-surface);
+  font-size: var(--type-row-title-size);
+}
+.dialog-text {
+  height: var(--size-dialog-text-height);
+  padding: var(--space-md) var(--space-lg);
+  border: 0;
+  outline: 0;
+  resize: none;
+  color: inherit;
+  font: 400 var(--type-row-title-size) / 1.35 var(--mono, 'Cascadia Mono', Consolas, monospace);
+}
+.dialog-options {
+  height: calc(var(--rows) * (var(--size-dialog-button-height) + var(--space-xxs)) - var(--space-xxs));
+  outline: 0;
+}
+.dialog-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  height: var(--size-dialog-button-height);
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-row);
+  font-size: var(--type-row-title-size);
+}
+.dialog-option + .dialog-option {
+  margin-top: var(--space-xxs);
+}
+.dialog-option span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dialog-option em {
+  font-style: normal;
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+}
+.dialog-option .symbol {
+  color: var(--color-text-secondary);
+}
+.dialog-option:hover {
+  background: var(--color-row-hover);
+}
+.dialog-options:not([data-own]) .dialog-option[aria-selected='true'],
+.dialog-options:focus .dialog-option[aria-selected='true'] {
+  background: var(--color-selection);
+}

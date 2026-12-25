@@ -28,26 +28,26 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-backup-inside-the-file | Inside the file | backup | to do | – |
 | F-backup-coverage-and-why-it-is-spelled-out | Coverage, and why it is spelled out | backup | to do | – |
 | F-backup-importing | Importing | backup | to do | – |
-| F-calculator-evaluation-pipeline | Evaluation pipeline | calculator | to do | – |
-| F-calculator-date-facts | Date facts | calculator | to do | – |
-| F-calculator-time-zones | Time zones | calculator | to do | – |
-| F-calculator-months-and-years | Months and years | calculator | to do | – |
-| F-calculator-timespans | Timespans | calculator | to do | – |
-| F-calculator-workdays | Workdays | calculator | to do | – |
-| F-calculator-implicit-multiplication | Implicit multiplication | calculator | to do | – |
-| F-calculator-natural-language-forms | Natural-language forms | calculator | to do | – |
-| F-calculator-ingredients | Ingredients | calculator | to do | – |
-| F-calculator-shared-amounts | Shared amounts | calculator | to do | – |
-| F-calculator-modulo | Modulo | calculator | to do | – |
-| F-calculator-currency | Currency | calculator | to do | – |
-| F-calculator-crypto | Crypto | calculator | to do | – |
-| F-calculator-the-mac-s-own-currency | The Mac's own currency | calculator | to do | – |
-| F-calculator-exchange-rates | Exchange rates | calculator | to do | – |
-| F-calculator-result-and-rendering | Result and rendering | calculator | to do | – |
-| F-calculator-number-format | Number format | calculator | to do | – |
-| F-calculator-additional-units-and-transfer-rates | Additional units and transfer rates | calculator | to do | – |
-| F-calculator-functions-and-comparisons | Functions and comparisons | calculator | to do | – |
-| F-calculator-compound-prices-and-timestamps | Compound prices and timestamps | calculator | to do | – |
+| F-calculator-evaluation-pipeline | Evaluation pipeline | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-date-facts | Date facts | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-time-zones | Time zones | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-months-and-years | Months and years | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-timespans | Timespans | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-workdays | Workdays | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-implicit-multiplication | Implicit multiplication | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-natural-language-forms | Natural-language forms | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-ingredients | Ingredients | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-shared-amounts | Shared amounts | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-modulo | Modulo | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-currency | Currency | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-crypto | Crypto | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-the-mac-s-own-currency | The Mac's own currency | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-exchange-rates | Exchange rates | calculator | partial | crates/core/tests/currency_rates.rs; waits for a live rate on the Windows run |
+| F-calculator-result-and-rendering | Result and rendering | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-number-format | Number format | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-additional-units-and-transfer-rates | Additional units and transfer rates | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-functions-and-comparisons | Functions and comparisons | calculator | done | crates/core/tests/calculator.rs |
+| F-calculator-compound-prices-and-timestamps | Compound prices and timestamps | calculator | done | crates/core/tests/calculator.rs |
 | F-calendar-the-pure-layer | The pure layer | calendar | to do | – |
 | F-calendar-finding-the-link | Finding the link | calendar | to do | – |
 | F-calendar-opening-it | Opening it | calendar | to do | – |
@@ -423,7 +423,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-rewrite | Rewrite | – | to do | – |
 | C-translate | Translate | – | to do | – |
 | C-summarize | Summarize | – | to do | – |
-| C-calculator-history | Calculator History | – | to do | – |
+| C-calculator-history | Calculator History | – | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | C-clipboard-history | Clipboard History | – | to do | – |
 | C-paste-sequentially | Paste Sequentially | – | to do | – |
 | C-search-emoji | Search Emoji & Symbols | – | to do | – |
@@ -573,8 +573,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-019 | Launcher: Restart Application (running apps only) | ⌘R | to do | – |
 | K-020 | Launcher: Quit Application (running apps only) | ⌃⇧Q | to do | – |
 | K-021 | Launcher: Edit Quicklink, Snippet or Custom Command | ⌘E | to do | – |
-| K-022 | Launcher: Put Answer in Search Bar (calculator) | ⌘return | to do | – |
-| K-023 | Launcher: Copy Calculation, on a calculator card | ⇧⌘return | to do | – |
+| K-022 | Launcher: Put Answer in Search Bar (calculator) | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
+| K-023 | Launcher: Copy Calculation, on a calculator card | ⇧⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-024 | Widgets: Previous or next widget | ← / → | to do | – |
 | K-025 | Widgets: Return to the first result | ↓ | to do | – |
 | K-026 | Widgets: Previous page of the selected widget | ⇧⌘↑ | to do | – |
@@ -604,11 +604,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-050 | Emoji: Copy to Clipboard | ⌘return | to do | – |
 | K-051 | Emoji: Paste and Keep Window Open | ⌥return | to do | – |
 | K-052 | Emoji: Move through the grid, in all four directions | Arrow keys | to do | – |
-| K-053 | Calculator History: Copy Answer | return | to do | – |
-| K-054 | Calculator History: Copy Expression, on a past entry | ⌘return | to do | – |
-| K-055 | Calculator History: Put Answer in Search Bar, on a new calculation | ⌘return | to do | – |
-| K-056 | Calculator History: Delete Entry | ⌃X | to do | – |
-| K-057 | Calculator History: Delete All Entries | ⌃⇧X | to do | – |
+| K-053 | Calculator History: Copy Answer | return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
+| K-054 | Calculator History: Copy Expression, on a past entry | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
+| K-055 | Calculator History: Put Answer in Search Bar, on a new calculation | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
+| K-056 | Calculator History: Delete Entry | ⌃X | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
+| K-057 | Calculator History: Delete All Entries | ⌃⇧X | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-058 | File search: Open File / Open Folder | return | to do | – |
 | K-059 | File search: Show in Finder | ⌘return | to do | – |
 | K-060 | File search: Quick Look | ⌘Y | to do | – |

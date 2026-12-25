@@ -29,6 +29,9 @@ pub struct Row {
     /// Set for a row that is not a plain one, such as a calculator card.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub card: Option<serde_json::Value>,
+    /// Names another arrangement of the same parts, which the style sheet knows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub style: Option<&'static str>,
 }
 
 #[derive(Serialize, Clone, PartialEq, Debug, Default)]
@@ -120,6 +123,10 @@ pub struct PaletteView {
     pub rows: usize,
     pub can_go_back: bool,
     pub back_help: String,
+    /// A single click only selects, and two activate.
+    pub click_selects: bool,
+    /// A question stands over the palette, which steps back.
+    pub dimmed: bool,
     /// The search field is hidden because the screen's own fields own the keys.
     pub hides_field: bool,
     pub quick_ai_hint: bool,

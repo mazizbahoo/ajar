@@ -3,12 +3,20 @@
 Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 
 ## Works
-- `crates/core`: fuzzy ranking, learned usage, naming, suggestions, entries, commands, actions, favourites,
-  aliases, visibility, fallbacks, launcher order, settings defaults, palette state machine, placement. Tested.
-- `scripts/tokens.mjs` writes `ui/tokens.css` from `Theme.swift`. `scripts/parity.mjs` reads and sets `PARITY.md`.
+- Stage 1: launcher core, `Platform` trait with a fake and a Windows side, app state machine, palette UI, tray, hotkey,
+  overlay windows, brand and token scripts, Windows CI that drives the real app and pushes to `ci-results`.
+- Stage 2: the whole calculator (engine with the original's cases, card, history, exchange rates), colour card,
+  dialogs with every accessory, readout pill and volume box (drawn, not used yet).
 
 ## Half done
-- Stage 1. No window, no UI and no Windows CI yet.
+- Stage 1: Settings and About open nothing yet; drag guides; three tray items; compact widgets; onboarding;
+  launcher tests for installed apps, launcher files, settings file and scopes; `tr!` around every UI string.
+- Memory asleep is not measured.
 
 ## Next step
-- `crates/platform` traits and fake, `crates/app`, the UI palette, `src-tauri`, then the Windows workflow.
+- Read the Windows run of the last push, then clipboard history (stage 2), emoji, file search, snippets, quicklinks,
+  custom commands, system actions, fallbacks.
+
+## How to check
+- `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` (after
+  `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

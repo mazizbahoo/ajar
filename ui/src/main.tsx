@@ -11,6 +11,7 @@ import type { Look } from './types';
 /** One bundle, one view per window: a window downloads only its own. */
 const views = {
   palette: lazy(() => import('./palette/Palette').then((m) => ({ default: m.Palette }))),
+  dialog: lazy(() => import('./dialog/Dialog').then((m) => ({ default: m.Dialog }))),
   hud: lazy(() => import('./hud/Hud').then((m) => ({ default: m.Hud }))),
 } as const;
 
@@ -18,7 +19,7 @@ function Window() {
   const [look, setLook] = useState<Look | null>(null);
   useEffect(() => {
     const show = (next: Look) => {
-      applyLook(next, view === 'palette' || view === 'hud');
+      applyLook(next, view === 'palette' || view === 'hud' || view === 'dialog');
       setLook(next);
     };
     const stop = bridge.listen((event, payload) => event === 'look' && show(payload as Look));

@@ -53,3 +53,71 @@
     rotate: 1turn;
   }
 }
+.hud[data-cancels]:hover .symbol:first-child,
+.hud[data-cancels]:not(:hover) .symbol + .symbol {
+  display: none;
+}
+.hud[data-cancels] .symbol + .symbol {
+  animation: none;
+}
+.hud[data-cancels]:hover {
+  background: linear-gradient(var(--color-control-hover) 0 0), var(--panel-ground);
+}
+.hud-action {
+  flex: none;
+  height: var(--size-bar-button-height);
+  margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)) 0;
+  padding: 0 var(--space-md);
+  border-radius: 99px;
+  background: var(--color-selection);
+  white-space: nowrap;
+}
+.volume-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  width: var(--size-hud-width);
+  height: var(--size-hud-height);
+  padding: var(--space-xxl) var(--space-xl);
+  border-radius: var(--radius-dialog);
+  background: var(--panel-ground);
+  box-shadow: var(--panel-rim), 0 8px 24px rgb(0 0 0 / 0.24);
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+  animation: hud-in var(--duration-enter) ease-out;
+}
+[data-background='solid'] .volume-hud {
+  background: var(--solid-panel);
+}
+.volume-hud[data-leaving] {
+  opacity: 0;
+  transition: opacity var(--duration-exit) ease-in;
+}
+.volume-hud > .symbol {
+  width: var(--size-dialog-icon);
+  height: var(--size-dialog-icon);
+  color: var(--color-text-primary);
+}
+.volume-hud[data-off] > .symbol {
+  color: var(--color-destructive);
+}
+.volume-level {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-md);
+}
+.volume-level i {
+  flex: 1;
+  height: var(--size-volume-track-height);
+  border-radius: 99px;
+  background: linear-gradient(rgb(from var(--color-text-primary) r g b / 0.85) 0 0) 0 0 / calc(var(--level) * 100%) 100% no-repeat, var(--color-control-surface);
+  transition: background-size var(--duration-exit) ease-out;
+}
+.volume-level span {
+  width: var(--size-volume-readout);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
