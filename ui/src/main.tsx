@@ -1,0 +1,41 @@
+import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/inter/opsz.css';
+import '../tokens.css';
+import './base.css';
+import { bridge, connect, isTauri, view } from './bridge';
+import { applyLook } from './look';
+import { publishSprings } from './spring';
+import type { Look } from './types';
+
+/** One bundle, one view per window: a window downloads only its own. */
+const views = {
+  palette: lazy(() => import('./palette/Palette').then((m) => ({ default: m.Palette }))),
+} as const;
+
+function Window() {
+  const [look, setLook] = useState<Look | null>(null);
+  useEffect(() => {
+    const show = (next: Look) => {
+      applyLook(next, view === 'palette');
+      setLook(next);
+    };
+    const stop = bridge.listen((event, payload) => event === 'look' && show(payload as Look));
+    void bridge.invoke<Look>('look').then(show);
+    return stop;
+  }, []);
+  const View = views[view as keyof typeof views];
+  if (!look || !View) return null;
+  return (
+    <Suspense>
+      <View look={look} />
+    </Suspense>
+  );
+}
+
+publishSprings();
+document.documentElement.dataset.host = isTauri ? 'app' : 'browser';
+document.documentElement.dataset.view = view;
+// The app draws its own menus; the browser's belongs to a browser.
+window.addEventListener('contextmenu', (e) => e.preventDefault());
+void connect().then(() => createRoot(document.getElementById('root')!).render(<StrictMode><Window /></StrictMode>));

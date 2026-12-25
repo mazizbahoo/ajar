@@ -1,0 +1,247 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  --font: 'Inter Variable', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+  height: 100%;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 400 calc(13px * var(--scale)) / 1.25 var(--font);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  outline: 0;
+}
+input {
+  user-select: text;
+  cursor: text;
+  min-width: 0;
+}
+input::placeholder {
+  color: var(--color-text-tertiary);
+  opacity: 1;
+}
+::selection {
+  background: rgb(from var(--color-primary-action) r g b / 0.45);
+}
+hr {
+  border: 0;
+  height: 1px;
+  background: var(--color-separator);
+}
+.symbol {
+  display: block;
+  flex: none;
+  width: calc(14px * var(--scale));
+  height: calc(14px * var(--scale));
+}
+.spacer {
+  flex: 1;
+}
+
+.keycaps {
+  display: inline-flex;
+  gap: var(--space-xxs);
+  flex: none;
+}
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-key-cap);
+  height: var(--size-key-cap);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-key-cap);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text-secondary);
+  font: 400 var(--type-key-cap-size) / 1 var(--font);
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 22.5%;
+  color: #fff;
+  background: linear-gradient(var(--tile-top), var(--tile-bottom));
+  position: relative;
+}
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 0.5px;
+  background: linear-gradient(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.03) 60%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.tile .symbol {
+  width: 60%;
+  height: 60%;
+}
+[data-tint='gray'] { --tile-top: var(--tile-gray-top); --tile-bottom: var(--tile-gray-bottom); }
+[data-tint='graphite'] { --tile-top: var(--tile-graphite-top); --tile-bottom: var(--tile-graphite-bottom); }
+[data-tint='blue'] { --tile-top: var(--tile-blue-top); --tile-bottom: var(--tile-blue-bottom); }
+[data-tint='cyan'] { --tile-top: var(--tile-cyan-top); --tile-bottom: var(--tile-cyan-bottom); }
+[data-tint='mint'] { --tile-top: var(--tile-mint-top); --tile-bottom: var(--tile-mint-bottom); }
+[data-tint='green'] { --tile-top: var(--tile-green-top); --tile-bottom: var(--tile-green-bottom); }
+[data-tint='yellow'] { --tile-top: var(--tile-yellow-top); --tile-bottom: var(--tile-yellow-bottom); }
+[data-tint='orange'] { --tile-top: var(--tile-orange-top); --tile-bottom: var(--tile-orange-bottom); }
+[data-tint='red'] { --tile-top: var(--tile-red-top); --tile-bottom: var(--tile-red-bottom); }
+[data-tint='pink'] { --tile-top: var(--tile-pink-top); --tile-bottom: var(--tile-pink-bottom); }
+[data-tint='purple'] { --tile-top: var(--tile-purple-top); --tile-bottom: var(--tile-purple-bottom); }
+[data-tint='indigo'] { --tile-top: var(--tile-indigo-top); --tile-bottom: var(--tile-indigo-bottom); }
+[data-tint='brown'] { --tile-top: var(--tile-brown-top); --tile-bottom: var(--tile-brown-bottom); }
+
+.file-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.file-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+.file-icon[data-state='ready'] img {
+  opacity: 1;
+}
+.file-icon[data-state='failed'] {
+  border-radius: 22.5%;
+  background: var(--color-icon-placeholder);
+}
+.swatch {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.scroll-area {
+  position: relative;
+  height: 100%;
+}
+.scroller {
+  height: 100%;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.scroller[data-dissolve] {
+  mask-image: linear-gradient(
+    transparent,
+    rgb(0 0 0 / var(--top-alpha)) calc(var(--top-fade) / 2),
+    #000 var(--top-fade),
+    #000 calc(100% - var(--bottom-fade)),
+    rgb(0 0 0 / var(--bottom-alpha)) calc(100% - var(--bottom-fade) / 2),
+    transparent
+  );
+}
+.scrollbar {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 0 auto;
+  width: 16px;
+}
+.scrollbar:not([data-scrollable='true']) {
+  display: none;
+}
+.scrollbar::before {
+  content: '';
+  position: absolute;
+  inset: 3px 3px 3px auto;
+  width: 10px;
+  border-radius: 5px;
+  background: rgb(from var(--color-text-primary) r g b / 0.1);
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+.thumb {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 10px;
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+.thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0 2px;
+  border-radius: 5px;
+  background: rgb(from var(--color-text-primary) r g b / 0.3);
+  transition: inset var(--spring-thumb);
+}
+.scrollbar[data-scrolling='true'] .thumb,
+.scrollbar:hover .thumb,
+.scrollbar[data-dragging] .thumb,
+.scrollbar:hover::before,
+.scrollbar[data-dragging]::before {
+  opacity: 1;
+}
+.scrollbar:hover .thumb::before,
+.scrollbar[data-dragging] .thumb::before {
+  inset: 0;
+  background: rgb(from var(--color-text-primary) r g b / 0.42);
+}
+.scrollbar[data-dragging] .thumb::before {
+  background: rgb(from var(--color-text-primary) r g b / 0.5);
+}
+
+/* Floating controls. The rim and fill stand in for the original's refracting glass. */
+.glass {
+  background: var(--glass-fill);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: var(--glass-rim), 0 2px 10px rgb(0 0 0 / 0.16);
+}
+[data-theme='dark'] {
+  --glass-fill: rgb(60 60 62 / 0.52);
+  --glass-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.16), inset 0 0.5px 0 rgb(255 255 255 / 0.22);
+  --panel-rim: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  --solid-panel: #1e1e20;
+  --solid-menu: #2b2b2e;
+}
+[data-theme='light'] {
+  --glass-fill: rgb(255 255 255 / 0.62);
+  --glass-rim: inset 0 0 0 0.5px rgb(0 0 0 / 0.1), inset 0 0.5px 0 rgb(255 255 255 / 0.7);
+  --panel-rim: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 0 0 0.5px rgb(0 0 0 / 0.14);
+  --solid-panel: #f3f3f5;
+  --solid-menu: #ffffff;
+}
+
+[data-still] *,
+[data-still] *::before,
+[data-still] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}

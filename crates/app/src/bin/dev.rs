@@ -85,6 +85,9 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, host: &Browser, root: &std::path
         };
         return respond(stream, "application/json", answer.to_string().as_bytes());
     }
+    if let Some(key) = path.strip_prefix("/icon/") {
+        return respond(stream, "image/svg+xml", stand_in_icon(key).as_bytes());
+    }
     let name = path.trim_start_matches('/');
     let file = if name.is_empty() || name.contains("..") { "index.html" } else { name };
     let kind = match file.rsplit('.').next() {
@@ -105,4 +108,14 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, host: &Browser, root: &std::path
 fn respond(mut stream: TcpStream, kind: &str, body: &[u8]) -> std::io::Result<()> {
     write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len())?;
     stream.write_all(body)
+}
+
+/// The fake computer has no real icons, so each app gets its initial on a colour of its own.
+fn stand_in_icon(key: &str) -> String {
+    let name = key.rsplit("%5C").next().unwrap_or(key);
+    let hue = name.bytes().fold(7u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32)) % 360;
+    let letter = name.chars().find(char::is_ascii_alphanumeric).unwrap_or('A');
+    format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="7" fill="hsl({hue} 60% 48%)"/><text x="16" y="22" font-family="sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">{letter}</text></svg>"##
+    )
 }

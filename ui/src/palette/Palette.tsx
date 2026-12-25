@@ -1,0 +1,151 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { bridge, send } from '../bridge';
+import { IconView } from '../IconView';
+import { KeyCaps } from '../KeyCaps';
+import { Symbol } from '../Symbol';
+import type { Body, Look, PaletteView } from '../types';
+import { CompactBar } from './CompactBar';
+import { installKeys } from './keys';
+import { MenuLayer } from './PopoverMenu';
+import { Results } from './Results';
+import './palette.css';
+
+export function Palette({ look }: { look: Look }) {
+  const [view, setView] = useState<PaletteView | null>(null);
+  const latest = useRef<PaletteView | null>(null);
+
+  useEffect(() => {
+    let body: Body | undefined;
+    const stop = bridge.listen((event, payload) => {
+      if (event !== 'palette') return;
+      const next = payload as PaletteView;
+      if (latest.current && next.rev < latest.current.rev) return;
+      // The body travels only when it changed, so a keystroke in a menu stays small.
+      body = next.body ?? body;
+      latest.current = { ...next, body };
+      setView(latest.current);
+    });
+    void send('palette.ready');
+    const keys = installKeys(() => latest.current);
+    return () => {
+      stop();
+      keys();
+    };
+  }, []);
+
+  if (!view) return null;
+  const compact = view.presentation !== 'expanded';
+  return (
+    <main className="panel" data-presentation={view.presentation} data-visible={view.visible || undefined} data-mode={view.mode}>
+      {view.presentation === 'compactBar' ? <CompactBar view={view} /> : <div className="panel-ground" />}
+      {!compact && view.body?.kind === 'list' && (
+        <Results view={view} sections={view.body.sections} empty={view.body.empty} scale={look.scale} />
+      )}
+      <Header view={view} compact={compact} />
+      {!compact && <BottomBar view={view} />}
+      <MenuLayer menu={view.menu} scale={look.scale} />
+    </main>
+  );
+}
+
+function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
+  const field = useRef<HTMLInputElement>(null);
+  const typing = useRef(0);
+  const { tokens } = view;
+  useLayoutEffect(() => {
+    const el = field.current;
+    // While a keystroke is on its way, this view is older than what the field shows.
+    if (el && !typing.current && el.value !== view.query) el.value = view.query;
+  }, [tokens.rewrite, tokens.reset, view.visible, view.mode]);
+  useLayoutEffect(() => {
+    if (!view.menu) field.current?.focus();
+  }, [tokens.focus, view.visible, view.menu === null]);
+
+  const drag = view.draggable
+    ? (e: React.PointerEvent) => {
+        if (e.button === 0) bridge.startDrag?.();
+      }
+    : undefined;
+  return (
+    <header className="header" style={{ '--count': view.presentation === 'compactBar' ? view.bar.length : 0 } as React.CSSProperties}>
+      {view.mode === 'launcher' ? (
+        <span className="header-icon" onPointerDown={drag}>
+          <Symbol name={view.symbol} />
+        </span>
+      ) : (
+        <button className="header-icon header-back" title={view.backHelp} aria-label={view.backHelp} tabIndex={-1} onClick={() => send('palette.back')}>
+          <Symbol name="chevron.left" />
+        </button>
+      )}
+      <input
+        ref={field}
+        className="search"
+        type="text"
+        role="combobox"
+        aria-expanded={!compact}
+        aria-controls="results"
+        aria-activedescendant={compact ? undefined : `row-${view.selection}`}
+        aria-label={view.placeholder}
+        placeholder={view.placeholder}
+        spellCheck={false}
+        autoComplete="off"
+        autoFocus
+        hidden={view.hidesField}
+        onInput={(e) => {
+          typing.current++;
+          void send('palette.query', { text: e.currentTarget.value }).then(() => typing.current--);
+        }}
+        onKeyDown={(e) => {
+          // Cleared here as well as in the core, so the next letter never joins the old query.
+          if (e.key === 'Escape' && !view.menu && !e.nativeEvent.isComposing) e.currentTarget.value = '';
+        }}
+      />
+      {view.quickAiHint && (
+        <button className="bar-button quick-ai" tabIndex={-1} onClick={() => send('palette.tab')}>
+          Quick AI
+          <KeyCaps caps={['Tab']} />
+        </button>
+      )}
+      {!compact &&
+        view.header.map((b) => (
+          <button key={b.id} className="bar-button header-menu" title={b.help} data-open={b.open || undefined} tabIndex={-1} onClick={() => send('palette.header', { id: b.id })}>
+            <IconView icon={b.icon} points={14} />
+            <span>{b.title}</span>
+            <span className="chevron">
+              <Symbol name="chevron.down" weight={2.6} />
+            </span>
+          </button>
+        ))}
+    </header>
+  );
+}
+
+function BottomBar({ view }: { view: PaletteView }) {
+  const { primary } = view;
+  // Focus stays in the field: a pressed control never takes the keys with it.
+  const hold = (e: React.PointerEvent) => e.preventDefault();
+  return (
+    <footer className="bottom-bar" data-covered={view.menu?.anchor} onPointerDown={hold}>
+      <button className="menu-circle glass" aria-label="Menu" tabIndex={-1} onClick={() => send('palette.appMenu')}>
+        <i />
+        <i />
+      </button>
+      {(primary || view.actions) && (
+        <div className="action-group glass">
+          {primary && (
+            <button className="bar-button primary" data-destructive={primary.destructive || undefined} disabled={!primary.enabled} tabIndex={-1} onClick={() => send('palette.primary')}>
+              {primary.title}
+              <KeyCaps caps={primary.caps} />
+            </button>
+          )}
+          {view.actions && (
+            <button className="bar-button" tabIndex={-1} onClick={() => send('palette.actions')}>
+              Actions
+              <KeyCaps caps={['Ctrl', 'K']} />
+            </button>
+          )}
+        </div>
+      )}
+    </footer>
+  );
+}

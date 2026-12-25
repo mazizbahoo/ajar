@@ -1,0 +1,14 @@
+{
+  "name": "ajar-workspace",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "workspaces": ["ui"],
+  "scripts": {
+    "brand": "node scripts/brand.mjs",
+    "tokens": "node scripts/tokens.mjs",
+    "parity": "node scripts/parity.mjs",
+    "build:ui": "npm run build -w ui",
+    "check:ui": "npm run check -w ui",
+    "dev:core": "cargo run -p ajar-app --bin ajar-dev"
+  }
+}
