@@ -55,6 +55,7 @@ pub fn read() -> Region {
         clock: text(LOCALE_SSHORTTIME).unwrap_or(usual.clock),
         am: text(LOCALE_SAM).unwrap_or(usual.am),
         pm: text(LOCALE_SPM).unwrap_or(usual.pm),
+        percent: number(LOCALE_IPOSITIVEPERCENT) as u8,
     }
 }
 

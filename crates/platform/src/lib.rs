@@ -4,6 +4,7 @@ pub mod commands;
 pub mod disk;
 pub mod fake;
 pub mod file_index;
+pub mod system;
 #[cfg(windows)]
 pub mod windows;
 
@@ -11,7 +12,9 @@ use ajar_core::calc::DateStyle;
 use ajar_core::clipboard::capture::{Copied, ImageData};
 use ajar_core::snippets::keywords;
 use ajar_core::custom_commands::shell::Outcome;
+pub use ajar_core::launcher::SystemAction;
 pub use commands::{Run, Stop};
+pub use system::{Failure, Feedback};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -92,6 +95,8 @@ pub struct Region {
     pub clock: String,
     pub am: String,
     pub pm: String,
+    /// As `volume::percentage` numbers the ways to write one.
+    pub percent: u8,
 }
 impl Default for Region {
     fn default() -> Self {
@@ -108,6 +113,7 @@ impl Default for Region {
             clock: "h:mm tt".into(),
             am: "AM".into(),
             pm: "PM".into(),
+            percent: 1,
         }
     }
 }
@@ -289,6 +295,15 @@ pub trait Platform: Send + Sync + 'static {
     fn run_command(&self, run: &Run) -> Outcome;
     /// Runs one on a console of its own and hands on what it prints as it prints it, until it ends or is stopped.
     fn stream_command(&self, run: &Run, stop: &Stop, printed: &mut dyn FnMut(String)) -> Outcome;
+    /// Does it, all but the volume actions and quitting every app. `front` is the app the user is in.
+    fn system_action(&self, action: SystemAction, front: Option<&FrontApp>) -> system::Answer;
+    /// The level of what is being listened to, and whether it is muted.
+    fn volume(&self) -> std::result::Result<(f64, bool), Failure>;
+    /// A level above nothing also unmutes.
+    fn set_volume(&self, level: f64) -> std::result::Result<(), Failure>;
+    fn set_muted(&self, muted: bool) -> std::result::Result<(), Failure>;
+    /// Every app with a window, as `running` spells them, but File Explorer and ourselves.
+    fn quit_all_targets(&self) -> Vec<String>;
     fn front_app(&self) -> Option<FrontApp>;
     /// Calls back after every change of the clipboard until the answer is dropped.
     fn watch_clipboard(&self, changed: Box<dyn Fn() + Send>) -> Box<dyn Send>;

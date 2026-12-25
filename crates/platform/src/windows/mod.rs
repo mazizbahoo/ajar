@@ -7,6 +7,7 @@ mod clipboard;
 mod commands;
 mod console;
 mod dialogs;
+mod eject;
 mod folders;
 mod icons;
 mod input;
@@ -19,6 +20,7 @@ mod recycle;
 mod region;
 mod settings;
 mod shell;
+mod system;
 mod windows_of;
 
 use crate::*;
@@ -112,6 +114,22 @@ impl Platform for Windows {
     }
     fn stream_command(&self, run: &Run, stop: &Stop, printed: &mut dyn FnMut(String)) -> Outcome {
         commands::stream(run, &self.home_folder(), stop, printed)
+    }
+    fn system_action(&self, action: SystemAction, front: Option<&FrontApp>) -> crate::system::Answer {
+        com();
+        system::run(action, front)
+    }
+    fn volume(&self) -> std::result::Result<(f64, bool), Failure> {
+        system::volume()
+    }
+    fn set_volume(&self, level: f64) -> std::result::Result<(), Failure> {
+        system::set_volume(level)
+    }
+    fn set_muted(&self, muted: bool) -> std::result::Result<(), Failure> {
+        system::set_muted(muted)
+    }
+    fn quit_all_targets(&self) -> Vec<String> {
+        windows_of::others()
     }
     fn front_app(&self) -> Option<FrontApp> {
         input::front()

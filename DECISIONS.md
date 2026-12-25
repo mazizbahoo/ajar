@@ -125,3 +125,30 @@ Stop sends Ctrl C, and two seconds later ends whatever the command started.
 
 **The output window.** An ordinary Windows window with its title bar in the page's colour.
 It keeps the last 256 KiB, and Copy leaves the colours out.
+
+**Hiding apps.** "Hide All Apps Except Frontmost" minimizes the others, for Windows has no hidden apps.
+An app counts as hidden when all its windows are minimized, and "Unhide" brings those back without taking the focus.
+
+**Stage Manager.** The action is left out, because Windows has nothing like it.
+Snap layouts and virtual desktops do other things and would surprise whoever chose it.
+
+**Emptying the Recycle Bin.** Ajar always asks first and Windows then doesn't ask again.
+The original reads Finder's own warning switch, which Windows only has per drive.
+
+**Restart, Shut Down and Log Out.** They never force an app to close, so one with unsaved work can still ask.
+Shutting down keeps Windows' fast start-up, as the Start menu does.
+
+**Sleep on newer laptops.** Those with Modern Standby have no other sleep, so the action turns the display off and they doze by themselves.
+A PC that supports neither says so.
+
+**Showing the screen saver.** Windows ships with none chosen, so the action then says that and opens the page to choose one.
+Failing silently would look like a fault.
+
+**Ejecting disks.** USB drives are removed as "Safely Remove Hardware" does; discs and cards are dismounted and ejected.
+The system's disk, internal disks and network drives are never touched.
+
+**Quit All Applications.** File Explorer stays open, as Finder does in the original, and so does Ajar.
+Each app is asked to close and never ended by force.
+
+**Percentages.** Volume follows the way Windows' regional format writes a percentage.
+The original takes the same from the Mac's region.

@@ -40,6 +40,10 @@ pub struct Fake {
     pub outcomes: Mutex<Vec<Outcome>>,
     /// What a shown command prints, piece by piece.
     pub prints: Mutex<Vec<String>>,
+    /// The output's level and whether it is muted; None has no output at all.
+    pub sound: Mutex<Option<(f64, bool)>>,
+    /// What the next system action answers instead of its usual word.
+    pub answer: Mutex<Option<system::Answer>>,
     /// Shown commands go on until they are stopped.
     pub endless: Mutex<bool>,
 }
@@ -151,6 +155,7 @@ impl Fake {
             running: Mutex::new(["microsoft edge", "visual studio code"].map(String::from).into()),
             appearance: Mutex::new(Appearance { dark: true, taskbar_dark: true, transparency: true, accent: Some([76, 194, 255]), ..Default::default() }),
             home: Mutex::new("/nowhere".into()),
+            sound: Mutex::new(Some((0.5, false))),
             ..Default::default()
         }
     }
@@ -236,6 +241,36 @@ impl Platform for Fake {
         self.log(format!("quit {identity} {mode:?}"));
         self.running.lock().unwrap().remove(identity);
         Ok(())
+    }
+    fn system_action(&self, action: SystemAction, front: Option<&FrontApp>) -> system::Answer {
+        let front = front.map(|f| format!(" from {}", f.name)).unwrap_or_default();
+        self.log(format!("do {}{front}", action.raw()));
+        self.answer.lock().unwrap().take().unwrap_or(Ok(match action {
+            SystemAction::ToggleMicrophoneMute => Some(Feedback::Microphone { muted: true }),
+            SystemAction::EmptyTrash => Some(Feedback::Done("Recycle Bin Emptied".into())),
+            SystemAction::EjectAllDisks => Some(Feedback::Nothing("No Disks to Eject".into())),
+            _ => None,
+        }))
+    }
+    fn volume(&self) -> std::result::Result<(f64, bool), Failure> {
+        self.sound.lock().unwrap().ok_or_else(|| Failure::new("No audio output device is available."))
+    }
+    fn set_volume(&self, level: f64) -> std::result::Result<(), Failure> {
+        let (_, muted) = self.volume()?;
+        self.log(format!("volume {level:.2}"));
+        *self.sound.lock().unwrap() = Some((level, muted && level == 0.0));
+        Ok(())
+    }
+    fn set_muted(&self, muted: bool) -> std::result::Result<(), Failure> {
+        let (level, _) = self.volume()?;
+        self.log(format!("muted {muted}"));
+        *self.sound.lock().unwrap() = Some((level, muted));
+        Ok(())
+    }
+    fn quit_all_targets(&self) -> Vec<String> {
+        let mut all: Vec<_> = self.running.lock().unwrap().iter().cloned().collect();
+        all.sort();
+        all
     }
     fn front_app(&self) -> Option<FrontApp> {
         self.front.lock().unwrap().clone()

@@ -18,7 +18,7 @@ pub use matching::{Outcome, SearchSensitivity, SearchText};
 pub use naming::{EntryNaming, SearchProfile};
 pub use order::{CategoryQuery, OrderQuery, Signals};
 pub use ranking::{LauncherRankingStore, LauncherUsage, LauncherVisit};
-pub use actions::{SystemAction, WindowCommand, WindowGroup};
+pub use actions::{Confirmation, SystemAction, WindowCommand, WindowGroup};
 pub use commands::CommandId;
 pub use entry::{AppEntry, Icon, Kind};
 pub use index::{AppIndex, Results};

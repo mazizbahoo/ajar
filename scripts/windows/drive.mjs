@@ -626,6 +626,69 @@ try {
     await ask('press escape');
     await until('the window to close', async () => !output());
   });
+  await step('system actions ask, act and tell', async () => {
+    await leave();
+    const run = async (name) => {
+      await type(name.toLowerCase());
+      await first(name);
+      await page.keyboard.press('Enter');
+      await gone();
+    };
+    const said = () => other('hud')?.evaluate(() => document.querySelector('.hud, .volume-hud')?.textContent);
+    const says = async (words, limit) => {
+      await until(`"${words}"`, async () => (await said()) === words, limit).catch(async (e) => {
+        throw new Error(`${e.message}, but "${await said()}"`);
+      });
+    };
+    const question = async () => {
+      await until('the question', async () => other('dialog') && (await other('dialog').$('.dialog')) && (await ask('front')) === 'ajar');
+      await wait(300);
+      return other('dialog').evaluate(() => document.querySelector('.dialog').textContent);
+    };
+    await run('Toggle System Appearance');
+    await until('the word', async () => /^(Dark|Light) Appearance$/.test((await said()) ?? ''));
+    await shot('60-appearance');
+    await run('Toggle System Appearance');
+    await wait(1000);
+    await run('Toggle Hidden Files');
+    await until('the word', async () => /^Hidden Files (Shown|Hidden)$/.test((await said()) ?? ''));
+    await run('Toggle Hidden Files');
+    await wait(500);
+    // What this machine has no part for is told in a dialog; what it has shows the volume.
+    await run('Turn Volume Up');
+    await until('an answer', async () => /%|Muted/.test((await said()) ?? '') || (await other('dialog')?.$('.dialog')));
+    results.volume = (await other('dialog')?.$('.dialog')) ? await question() : await said();
+    await shot('61-volume');
+    if (await other('dialog')?.$('.dialog')) await ask('press escape');
+    await wait(400);
+    await run('Toggle Bluetooth');
+    results.bluetooth = await question();
+    await shot('62-bluetooth');
+    await ask('press escape');
+    await wait(400);
+    await run('Eject All Disks');
+    await until('an answer', async () => /Disk/.test((await said()) ?? '') || (await other('dialog')?.$('.dialog')), 15000);
+    results.eject = (await other('dialog')?.$('.dialog')) ? await question() : await said();
+    if (await other('dialog')?.$('.dialog')) await ask('press escape');
+    await run('Restart');
+    if (!(await question()).startsWith('Restart your PC?')) throw new Error(await question());
+    await shot('63-restart');
+    await ask('press escape');
+    await run('Quit All Applications');
+    results.quitAll = await question();
+    await ask('press escape');
+    await wait(400);
+    await run('Hide All Apps Except Frontmost');
+    await wait(1200);
+    await shot('64-others-hidden');
+    await run('Unhide All Hidden Apps');
+    await says('All Apps Unhidden');
+    await shot('65-all-back');
+    await run('Dismiss Notifications');
+    await until('an answer', async () => /Notifications/.test((await said()) ?? '') || (await other('dialog')?.$('.dialog')), 15000);
+    results.notifications = (await other('dialog')?.$('.dialog')) ? await question() : await said();
+    if (await other('dialog')?.$('.dialog')) await ask('press escape');
+  });
   const looks = [
     ['followWindows', 1, 'translucent'],
     ['followWindows', 0, 'solid'],

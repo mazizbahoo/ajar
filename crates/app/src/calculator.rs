@@ -31,7 +31,7 @@ pub struct Calculator {
     pub rates: RateStore,
     pub history: History,
     pub calendar: Calendar,
-    region: Region,
+    pub(crate) region: Region,
     pub(crate) region_revision: u64,
     system: NumberFormat,
     memo: RefCell<Option<(Key_, Option<CalcResult>)>>,

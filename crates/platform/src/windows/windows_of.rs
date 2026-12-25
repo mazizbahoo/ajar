@@ -1,6 +1,7 @@
 //! Which apps show a window, and closing them.
 
 use crate::{Error, QuitMode, Result};
+use ajar_core::tr;
 use std::collections::{HashMap, HashSet};
 use windows::core::{BOOL, PWSTR};
 use windows::Win32::Foundation::*;
@@ -98,6 +99,46 @@ fn window_identity(window: HWND) -> Option<String> {
 
 pub fn running() -> HashSet<String> {
     all().into_iter().flat_map(|w| w.identities).collect()
+}
+
+/// The apps "every app" means: all with a window but File Explorer, as the original spares Finder, and ourselves.
+fn foreign() -> impl Iterator<Item = AppWindow> {
+    let own = std::process::id();
+    all().into_iter().filter(move |w| w.process != own && !w.identities.is_empty() && !w.identities.iter().any(|i| i.ends_with("\\explorer.exe")))
+}
+pub fn others() -> Vec<String> {
+    let mut out: Vec<String> = vec![];
+    for w in foreign() {
+        if !out.contains(&w.identities[0]) {
+            out.push(w.identities[0].clone());
+        }
+    }
+    out
+}
+/// Windows hides apps by minimizing them.
+pub fn hide_all_but(kept: Option<&str>) -> Result<()> {
+    let own = std::process::id();
+    let rest = all().into_iter().filter(|w| w.process != own && !w.identities.iter().any(|i| Some(i.as_str()) == kept));
+    let mut refused = false;
+    for w in rest.filter(|w| !unsafe { IsIconic(w.window) }.as_bool()) {
+        refused |= !unsafe { ShowWindowAsync(w.window, SW_SHOWMINNOACTIVE) }.as_bool();
+    }
+    match refused {
+        true => Err(Error(tr!("Some apps run as administrator and could not be hidden."))),
+        false => Ok(()),
+    }
+}
+/// An app counts as hidden when none of its windows can be seen. Tells how many came back.
+pub fn unhide_all() -> usize {
+    let mut apps: HashMap<String, Vec<HWND>> = HashMap::new();
+    for w in all().into_iter().filter(|w| !w.identities.is_empty()) {
+        apps.entry(w.identities[0].clone()).or_default().push(w.window);
+    }
+    apps.retain(|_, all| all.iter().all(|w| unsafe { IsIconic(*w) }.as_bool()));
+    for window in apps.values().flatten() {
+        let _ = unsafe { ShowWindowAsync(*window, SW_SHOWNOACTIVATE) };
+    }
+    apps.len()
 }
 
 pub fn quit(identity: &str, mode: QuitMode) -> Result<()> {

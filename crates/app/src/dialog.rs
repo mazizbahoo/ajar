@@ -128,12 +128,12 @@ impl Dialog {
             _ => true,
         }
     }
-    fn view(&self) -> Value {
+    fn view(&self, percent: u8) -> Value {
         let mut view = json!(self);
         view["wide"] = self.wide().into();
         if let Some(Accessory::Volume { level }) = self.accessory {
             view["accessory"]["symbol"] = ajar_core::volume::symbol(level, false).into();
-            view["accessory"]["text"] = ajar_core::volume::percentage(level).into();
+            view["accessory"]["text"] = ajar_core::volume::percentage(level, percent).into();
         }
         view
     }
@@ -165,7 +165,7 @@ impl Core {
 
     fn publish_dialog(&self) {
         let view = self.dialog.as_ref().map(|d| {
-            let mut v = d.view();
+            let mut v = d.view(self.calc.region.percent);
             v["id"] = self.dialog_id.into();
             v
         });

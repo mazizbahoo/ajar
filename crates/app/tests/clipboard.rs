@@ -229,16 +229,18 @@ fn pasting_in_sequence_walks_back_and_stops() {
     }
     let press = |r: &Rig| r.app.with(|c| c.paste_sequentially());
     let pasted = |r: &Rig| r.fake.calls.lock().unwrap().iter().filter(|c| c.starts_with("write")).cloned().collect::<Vec<_>>();
+    // Longer than a press right after a paste is ignored, counted from when the paste is recorded.
+    let settle = || std::thread::sleep(std::time::Duration::from_secs_f64(ajar_core::clipboard::sequence::SETTLE_INTERVAL + 0.15));
     for n in 1..=2 {
         press(&r);
         r.until(|r| pasted(r).len() == n);
-        std::thread::sleep(std::time::Duration::from_millis(250));
+        settle();
     }
     assert!(pasted(&r)[0].contains("two") && pasted(&r)[1].contains("one"));
     assert_eq!(newest(&r).as_deref(), Some("two"), "nothing is moved to the front");
     press(&r);
     hud(&r, "Nothing left to paste");
-    std::thread::sleep(std::time::Duration::from_millis(250));
+    settle();
     copies(&r, "three");
     press(&r);
     r.until(|r| pasted(r).last().is_some_and(|w| w.contains("three")));

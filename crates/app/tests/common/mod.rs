@@ -64,7 +64,8 @@ impl Rig {
         let (shell, fake) = (Arc::new(Shell::default()), Arc::new(Fake::sample()));
         let app = App::new(fake.clone(), shell.clone(), DataDir::new(dir.path()), "0.1.0");
         let rig = Self { app, shell, fake, _dir: dir };
-        rig.until(|r| r.app.with(|c| c.index.entries().len() > 10));
+        // The apps come from another thread.
+        rig.until(|r| r.app.with(|c| c.index.entries().iter().any(|e| e.kind == ajar_core::launcher::Kind::Application)));
         rig.app.with(|c| c.set_setting(ajar_core::settings::Key::LauncherShowsSuggestions, false.into()));
         rig
     }

@@ -285,7 +285,8 @@ impl Hud {
         Ok(hud)
     }
     fn stand(&self, hwnd: HWND, raised: bool) -> f64 {
-        let Some(d) = Display::focused() else { return 1.0 };
+        // The volume shows where the pointer is, a sentence where the user works.
+        let Some(d) = (if raised { Display::under_cursor() } else { Display::focused() }) else { return 1.0 };
         let px = |v: f64| (v * d.scale).round() as i32;
         let bottom = d.work.max_y() - if raised { d.work.h * RAISED } else { EDGE_OFFSET };
         let (x, y) = (d.work.mid_x() - HUD.0 / 2.0 - MARGIN, bottom - HUD.1 - MARGIN);

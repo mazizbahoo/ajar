@@ -142,7 +142,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-learned-ranking | Learned ranking | launcher | to do | – |
 | F-launcher-the-empty-list | The empty list | launcher | to do | – |
 | F-launcher-suggestions | Suggestions | launcher | to do | – |
-| F-launcher-system-actions | System actions | launcher | to do | – |
+| F-launcher-system-actions | System actions | launcher | partial | app tests in system_actions.rs; the Windows calls await a run |
 | F-launcher-window-commands | Window commands | launcher | to do | – |
 | F-launcher-window-layouts | Window layouts | launcher | to do | – |
 | F-launcher-rooms | Rooms | launcher | to do | – |
@@ -471,38 +471,38 @@ screenshot named in the last column. `win` in that column means it passed on Win
 
 | ID | Item | Note | Status | Proof or reason |
 |---|---|---|---|---|
-| A-lock-screen | Lock Screen | – | to do | – |
-| A-sleep | Sleep | – | to do | – |
-| A-sleep-displays | Sleep Displays | – | to do | – |
-| A-restart | Restart | – | to do | – |
-| A-shut-down | Shut Down | – | to do | – |
-| A-log-out | Log Out | – | to do | – |
-| A-show-screen-saver | Show Screen Saver | – | to do | – |
-| A-play-pause | Play / Pause | – | to do | – |
-| A-next-track | Next Track | – | to do | – |
-| A-previous-track | Previous Track | – | to do | – |
-| A-toggle-mute | Toggle Mute | – | to do | – |
-| A-toggle-microphone-mute | Toggle Microphone Mute | – | to do | – |
-| A-volume-up | Turn Volume Up | – | to do | – |
-| A-volume-down | Turn Volume Down | – | to do | – |
-| A-set-volume | Set Volume… | – | to do | – |
-| A-volume-0 | Set Volume to 0% | – | to do | – |
-| A-volume-25 | Set Volume to 25% | – | to do | – |
-| A-volume-50 | Set Volume to 50% | – | to do | – |
-| A-volume-75 | Set Volume to 75% | – | to do | – |
-| A-volume-100 | Set Volume to 100% | – | to do | – |
-| A-show-desktop | Show Desktop | – | to do | – |
-| A-toggle-system-appearance | Toggle System Appearance | – | to do | – |
-| A-toggle-stage-manager | Toggle Stage Manager | – | to do | – |
-| A-open-trash | Open Trash | – | to do | – |
-| A-empty-trash | Empty Trash | – | to do | – |
-| A-eject-all-disks | Eject All Disks | – | to do | – |
-| A-toggle-hidden-files | Toggle Hidden Files | – | to do | – |
-| A-hide-all-apps-except-frontmost | Hide All Apps Except Frontmost | – | to do | – |
-| A-unhide-all-hidden-apps | Unhide All Hidden Apps | – | to do | – |
-| A-quit-all-apps | Quit All Applications | – | to do | – |
-| A-dismiss-notifications | Dismiss Notifications | – | to do | – |
-| A-toggle-bluetooth | Toggle Bluetooth | – | to do | – |
+| A-lock-screen | Lock Screen | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-sleep | Sleep | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-sleep-displays | Sleep Displays | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-restart | Restart | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-shut-down | Shut Down | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-log-out | Log Out | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-show-screen-saver | Show Screen Saver | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-play-pause | Play / Pause | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-next-track | Next Track | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-previous-track | Previous Track | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-toggle-mute | Toggle Mute | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-toggle-microphone-mute | Toggle Microphone Mute | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-volume-up | Turn Volume Up | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-volume-down | Turn Volume Down | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-set-volume | Set Volume… | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-volume-0 | Set Volume to 0% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-volume-25 | Set Volume to 25% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-volume-50 | Set Volume to 50% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-volume-75 | Set Volume to 75% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-volume-100 | Set Volume to 100% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-show-desktop | Show Desktop | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-toggle-system-appearance | Toggle System Appearance | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-toggle-stage-manager | Toggle Stage Manager | – | impossible | Windows has no Stage Manager; hidden (DECISIONS) |
+| A-open-trash | Open Trash | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-empty-trash | Empty Trash | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-eject-all-disks | Eject All Disks | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-toggle-hidden-files | Toggle Hidden Files | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-hide-all-apps-except-frontmost | Hide All Apps Except Frontmost | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-unhide-all-hidden-apps | Unhide All Hidden Apps | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-quit-all-apps | Quit All Applications | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-dismiss-notifications | Dismiss Notifications | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-toggle-bluetooth | Toggle Bluetooth | – | partial | app tests in system_actions.rs; the Windows calls await a run |
 
 ## Window commands
 

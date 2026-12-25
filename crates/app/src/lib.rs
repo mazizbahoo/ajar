@@ -16,6 +16,7 @@ pub mod screens;
 pub mod snippets;
 mod store;
 pub mod strip;
+pub mod system_actions;
 pub mod view;
 
 pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
@@ -138,6 +139,8 @@ pub struct Core {
     holding: bool,
     /// Lent to a window of Windows' own: the next loss of focus is not a click away.
     lent: bool,
+    /// A microphone is being switched; asking again meanwhile does nothing.
+    switching_microphone: bool,
     dialog: Option<dialog::Dialog>,
     dialog_id: u64,
     ids: u64,
@@ -204,6 +207,7 @@ impl App {
                 target: None,
                 holding: false,
                 lent: false,
+                switching_microphone: false,
                 dialog: None,
                 dialog_id: 0,
                 ids: 0,
@@ -218,6 +222,7 @@ impl App {
         app.with(|c| {
             c.palette.prepare(PaletteMode::Launcher);
             c.publish_builtin();
+            c.index.set(Kind::SystemAction, SystemAction::offered().map(AppEntry::system_action).collect());
             c.apply_clipboard_enabled();
             c.apply_emoji_enabled();
             c.apply_files_policy();
@@ -506,6 +511,8 @@ impl Core {
             self.act(move |p| p.open_with(&target, None, false));
         } else if let Some(command) = CommandId::from_raw(&e.id) {
             self.run_command(command);
+        } else if let Some(action) = SystemAction::from_entry_id(&e.id) {
+            self.run_system_action(action);
         } else if let Some(id) = Stored::from_entry_id(&e.id) {
             self.expand_from_palette(id);
         } else if let Some(id) = Quicklink::id_of(&e.id) {

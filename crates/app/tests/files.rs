@@ -351,7 +351,8 @@ fn quick_look_opens_over_the_palette_and_closes_with_it() {
     *d.fake.front.lock().unwrap() = Some(FrontApp::default());
     d.app.handle("quicklook", "quicklook.blur", Value::Null).unwrap();
     d.says("quicklook null");
-    assert!(!d.view()["visible"].as_bool().unwrap());
+    // Quick Look goes first, the palette a moment later.
+    d.until(|d| !d.view()["visible"].as_bool().unwrap());
 }
 
 #[test]

@@ -6,7 +6,7 @@ use windows::Win32::UI::Accessibility::{HCF_HIGHCONTRASTON, HIGHCONTRASTW};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::UI::ViewManagement::{AccessibilitySettings, UIColorType, UISettings};
 
-const PERSONALIZE: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
+pub const PERSONALIZE: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
 
 /// `None` when Windows has never written the value.
 fn theme_flag(name: PCWSTR) -> Option<bool> {

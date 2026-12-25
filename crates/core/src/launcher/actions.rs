@@ -58,7 +58,47 @@ catalog! {
     ToggleBluetooth = "toggle-bluetooth", "Toggle Bluetooth", "bluetooth";
 }
 
+/// Whether an action asks first, and with which words.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Confirmation {
+    None,
+    Required { title: String, message: String },
+    /// Quit All alone counts its targets before asking, so its words are made then.
+    Computed,
+}
+
 impl SystemAction {
+    /// Every one Windows has something for: it knows no Stage Manager.
+    pub fn offered() -> impl Iterator<Item = Self> {
+        Self::ALL.iter().copied().filter(|a| *a != Self::ToggleStageManager)
+    }
+    pub fn confirmation(self) -> Confirmation {
+        let unsaved = || tr!("Applications with unsaved changes may ask you to save.");
+        let (title, message) = match self {
+            Self::Restart => (tr!("Restart your PC?"), unsaved()),
+            Self::ShutDown => (tr!("Shut down your PC?"), unsaved()),
+            Self::LogOut => (tr!("Log out now?"), unsaved()),
+            Self::EmptyTrash => (tr!("Empty Recycle Bin?"), tr!("The items in the Recycle Bin will be permanently deleted.")),
+            Self::QuitAllApps => return Confirmation::Computed,
+            _ => return Confirmation::None,
+        };
+        Confirmation::Required { title, message }
+    }
+    /// Level and mute actions answer with the level, for Windows shows its own only for real media keys.
+    pub fn shows_volume(self) -> bool {
+        self.preset().is_some() || matches!(self, Self::SetVolume | Self::VolumeUp | Self::VolumeDown | Self::ToggleMute)
+    }
+    /// The level a preset sets.
+    pub fn preset(self) -> Option<f64> {
+        Some(match self {
+            Self::Volume0 => 0.0,
+            Self::Volume25 => 0.25,
+            Self::Volume50 => 0.5,
+            Self::Volume75 => 0.75,
+            Self::Volume100 => 1.0,
+            _ => return None,
+        })
+    }
     pub fn tint(self) -> IconTint {
         match self {
             Self::LockScreen | Self::ToggleAppearance => IconTint::Graphite,
