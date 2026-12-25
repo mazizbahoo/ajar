@@ -45,3 +45,4 @@ it over while it runs. If another app already holds it, Ajar says so.
 | ⌥↵ | Alt Enter | Paste and keep the palette open |
 | ⌥⌘↑ / ⌥⌘↓ | Ctrl Alt ↑ / Ctrl Alt ↓ | Move a favorite |
 | ⌘ Esc | Shift Esc | Go to root search (Windows keeps Ctrl Esc for the Start menu) |
+| ⌥⇥ (snippet editor) | Ctrl Tab | Type a tab (Alt Tab switches windows) |

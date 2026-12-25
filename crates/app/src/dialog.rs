@@ -55,9 +55,11 @@ pub enum Accessory {
         default_index: Option<usize>,
         selection: usize,
     },
+    /// `named` writes each name over its field; a lone one may not need it.
     Fields {
         fields: Vec<Field>,
         focus: usize,
+        named: bool,
     },
     /// Several lines, so Enter breaks the line and Ctrl Enter confirms.
     Text {

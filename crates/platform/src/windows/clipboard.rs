@@ -5,8 +5,9 @@ use crate::{Clip, Copy, Error, Result};
 use ajar_core::clipboard::capture::ImageData;
 use ajar_core::clipboard::MAX_TEXT;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::channel;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::*;
 use windows::Win32::System::DataExchange::*;
@@ -23,8 +24,15 @@ const OWN: &str = concat!(ajar_core::brand!(), " Internal");
 const SECRET: [&str; 2] = ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"];
 /// Present and zero says the same.
 const HISTORY: &str = "CanIncludeInClipboardHistory";
+/// An app may write a copy in several steps, and reading between two of them would stop it.
+const SETTLE_MS: u32 = 60;
 /// Rich text past this would never become an entry.
 const MAX_RICH: usize = 4 * 1024 * 1024;
+
+/// Set while the clipboard is only borrowed, so nothing that passes through is recorded.
+static ON_LOAN: AtomicBool = AtomicBool::new(false);
+/// A clipboard larger or slower than this is not taken away from the user.
+const MAX_LOAN: usize = 64 * 1024 * 1024;
 
 /// Another app may hold the clipboard for a moment, so it is worth asking again.
 fn with_clipboard<T>(f: impl FnOnce() -> Option<T>) -> Option<T> {
@@ -85,7 +93,14 @@ pub fn change() -> u32 {
     unsafe { GetClipboardSequenceNumber() }
 }
 
+pub fn plain_text() -> Option<String> {
+    with_clipboard(text)
+}
+
 pub fn read() -> Option<Copy> {
+    if ON_LOAN.load(Ordering::SeqCst) {
+        return None;
+    }
     with_clipboard(|| {
         let kept_out = bytes(format(HISTORY), 4).is_some_and(|b| b.iter().all(|b| *b == 0));
         if has(format(OWN)) || kept_out || SECRET.iter().any(|m| has(format(m))) {
@@ -176,6 +191,83 @@ pub fn write(clip: &Clip, marked: bool) -> Result<u32> {
     Ok(change())
 }
 
+/// The clipboard, borrowed: what the user had there, until it is given back.
+pub struct Loan {
+    kept: Vec<(u32, Vec<u8>)>,
+    /// The change number when it was taken.
+    pub change: u32,
+}
+impl Loan {
+    /// None when what is there can't be kept, so it had better stay.
+    pub fn take() -> Option<Self> {
+        let start = Instant::now();
+        let kept = with_clipboard(|| {
+            let (mut kept, mut size, mut format, mut lost) = (vec![], 0, 0, false);
+            loop {
+                format = unsafe { EnumClipboardFormats(format) };
+                if format == 0 {
+                    break;
+                }
+                // Pictures by handle: Windows makes the plain bitmap from the DIB, and a drawing comes with others.
+                let by_handle = [CF_BITMAP, CF_PALETTE, CF_METAFILEPICT, CF_ENHMETAFILE, CF_OWNERDISPLAY];
+                if by_handle.iter().any(|f| f.0 as u32 == format) || (0x80..0x90).contains(&format) || (0x300..0x400).contains(&format) {
+                    lost = true;
+                    continue;
+                }
+                let Some(data) = bytes(format, usize::MAX) else {
+                    lost = true;
+                    continue;
+                };
+                size += data.len();
+                kept.push((format, data));
+                if size > MAX_LOAN || start.elapsed() > Duration::from_millis(700) {
+                    return None;
+                }
+            }
+            (!lost || !kept.is_empty()).then_some(kept)
+        })?;
+        ON_LOAN.store(true, Ordering::SeqCst);
+        Some(Self { kept, change: change() })
+    }
+    /// Puts `text` there, marked so that no clipboard history keeps it.
+    pub fn lend(self, text: &str) -> Option<Self> {
+        let lines = text.replace("\r\n", "\n").replace('\n', "\r\n");
+        with_clipboard(|| {
+            unsafe { EmptyClipboard() }.ok()?;
+            put(CF_UNICODETEXT.0 as u32, &units(&lines))?;
+            passing()
+        })?;
+        Some(self)
+    }
+    /// Puts everything back, unless somebody copied something since `last`.
+    pub fn give_back(self, last: u32) {
+        with_clipboard(|| {
+            if change() != last {
+                return None;
+            }
+            unsafe { EmptyClipboard() }.ok()?;
+            for (format, data) in &self.kept {
+                put(*format, data);
+            }
+            if !self.kept.is_empty() {
+                passing();
+            }
+            Some(())
+        });
+    }
+}
+impl Drop for Loan {
+    fn drop(&mut self) {
+        ON_LOAN.store(false, Ordering::SeqCst);
+    }
+}
+/// Marks what is on the clipboard as nothing new, for us and for Windows' own history and its cloud.
+fn passing() -> Option<()> {
+    put(format(OWN), &[1])?;
+    put(format(HISTORY), &[0; 4])?;
+    put(format("CanUploadToCloudClipboard"), &[0; 4])
+}
+
 /// A window nobody sees, on a thread of its own, that Windows tells about every change.
 pub struct Watch(u32);
 impl Watch {
@@ -216,6 +308,10 @@ impl Watch {
             let mut message = MSG::default();
             while GetMessageW(&mut message, None, 0, 0).0 > 0 {
                 if message.message == WM_CLIPBOARDUPDATE {
+                    // Set again by every further step, so only the finished copy is read.
+                    SetTimer(Some(message.hwnd), 1, SETTLE_MS, None);
+                } else if message.message == WM_TIMER {
+                    let _ = KillTimer(Some(message.hwnd), 1);
                     changed();
                 } else {
                     DispatchMessageW(&message);
@@ -284,6 +380,31 @@ mod tests {
         assert_eq!(read().unwrap().files.len(), 1, "a missing file leaves the clipboard alone");
     }
     #[test]
+    fn a_loan_is_given_back_whole_and_leaves_no_trace() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let rich = format("Rich Text Format");
+        with_clipboard(|| {
+            unsafe { EmptyClipboard() }.ok()?;
+            put(CF_UNICODETEXT.0 as u32, &units("theirs"))?;
+            put(rich, b"{\\rtf1 theirs}")
+        })
+        .unwrap();
+        let loan = Loan::take().unwrap().lend("ours\ntoo").unwrap();
+        let lent = change();
+        assert_eq!(plain_text().as_deref(), Some("ours\ntoo"));
+        assert_eq!(read(), None);
+        loan.give_back(lent);
+        assert_eq!(plain_text().as_deref(), Some("theirs"));
+        assert!(with_clipboard(|| bytes(rich, 100)).unwrap().starts_with(b"{\\rtf1 theirs}"));
+        assert_eq!(read(), None, "it is no new copy");
+        // Somebody else's copy in between stays.
+        let loan = Loan::take().unwrap().lend("ours").unwrap();
+        let lent = change();
+        write(&Clip::Text("newer".into()), false).unwrap();
+        loan.give_back(lent);
+        assert_eq!(read().unwrap().text.as_deref(), Some("newer"));
+    }
+    #[test]
     fn a_picture_goes_out_as_a_png() {
         let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
         let png = b"\x89PNG and the rest".to_vec();
@@ -298,14 +419,17 @@ mod tests {
         let heard = Arc::new(Mutex::new(0));
         let count = heard.clone();
         let watch = Watch::start(Box::new(move || *count.lock().unwrap() += 1));
-        write(&Clip::Text("one".into()), false).unwrap();
+        for step in ["o", "on", "one"] {
+            write(&Clip::Text(step.into()), false).unwrap();
+        }
         for _ in 0..100 {
             std::thread::sleep(Duration::from_millis(20));
             if *heard.lock().unwrap() > 0 {
                 break;
             }
         }
-        assert!(*heard.lock().unwrap() > 0);
+        std::thread::sleep(Duration::from_millis(100));
+        assert_eq!(*heard.lock().unwrap(), 1, "steps of one copy are one change");
         drop(watch);
         std::thread::sleep(Duration::from_millis(100));
         let before = *heard.lock().unwrap();

@@ -11,7 +11,12 @@ use std::path::Path;
 
 struct Disk {
     r: Rig,
-    home: tempfile::TempDir,
+    /// As Windows itself spells it: the temporary folder's own name may be a shortened one.
+    home: std::path::PathBuf,
+    _home: tempfile::TempDir,
+}
+fn long(path: &Path) -> std::path::PathBuf {
+    std::fs::canonicalize(path).unwrap().to_str().unwrap().trim_start_matches(r"\\?\").into()
 }
 impl std::ops::Deref for Disk {
     type Target = Rig;
@@ -21,8 +26,9 @@ impl std::ops::Deref for Disk {
 }
 impl Disk {
     fn new() -> Self {
-        let home = tempfile::tempdir().unwrap();
-        let d = home.path();
+        let _home = tempfile::tempdir().unwrap();
+        let home = long(_home.path());
+        let d = &home;
         std::fs::create_dir_all(d.join("projects/boat/src")).unwrap();
         std::fs::create_dir_all(d.join("node_modules")).unwrap();
         std::fs::write(d.join("projects/boat/budget.txt"), "sails 40\n").unwrap();
@@ -38,7 +44,7 @@ impl Disk {
             c.set_setting(Key::FileSearchIncludesHiddenFiles, true.into());
             c.set_setting(Key::FileSearchIncludesHiddenFiles, false.into());
         });
-        Self { r, home }
+        Self { r, home, _home }
     }
     fn on() -> Self {
         let d = Self::new();
@@ -55,7 +61,7 @@ impl Disk {
         self.app.with(|c| c.set_setting(key, value));
     }
     fn path(&self, name: &str) -> String {
-        self.home.path().join(name).to_str().unwrap().into()
+        ajar_core::files::native(&self.home.join(name).to_str().unwrap().replace('\\', "/"))
     }
     fn query(&self, text: &str) {
         self.send("palette.query", json!({ "text": text }));
@@ -103,7 +109,7 @@ fn it_is_off_until_it_is_wanted_and_leaves_nothing_behind() {
     d.set(Key::FileSearchEnabled, true.into());
     d.until(|r| r.app.with(|c| matches!(c.files.status, Status::Ready { items: 6, .. })));
     assert!(command(&d) && index.exists());
-    assert_eq!(d.fake.watched(), [d.home.path().to_str().unwrap()]);
+    assert_eq!(d.fake.watched(), [d.home.to_str().unwrap().replace('\\', "/")]);
     d.app.with(|c| c.run_command(CommandId::SearchFiles));
     assert_eq!(d.view()["mode"], "fileSearch");
     d.set(Key::FileSearchEnabled, false.into());

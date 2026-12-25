@@ -60,7 +60,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-calendar-the-menu-bar | The menu bar | calendar | to do | – |
 | F-calendar-auto-join-and-the-preview | Auto join and the preview | calendar | to do | – |
 | F-calendar-settings | Settings | calendar | to do | – |
-| F-clipboard-poll-based-capture | Poll-based capture | clipboard | to do | – |
+| F-clipboard-poll-based-capture | Poll-based capture | clipboard | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
 | F-clipboard-store | Store | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-image-and-pdf-text-search | Image and PDF text search | clipboard | to do | – |
 | F-clipboard-copy-text-from-an-image | Copy Text from an image | clipboard | to do | – |
@@ -71,7 +71,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-clipboard-referenced-files | Referenced files | clipboard | to do | – |
 | F-clipboard-quick-look | Quick Look | clipboard | to do | – |
 | F-clipboard-dragging-out | Dragging out | clipboard | to do | – |
-| F-clipboard-paste-sequentially | Paste Sequentially | clipboard | to do | – |
+| F-clipboard-paste-sequentially | Paste Sequentially | clipboard | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
 | F-custom-commands-ownership-and-persistence | Ownership and persistence | custom-commands | to do | – |
 | F-custom-commands-launcher-integration | Launcher integration | custom-commands | to do | – |
 | F-custom-commands-launcher-editor | Launcher editor | custom-commands | to do | – |
@@ -98,7 +98,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-emoji-categories-pins-and-density | Categories, pins and density | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | F-file-search-building-the-index | Building the index | file-search | to do | – |
 | F-file-search-searching | Searching | file-search | to do | – |
-| F-file-search-live-updates | Live updates | file-search | to do | – |
+| F-file-search-live-updates | Live updates | file-search | done | Windows run 51840123624 (disk is followed, Recycle Bin), app/tests/files.rs |
 | F-file-search-type-filter | Type filter | file-search | to do | – |
 | F-file-search-scopes-and-ignore-patterns | Scopes and ignore patterns | file-search | to do | – |
 | F-file-search-palette-and-actions | Palette and actions | file-search | to do | – |
@@ -231,17 +231,17 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-settings-file-launcher-items | Launcher items | settings-file | to do | – |
 | F-settings-file-window-management | Window management | settings-file | to do | – |
 | F-settings-file-adding-a-setting | Adding a setting | settings-file | to do | – |
-| F-snippets-storage-and-identity | Storage and identity | snippets | to do | – |
-| F-snippets-importing-from-raycast | Importing from Raycast | snippets | to do | – |
-| F-snippets-markdown-format | Markdown format | snippets | to do | – |
-| F-snippets-template-tokens | Template tokens | snippets | to do | – |
+| F-snippets-storage-and-identity | Storage and identity | snippets | done | core/tests/snippets.rs |
+| F-snippets-importing-from-raycast | Importing from Raycast | snippets | done | core/tests/snippets.rs |
+| F-snippets-markdown-format | Markdown format | snippets | done | core/tests/snippets.rs |
+| F-snippets-template-tokens | Template tokens | snippets | done | core/tests/snippets.rs |
 | F-snippets-launcher-and-automatic-keywords | Launcher and automatic keywords | snippets | to do | – |
-| F-snippets-search-snippets | Search Snippets | snippets | to do | – |
-| F-snippets-launcher-editor | Launcher editor | snippets | to do | – |
+| F-snippets-search-snippets | Search Snippets | snippets | done | app/tests/snippets.rs; shots snippet-* |
+| F-snippets-launcher-editor | Launcher editor | snippets | done | app/tests/snippets.rs; shots snippet-* |
 | F-snippets-shortcuts | Shortcuts | snippets | to do | – |
 | F-snippets-confirmation-hud | Confirmation HUD | snippets | to do | – |
 | F-snippets-text-delivery-and-pasteboard-safety | Text delivery and pasteboard safety | snippets | to do | – |
-| F-snippets-external-edits-and-conflicts | External edits and conflicts | snippets | to do | – |
+| F-snippets-external-edits-and-conflicts | External edits and conflicts | snippets | done | app/tests/snippets.rs; shots snippet-* |
 | F-support-the-window | The window | support | to do | – |
 | F-uninstall-attribution | Attribution | uninstall | to do | – |
 | F-uninstall-roots | Roots | uninstall | to do | – |
@@ -282,11 +282,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 
 | ID | Item | Note | Status | Proof or reason |
 |---|---|---|---|---|
-| S-clipboardEnabled | clipboardEnabled | – | to do | – |
-| S-clipboardTextSearchEnabled | clipboardTextSearchEnabled | – | to do | – |
-| S-clipboardRetention | clipboardRetentionDays | – | to do | – |
-| S-clipboardDefaultAction | clipboardDefaultAction | – | to do | – |
-| S-clipboardDisabledApps | clipboardDisabledApps | – | to do | – |
+| S-clipboardEnabled | clipboardEnabled | – | done | app/tests/clipboard.rs, clipboard_store.rs |
+| S-clipboardTextSearchEnabled | clipboardTextSearchEnabled | – | done | app/tests/clipboard.rs, clipboard_store.rs |
+| S-clipboardRetention | clipboardRetentionDays | – | done | app/tests/clipboard.rs, clipboard_store.rs |
+| S-clipboardDefaultAction | clipboardDefaultAction | – | done | app/tests/clipboard.rs, clipboard_store.rs |
+| S-clipboardDisabledApps | clipboardDisabledApps | – | done | app/tests/clipboard.rs, clipboard_store.rs |
 | S-hyperKey | hyperKeyPhysicalKey | – | to do | – |
 | S-hyperKeyIncludesShift | hyperKeyIncludesShift | – | to do | – |
 | S-hyperKeyQuickPress | hyperKeyQuickPress | – | to do | – |
@@ -332,9 +332,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-customCommandsEnabled | customCommandsEnabled | – | to do | – |
 | S-customCommandsShowInLauncher | customCommandsShowInLauncher | – | to do | – |
 | S-snippetsEnabled | snippetsEnabled | – | to do | – |
-| S-snippetsShowInLauncher | snippetsShowInLauncher | – | to do | – |
-| S-snippetsFolder | snippetsFolder | – | to do | – |
-| S-snippetDefaultAction | snippetDefaultAction | – | to do | – |
+| S-snippetsShowInLauncher | snippetsShowInLauncher | – | done | app/tests/snippets.rs; shots snippet-* |
+| S-snippetsFolder | snippetsFolder | – | done | app/tests/snippets.rs; shots snippet-* |
+| S-snippetDefaultAction | snippetDefaultAction | – | done | app/tests/snippets.rs; shots snippet-* |
 | S-navigationEnabled | navigationEnabled | – | to do | – |
 | S-menuSearchDisabledApps | menuSearchDisabledApps | – | to do | – |
 | S-menuSearchShowsAppleMenu | menuSearchShowsAppleMenu | – | to do | – |
@@ -411,7 +411,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-iCloudSyncDisabledCategories | iCloudSyncDisabledCategories | – | to do | – |
 | S-iCloudSyncOptedInCategories | iCloudSyncOptedInCategories | – | to do | – |
 | S-allowedDeepLinks | allowedDeepLinks | – | to do | – |
-| S-background | background (added by us) | – | to do | – |
+| S-background | background (added by us) | – | done | Windows run 51840123624: 12 screenshots 10-*.png over theme, setting and transparency |
 
 ## Built-in commands
 
@@ -424,7 +424,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-translate | Translate | – | to do | – |
 | C-summarize | Summarize | – | to do | – |
 | C-calculator-history | Calculator History | – | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
-| C-clipboard-history | Clipboard History | – | to do | – |
+| C-clipboard-history | Clipboard History | – | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
 | C-paste-sequentially | Paste Sequentially | – | to do | – |
 | C-search-emoji | Search Emoji & Symbols | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | C-search-files | Search Files | – | to do | – |
@@ -455,8 +455,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-search-quicklinks | Search Quicklinks | – | to do | – |
 | C-import-quicklinks | Import Quicklinks | – | to do | – |
 | C-export-quicklinks | Export Quicklinks | – | to do | – |
-| C-search-snippets | Search Snippets | – | to do | – |
-| C-create-snippet | Create Snippet | – | to do | – |
+| C-search-snippets | Search Snippets | – | done | app/tests/snippets.rs; shots snippet-* |
+| C-create-snippet | Create Snippet | – | done | app/tests/snippets.rs; shots snippet-* |
 | C-export-settings | Export Backup | – | to do | – |
 | C-import-settings | Import Backup | – | to do | – |
 | C-import-from-raycast | Import from Raycast | – | to do | – |
@@ -589,19 +589,19 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-035 | Quick Action panel: Replace your selection | return | to do | – |
 | K-036 | Quick Action panel: Copy the result | ⌘C | to do | – |
 | K-037 | Quick Action panel: Close the panel | esc | to do | – |
-| K-038 | Clipboard: Paste | return | to do | – |
-| K-039 | Clipboard: Copy to Clipboard | ⌘return | to do | – |
+| K-038 | Clipboard: Paste | return | done | Windows run 51840123624 (drive.log) |
+| K-039 | Clipboard: Copy to Clipboard | ⌘return | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-040 | Clipboard: Paste and Keep Window Open | ⌥return | to do | – |
-| K-041 | Clipboard: Filter by type | ⌘P | to do | – |
-| K-042 | Clipboard: Pin / Unpin Entry | ⌘. | to do | – |
-| K-043 | Clipboard: Edit Entry | ⌘E | to do | – |
+| K-041 | Clipboard: Filter by type | ⌘P | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
+| K-042 | Clipboard: Pin / Unpin Entry | ⌘. | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
+| K-043 | Clipboard: Edit Entry | ⌘E | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-044 | Clipboard: Show in Finder | ⌘F | to do | – |
 | K-045 | Clipboard: Quick Look | ⌘Y | to do | – |
 | K-046 | Clipboard: Paste pinned entry 1 to 10 | ⌘1 … ⌘0 | to do | – |
-| K-047 | Clipboard: Delete Entry | ⌃X | to do | – |
-| K-048 | Clipboard: Delete All Entries | ⌃⇧X | to do | – |
-| K-049 | Emoji: Paste | return | to do | – |
-| K-050 | Emoji: Copy to Clipboard | ⌘return | to do | – |
+| K-047 | Clipboard: Delete Entry | ⌃X | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
+| K-048 | Clipboard: Delete All Entries | ⌃⇧X | done | Windows run 51840123624 (drive.log) |
+| K-049 | Emoji: Paste | return | done | Windows run 51840123624 (drive.log) |
+| K-050 | Emoji: Copy to Clipboard | ⌘return | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-051 | Emoji: Paste and Keep Window Open | ⌥return | to do | – |
 | K-052 | Emoji: Move through the grid, in all four directions | Arrow keys | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | K-053 | Calculator History: Copy Answer | return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |

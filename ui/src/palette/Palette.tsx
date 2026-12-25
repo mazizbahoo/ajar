@@ -8,6 +8,7 @@ import { ClipPreview } from './ClipPreview';
 import { CompactBar } from './CompactBar';
 import { installKeys } from './keys';
 import { MenuLayer } from './PopoverMenu';
+import { Form } from './Form';
 import { Grid } from './Grid';
 import { Results } from './Results';
 import './palette.css';
@@ -54,6 +55,11 @@ export function Palette({ look }: { look: Look }) {
       {!compact && view.body?.kind === 'grid' && (
         <div className="content">
           <Grid view={view} body={view.body} scale={look.scale} />
+        </div>
+      )}
+      {!compact && view.body?.kind === 'page' && (
+        <div className="content">
+          <Form key={view.body.data.id} data={view.body.data} focus={view.menu ? null : `${view.tokens.focus} ${view.visible}`} scale={look.scale} />
         </div>
       )}
       <Header view={view} compact={compact} />

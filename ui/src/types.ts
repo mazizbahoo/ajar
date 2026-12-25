@@ -56,7 +56,20 @@ export interface Section {
 export type Body =
   | { kind: 'list'; sections: Section[]; empty: Empty }
   | { kind: 'grid'; sections: Section[]; empty: string; columns: number }
-  | { kind: 'page'; page: string; data: unknown };
+  | { kind: 'page'; page: 'form'; data: FormPage };
+export type FormField = { id: string; title: string } & (
+  | { kind: 'text'; value: string; placeholder: string; label: string; hint: string }
+  | { kind: 'area'; value: string; label: string; note?: string; menu?: { id: string; title: string }; menuOpen?: boolean }
+  | { kind: 'check'; value: boolean; hint: string }
+);
+export interface FormPage {
+  id: string;
+  columns: FormField[][];
+  /** Goes in at the caret, once for every `n`. */
+  insert: { field: string; text: string; n: number } | null;
+  error: string | null;
+  disabled: boolean;
+}
 
 export type ClipStage =
   | { t: 'text'; text: string }
@@ -68,7 +81,7 @@ export type ClipStage =
   | { t: 'none' }
   | { t: 'missing'; text: string };
 export interface ClipDetail {
-  kind: 'clip' | 'file';
+  kind: 'clip' | 'file' | 'snippet';
   id: string;
   title: string;
   stage: ClipStage;

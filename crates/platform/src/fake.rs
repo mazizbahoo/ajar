@@ -25,6 +25,10 @@ pub struct Fake {
     /// The user's own folder. Tests point it at a real one.
     pub home: Mutex<String>,
     disk: DiskWatchers,
+    keys: KeyWatchers,
+    /// What is selected in the app in front, and whether only a copy can tell.
+    pub selection: Mutex<(String, bool)>,
+    pub secret_field: Mutex<bool>,
     /// Makes the next paste fail with this.
     pub paste_fails: Mutex<Option<String>>,
 }
@@ -54,7 +58,31 @@ impl Drop for WatchingDisk {
     }
 }
 
+type KeyWatcher = Arc<dyn Fn(Heard) + Send + Sync>;
+type KeyWatchers = Arc<Mutex<Option<KeyWatcher>>>;
+struct WatchingKeys(KeyWatchers);
+impl Drop for WatchingKeys {
+    fn drop(&mut self) {
+        *self.0.lock().unwrap() = None;
+    }
+}
+
 impl Fake {
+    pub fn hears_keys(&self) -> bool {
+        self.keys.lock().unwrap().is_some()
+    }
+    pub fn hears(&self, what: Heard) {
+        let watcher = self.keys.lock().unwrap().clone();
+        if let Some(w) = watcher {
+            w(what);
+        }
+    }
+    /// Someone types this into the app in front.
+    pub fn types(&self, text: &str) {
+        for c in text.chars() {
+            self.hears(Heard::Key(keywords::Key { text: Some(c.into()), is_down: true, ..Default::default() }));
+        }
+    }
     /// The roots someone follows right now.
     pub fn watched(&self) -> Vec<String> {
         self.disk.lock().unwrap().iter().flat_map(|w| w.1.clone()).collect()
@@ -195,6 +223,35 @@ impl Platform for Fake {
         }
         self.log(format!("paste into {}", into.name));
         Ok(())
+    }
+    fn clipboard_text(&self) -> Option<String> {
+        self.board.lock().unwrap().copy.text.clone()
+    }
+    fn watch_keys(&self, heard: KeyWatcher) -> Box<dyn Send> {
+        *self.keys.lock().unwrap() = Some(heard);
+        Box::new(WatchingKeys(self.keys.clone()))
+    }
+    fn is_secret_field(&self) -> bool {
+        *self.secret_field.lock().unwrap()
+    }
+    fn selected_text(&self, _: &FrontApp, may_copy: bool) -> Option<String> {
+        let (text, needs_copy) = self.selection.lock().unwrap().clone();
+        (!needs_copy || may_copy).then_some(text)
+    }
+    fn insert_text(&self, into: &FrontApp, what: &Insertion, allowed: &dyn Fn() -> bool) -> Result<bool> {
+        if let Some(e) = self.paste_fails.lock().unwrap().take() {
+            return Err(Error(e));
+        }
+        if !allowed() {
+            return Ok(false);
+        }
+        let caret = if what.cursor_from_end > 0 { format!(" back {}", what.cursor_from_end) } else { String::new() };
+        let keyword = what.keyword.as_ref().map(|k| format!(" for {k}")).unwrap_or_default();
+        self.log(format!("insert {:?}{caret}{keyword} into {}", what.text, into.name));
+        Ok(true)
+    }
+    fn date_style(&self, locale: &str) -> Option<DateStyle> {
+        locale.is_empty().then(DateStyle::default)
     }
     fn file_facts(&self, path: &str) -> FileFacts {
         if let Some(f) = self.files.lock().unwrap().get(path) {

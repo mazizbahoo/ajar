@@ -6,7 +6,9 @@ pub mod file_index;
 #[cfg(windows)]
 pub mod windows;
 
+use ajar_core::calc::DateStyle;
 use ajar_core::clipboard::capture::{Copied, ImageData};
+use ajar_core::snippets::keywords;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -214,6 +216,26 @@ pub enum DiskChange {
     RootGone,
 }
 
+/// What happens in other apps while someone listens for typed keywords.
+#[derive(Debug, Clone)]
+pub enum Heard {
+    Key(keywords::Key),
+    /// The caret may stand somewhere else now.
+    Click,
+    /// Another window came to the front.
+    Window,
+}
+
+/// Text to put where the caret stands in another app.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Insertion {
+    pub text: String,
+    /// How many characters from its end the caret goes back.
+    pub cursor_from_end: usize,
+    /// The keyword that was typed, which it takes the place of. Without one it was asked for by hand.
+    pub keyword: Option<String>,
+}
+
 pub trait Platform: Send + Sync + 'static {
     fn apps(&self) -> Vec<AppInfo>;
     fn settings_pages(&self) -> Vec<AppInfo>;
@@ -241,6 +263,18 @@ pub trait Platform: Send + Sync + 'static {
     fn write_clipboard(&self, clip: &Clip, marked: bool) -> Result<u32>;
     /// Gives `into` the focus and presses Ctrl V there, provided the clipboard is still at `change`.
     fn paste(&self, into: &FrontApp, change: u32) -> Result<()>;
+    /// The text on the clipboard, whoever put it there.
+    fn clipboard_text(&self) -> Option<String>;
+    /// Calls back with every key pressed in other apps, off the thread that types, until the answer is dropped.
+    fn watch_keys(&self, heard: std::sync::Arc<dyn Fn(Heard) + Send + Sync>) -> Box<dyn Send>;
+    /// Whether the focus is in a password field.
+    fn is_secret_field(&self) -> bool;
+    /// What is selected in the app. `may_copy` presses Ctrl C there when it can't be read, and puts the clipboard back.
+    fn selected_text(&self, app: &FrontApp, may_copy: bool) -> Option<String>;
+    /// Types or pastes at the caret, stopping as soon as `allowed` says no. False when it did nothing or stopped.
+    fn insert_text(&self, into: &FrontApp, what: &Insertion, allowed: &dyn Fn() -> bool) -> Result<bool>;
+    /// How a place such as `fr-FR` writes dates, or the user's own region for an empty name.
+    fn date_style(&self, locale: &str) -> Option<DateStyle>;
     fn file_facts(&self, path: &str) -> FileFacts;
     /// The user's own folder.
     fn home_folder(&self) -> String;

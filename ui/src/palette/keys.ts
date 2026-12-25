@@ -9,6 +9,8 @@ const MODIFIERS = new Set(['Control', 'Alt', 'Shift', 'Meta']);
 /** Whether the text field keeps this key for itself. */
 function belongsToField(e: KeyboardEvent, view: PaletteView): boolean {
   if (e.isComposing || e.getModifierState('AltGraph')) return true;
+  // A form's fields are fields like any other: it only leaves, saves and opens Settings by key.
+  if (view.hidesField && !view.menu) return !(e.key === 'Escape' || (e.ctrlKey && (e.key === 'Enter' || e.key === ',')));
   switch (e.key) {
     case 'ArrowUp':
     case 'ArrowDown':

@@ -530,6 +530,9 @@
   padding: var(--space-xs);
   border-radius: 99px;
 }
+.bar-button:disabled {
+  opacity: 0.5;
+}
 .bar-button.primary {
   color: var(--color-text-primary);
 }

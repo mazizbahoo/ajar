@@ -11,10 +11,11 @@ mod palette;
 pub mod pictures;
 pub mod preview;
 pub mod screens;
+pub mod snippets;
 mod store;
 pub mod view;
 
-pub use palette::{KeyPress, OpenMenu};
+pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
 pub use store::DataDir;
 
 use ajar_core::launcher::ranking::LauncherRankingStore;
@@ -22,6 +23,7 @@ use ajar_core::launcher::*;
 use ajar_core::palette::placement::Point;
 use ajar_core::palette::{PaletteMode, PaletteState};
 use ajar_core::settings::{Defaults, Key};
+use ajar_core::snippets::Stored;
 use ajar_core::tr;
 use ajar_platform::{AppInfo, Appearance, Error, FrontApp, Platform, QuitMode};
 use serde_json::{json, Value};
@@ -92,6 +94,8 @@ pub struct Ctx {
 
 pub struct Core {
     pub cx: Ctx,
+    /// Where everything is kept.
+    data: std::path::PathBuf,
     pub defaults: Defaults,
     pub ranking: LauncherRankingStore,
     pub index: AppIndex,
@@ -105,6 +109,7 @@ pub struct Core {
     pub emoji: emoji::Emoji,
     pub files: files::Files,
     pub previews: preview::Previews,
+    pub snippets: snippets::Snippets,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -156,6 +161,7 @@ impl App {
                     host,
                     app: weak.clone(),
                 },
+                data: data.path().into(),
                 defaults,
                 ranking,
                 index: AppIndex::default(),
@@ -168,6 +174,7 @@ impl App {
                 emoji: emoji::Emoji::new(&data.read(FREQUENT_EMOJI), &data.read(PINNED_EMOJI)),
                 files: files::Files::new(data.path()),
                 previews: Default::default(),
+                snippets: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -189,6 +196,7 @@ impl App {
             c.apply_emoji_enabled();
             c.apply_files_policy();
             c.apply_files_enabled();
+            c.apply_snippets_enabled();
             c.refresh_apps();
         });
         app
@@ -357,7 +365,7 @@ impl Core {
         let commands = CommandId::ALL
             .iter()
             .copied()
-            .filter(|c| self.offers(*c))
+            .filter(|c| self.offers(*c) && self.lists(*c))
             .map(AppEntry::command);
         let (commands, quick): (Vec<_>, Vec<_>) = commands.partition(|e| e.kind == Kind::Command);
         self.index.set(Kind::Command, commands);
@@ -376,7 +384,16 @@ impl Core {
             }
             CommandId::SearchEmoji => self.defaults.bool(Key::EmojiEnabled),
             CommandId::SearchFiles => self.defaults.bool(Key::FileSearchEnabled),
+            CommandId::SearchSnippets | CommandId::CreateSnippet => self.defaults.bool(Key::SnippetsEnabled),
             _ => false,
+        }
+    }
+
+    /// Whether the launcher shows it; a shortcut still runs one it doesn't.
+    fn lists(&self, command: CommandId) -> bool {
+        match command {
+            CommandId::SearchSnippets | CommandId::CreateSnippet => self.defaults.bool(Key::SnippetsShowInLauncher),
+            _ => true,
         }
     }
 
@@ -439,6 +456,8 @@ impl Core {
         self.palette.launching_entry = Some(e.id.clone());
         if let Some(command) = CommandId::from_raw(&e.id) {
             self.run_command(command);
+        } else if let Some(id) = Stored::from_entry_id(&e.id) {
+            self.expand_from_palette(id);
         } else if matches!(e.kind, Kind::Application | Kind::SystemSettings) {
             // The opened app takes the focus itself.
             self.hide_palette(false);
@@ -471,6 +490,8 @@ impl Core {
             CommandId::PasteSequentially => self.paste_sequentially(),
             CommandId::SearchEmoji => self.show_palette(PaletteMode::Emoji, false, None),
             CommandId::SearchFiles => self.show_palette(PaletteMode::FileSearch, false, None),
+            CommandId::SearchSnippets => self.show_palette(PaletteMode::Snippets, false, None),
+            CommandId::CreateSnippet => self.create_snippet_from_selection(),
             _ => {}
         }
     }
@@ -604,6 +625,10 @@ impl Core {
                 Value::Null
             }
             "look" => json!(self.look()),
+            "snippets.enable" => {
+                self.enable_snippets();
+                Value::Null
+            }
             "settings.set" => {
                 let key = args["key"]
                     .as_str()
@@ -644,6 +669,7 @@ impl Core {
         self.publish_builtin();
         self.clipboard_setting_changed(key);
         self.files_setting_changed(key);
+        self.snippets_setting_changed(key);
         if key == Key::EmojiEnabled {
             self.apply_emoji_enabled();
         }

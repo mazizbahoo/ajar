@@ -13,7 +13,7 @@ interface Field {
 type Accessory =
   | { kind: 'volume'; level: number; symbol: string; text: string }
   | { kind: 'choices'; names: string[]; defaultIndex: number | null; selection: number }
-  | { kind: 'fields'; fields: Field[]; focus: number }
+  | { kind: 'fields'; fields: Field[]; focus: number; named: boolean }
   | { kind: 'text'; text: string };
 interface Question {
   id: number;
@@ -142,7 +142,7 @@ function Control({ accessory: a, set, submit }: { accessory: Accessory; set: (ar
       return (
         <div className="dialog-fields">
           {a.fields.map((f, i) => (
-            <FieldRow key={i} field={f} named={a.fields.length > 1 || f.options.length > 0} set={(value) => set({ field: i, value })} submit={submit} />
+            <FieldRow key={i} field={f} named={a.named} set={(value) => set({ field: i, value })} submit={submit} />
           ))}
         </div>
       );

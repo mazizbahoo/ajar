@@ -5,6 +5,7 @@ pub mod clipboard;
 pub mod emoji;
 pub mod files;
 pub mod launcher;
+pub mod snippets;
 
 use crate::menu::Menu;
 use crate::view::{Body, HeaderButton};
@@ -84,6 +85,12 @@ pub trait Screen: Sync {
     fn click_selects(&self, _: &Core, _: usize) -> bool {
         false
     }
+    /// Takes the step back itself. False leaves it to the palette.
+    fn leave(&self, _: &mut Core) -> bool {
+        false
+    }
+    /// Something was typed or chosen in the screen's own form.
+    fn form(&self, _: &mut Core, _field: &str, _value: &serde_json::Value) {}
     /// The calculator card on show, which may be waiting for exchange rates.
     fn live_answer(&self, _: &Core) -> Option<CalcResult> {
         None
@@ -123,6 +130,8 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::Emoji => &emoji::EmojiGrid,
         PaletteMode::FileSearch => &files::Files,
         PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
+        PaletteMode::Snippets => &snippets::Browser,
+        PaletteMode::SnippetEditor => &snippets::Editor,
         _ => &Missing,
     }
 }

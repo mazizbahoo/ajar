@@ -23,6 +23,9 @@ pub enum OpenMenu {
     Header(&'static str),
 }
 
+/// The menu under a form's text, opened like a header control's.
+pub const PLACEHOLDERS: &str = "placeholders";
+
 /// What only the palette's own drawing needs, beside `PaletteState`.
 #[derive(Default)]
 pub struct Ui {
@@ -357,7 +360,7 @@ impl Core {
         true
     }
     pub fn go_back(&mut self) {
-        if !self.palette.pop(false) {
+        if !self.screen().leave(self) && !self.palette.pop(false) {
             self.hide_palette(true);
         }
     }
@@ -515,7 +518,9 @@ impl Core {
         }
         let (s, i) = (self.screen(), self.selection());
         if k.ctrl {
-            if k.alt {
+            if s.hides_field(self) && s.acts_without_rows(self) {
+                self.activate(i);
+            } else if k.alt {
                 s.tertiary(self, i);
             } else if !(k.shift && s.perform(self, Shortcut::CopyCalculation, i)) {
                 s.secondary(self, i);
@@ -598,9 +603,10 @@ impl Core {
             "appMenu" => self.toggle_menu(OpenMenu::App, 0),
             "header" => {
                 let id = args["id"].as_str()?.to_owned();
-                let id = self.header_buttons().iter().map(|b| b.id).find(|b| *b == id)?;
+                let id = self.header_buttons().iter().map(|b| b.id).chain([PLACEHOLDERS]).find(|b| *b == id)?;
                 self.press_header(id);
             }
+            "form" => self.screen().form(self, args["field"].as_str()?, &args["value"]),
             "menuHover" => {
                 let i = index()?;
                 if self.menu_content()?.0.items.get(i)?.enabled {

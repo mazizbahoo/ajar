@@ -317,6 +317,19 @@ fn the_query_alias_keeps_argument_names() {
     }
 }
 
+#[test]
+fn a_medium_date_comes_out_of_windows_long_one() {
+    for (long, medium) in [
+        ("dddd, MMMM d, yyyy", "MMM d, yyyy"),
+        ("dddd d MMMM yyyy", "d MMM yyyy"),
+        ("dddd, d 'de' MMMM 'de' yyyy", "d 'de' MMM 'de' yyyy"),
+        ("yyyy'年'M'月'd'日'", "yyyy'年'M'月'd'日'"),
+        ("yyyy. MMMM d., dddd", "yyyy. MMM d."),
+    ] {
+        assert_eq!(DateStyle::medium_of(long), medium);
+    }
+}
+
 // ---- Markdown
 
 const CODEC: &str = "/tmp/codec.md";

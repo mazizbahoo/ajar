@@ -86,23 +86,78 @@ fn key(code: VIRTUAL_KEY, up: bool) -> INPUT {
         },
     }
 }
-/// Presses Ctrl and `code`, whatever the user still holds down from the shortcut that led here.
-pub fn press_with_ctrl(code: VIRTUAL_KEY) -> bool {
-    let held: Vec<VIRTUAL_KEY> = [VK_LSHIFT, VK_RSHIFT, VK_LMENU, VK_RMENU, VK_LWIN, VK_RWIN, VK_LCONTROL, VK_RCONTROL]
+fn send(keys: &[INPUT]) -> bool {
+    unsafe { SendInput(keys, size_of::<INPUT>() as i32) as usize == keys.len() }
+}
+pub fn press(code: VIRTUAL_KEY) -> bool {
+    send(&[key(code, false), key(code, true)])
+}
+/// Types characters no matter which keys the layout has.
+pub fn write(units: &[u16]) -> bool {
+    let one = |unit: u16, up: KEYBD_EVENT_FLAGS| INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT { wVk: VIRTUAL_KEY(0), wScan: unit, dwFlags: KEYEVENTF_UNICODE | up, time: 0, dwExtraInfo: TAG },
+        },
+    };
+    let keys: Vec<INPUT> = units.iter().flat_map(|u| [one(*u, KEYBD_EVENT_FLAGS(0)), one(*u, KEYEVENTF_KEYUP)]).collect();
+    send(&keys)
+}
+fn held() -> Vec<VIRTUAL_KEY> {
+    [VK_LSHIFT, VK_RSHIFT, VK_LMENU, VK_RMENU, VK_LWIN, VK_RWIN, VK_LCONTROL, VK_RCONTROL]
         .into_iter()
         .filter(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0)
-        .collect();
+        .collect()
+}
+/// Lets go of `held` for the app in front, without the menu that Alt or Win let go on its own would open.
+fn releases(held: &[VIRTUAL_KEY]) -> Vec<INPUT> {
+    const NOTHING: VIRTUAL_KEY = VIRTUAL_KEY(0xE8);
     let mut keys = vec![];
     if held.iter().any(|k| matches!(*k, VK_LMENU | VK_RMENU | VK_LWIN | VK_RWIN)) {
-        // A key that means nothing: Alt or Win let go on its own would open a menu.
-        const NOTHING: VIRTUAL_KEY = VIRTUAL_KEY(0xE8);
         keys.extend([key(NOTHING, false), key(NOTHING, true)]);
     }
     keys.extend(held.iter().map(|k| key(*k, true)));
+    keys
+}
+/// The keys of the shortcut that led here, let go of while we type. They stay so: the user lets go of them soon,
+/// and pressing them again then would leave them down for good.
+pub fn let_go() {
+    let held = held();
+    if !held.is_empty() {
+        send(&releases(&held));
+    }
+}
+
+/// Presses Ctrl and `code`, whatever the user still holds down from the shortcut that led here.
+pub fn press_with_ctrl(code: VIRTUAL_KEY) -> bool {
+    let held = held();
+    let mut keys = releases(&held);
     keys.extend([key(VK_CONTROL, false), key(code, false), key(code, true), key(VK_CONTROL, true)]);
     // Put back in the same breath, so a shortcut pressed again with its keys still held keeps working.
     keys.extend(held.iter().map(|k| key(*k, false)));
-    unsafe { SendInput(&keys, size_of::<INPUT>() as i32) as usize == keys.len() }
+    send(&keys)
+}
+
+/// Waits for the window to be in front. Without `may_take` the focus is only taken back from ourselves.
+pub fn bring_forward(window: HWND, may_take: bool) -> bool {
+    let start = Instant::now();
+    loop {
+        let front = unsafe { GetForegroundWindow() };
+        if front == window {
+            break;
+        }
+        let mut process = 0;
+        unsafe { GetWindowThreadProcessId(front, Some(&mut process)) };
+        if start.elapsed() > Duration::from_millis(800) || !(may_take || process == std::process::id() || front.is_invalid()) {
+            return false;
+        }
+        let _ = unsafe { SetForegroundWindow(window) };
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    if start.elapsed() > Duration::from_millis(5) {
+        std::thread::sleep(ACTIVATION);
+    }
+    true
 }
 
 pub fn paste(into: &FrontApp, change: u32) -> Result<()> {

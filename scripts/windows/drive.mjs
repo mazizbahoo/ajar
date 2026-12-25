@@ -132,9 +132,9 @@ try {
     await set('compactMode', false);
     await ask('press alt+space');
     await until('apps', async () => (await titles()).length > 5);
+    await until('icons', () => page.$('.file-icon[data-state=ready]'));
     results.apps = await page.evaluate(() => document.querySelectorAll('.file-icon[data-state=ready]').length);
     await shot('02-root-dark');
-    if (!results.apps) throw new Error('no icon loaded');
   });
   await step('finds, opens and learns an app', async () => {
     await page.keyboard.type('notepad');
@@ -297,6 +297,7 @@ try {
     await history();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
+    await wait(200);
     const wanted = await page.evaluate(() => document.querySelector('.row[aria-selected=true] .row-title').textContent);
     await page.keyboard.press('Alt+Enter');
     await until('the focus to come back', async () => (await ask('front')) === 'ajar');
@@ -390,6 +391,54 @@ try {
     const text = await words();
     if (!text.endsWith('🚀')) throw new Error(`Notepad holds "${text}"`);
   });
+  const holds = async (text) => {
+    const now = await words(); // The helper answers in one line.
+    if (now !== text.replaceAll('\n', ' ')) throw new Error(`Notepad holds ${JSON.stringify(now)}`);
+  };
+  const runSnippet = async (name) => {
+    await type('search snippets');
+    await until('the command', async () => (await titles())[0] === 'Search Snippets');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.panel[data-mode=snippets]');
+    await page.keyboard.type(name);
+    await first(name);
+    await wait(150);
+    await shot(`31-snippets-${name.toLowerCase()}`);
+    await page.keyboard.press('Enter');
+    await gone();
+    await wait(1200);
+  };
+  await step('typed keywords become snippets', async () => {
+    const snippet = (keyword, text) => `---\nname: "${keyword.slice(1, 2).toUpperCase()}${keyword.slice(2)}"\nkeyword: "${keyword}"\nenabled: true\nshow_confirmation: true\n---\n${text}`;
+    mkdirSync(`${data}/Snippets`, { recursive: true });
+    writeFileSync(`${data}/Snippets/short.md`, snippet('!short', 'on my way{cursor}!'));
+    writeFileSync(`${data}/Snippets/letter.md`, snippet('!letter', 'Best regards,\nSam ✓ Rivers\nHarbour Road'));
+    writeFileSync(`${data}/Snippets/quote.md`, snippet('!quote', '> {selection} / {clipboard}'));
+    await set('snippetsEnabled', true);
+    await until('Notepad in front', async () => (await ask('front')).toLowerCase() === 'notepad');
+    await wait(800);
+    await ask('press ctrl+a');
+    await ask('type I am !short');
+    await wait(900);
+    await shot('30-snippet-short');
+    await holds('I am on my way!');
+    await ask('copy kept safe');
+    await wait(300);
+    await ask('press ctrl+a');
+    await ask('type !letter');
+    await wait(1500);
+    const kept = await ask('clipboard');
+    if (kept !== 'kept safe') throw new Error(`the clipboard holds "${kept}"`);
+    await holds('Best regards,\nSam ✓ Rivers\nHarbour Road');
+  });
+  await step('a snippet is chosen and reads the selection', async () => {
+    await ask('press ctrl+a');
+    await ask('type tide');
+    await ask('copy ebb');
+    await ask('press ctrl+a');
+    await runSnippet('Quote');
+    await holds('> tide / ebb');
+  });
   const files = resolve('ci-out-files');
   const status = () => call('fileIndex');
   const ready = () => until('the index', async () => (await status()).state === 'ready', 120000);
@@ -415,7 +464,7 @@ try {
     writeFileSync(`${files}/harbour/tide table.pdf`, pdf('Tide table'));
     copyFileSync('brand/png/logo-512.png', `${files}/harbour/tide chart.png`);
     await set('fileSearchScopes', [files]);
-    await until('the new index', async () => (await status()).state === 'ready' && (await status()).items === 5, 30000);
+    await until('the new index', async () => (await status()).state === 'ready' && (await status()).items === 4, 30000);
     await searchFiles('tide');
     await until('three files', async () => (await titles()).length === 3);
     const pick = (name) => page.locator('.row', { hasText: name }).click();

@@ -2,10 +2,13 @@
 
 mod appearance;
 mod apps;
+mod caret;
 mod clipboard;
 mod folders;
 mod icons;
 mod input;
+mod insert;
+mod keys;
 mod net;
 mod ocr;
 mod pdf;
@@ -106,6 +109,24 @@ impl Platform for Windows {
     }
     fn paste(&self, into: &FrontApp, change: u32) -> Result<()> {
         input::paste(into, change)
+    }
+    fn clipboard_text(&self) -> Option<String> {
+        clipboard::plain_text().filter(|t| !t.is_empty())
+    }
+    fn watch_keys(&self, heard: std::sync::Arc<dyn Fn(Heard) + Send + Sync>) -> Box<dyn Send> {
+        Box::new(keys::Watch::start(heard))
+    }
+    fn is_secret_field(&self) -> bool {
+        caret::is_secret()
+    }
+    fn selected_text(&self, app: &FrontApp, may_copy: bool) -> Option<String> {
+        insert::selected(app, may_copy)
+    }
+    fn insert_text(&self, into: &FrontApp, what: &Insertion, allowed: &dyn Fn() -> bool) -> Result<bool> {
+        insert::insert(into, what, allowed)
+    }
+    fn date_style(&self, locale: &str) -> Option<DateStyle> {
+        region::dates(locale)
     }
     fn file_facts(&self, path: &str) -> FileFacts {
         com();

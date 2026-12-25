@@ -122,6 +122,24 @@ impl DateStyle {
     pub fn joined(&self, date: &str, clock: &str) -> String {
         format!("{date}{}{clock}", self.join)
     }
+    /// Windows knows a long date only, `dddd, MMMM d, yyyy`: this drops the weekday and shortens the month.
+    pub fn medium_of(long: &str) -> String {
+        let (mut out, mut rest) = (String::new(), long);
+        while let Some(c) = rest.chars().next() {
+            let run = match c {
+                '\'' => rest[1..].find('\'').map_or(rest.len(), |i| i + 2),
+                c => rest.len() - rest.trim_start_matches(c).len(),
+            };
+            match &rest[..run] {
+                "ddd" | "dddd" => {}
+                "MMMM" => out += "MMM",
+                part => out += part,
+            }
+            rest = &rest[run..];
+        }
+        let is_edge = |c: char| c.is_whitespace() || c == ',' || c == '،';
+        out.trim_start_matches(is_edge).trim_end_matches(is_edge).to_owned()
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

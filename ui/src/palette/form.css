@@ -1,0 +1,149 @@
+/* A screen of fields: the snippet, quicklink and command editors. */
+.form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xxl);
+  padding: calc(var(--size-header-height) + var(--size-header-padding) + var(--space-md)) calc(var(--space-xxxl) * 2) calc(var(--size-bottom-bar-height) + var(--space-md));
+}
+.form-column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.form-title {
+  color: var(--color-text-secondary);
+  font: var(--type-section-header-weight) var(--type-section-header-size) / 1.2 var(--font);
+}
+.form-box {
+  position: relative;
+  border-radius: var(--radius-form-field);
+  background: var(--color-card-fill);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text-primary);
+  font-size: var(--font-body-size);
+}
+.form-box:focus,
+.form-box:has(textarea:focus) {
+  outline: 0;
+  box-shadow: inset 0 0 0 var(--size-form-field-focus-stroke) var(--color-border);
+}
+.form-input {
+  width: 100%;
+  height: var(--size-dialog-button-height);
+  padding: 0 var(--space-xl);
+}
+.form ::placeholder {
+  color: var(--color-text-tertiary);
+}
+.form-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-md);
+}
+.form-area textarea {
+  display: block;
+  width: 100%;
+  min-height: calc(var(--size-panel-height) - var(--size-text-area-unit) * 4 - var(--space-xl) - var(--space-md) * 2 - var(--space-xs) - 15px * var(--scale));
+  field-sizing: content;
+  padding: var(--space-md) var(--space-xl);
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: 400 var(--font-body-size) / 1.25 var(--font);
+  resize: none;
+  overflow: hidden;
+}
+.form-menu {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-xl);
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+}
+.form-menu svg {
+  width: calc(9px * var(--scale));
+  height: calc(9px * var(--scale));
+  transition: transform var(--duration-enter) ease-out;
+}
+.form-menu[data-open] svg {
+  transform: rotate(180deg);
+}
+.form-note,
+.form-error,
+.form-check small {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+  line-height: 1.25;
+}
+.form-error {
+  color: var(--color-warning);
+}
+.form-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  color: var(--color-text-primary);
+  font: var(--type-row-title-weight) var(--type-row-title-size) / 1.25 var(--font);
+}
+.form-check > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+.form-check input {
+  appearance: none;
+  flex: none;
+  width: calc(14px * var(--scale));
+  height: calc(14px * var(--scale));
+  margin: calc(1px * var(--scale)) 0 0;
+  border-radius: calc(4px * var(--scale));
+  background: var(--color-control-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.form-check input:checked {
+  background: var(--color-text-primary);
+}
+.form-check input:checked::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgb(0 0 0 / 0.85);
+  clip-path: polygon(21% 50%, 30% 41%, 43% 54%, 69% 25%, 79% 34%, 44% 73%);
+}
+.form-check input:focus-visible {
+  outline: 2px solid var(--color-text-secondary);
+  outline-offset: 2px;
+}
+.menu[data-anchor='control'] {
+  width: var(--size-form-menu-minimum-width);
+}
+/* A snippet's row: its keyword, then its shortcut. */
+.row[data-style='snippet'] .row-trailing {
+  order: 1;
+  color: var(--color-text-tertiary);
+  font-size: var(--type-key-cap-size);
+}
+.row[data-style='snippet'] .keycaps {
+  order: 2;
+}
+
+.clip-preview[data-kind='snippet'] .clip-info dl > div {
+  padding: var(--space-xs) 0;
+  font-size: var(--type-key-cap-size);
+}
+.clip-preview[data-kind='snippet'] .clip-text {
+  font-family: var(--mono);
+}

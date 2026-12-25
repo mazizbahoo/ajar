@@ -9,6 +9,7 @@ public static class Native {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern short VkKeyScan(char c);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
@@ -25,6 +26,17 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
         $codes = $rest -split '\+' | ForEach-Object { [byte]$keys[$_] }
         foreach ($k in $codes) { [Native]::keybd_event($k, 0, 0, [UIntPtr]::Zero) }
         for ($i = $codes.Count - 1; $i -ge 0; $i--) { [Native]::keybd_event($codes[$i], 0, 2, [UIntPtr]::Zero) }
+      }
+      'type' {
+        # As fast as a quick typist, on the keys this layout has for each letter.
+        foreach ($letter in $rest.ToCharArray()) {
+          $k = [Native]::VkKeyScan($letter)
+          if ($k -band 0x100) { [Native]::keybd_event(0x10, 0, 0, [UIntPtr]::Zero) }
+          [Native]::keybd_event([byte]($k -band 0xff), 0, 0, [UIntPtr]::Zero)
+          [Native]::keybd_event([byte]($k -band 0xff), 0, 2, [UIntPtr]::Zero)
+          if ($k -band 0x100) { [Native]::keybd_event(0x10, 0, 2, [UIntPtr]::Zero) }
+          Start-Sleep -Milliseconds 30
+        }
       }
       'shot' {
         $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds

@@ -83,3 +83,18 @@ Where Windows would delete for good instead, the app refuses and says so.
 Other file types don't offer it. Ctrl Y opens it, so redo in the search field is Ctrl Shift Z.
 
 **Share.** Opens Windows' own share window, the closest thing to the original's share menu.
+
+**Hearing keywords.** One low-level keyboard hook, only while snippets are on; it hands keys to another thread and keeps none.
+Password fields are asked for through UI Automation, and no answer counts as a password field.
+
+**Putting a snippet in place.** Short text is typed; longer text is pasted over a borrowed clipboard that is given back.
+Windows has no way to replace text like the Mac's accessibility write, so the original's second method is the only one here.
+
+**The placeholder menu.** The original's menu may hang out of the palette; ours stays inside it.
+It opens above its button where there is no room below.
+
+**Snippets in a password field or an administrator's window.** Nothing is typed there; asked for by hand, the app says so.
+A typed keyword simply stays as it was typed.
+
+**One copy written in several steps.** The clipboard is read 60 ms after its last change, not at every step.
+Reading in between stopped other apps from finishing their copy.

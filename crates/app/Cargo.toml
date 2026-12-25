@@ -11,6 +11,7 @@ ajar-core = { path = "../core" }
 ajar-platform = { path = "../platform" }
 serde.workspace = true
 serde_json.workspace = true
+uuid = { version = "1", features = ["v4"] }
 image = { version = "0.25", default-features = false, features = ["png", "bmp"] }
 
 [dev-dependencies]
