@@ -1,0 +1,29 @@
+
+> build:ui
+> npm run build -w ui
+
+
+> ajar-ui@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.6 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2261 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.38 kB │ gzip:  0.25 kB
+dist/assets/inter-vietnamese-opsz-normal-ElF5aFe2.woff2     14.20 kB
+dist/assets/inter-greek-ext-opsz-normal-DAGfLy4q.woff2      16.24 kB
+dist/assets/inter-cyrillic-opsz-normal-D2VyQGsV.woff2       28.89 kB
+dist/assets/inter-greek-opsz-normal-DmIEPsSR.woff2          29.36 kB
+dist/assets/inter-cyrillic-ext-opsz-normal-Bwumsc8_.woff2   40.52 kB
+dist/assets/inter-latin-opsz-normal-CJyv8a_x.woff2          71.12 kB
+dist/assets/inter-latin-ext-opsz-normal-YkemFVS8.woff2     130.10 kB
+dist/assets/inter-extra-opsz-normal-2XVgooG1.woff2         162.47 kB
+dist/assets/Palette-CX4JocIf.css                            11.04 kB │ gzip:  2.77 kB
+dist/assets/index-DizfC5Ek.css                              32.15 kB │ gzip:  7.07 kB
+dist/assets/core-D4W7DOpt.js                                 1.90 kB │ gzip:  0.81 kB
+dist/assets/Palette-tPOr0JRZ.js                             73.05 kB │ gzip: 22.97 kB
+dist/assets/index-EURNMQwY.js                              222.61 kB │ gzip: 70.26 kB
+
+[32m✓ built in 294ms[39m

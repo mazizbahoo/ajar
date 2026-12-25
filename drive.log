@@ -1,0 +1,61 @@
+FAIL  starts hidden: the palette page never happened
+FAIL  Alt+Space shows the compact bar with the focus: Cannot read properties of undefined (reading 'evaluate')
+FAIL  Alt+Space again hides it: Cannot read properties of undefined (reading 'evaluate')
+FAIL  warm show is measured: Cannot read properties of undefined (reading 'evaluate')
+FAIL  lists real apps with icons: Cannot read properties of undefined (reading 'evaluate')
+FAIL  finds, opens and learns an app: Cannot read properties of undefined (reading 'keyboard')
+FAIL  actions menu quits it: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a click elsewhere dismisses it: Cannot read properties of undefined (reading 'evaluate')
+FAIL  keystrokes are measured: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background followWindows, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background followWindows, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background translucent, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background translucent, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background solid, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background solid, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background followWindows, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background followWindows, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background translucent, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background translucent, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background solid, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background solid, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a second start shows the running one: Cannot read properties of undefined (reading 'evaluate')
+ok    memory is measured warm
+{
+  "memoryWarmMB": {
+    "total": 65.6,
+    "parts": [
+      "ajar:6",
+      "msedgewebview2:25.6",
+      "msedgewebview2:2.1",
+      "msedgewebview2:7.5",
+      "msedgewebview2:5.9",
+      "msedgewebview2:2.7",
+      "msedgewebview2:15.8"
+    ]
+  },
+  "failures": [
+    "starts hidden",
+    "Alt+Space shows the compact bar with the focus",
+    "Alt+Space again hides it",
+    "warm show is measured",
+    "lists real apps with icons",
+    "finds, opens and learns an app",
+    "actions menu quits it",
+    "a click elsewhere dismisses it",
+    "keystrokes are measured",
+    "dark, background followWindows, transparency on",
+    "dark, background followWindows, transparency off",
+    "dark, background translucent, transparency on",
+    "dark, background translucent, transparency off",
+    "dark, background solid, transparency on",
+    "dark, background solid, transparency off",
+    "light, background followWindows, transparency on",
+    "light, background followWindows, transparency off",
+    "light, background translucent, transparency on",
+    "light, background translucent, transparency off",
+    "light, background solid, transparency on",
+    "light, background solid, transparency off",
+    "a second start shows the running one"
+  ]
+}
