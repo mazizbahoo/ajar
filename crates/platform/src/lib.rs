@@ -1,6 +1,8 @@
 //! Everything Ajar asks of the operating system. `windows` answers for real, `fake` answers in tests.
 
+pub mod disk;
 pub mod fake;
+pub mod file_index;
 #[cfg(windows)]
 pub mod windows;
 

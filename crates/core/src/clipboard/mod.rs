@@ -342,7 +342,7 @@ const AUDIO: &[&str] = &[
 const PLAYS: &[&str] = &[
     "mp4", "m4v", "mov", "webm", "ogv", "mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus",
 ];
-const READS: &[&str] = &[
+pub(crate) const READS: &[&str] = &[
     "pdf", "txt", "text", "md", "markdown", "log", "csv", "tsv", "json", "xml", "yaml", "yml",
     "toml", "ini", "cfg", "conf", "html", "htm", "css", "js", "mjs", "jsx", "tsx", "py", "rb",
     "rs", "go", "java", "kt", "c", "h", "cpp", "hpp", "cs", "swift", "php", "pl", "lua", "sql",

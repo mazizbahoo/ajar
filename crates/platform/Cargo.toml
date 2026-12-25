@@ -9,6 +9,11 @@ repository.workspace = true
 [dependencies]
 ajar-core = { path = "../core" }
 serde.workspace = true
+serde_json.workspace = true
+memmap2 = "0.9"
+
+[dev-dependencies]
+tempfile = "3"
 
 [target.'cfg(windows)'.dependencies]
 png = "0.18"

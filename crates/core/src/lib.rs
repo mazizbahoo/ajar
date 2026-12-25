@@ -10,6 +10,7 @@ pub mod calc;
 pub mod clipboard;
 pub mod color;
 pub mod emoji;
+pub mod files;
 pub mod grid;
 pub mod launcher;
 pub mod palette;
