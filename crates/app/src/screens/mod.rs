@@ -1,6 +1,7 @@
 //! One screen per palette mode. A screen holds no state: it reads and changes `Core`.
 
 pub mod calculator_history;
+pub mod clipboard;
 pub mod launcher;
 
 use crate::menu::Menu;
@@ -12,6 +13,14 @@ use ajar_core::palette::{PaletteMode, Shortcut};
 pub trait Screen: Sync {
     fn rows(&self, c: &Core) -> usize;
     fn body(&self, c: &Core) -> Body;
+    /// What stands beside the list, drawn by the component its `kind` names.
+    fn detail(&self, _: &Core, _: usize) -> Option<serde_json::Value> {
+        None
+    }
+    /// What a row hands over when it is dragged out.
+    fn drag(&self, _: &Core, _: usize) -> Option<crate::Drag> {
+        None
+    }
     /// The footer pill's title; none hides it.
     fn primary(&self, c: &Core, i: usize) -> Option<String>;
     fn primary_enabled(&self, _: &Core, _: usize) -> bool {
@@ -42,6 +51,10 @@ pub trait Screen: Sync {
     fn activate(&self, c: &mut Core, i: usize);
     /// Ctrl ↵. False leaves the key unhandled.
     fn secondary(&self, _: &mut Core, _: usize) -> bool {
+        false
+    }
+    /// Ctrl Alt ↵.
+    fn tertiary(&self, _: &mut Core, _: usize) -> bool {
         false
     }
     /// Alt ↵.
@@ -86,7 +99,10 @@ impl Screen for Missing {
         0
     }
     fn body(&self, _: &Core) -> Body {
-        Body::List { sections: vec![], empty: String::new(), detail: None }
+        Body::List {
+            sections: vec![],
+            empty: String::new(),
+        }
     }
     fn primary(&self, _: &Core, _: usize) -> Option<String> {
         None
@@ -97,6 +113,7 @@ impl Screen for Missing {
 pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
     match mode {
         PaletteMode::Launcher => &launcher::Launcher,
+        PaletteMode::Clipboard => &clipboard::Clipboard,
         PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
         _ => &Missing,
     }

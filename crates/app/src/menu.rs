@@ -1,7 +1,7 @@
 //! Pop-over menus: their rows, their search and how a row runs.
 
 use crate::Core;
-use ajar_core::launcher::fuzzy;
+use ajar_core::launcher::{fuzzy, Icon};
 use ajar_core::palette::{windows_keys, Shortcut};
 use serde::Serialize;
 use std::sync::Arc;
@@ -12,6 +12,8 @@ pub type Action = Arc<dyn Fn(&mut Core) + Send + Sync>;
 pub struct MenuItem {
     pub title: String,
     pub symbol: String,
+    /// Drawn in the glyph's place where there is one: the app a paste goes to.
+    pub icon: Option<Icon>,
     /// What the row would yield, written beside its title.
     pub detail: Option<String>,
     pub caps: Vec<String>,
@@ -29,6 +31,7 @@ impl MenuItem {
         Self {
             title: title.into(),
             symbol: symbol.into(),
+            icon: None,
             detail: None,
             caps: vec![],
             starts_section: false,
@@ -46,6 +49,10 @@ impl MenuItem {
     }
     pub fn caps(mut self, caps: &[&str]) -> Self {
         self.caps = caps.iter().map(|s| s.to_string()).collect();
+        self
+    }
+    pub fn icon(mut self, icon: Option<Icon>) -> Self {
+        self.icon = icon;
         self
     }
     pub fn detail(mut self, detail: impl Into<String>) -> Self {
@@ -104,7 +111,9 @@ impl Menu {
                 section += 1;
                 title = item.section_title.clone();
             }
-            let Some(score) = fuzzy::score(&needle, &item.title) else { continue };
+            let Some(score) = fuzzy::score(&needle, &item.title) else {
+                continue;
+            };
             let mut item = item.clone();
             item.starts_section = last != Some(section);
             item.section_title = title.clone().filter(|_| item.starts_section);
@@ -134,6 +143,7 @@ impl Menu {
 pub struct ItemView {
     title: String,
     symbol: String,
+    icon: Option<Icon>,
     detail: Option<String>,
     caps: Vec<String>,
     starts_section: bool,
@@ -148,6 +158,7 @@ impl From<&MenuItem> for ItemView {
         Self {
             title: i.title.clone(),
             symbol: i.symbol.clone(),
+            icon: i.icon.clone(),
             detail: i.detail.clone(),
             caps: i.caps.clone(),
             starts_section: i.starts_section,

@@ -7,6 +7,8 @@ mod backdrop;
 #[cfg(windows)]
 mod drag;
 #[cfg(windows)]
+mod drop;
+#[cfg(windows)]
 mod shell;
 #[cfg(windows)]
 mod tray;

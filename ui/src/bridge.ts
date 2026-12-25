@@ -15,6 +15,8 @@ export interface Bridge {
   /** Every event sent to this window, in the order the core sent them. */
   listen(handler: (event: string, payload: unknown) => void): () => void;
   iconUrl(key: string, pixels: number): string;
+  /** The film or sound behind a clipboard entry. */
+  mediaUrl(id: string): string;
   /** Moves the window with the pointer, where there is a window. */
   startDrag?(): void;
   overlay?(size: Overlay): void;
@@ -45,6 +47,7 @@ function devBridge(): Bridge {
       return () => source.close();
     },
     iconUrl: (key, pixels) => `/icon/${pixels}/${encodeURIComponent(key)}`,
+    mediaUrl: (id) => `/media/${id}`,
   };
 }
 
@@ -66,6 +69,7 @@ async function tauriBridge(): Promise<Bridge> {
     },
     // Encoded whole by Tauri, so the key goes in as it is.
     iconUrl: (key, pixels) => convertFileSrc(`${pixels}/${key}`, 'icon'),
+    mediaUrl: (id) => convertFileSrc(id, 'media'),
     startDrag: () => void invoke('start_drag'),
     overlay: (size) => void invoke('overlay', { size }),
   };

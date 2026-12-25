@@ -6,6 +6,7 @@
 }
 html {
   --font: 'Inter Variable', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+  --mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
   height: 100%;
   background: transparent;
   color: var(--color-text-primary);
@@ -135,7 +136,26 @@ hr {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: var(--radius-thumbnail);
+  box-shadow: inset 0 0 0 1px var(--color-card-stroke);
+  background:
+    linear-gradient(var(--swatch) 0 0),
+    repeating-conic-gradient(var(--color-checker-light) 0 25%, var(--color-checker-dark) 0 50%) 0 0 / 10px 10px,
+    var(--color-control-surface);
+}
+/* Content and not an app, so it stays in ink. */
+.tile.plain {
+  color: rgb(from var(--color-text-primary) r g b / 0.85);
+  background: rgb(from var(--color-text-primary) r g b / 0.09);
+}
+.tile.plain::after {
+  content: none;
+}
+.picture {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-thumbnail);
 }
 
 .scroll-area {

@@ -53,9 +53,6 @@ pub enum Body {
     List {
         sections: Vec<Section>,
         empty: String,
-        /// Whatever stands beside the list, drawn by a component the screen names.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        detail: Option<serde_json::Value>,
     },
     Grid {
         sections: Vec<Section>,
@@ -63,7 +60,10 @@ pub enum Body {
         columns: usize,
     },
     /// A whole page drawn by the component `page` names, from `data`.
-    Page { page: String, data: serde_json::Value },
+    Page {
+        page: String,
+        data: serde_json::Value,
+    },
 }
 
 #[derive(Serialize, Clone, PartialEq, Debug)]
@@ -140,6 +140,11 @@ pub struct PaletteView {
     pub body_rev: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub body: Option<Body>,
+    /// What stands beside the list, null when nothing does. Sent only when it changed, like the body:
+    /// moving the highlight must not send a long list again.
+    pub detail_rev: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<serde_json::Value>,
 }
 
 /// What every window needs to look right.

@@ -56,12 +56,7 @@ fn is_hangul(c: char) -> bool {
 
 const HAN: &[(u32, u32)] = &[(0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF)];
 const KANA: &[(u32, u32)] = &[(0x3040, 0x309F), (0x30A0, 0x30FF), (0x31F0, 0x31FF)];
-const HANGUL: &[(u32, u32)] = &[
-    (0x1100, 0x11FF),
-    (0x3130, 0x318F),
-    (0xA960, 0xA97F),
-    (0xAC00, 0xD7AF),
-];
+const HANGUL: &[(u32, u32)] = &[(0x1100, 0x11FF), (0x3130, 0x318F), (0xA960, 0xA97F), (0xAC00, 0xD7AF)];
 const CYRILLIC: &[(u32, u32)] = &[(0x0400, 0x052F)];
 
 fn in_ranges(ranges: &[(u32, u32)], c: char) -> bool {
@@ -153,12 +148,38 @@ fn cyrillic_reading(name: &str) -> String {
     let mut out = String::new();
     for c in name.to_lowercase().nfc() {
         let latin = match c {
-            'а' => "a", 'б' => "b", 'в' => "v", 'г' | 'ґ' => "g", 'д' => "d", 'е' | 'э' => "e",
-            'ё' => "yo", 'є' => "ye", 'ж' => "zh", 'з' => "z", 'и' | 'і' => "i", 'ї' => "yi",
-            'й' | 'ы' => "y", 'к' => "k", 'л' => "l", 'м' => "m", 'н' => "n", 'о' => "o",
-            'п' => "p", 'р' => "r", 'с' => "s", 'т' => "t", 'у' | 'ў' => "u", 'ф' => "f",
-            'х' => "kh", 'ц' => "ts", 'ч' => "ch", 'ш' => "sh", 'щ' => "shch", 'ъ' | 'ь' => "",
-            'ю' => "yu", 'я' => "ya",
+            'а' => "a",
+            'б' => "b",
+            'в' => "v",
+            'г' | 'ґ' => "g",
+            'д' => "d",
+            'е' | 'э' => "e",
+            'ё' => "yo",
+            'є' => "ye",
+            'ж' => "zh",
+            'з' => "z",
+            'и' | 'і' => "i",
+            'ї' => "yi",
+            'й' | 'ы' => "y",
+            'к' => "k",
+            'л' => "l",
+            'м' => "m",
+            'н' => "n",
+            'о' => "o",
+            'п' => "p",
+            'р' => "r",
+            'с' => "s",
+            'т' => "t",
+            'у' | 'ў' => "u",
+            'ф' => "f",
+            'х' => "kh",
+            'ц' => "ts",
+            'ч' => "ch",
+            'ш' => "sh",
+            'щ' => "shch",
+            'ъ' | 'ь' => "",
+            'ю' => "yu",
+            'я' => "ya",
             other if other.is_alphanumeric() => {
                 out.push(other);
                 continue;
@@ -172,9 +193,7 @@ fn cyrillic_reading(name: &str) -> String {
 
 /// Numeric, case-blind and accent-aware last: `Item 2` before `Item 10`.
 pub fn natural_compare(a: &str, b: &str) -> Ordering {
-    natural_folded(&fold(a), &fold(b))
-        .then_with(|| a.to_lowercase().cmp(&b.to_lowercase()))
-        .then_with(|| b.cmp(a))
+    natural_folded(&fold(a), &fold(b)).then_with(|| a.to_lowercase().cmp(&b.to_lowercase())).then_with(|| b.cmp(a))
 }
 
 fn natural_folded(a: &str, b: &str) -> Ordering {
@@ -199,9 +218,7 @@ fn natural_folded(a: &str, b: &str) -> Ordering {
                 return order;
             }
         } else {
-            let order = collation_class(a[i])
-                .cmp(&collation_class(b[j]))
-                .then_with(|| a[i].cmp(&b[j]));
+            let order = collation_class(a[i]).cmp(&collation_class(b[j])).then_with(|| a[i].cmp(&b[j]));
             if order != Ordering::Equal {
                 return order;
             }
@@ -254,5 +271,38 @@ mod tests {
     fn natural_order_is_numeric() {
         assert_eq!(natural_compare("Item 2", "Item 10"), Ordering::Less);
         assert_eq!(natural_compare("alpha", "Beta"), Ordering::Less);
+    }
+}
+
+/// A file's size as Explorer writes it: steps of 1,024 and three digits.
+pub fn file_size(bytes: u64) -> String {
+    if bytes < 1024 {
+        return format!("{bytes} bytes");
+    }
+    let (mut n, mut unit) = (bytes as f64 / 1024.0, 0);
+    while n >= 1000.0 && unit < 3 {
+        n /= 1024.0;
+        unit += 1;
+    }
+    let places = if n < 10.0 { 2 } else { (n < 100.0) as usize };
+    // Cut, not rounded, as Explorer does.
+    let step = 10f64.powi(places as i32);
+    format!("{:.places$} {}", (n * step).floor() / step, ["KB", "MB", "GB", "TB"][unit])
+}
+
+#[cfg(test)]
+mod size_tests {
+    #[test]
+    fn sizes_read_as_explorer_writes_them() {
+        for (bytes, text) in [
+            (0, "0 bytes"),
+            (532, "532 bytes"),
+            (1340, "1.30 KB"),
+            (23506, "22.9 KB"),
+            (2400016, "2.28 MB"),
+            (2400000000, "2.23 GB"),
+        ] {
+            assert_eq!(super::file_size(bytes), text);
+        }
     }
 }

@@ -15,7 +15,7 @@ public static class Native {
 }
 '@
 [void][Native]::SetProcessDPIAware()
-$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56 }
+$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56; a = 0x41 }
 while ($null -ne ($line = [Console]::In.ReadLine())) {
   $c, $rest = $line -split ' ', 2
   try {
@@ -39,6 +39,48 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
         $h = [Native]::GetForegroundWindow(); $p = 0
         [void][Native]::GetWindowThreadProcessId($h, [ref]$p)
         $answer = (Get-Process -Id $p).ProcessName
+      }
+      'title' {
+        $text = New-Object System.Text.StringBuilder 300
+        [void][Native]::GetWindowText([Native]::GetForegroundWindow(), $text, 300)
+        $answer = "$text"
+      }
+      'copy' { Set-Clipboard -Value $rest }
+      'copyfile' {
+        $files = New-Object System.Collections.Specialized.StringCollection
+        [void]$files.Add($rest)
+        [System.Windows.Forms.Clipboard]::SetFileDropList($files)
+      }
+      'copysecret' {
+        # As a password manager marks what it copies.
+        $data = New-Object System.Windows.Forms.DataObject
+        $data.SetText($rest)
+        $data.SetData('ExcludeClipboardContentFromMonitorProcessing', (New-Object System.IO.MemoryStream (, [byte[]](1, 0, 0, 0))))
+        [System.Windows.Forms.Clipboard]::SetDataObject($data, $true)
+      }
+      'copyimage' {
+        $image = New-Object System.Drawing.Bitmap 640, 200
+        $g = [System.Drawing.Graphics]::FromImage($image)
+        $g.Clear([System.Drawing.Color]::White)
+        $g.DrawString($rest, (New-Object System.Drawing.Font 'Segoe UI', 44), [System.Drawing.Brushes]::Black, 20, 50)
+        [System.Windows.Forms.Clipboard]::SetImage($image)
+        $g.Dispose(); $image.Dispose()
+      }
+      'clipboardkinds' { $answer = [System.Windows.Forms.Clipboard]::GetDataObject().GetFormats($false) -join ',' }
+      'snap' {
+        # The window in front takes the left third, clear of the palette.
+        Add-Type -Namespace U -Name W -ErrorAction SilentlyContinue -MemberDefinition '[DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int t, bool r);'
+        [void][U.W]::MoveWindow([Native]::GetForegroundWindow(), 0, 420, 900, 330, $true)
+      }
+      'drag' {
+        $x, $y, $tx, $ty = $rest -split ' ' | ForEach-Object { [int]$_ }
+        [void][Native]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 120
+        [Native]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 120
+        for ($i = 1; $i -le 20; $i++) {
+          [void][Native]::SetCursorPos([int]($x + ($tx - $x) * $i / 20), [int]($y + ($ty - $y) * $i / 20)); Start-Sleep -Milliseconds 40
+        }
+        Start-Sleep -Milliseconds 300
+        [Native]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
       }
       'clipboard' { $answer = "$(Get-Clipboard -Raw)" -replace '\s+', ' ' }
       'transparency' {

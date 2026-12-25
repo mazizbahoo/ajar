@@ -37,14 +37,26 @@ fn all() -> Vec<AppWindow> {
         .map(|window| {
             let mut process = 0;
             unsafe { GetWindowThreadProcessId(window, Some(&mut process)) };
-            let mut identities = known.entry(process).or_insert_with(|| process_identities(process)).clone();
-            // A Store app's frame belongs to a shared host; the window itself knows whose it is.
-            if identities.iter().any(|i| i.ends_with("\\applicationframehost.exe")) {
-                identities = window_identity(window).into_iter().collect();
-            }
+            let identities = known.entry(process).or_insert_with(|| process_identities(process)).clone();
+            let identities = owner(window, identities);
             AppWindow { window, process, identities }
         })
         .collect()
+}
+
+/// A Store app's frame belongs to a shared host; the window itself knows whose it is.
+fn owner(window: HWND, process: Vec<String>) -> Vec<String> {
+    if process.iter().any(|i| i.ends_with("\\applicationframehost.exe")) {
+        window_identity(window).into_iter().collect()
+    } else {
+        process
+    }
+}
+/// The process behind a window and every name its app goes by, the most telling first.
+pub fn identities_of(window: HWND) -> (u32, Vec<String>) {
+    let mut process = 0;
+    unsafe { GetWindowThreadProcessId(window, Some(&mut process)) };
+    (process, owner(window, process_identities(process)))
 }
 
 /// A window the app itself hid is no sign of it running; one on another virtual desktop is.
@@ -58,7 +70,9 @@ fn suspended(window: HWND) -> bool {
 fn process_identities(process: u32) -> Vec<String> {
     let mut out = Vec::new();
     unsafe {
-        let Ok(handle) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process) else { return out };
+        let Ok(handle) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process) else {
+            return out;
+        };
         let mut buffer = [0u16; 1024];
         let mut length = buffer.len() as u32;
         if GetApplicationUserModelId(handle, &mut length, Some(PWSTR(buffer.as_mut_ptr()))).is_ok() && length > 1 {
@@ -93,7 +107,7 @@ pub fn quit(identity: &str, mode: QuitMode) -> Result<()> {
     }
     let refused = |e: windows::core::Error| {
         Error(if e.code() == HRESULT_FROM_WIN32(ERROR_ACCESS_DENIED) {
-            "That app runs as administrator, so Ajar can't close it.".into()
+            concat!("That app runs as administrator, so ", ajar_core::brand!(), " can't close it.").into()
         } else {
             "The app could not be closed.".into()
         })

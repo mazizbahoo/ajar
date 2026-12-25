@@ -46,16 +46,38 @@ pub struct KindDescriptor {
 
 impl Kind {
     pub const ALL: [Kind; 14] = [
-        Kind::Application, Kind::SystemSettings, Kind::Command, Kind::QuickAction, Kind::CustomCommand,
-        Kind::Snippet, Kind::SystemAction, Kind::WindowCommand, Kind::WindowLayout, Kind::WindowRoom,
-        Kind::Quicklink, Kind::AppleShortcut, Kind::ExtensionCommand, Kind::Meeting,
+        Kind::Application,
+        Kind::SystemSettings,
+        Kind::Command,
+        Kind::QuickAction,
+        Kind::CustomCommand,
+        Kind::Snippet,
+        Kind::SystemAction,
+        Kind::WindowCommand,
+        Kind::WindowLayout,
+        Kind::WindowRoom,
+        Kind::Quicklink,
+        Kind::AppleShortcut,
+        Kind::ExtensionCommand,
+        Kind::Meeting,
     ];
 
     /// The launcher's section order; `AppIndex` publishes its slices in the same order.
     pub const SECTION_ORDER: [Kind; 14] = [
-        Kind::Meeting, Kind::Application, Kind::SystemSettings, Kind::ExtensionCommand, Kind::Quicklink,
-        Kind::AppleShortcut, Kind::Snippet, Kind::SystemAction, Kind::WindowLayout, Kind::WindowRoom,
-        Kind::WindowCommand, Kind::CustomCommand, Kind::QuickAction, Kind::Command,
+        Kind::Meeting,
+        Kind::Application,
+        Kind::SystemSettings,
+        Kind::ExtensionCommand,
+        Kind::Quicklink,
+        Kind::AppleShortcut,
+        Kind::Snippet,
+        Kind::SystemAction,
+        Kind::WindowLayout,
+        Kind::WindowRoom,
+        Kind::WindowCommand,
+        Kind::CustomCommand,
+        Kind::QuickAction,
+        Kind::Command,
     ];
 
     pub fn raw(self) -> &'static str {
@@ -78,35 +100,29 @@ impl Kind {
     }
 
     pub fn descriptor(self) -> KindDescriptor {
-        let d = |label, section_title, open_verb, can_hide, can_reveal, can_drag_out, rank_priority| {
-            KindDescriptor { label, section_title, open_verb, can_hide, can_reveal, can_drag_out, rank_priority }
+        let d = |label, section_title, open_verb, can_hide, can_reveal, can_drag_out, rank_priority| KindDescriptor {
+            label,
+            section_title,
+            open_verb,
+            can_hide,
+            can_reveal,
+            can_drag_out,
+            rank_priority,
         };
         match self {
             Kind::Application => d("Application", "Applications", "Open Application", true, true, true, 4),
-            Kind::SystemSettings => {
-                d("System Setting", "System Settings", "Open System Setting", true, false, false, 1)
-            }
+            Kind::SystemSettings => d("System Setting", "System Settings", "Open System Setting", true, false, false, 1),
             Kind::Command => d("Command", "Commands", "Run Command", true, false, false, 3),
             Kind::QuickAction => d("Quick Action", "Quick Actions", "Run Quick Action", true, false, false, 3),
-            Kind::CustomCommand => {
-                d("Custom Command", "Custom Commands", "Run Custom Command", false, false, false, 3)
-            }
+            Kind::CustomCommand => d("Custom Command", "Custom Commands", "Run Custom Command", false, false, false, 3),
             Kind::Snippet => d("Snippet", "Snippets", "Paste Snippet", false, true, false, 3),
-            Kind::SystemAction => {
-                d("System Action", "System Actions", "Run System Action", true, false, false, 3)
-            }
-            Kind::WindowCommand => {
-                d("Window Command", "Window Management", "Move Window", true, false, false, 3)
-            }
-            Kind::WindowLayout => {
-                d("Window Layout", "Window Layouts", "Arrange Windows", true, false, false, 3)
-            }
+            Kind::SystemAction => d("System Action", "System Actions", "Run System Action", true, false, false, 3),
+            Kind::WindowCommand => d("Window Command", "Window Management", "Move Window", true, false, false, 3),
+            Kind::WindowLayout => d("Window Layout", "Window Layouts", "Arrange Windows", true, false, false, 3),
             Kind::WindowRoom => d("Room", "Rooms", "Enter Room", true, false, false, 3),
             Kind::Quicklink => d("Quicklink", "Quicklinks", "Open Quicklink", false, false, false, 2),
             Kind::AppleShortcut => d("Power Automate Flow", "Power Automate", "Run Flow", true, false, false, 3),
-            Kind::ExtensionCommand => {
-                d("Extension Command", "Extensions", "Run Command", true, false, false, 3)
-            }
+            Kind::ExtensionCommand => d("Extension Command", "Extensions", "Run Command", true, false, false, 3),
             Kind::Meeting => d("Meeting", "Meetings", "Join Meeting", false, false, false, 1),
         }
     }
@@ -136,12 +152,32 @@ impl Kind {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "t", rename_all = "camelCase")]
 pub enum Icon {
-    Tile { symbol: String, tint: IconTint },
-    Symbol { symbol: String },
+    Tile {
+        symbol: String,
+        tint: IconTint,
+    },
+    Symbol {
+        symbol: String,
+    },
     /// A key the icon endpoint resolves: an executable, a shortcut or an image file.
-    File { key: String },
-    Emoji { text: String },
-    Color { css: String },
+    File {
+        key: String,
+    },
+    Emoji {
+        text: String,
+    },
+    Color {
+        css: String,
+    },
+    /// A glyph on the plain tile that marks content and not an app.
+    Plain {
+        symbol: String,
+    },
+    /// What the entry itself shows, by a key only the core can resolve; the plain tile until it is there.
+    Picture {
+        key: String,
+        symbol: String,
+    },
 }
 
 impl Icon {
@@ -150,6 +186,9 @@ impl Icon {
     }
     pub fn symbol(symbol: impl Into<String>) -> Self {
         Icon::Symbol { symbol: symbol.into() }
+    }
+    pub fn plain(symbol: impl Into<String>) -> Self {
+        Icon::Plain { symbol: symbol.into() }
     }
     pub fn file(key: impl Into<String>) -> Self {
         Icon::File { key: key.into() }
@@ -236,9 +275,7 @@ impl AppEntry {
 impl CommandId {
     pub fn entry_kind(self) -> Kind {
         match self {
-            CommandId::FixGrammar | CommandId::Rewrite | CommandId::Translate | CommandId::Summarize => {
-                Kind::QuickAction
-            }
+            CommandId::FixGrammar | CommandId::Rewrite | CommandId::Translate | CommandId::Summarize => Kind::QuickAction,
             _ => Kind::Command,
         }
     }
@@ -270,8 +307,14 @@ impl CommandId {
     }
     /// What the compact bar may hold, in the order Settings offers them.
     pub const COMPACT_BAR: [CommandId; 8] = [
-        CommandId::ClipboardHistory, CommandId::SearchEmoji, CommandId::SearchFiles, CommandId::SearchQuicklinks,
-        CommandId::SearchSnippets, CommandId::ShowNotes, CommandId::MySchedule, CommandId::QuickAI,
+        CommandId::ClipboardHistory,
+        CommandId::SearchEmoji,
+        CommandId::SearchFiles,
+        CommandId::SearchQuicklinks,
+        CommandId::SearchSnippets,
+        CommandId::ShowNotes,
+        CommandId::MySchedule,
+        CommandId::QuickAI,
     ];
 }
 

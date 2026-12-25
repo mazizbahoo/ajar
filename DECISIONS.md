@@ -46,3 +46,18 @@ macOS uses Space for the second case, but Windows users expect Enter to press wh
 
 **Test driver.** The `drive` feature opens a debugging port so CI can drive the real window. Releases are built without it.
 Nothing else lets a script look inside WebView2 while it sends real key presses.
+
+**Clipboard capture.** Windows tells the app about each change, so nothing polls. The original has to poll on macOS.
+Items marked by password managers, or excluded from Windows' own history, are ignored like the original's concealed types.
+
+**Pictures on the clipboard.** Written as PNG and DIB, without the file reference the original adds.
+Many Windows apps would paste the file instead of the picture.
+
+**Text in PDFs.** Pages are drawn and read with Windows OCR, because Windows has no way to ask a PDF for its text.
+It reads fewer unusual fonts than the original's PDFKit, and nothing else is needed to ship.
+
+**Paste into elevated windows.** Windows drops keys sent to an app that runs as administrator.
+The item stays on the clipboard and a message says so in one sentence.
+
+**Formatting.** `rustfmt.toml` holds the width the code is written in. `cargo fmt` is not run over untouched files.
+Its output still differs in places, and mass reformatting hides real changes.

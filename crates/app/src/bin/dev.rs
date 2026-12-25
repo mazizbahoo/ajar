@@ -2,7 +2,7 @@
 //!
 //! `ajar-dev [port]` answers `POST /invoke/<window>/<command>` and streams events from `/events/<window>`.
 
-use ajar_app::{view::Look, App, DataDir, Host, PaletteFrame};
+use ajar_app::{view::Look, App, DataDir, Drag, Host, PaletteFrame};
 use ajar_platform::fake::Fake;
 use ajar_platform::Appearance;
 use serde_json::{json, Value};
@@ -27,6 +27,7 @@ impl Host for Browser {
         self.emit("palette", "openWindow", json!({ "name": name, "arg": arg }));
     }
     fn look_changed(&self, _: &Look, _: &Appearance) {}
+    fn drag(&self, _: Drag) {}
     fn quit(&self) {}
 }
 
@@ -34,22 +35,23 @@ fn main() {
     let port = std::env::args().nth(1).unwrap_or_else(|| "4870".into());
     let host = Arc::new(Browser::default());
     let dir = std::env::var("AJAR_DEV_DATA").map(Into::into).unwrap_or_else(|_| std::env::temp_dir().join("ajar-dev"));
-    let app = App::new(Arc::new(Fake::sample()), host.clone(), DataDir::new(dir), env!("CARGO_PKG_VERSION"));
+    let fake = Arc::new(Fake::sample());
+    let app = App::new(fake.clone(), host.clone(), DataDir::new(dir), env!("CARGO_PKG_VERSION"));
     let root = std::path::PathBuf::from(std::env::var("AJAR_DEV_UI").unwrap_or_else(|_| "ui/dist".into()));
     let listener = TcpListener::bind(format!("127.0.0.1:{port}")).expect("port in use");
     println!("http://127.0.0.1:{port}/?view=palette");
     for stream in listener.incoming().flatten() {
-        let (app, host, root) = (app.clone(), host.clone(), root.clone());
-        std::thread::spawn(move || drop(serve(stream, &app, &host, &root)));
+        let (app, host, root, fake) = (app.clone(), host.clone(), root.clone(), fake.clone());
+        std::thread::spawn(move || drop(serve(stream, &app, &fake, &host, &root)));
     }
 }
 
-fn serve(mut stream: TcpStream, app: &Arc<App>, host: &Browser, root: &std::path::Path) -> std::io::Result<()> {
+fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, root: &std::path::Path) -> std::io::Result<()> {
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut line = String::new();
     reader.read_line(&mut line)?;
     let path = line.split(' ').nth(1).unwrap_or("/").to_owned();
-    let mut length = 0;
+    let (mut length, mut range) = (0, None);
     loop {
         let mut header = String::new();
         if reader.read_line(&mut header)? <= 2 {
@@ -57,6 +59,9 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, host: &Browser, root: &std::path
         }
         if let Some(v) = header.to_lowercase().strip_prefix("content-length:") {
             length = v.trim().parse().unwrap_or(0);
+        }
+        if let Some(v) = header.to_lowercase().strip_prefix("range:") {
+            range = Some(v.trim().to_owned());
         }
     }
     let path = path.split('?').next().unwrap_or("/");
@@ -78,12 +83,48 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, host: &Browser, root: &std::path
                 app.with(|c| c.show_palette(Default::default(), true, None));
                 json!({ "ok": null })
             }
+            "dev.copy" => {
+                let text = |k: &str| args[k].as_str().map(str::to_owned);
+                *fake.front.lock().unwrap() = Some(ajar_platform::FrontApp {
+                    identity: text("from").unwrap_or("notepad".into()),
+                    name: "Notepad".into(),
+                    ..Default::default()
+                });
+                let files = text("file").into_iter().collect::<Vec<_>>();
+                let image = files.is_empty().then(|| text("image")).flatten().and_then(|p| std::fs::read(p).ok());
+                let copy = ajar_platform::Copy {
+                    files: files.clone(),
+                    has_image: image.is_some(),
+                    image: image.map(ajar_core::clipboard::capture::ImageData::Png),
+                    text: text("text"),
+                    ..Default::default()
+                };
+                fake.copies(copy, false);
+                json!({ "ok": null })
+            }
             _ => match app.handle(window, command, args) {
                 Ok(v) => json!({ "ok": v }),
                 Err(e) => json!({ "error": e }),
             },
         };
         return respond(stream, "application/json", answer.to_string().as_bytes());
+    }
+    if let Some((pixels, id)) = path.strip_prefix("/icon/").and_then(|p| p.split_once("/clip%3A")) {
+        return match app.picture(&format!("clip:{id}"), pixels.parse().unwrap_or(64)) {
+            Some(png) => respond(stream, "image/png", &png),
+            None => missing(stream),
+        };
+    }
+    if let Some(id) = path.strip_prefix("/media/") {
+        let part = app.media(id).and_then(|file| ajar_app::media::read(&file, range.as_deref()));
+        let Some(part) = part else {
+            return missing(stream);
+        };
+        let (status, length) = (part.status, part.bytes.len());
+        write!(stream, "HTTP/1.1 {status} OK\r\nContent-Length: {length}\r\nConnection: close\r\n")?;
+        part.headers().iter().try_for_each(|(k, v)| write!(stream, "{k}: {v}\r\n"))?;
+        stream.write_all(b"\r\n")?;
+        return stream.write_all(&part.bytes);
     }
     if let Some(key) = path.strip_prefix("/icon/") {
         return respond(stream, "image/svg+xml", stand_in_icon(key).as_bytes());
@@ -101,8 +142,12 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, host: &Browser, root: &std::path
     };
     match std::fs::read(root.join(file)) {
         Ok(bytes) => respond(stream, kind, &bytes),
-        Err(_) => stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"),
+        Err(_) => missing(stream),
     }
+}
+
+fn missing(mut stream: TcpStream) -> std::io::Result<()> {
+    stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
 }
 
 fn respond(mut stream: TcpStream, kind: &str, body: &[u8]) -> std::io::Result<()> {

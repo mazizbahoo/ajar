@@ -40,6 +40,7 @@ version = "0.1.0"
 dependencies = [
  "ajar-core",
  "ajar-platform",
+ "image",
  "serde",
  "serde_json",
  "tempfile",
@@ -71,6 +72,7 @@ version = "0.1.0"
 name = "ajar-platform"
 version = "0.1.0"
 dependencies = [
+ "ajar-core",
  "png",
  "serde",
  "ureq",

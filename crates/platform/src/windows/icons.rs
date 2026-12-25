@@ -6,11 +6,18 @@ use windows::Win32::UI::Shell::*;
 
 /// Any shell item's icon as a PNG: an app, a file or a folder.
 pub fn png(key: &str, pixels: u32) -> Option<Vec<u8>> {
-    let pixels = pixels.clamp(16, 256) as i32;
+    picture(key, pixels.clamp(16, 256), SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK)
+}
+/// What is in the file, where its app can draw that; a generic icon does not count.
+pub fn thumbnail(path: &str, pixels: u32) -> Option<Vec<u8>> {
+    picture(path, pixels.clamp(16, 1024), SIIGBF_THUMBNAILONLY | SIIGBF_BIGGERSIZEOK)
+}
+fn picture(key: &str, pixels: u32, flags: SIIGBF) -> Option<Vec<u8>> {
+    let side = pixels as i32;
     let name = wide(key);
     unsafe {
         let item: IShellItemImageFactory = SHCreateItemFromParsingName(PCWSTR(name.as_ptr()), None).ok()?;
-        let bitmap = item.GetImage(SIZE { cx: pixels, cy: pixels }, SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK).ok()?;
+        let bitmap = item.GetImage(SIZE { cx: side, cy: side }, flags).ok()?;
         let png = encode(bitmap);
         let _ = DeleteObject(bitmap.into());
         png
@@ -47,7 +54,13 @@ unsafe fn encode(bitmap: HBITMAP) -> Option<Vec<u8>> {
     for p in data.chunks_exact_mut(4) {
         let a = if opaque { 255 } else { p[3] };
         // The shell premultiplies; PNG does not.
-        let plain = |c: u8| if a == 0 { 0 } else { (c as u32 * 255 / a as u32).min(255) as u8 };
+        let plain = |c: u8| {
+            if a == 0 {
+                0
+            } else {
+                (c as u32 * 255 / a as u32).min(255) as u8
+            }
+        };
         let (b, g, r) = (plain(p[0]), plain(p[1]), plain(p[2]));
         p.copy_from_slice(&[r, g, b, a]);
     }

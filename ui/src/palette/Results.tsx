@@ -96,6 +96,19 @@ export function Results({ view, sections, empty, scale }: { view: PaletteView; s
   );
 }
 
+/** A press that moves becomes a drag into another app, which Windows then follows by itself. */
+function dragOut(down: React.PointerEvent, i: number) {
+  if (down.button !== 0) return;
+  const watch = new AbortController();
+  const move = (e: PointerEvent) => {
+    if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 4) return;
+    watch.abort();
+    if (e.buttons & 1) void send('palette.drag', { i });
+  };
+  addEventListener('pointermove', move, { signal: watch.signal });
+  addEventListener('pointerup', () => watch.abort(), { signal: watch.signal });
+}
+
 function SectionHeader({ section, first, top }: { section: Section; first: boolean; top: number }) {
   return (
     <div className="section-header" data-first={first || undefined} style={{ transform: `translateY(${top}px)` }}>
@@ -123,6 +136,7 @@ const ResultRow = memo(
         id={`row-${index}`}
         aria-selected={selected}
         style={{ transform: `translateY(${top}px)` }}
+        onPointerDown={row.style === 'clip' ? (e) => dragOut(e, index) : undefined}
         onClick={(e) => send('palette.activate', { i: index, twice: e.detail > 1 })}
         onContextMenu={(e) => {
           e.preventDefault();

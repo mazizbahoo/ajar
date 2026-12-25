@@ -17,10 +17,35 @@ export function IconView({ icon, points = 26 }: { icon: Icon; points?: number })
     case 'emoji':
       return <span className="emoji-icon">{icon.text}</span>;
     case 'color':
-      return <span className="swatch" style={{ background: icon.css }} />;
+      return <Swatch css={icon.css} />;
+    case 'plain':
+      return <PlainTile symbol={icon.symbol} />;
+    case 'picture':
+      return <Picture key={icon.key} id={icon.key} symbol={icon.symbol} points={points} />;
     case 'file':
       return <FileIcon key={icon.key} id={icon.key} points={points} />;
   }
+}
+
+/** A colour over the checkerboard that makes its transparency visible. */
+export function Swatch({ css }: { css: string }) {
+  return <span className="swatch" style={{ '--swatch': css } as React.CSSProperties} />;
+}
+function PlainTile({ symbol }: { symbol: string }) {
+  return (
+    <span className="tile plain">
+      <Symbol name={symbol} weight={2.2} />
+    </span>
+  );
+}
+function Picture({ id, symbol, points }: { id: string; symbol: string; points: number }) {
+  const [ready, setReady] = useState(false);
+  return (
+    <>
+      <img className="picture" hidden={!ready} src={bridge.iconUrl(id, Math.ceil(points * devicePixelRatio))} alt="" draggable={false} onLoad={() => setReady(true)} />
+      {!ready && <PlainTile symbol={symbol} />}
+    </>
+  );
 }
 
 function FileIcon({ id, points }: { id: string; points: number }) {

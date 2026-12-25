@@ -174,6 +174,7 @@ try {
     await until('the palette', visible);
     await wait(150);
   };
+  const gone = () => until('hiding', async () => !(await visible()));
   const type = async (text) => {
     await shown();
     await page.keyboard.press('Control+A');
@@ -187,6 +188,7 @@ try {
     await shot('06-calculator');
     await page.keyboard.press('Enter');
     await until('the copy', async () => (await ask('clipboard')) === '158.7328288 lb');
+    await gone();
   });
   await step('money converts with live rates', async () => {
     await type('100 usd to eur');
@@ -220,6 +222,131 @@ try {
     await ask('press enter');
     await until('an empty history', async () => (await titles()).length === 0);
     await page.keyboard.press('Escape');
+  });
+  const history = async () => {
+    await type('clipboard history');
+    await until('the command', async () => (await titles())[0] === 'Clipboard History');
+    await page.keyboard.press('Enter');
+    await until('the history', () => page.$('.panel[data-mode=clipboard]'));
+  };
+  const leave = async () => {
+    if (await visible()) await ask('press alt+space');
+    await gone();
+  };
+  const first = (title) => until(`${title} on top`, async () => (await titles())[0] === title);
+  const facts = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.clip-info dl > div')].map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent])));
+  const words = async () => {
+    await ask('press ctrl+a');
+    await ask('press ctrl+c');
+    await wait(250);
+    return ask('clipboard');
+  };
+  let notepad;
+  await step('copies reach the history and secrets do not', async () => {
+    await leave();
+    notepad = spawn('notepad.exe', [], { stdio: 'ignore' });
+    await until('Notepad in front', async () => (await ask('front')).toLowerCase() === 'notepad', 15000);
+    for (const text of ['first copy', 'second copy', '#7c3aed']) {
+      await ask(`copy ${text}`);
+      await wait(200);
+    }
+    await ask('copysecret hunter2');
+    await wait(400);
+    await history();
+    await first('#7c3aed');
+    const list = await titles();
+    if (list.some((t) => t.includes('hunter2'))) throw new Error('a marked secret was kept');
+    if (list[1] !== 'second copy' || list[2] !== 'first copy') throw new Error(list.join(' / '));
+    await wait(300);
+    results.clipFacts = await facts();
+    await shot('20-clipboard');
+  });
+  await step('an entry is pasted into the app behind', async () => {
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await gone();
+    await until('Notepad in front', async () => (await ask('front')).toLowerCase() === 'notepad');
+    await wait(400);
+    const text = await words();
+    if (text !== 'second copy') throw new Error(`Notepad holds "${text}"`);
+  });
+  await step('Alt Enter pastes and keeps the palette', async () => {
+    await history();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    const wanted = await page.evaluate(() => document.querySelector('.row[aria-selected=true] .row-title').textContent);
+    await page.keyboard.press('Alt+Enter');
+    await until('the focus to come back', async () => (await ask('front')) === 'ajar');
+    await wait(300);
+    if (!(await visible())) throw new Error('the palette closed');
+    await shot('21-paste-keeping-open');
+    await leave();
+    const text = await words();
+    if (!text.includes(wanted)) throw new Error(`Notepad holds "${text}", not "${wanted}"`);
+  });
+  await step('a picture is kept, drawn, pasted and read', async () => {
+    await ask('copyimage Hello Windows');
+    await wait(800);
+    await history();
+    await first('Image');
+    await until('the picture', () => page.$('.clip-still[data-ready]'));
+    await until('its size', async () => (await facts()).Dimensions === '640×200');
+    await until('its tile', () => page.$('.row .picture:not([hidden])'));
+    await shot('22-clipboard-image');
+    await page.keyboard.press('Control+Enter');
+    await gone();
+    await wait(300);
+    results.imageFormats = await ask('clipboardkinds');
+    if (!/PNG/.test(results.imageFormats) || !/Dib|Bitmap/i.test(results.imageFormats)) throw new Error(results.imageFormats);
+    await history();
+    await page.keyboard.press('Control+Shift+T');
+    await until('the words', async () => /hello windows/i.test(await ask('clipboard')), 15000);
+    await shot('23-copied-text');
+  });
+  await step('a file shows what it is and can be dragged out', async () => {
+    const file = resolve('LICENSE');
+    await ask(`copyfile ${file}`);
+    await wait(400);
+    await ask('press win+d');
+    await wait(800);
+    notepad = spawn('notepad.exe', [], { stdio: 'ignore' });
+    await until('Notepad in front', async () => (await ask('front')).toLowerCase() === 'notepad', 15000);
+    await wait(500);
+    await ask('snap');
+    await history();
+    await first('LICENSE');
+    await until('its size', async () => /KB/.test((await facts()).Size ?? ''));
+    results.fileFacts = await facts();
+    await shot('24-clipboard-file');
+    const from = await page.evaluate(() => {
+      const r = document.querySelector('.row').getBoundingClientRect();
+      return [(screenX + r.x + 60) * devicePixelRatio, (screenY + r.y + r.height / 2) * devicePixelRatio].map(Math.round);
+    });
+    await ask(`drag ${from.join(' ')} 60 690`);
+    await wait(800);
+    await shot('25-dropped');
+    results.dropTitle = await ask('title');
+    await gone();
+    if (!results.dropTitle.includes('LICENSE')) throw new Error(`the window in front is "${results.dropTitle}"`);
+  });
+  await step('sequential paste walks back through the copies', async () => {
+    await ask('press win+d');
+    await wait(800);
+    notepad = spawn('notepad.exe', [], { stdio: 'ignore' });
+    await until('Notepad in front', async () => (await ask('front')).toLowerCase() === 'notepad', 15000);
+    await ask('copy older');
+    await wait(200);
+    await ask('copy newer');
+    await wait(300);
+    for (let i = 0; i < 2; i++) {
+      await type('paste sequentially');
+      await until('the command', async () => (await titles())[0] === 'Paste Sequentially');
+      await page.keyboard.press('Enter');
+      await gone();
+      await wait(700);
+    }
+    const text = await words();
+    if (text !== 'newerolder') throw new Error(`Notepad holds "${text}"`);
   });
   const looks = [
     ['followWindows', 1, 'translucent'],

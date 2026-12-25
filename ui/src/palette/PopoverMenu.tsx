@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { send } from '../bridge';
 import { disarmHover, hoverMenu } from '../hover';
+import { IconView } from '../IconView';
 import { KeyCaps } from '../KeyCaps';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
@@ -120,7 +121,7 @@ function PopoverMenu({ menu, closing, scale }: { menu: Menu; closing: boolean; s
                   >
                     {item.symbol && (
                       <span className="menu-icon">
-                        <Symbol name={item.symbol} />
+                        {item.icon ? <IconView icon={item.icon} points={16} /> : <Symbol name={item.symbol} />}
                       </span>
                     )}
                     <span className="menu-title">{item.title}</span>

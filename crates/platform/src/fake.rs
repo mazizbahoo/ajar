@@ -1,7 +1,7 @@
 //! A made-up computer: fixed apps, recorded calls. Tests and the browser preview run on it.
 
 use crate::*;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 #[derive(Default)]
 pub struct Fake {
@@ -14,6 +14,32 @@ pub struct Fake {
     pub region: Mutex<Region>,
     /// What each address answers; any other one is offline.
     pub pages: Mutex<std::collections::HashMap<String, Vec<u8>>>,
+    pub front: Mutex<Option<FrontApp>>,
+    pub board: Mutex<Board>,
+    watchers: Watchers,
+    /// Paths that exist, with what is known of them.
+    pub files: Mutex<std::collections::HashMap<String, FileFacts>>,
+    /// Words a picture holds, by path; any other path can't be read.
+    pub words: Mutex<std::collections::HashMap<String, String>>,
+    pub idle: Mutex<f64>,
+    /// Makes the next paste fail with this.
+    pub paste_fails: Mutex<Option<String>>,
+}
+
+/// The made-up clipboard.
+#[derive(Default)]
+pub struct Board {
+    pub change: u32,
+    pub copy: Copy,
+    /// Our own mark, or its app's mark that it is secret.
+    pub hidden: bool,
+}
+type Watchers = Arc<Mutex<Vec<(u64, Arc<Mutex<Box<dyn Fn() + Send>>>)>>>;
+struct Watching(u64, Watchers);
+impl Drop for Watching {
+    fn drop(&mut self) {
+        self.1.lock().unwrap().retain(|w| w.0 != self.0);
+    }
 }
 
 impl Fake {
@@ -50,6 +76,18 @@ impl Fake {
             appearance: Mutex::new(Appearance { dark: true, taskbar_dark: true, transparency: true, ..Default::default() }),
             ..Default::default()
         }
+    }
+    /// Another app copies something.
+    pub fn copies(&self, copy: Copy, secret: bool) {
+        let mut b = self.board.lock().unwrap();
+        *b = Board { change: b.change + 1, copy, hidden: secret };
+        drop(b);
+        // Called with nothing held: they go on to read this same board.
+        let watchers: Vec<_> = self.watchers.lock().unwrap().iter().map(|w| w.1.clone()).collect();
+        watchers.iter().for_each(|w| w.lock().unwrap()());
+    }
+    pub fn copies_text(&self, text: &str) {
+        self.copies(Copy { text: Some(text.into()), ..Default::default() }, false);
     }
     pub fn log(&self, call: impl Into<String>) {
         self.calls.lock().unwrap().push(call.into());
@@ -93,9 +131,74 @@ impl Platform for Fake {
         self.running.lock().unwrap().remove(identity);
         Ok(())
     }
-    fn copy_text(&self, text: &str) -> Result<()> {
-        self.log(format!("copy {text}"));
+    fn front_app(&self) -> Option<FrontApp> {
+        self.front.lock().unwrap().clone()
+    }
+    fn watch_clipboard(&self, changed: Box<dyn Fn() + Send>) -> Box<dyn Send> {
+        let id = self.watchers.lock().unwrap().last().map_or(1, |w| w.0 + 1);
+        self.watchers.lock().unwrap().push((id, Arc::new(Mutex::new(changed))));
+        Box::new(Watching(id, self.watchers.clone()))
+    }
+    fn clipboard_change(&self) -> u32 {
+        self.board.lock().unwrap().change
+    }
+    fn read_clipboard(&self) -> Option<Copy> {
+        let b = self.board.lock().unwrap();
+        (!b.hidden).then(|| b.copy.clone())
+    }
+    fn write_clipboard(&self, clip: &Clip, marked: bool) -> Result<u32> {
+        let mark = if marked { "write" } else { "copy" };
+        let copy = match clip {
+            Clip::Text(t) => {
+                self.log(format!("{mark} {t}"));
+                Copy { text: Some(t.clone()), ..Default::default() }
+            }
+            Clip::Image { png, .. } => {
+                self.log(format!("{mark} an image of {} bytes", png.len()));
+                Copy { image: Some(ImageData::Png(png.clone())), ..Default::default() }
+            }
+            Clip::File(f) => {
+                self.log(format!("{mark} the file {f}"));
+                Copy { files: vec![f.clone()], ..Default::default() }
+            }
+        };
+        self.copies(copy, marked);
+        Ok(self.clipboard_change())
+    }
+    fn paste(&self, into: &FrontApp, change: u32) -> Result<()> {
+        if let Some(e) = self.paste_fails.lock().unwrap().take() {
+            return Err(Error(e));
+        }
+        if change != self.clipboard_change() {
+            return Err(Error("The clipboard changed.".into()));
+        }
+        self.log(format!("paste into {}", into.name));
         Ok(())
+    }
+    fn file_facts(&self, path: &str) -> FileFacts {
+        if let Some(f) = self.files.lock().unwrap().get(path) {
+            return f.clone();
+        }
+        let meta = std::fs::metadata(path);
+        FileFacts {
+            exists: meta.is_ok(),
+            is_directory: meta.as_ref().is_ok_and(|m| m.is_dir()),
+            size: meta.ok().map(|m| m.len()),
+            type_name: None,
+        }
+    }
+    fn thumbnail(&self, _: &str, _: u32) -> Option<Vec<u8>> {
+        None
+    }
+    fn volatile_folders(&self) -> (Vec<String>, Option<String>) {
+        (vec!["C:\\Temp\\".into()], Some("C:\\Packages".into()))
+    }
+    fn recognize_text(&self, path: &str, _: bool) -> Result<String> {
+        self.log(format!("read {path}"));
+        self.words.lock().unwrap().get(path).cloned().ok_or_else(|| Error("unreadable".into()))
+    }
+    fn idle_seconds(&self) -> f64 {
+        *self.idle.lock().unwrap()
     }
     fn appearance(&self) -> Appearance {
         self.appearance.lock().unwrap().clone()

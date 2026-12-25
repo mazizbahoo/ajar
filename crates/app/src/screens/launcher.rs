@@ -141,7 +141,9 @@ impl Launcher {
         c.palette.tokens.follow += 1;
     }
     fn toggle_favorite(&self, c: &mut Core, i: usize) -> bool {
-        let Some(e) = self.entry(c, i).filter(|e| !e.is_query_driven()) else { return false };
+        let Some(e) = self.entry(c, i).filter(|e| !e.is_query_driven()) else {
+            return false;
+        };
         let at_rest = c.palette.query().trim().is_empty();
         let removed = rows(c).favorite(i);
         Favorites::toggle(&mut c.defaults, e.preference_key());
@@ -154,7 +156,9 @@ impl Launcher {
         true
     }
     fn hide(&self, c: &mut Core, i: usize) -> bool {
-        let Some(e) = self.entry(c, i).filter(|e| !e.is_query_driven()) else { return false };
+        let Some(e) = self.entry(c, i).filter(|e| !e.is_query_driven()) else {
+            return false;
+        };
         if !e.kind.descriptor().can_hide {
             return false;
         }
@@ -167,7 +171,9 @@ impl Launcher {
         self.entry(c, i).filter(|e| e.kind == Kind::Application && c.is_running(e))
     }
     fn quit(&self, c: &mut Core, i: usize, mode: QuitMode) -> bool {
-        let Some(e) = self.running(c, i) else { return false };
+        let Some(e) = self.running(c, i) else {
+            return false;
+        };
         c.quit_app(&e, mode, false);
         true
     }
@@ -218,7 +224,7 @@ impl Screen for Launcher {
                 }
             })
             .collect();
-        Body::List { sections, empty: "No apps found".into(), detail: None }
+        Body::List { sections, empty: "No apps found".into() }
     }
 
     fn primary(&self, c: &Core, i: usize) -> Option<String> {
@@ -246,7 +252,9 @@ impl Screen for Launcher {
         if let Some(r) = self.calc(c, i) {
             return c.chain_answer(&r);
         }
-        let Some(e) = self.entry(c, i).filter(|e| e.kind.descriptor().can_reveal) else { return false };
+        let Some(e) = self.entry(c, i).filter(|e| e.kind.descriptor().can_reveal) else {
+            return false;
+        };
         c.reveal(&e.target);
         true
     }
@@ -272,17 +280,23 @@ impl Screen for Launcher {
             Shortcut::Quit => self.quit(c, i, QuitMode::Polite),
             Shortcut::ForceQuit => self.quit(c, i, QuitMode::Force),
             Shortcut::Restart => {
-                let Some(e) = self.running(c, i) else { return false };
+                let Some(e) = self.running(c, i) else {
+                    return false;
+                };
                 c.quit_app(&e, QuitMode::Polite, true);
                 true
             }
             Shortcut::CopyFile => {
-                let Some(link) = self.entry(c, i).and_then(|e| c.deep_link(&e)) else { return false };
+                let Some(link) = self.entry(c, i).and_then(|e| c.deep_link(&e)) else {
+                    return false;
+                };
                 c.copy(&link);
                 true
             }
             Shortcut::CopyCalculation => {
-                let Some(r) = self.calc(c, i).filter(CalcResult::is_actionable) else { return false };
+                let Some(r) = self.calc(c, i).filter(CalcResult::is_actionable) else {
+                    return false;
+                };
                 c.copy_calculation(&r);
                 true
             }
@@ -316,15 +330,20 @@ impl Screen for Launcher {
             Kind::Application | Kind::Command => "list.dash.header.rectangle",
             _ => "list.bullet.rectangle",
         };
-        let act = move |s: Shortcut| move |c: &mut Core| {
-            Launcher.perform(c, s, i);
+        let act = move |s: Shortcut| {
+            move |c: &mut Core| {
+                Launcher.perform(c, s, i);
+            }
         };
         let launched = e.clone();
         let mut items = vec![MenuItem::new(d.open_verb, symbol, move |c| c.launch(&launched)).caps(&["↵"])];
         if d.can_reveal {
-            items.push(MenuItem::new("Show in Explorer", "folder", move |c| {
-                Launcher.secondary(c, i);
-            }).caps(&["Ctrl", "↵"]));
+            items.push(
+                MenuItem::new("Show in Explorer", "folder", move |c| {
+                    Launcher.secondary(c, i);
+                })
+                .caps(&["Ctrl", "↵"]),
+            );
         }
         let persistent = !e.is_query_driven();
         if persistent {
@@ -335,16 +354,17 @@ impl Screen for Launcher {
             if place.is_some_and(|p| p > 0) {
                 items.push(
                     MenuItem::new("Move Favorite Up", "arrow.up", move |c| {
-                    move_favorite(c, -1, i);
-                }).caps(&["Ctrl", "Alt", "↑"]),
+                        move_favorite(c, -1, i);
+                    })
+                    .caps(&["Ctrl", "Alt", "↑"]),
                 );
             }
             if place.is_some_and(|p| p + 1 < made.favorites) {
                 items.push(
                     MenuItem::new("Move Favorite Down", "arrow.down", move |c| {
-                    move_favorite(c, 1, i);
-                })
-                        .caps(&["Ctrl", "Alt", "↓"]),
+                        move_favorite(c, 1, i);
+                    })
+                    .caps(&["Ctrl", "Alt", "↓"]),
                 );
             }
         }
@@ -363,12 +383,17 @@ impl Screen for Launcher {
             }));
         }
         if persistent && d.can_hide {
-            items.push(MenuItem::new("Hide from Search", "eye.slash", act(Shortcut::HideFromSearch)).key(Shortcut::HideFromSearch));
+            items.push(
+                MenuItem::new("Hide from Search", "eye.slash", act(Shortcut::HideFromSearch)).key(Shortcut::HideFromSearch),
+            );
         }
         if e.kind == Kind::Application && c.is_running(&e) {
-            items.push(MenuItem::new("Restart Application", "arrow.clockwise", act(Shortcut::Restart)).section().key(Shortcut::Restart));
+            items.push(
+                MenuItem::new("Restart Application", "arrow.clockwise", act(Shortcut::Restart)).section().key(Shortcut::Restart),
+            );
             items.push(MenuItem::new("Quit Application", "power", act(Shortcut::Quit)).key(Shortcut::Quit));
-            items.push(MenuItem::new("Force Quit Application", "xmark.circle", act(Shortcut::ForceQuit)).key(Shortcut::ForceQuit));
+            items
+                .push(MenuItem::new("Force Quit Application", "xmark.circle", act(Shortcut::ForceQuit)).key(Shortcut::ForceQuit));
         }
         Some(Menu::new(e.name.clone(), items))
     }
@@ -389,7 +414,11 @@ fn color_menu(color: &ColorValue) -> Menu {
             move |c| c.copy(&text)
         });
         let item = item.detail(text);
-        if format == primary { item.caps(&["↵"]) } else { item }
+        if format == primary {
+            item.caps(&["↵"])
+        } else {
+            item
+        }
     });
     Menu::new(tr!("Copy Color as…"), items.collect())
 }
@@ -397,7 +426,9 @@ fn color_menu(color: &ColorValue) -> Menu {
 pub fn move_favorite(c: &mut Core, delta: isize, i: usize) -> bool {
     let made = rows(c);
     let target = made.favorite(i).and_then(|p| p.checked_add_signed(delta)).filter(|t| *t < made.favorites);
-    let Some(target) = target.map(|t| made.first + t) else { return false };
+    let Some(target) = target.map(|t| made.first + t) else {
+        return false;
+    };
     let key = |n: usize| match &made.rows[n] {
         Row::Entry(e) | Row::Fallback(_, e) => e.preference_key().to_owned(),
         Row::Calc(_) | Row::Color(_) => String::new(),

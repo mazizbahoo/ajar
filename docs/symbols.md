@@ -34,6 +34,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `arrow.up.to.line` | ArrowUpToLine |
 | `arrow.uturn.backward` | Undo2 |
 | `arrowshape.turn.up.backward.fill` | Undo2 |
+| `at` | AtSign |
 | `backward.end.fill` | SkipBack |
 | `bell.slash.fill` | BellOff |
 | `bold` | Bold |
@@ -92,7 +93,6 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `ellipsis` | Ellipsis |
 | `ellipsis.bubble.fill` | MessageCircleMore |
 | `exclamationmark` | TriangleAlert |
-| `info` | Info |
 | `exclamationmark.circle.fill` | CircleAlert |
 | `exclamationmark.icloud` | CloudAlert |
 | `exclamationmark.icloud.fill` | CloudAlert |
@@ -104,8 +104,10 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `eye.slash` | EyeOff |
 | `eye.slash.circle.fill` | EyeOff |
 | `eye.slash.fill` | EyeOff |
+| `eyedropper` | Pipette |
 | `face.smiling` | Smile |
 | `face.smiling.inverse` | Smile |
+| `film` | Film |
 | `flag` | Flag |
 | `folder` | Folder |
 | `folder.fill` | Folder |
@@ -118,6 +120,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `heart.fill` | Heart |
 | `icloud.fill` | FolderSync |
 | `icloud.slash` | CloudOff |
+| `info` | Info |
 | `info.circle` | Info |
 | `info.circle.fill` | Info |
 | `internaldrive.fill` | HardDrive |

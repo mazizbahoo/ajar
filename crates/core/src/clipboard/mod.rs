@@ -24,7 +24,9 @@ impl ClipKind {
         }
     }
     pub fn from_raw(raw: &str) -> Option<Self> {
-        [Self::Text, Self::Image, Self::File].into_iter().find(|k| k.raw() == raw)
+        [Self::Text, Self::Image, Self::File]
+            .into_iter()
+            .find(|k| k.raw() == raw)
     }
 }
 
@@ -45,7 +47,13 @@ pub struct ClipItem {
 }
 
 impl ClipItem {
-    fn new(kind: ClipKind, text: Option<String>, image: Option<String>, now: f64, source: Option<&str>) -> Self {
+    fn new(
+        kind: ClipKind,
+        text: Option<String>,
+        image: Option<String>,
+        now: f64,
+        source: Option<&str>,
+    ) -> Self {
         Self {
             id: uuid::Uuid::new_v4().to_string(),
             kind,
@@ -79,19 +87,29 @@ impl ClipItem {
     }
     /// What Paste as Plain Text writes: the text, or a file's path in place of the file.
     pub fn plain_text(&self) -> Option<&str> {
-        self.text.as_deref().filter(|_| self.kind != ClipKind::Image)
+        self.text
+            .as_deref()
+            .filter(|_| self.kind != ClipKind::Image)
     }
     pub fn color(&self) -> Option<ColorValue> {
-        self.text.as_deref().filter(|_| self.kind == ClipKind::Text).and_then(ColorValue::parse)
+        self.text
+            .as_deref()
+            .filter(|_| self.kind == ClipKind::Text)
+            .and_then(ColorValue::parse)
     }
     pub fn text_form(&self) -> Option<TextForm> {
-        self.text.as_deref().filter(|_| self.kind == ClipKind::Text).map(TextForm::of)
+        self.text
+            .as_deref()
+            .filter(|_| self.kind == ClipKind::Text)
+            .map(TextForm::of)
     }
     /// Whether Copy Text applies: a captured image, or an image file.
     pub fn offers_text_extraction(&self) -> bool {
         match self.kind {
             ClipKind::Image => self.image_path.is_some(),
-            ClipKind::File => self.file_path().is_some_and(|p| FileKind::of(p, false) == FileKind::Image),
+            ClipKind::File => self
+                .file_path()
+                .is_some_and(|p| FileKind::of(p, false) == FileKind::Image),
             ClipKind::Text => false,
         }
     }
@@ -113,7 +131,10 @@ pub fn file_name(path: &str) -> &str {
     path.rsplit(['\\', '/']).next().unwrap_or(path)
 }
 fn extension(path: &str) -> String {
-    file_name(path).rsplit_once('.').filter(|(stem, _)| !stem.is_empty()).map_or(String::new(), |(_, e)| e.to_lowercase())
+    file_name(path)
+        .rsplit_once('.')
+        .filter(|(stem, _)| !stem.is_empty())
+        .map_or(String::new(), |(_, e)| e.to_lowercase())
 }
 
 // ---- What text is
@@ -130,9 +151,10 @@ pub enum TextForm {
 const DETECTION_LIMIT: usize = 2048;
 /// A link without a scheme needs an ending people really copy, or every `report.pdf` reads as one.
 const COMMON_DOMAINS: &[&str] = &[
-    "com", "org", "net", "edu", "gov", "io", "co", "ai", "app", "dev", "me", "info", "biz", "xyz", "tv", "ly", "gg",
-    "to", "uk", "us", "eu", "de", "fr", "es", "it", "nl", "se", "no", "fi", "dk", "ch", "at", "be", "ie", "cz", "ru",
-    "ua", "tr", "cn", "jp", "kr", "hk", "sg", "au", "nz", "ca", "mx", "br", "ar", "za",
+    "com", "org", "net", "edu", "gov", "io", "co", "ai", "app", "dev", "me", "info", "biz", "xyz",
+    "tv", "ly", "gg", "to", "uk", "us", "eu", "de", "fr", "es", "it", "nl", "se", "no", "fi", "dk",
+    "ch", "at", "be", "ie", "cz", "ru", "ua", "tr", "cn", "jp", "kr", "hk", "sg", "au", "nz", "ca",
+    "mx", "br", "ar", "za",
 ];
 
 impl TextForm {
@@ -152,7 +174,10 @@ impl TextForm {
         if token.contains(char::is_whitespace) {
             return Self::Plain;
         }
-        if token.get(..7).is_some_and(|p| p.eq_ignore_ascii_case("mailto:")) {
+        if token
+            .get(..7)
+            .is_some_and(|p| p.eq_ignore_ascii_case("mailto:"))
+        {
             return Self::Email;
         }
         if let Some((scheme, _)) = token.split_once("://") {
@@ -177,17 +202,25 @@ fn is_address(token: &str) -> bool {
 }
 fn is_bare_domain(token: &str) -> bool {
     let host = token.split(['/', '?', '#', ':']).next().unwrap_or("");
-    if host.get(..4).is_some_and(|p| p.eq_ignore_ascii_case("www.")) {
+    if host
+        .get(..4)
+        .is_some_and(|p| p.eq_ignore_ascii_case("www."))
+    {
         return true;
     }
     // Hosts are written in lower case, which is what keeps `Setup.app` out of the links.
-    !host.contains(char::is_uppercase) && top_level(host).is_some_and(|t| COMMON_DOMAINS.contains(&t))
+    !host.contains(char::is_uppercase)
+        && top_level(host).is_some_and(|t| COMMON_DOMAINS.contains(&t))
 }
 fn top_level(host: &str) -> Option<&str> {
     let labels: Vec<&str> = host.split('.').collect();
-    let label = |l: &&str| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    let label =
+        |l: &&str| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
     let last = labels.last()?;
-    let ok = labels.len() >= 2 && labels.iter().all(label) && last.len() >= 2 && last.chars().all(|c| c.is_ascii_alphabetic());
+    let ok = labels.len() >= 2
+        && labels.iter().all(label)
+        && last.len() >= 2
+        && last.chars().all(|c| c.is_ascii_alphabetic());
     ok.then_some(last)
 }
 
@@ -205,7 +238,34 @@ pub enum ClipFilter {
     Email,
 }
 impl ClipFilter {
-    pub const ALL: [Self; 7] = [Self::All, Self::Text, Self::Image, Self::File, Self::Color, Self::Link, Self::Email];
+    pub const ALL: [Self; 7] = [
+        Self::All,
+        Self::Text,
+        Self::Image,
+        Self::File,
+        Self::Color,
+        Self::Link,
+        Self::Email,
+    ];
+
+    /// What the palette holds it as; empty means all.
+    pub fn raw(self) -> &'static str {
+        match self {
+            Self::All => "",
+            Self::Text => "text",
+            Self::Image => "image",
+            Self::File => "file",
+            Self::Color => "color",
+            Self::Link => "link",
+            Self::Email => "email",
+        }
+    }
+    pub fn from_raw(raw: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|f| f.raw() == raw)
+            .unwrap_or_default()
+    }
 
     pub fn title(self) -> String {
         match self {
@@ -267,18 +327,27 @@ pub enum FileKind {
     Other,
 }
 const IMAGES: &[&str] = &[
-    "png", "jpg", "jpeg", "jpe", "jfif", "gif", "bmp", "dib", "tif", "tiff", "webp", "heic", "heif", "avif", "ico", "svg", "jxl",
-    "jxr", "wdp", "psd", "dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2",
+    "png", "jpg", "jpeg", "jpe", "jfif", "gif", "bmp", "dib", "tif", "tiff", "webp", "heic",
+    "heif", "avif", "ico", "svg", "jxl", "jxr", "wdp", "psd", "dng", "cr2", "cr3", "nef", "arw",
+    "raf", "orf", "rw2",
 ];
-const MOVIES: &[&str] =
-    &["mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "mpg", "mpeg", "3gp", "3g2", "ogv", "flv", "m2ts", "mts"];
-const AUDIO: &[&str] = &["mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus", "wma", "aif", "aiff", "mid", "midi"];
+const MOVIES: &[&str] = &[
+    "mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "mpg", "mpeg", "3gp", "3g2", "ogv", "flv",
+    "m2ts", "mts",
+];
+const AUDIO: &[&str] = &[
+    "mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus", "wma", "aif", "aiff", "mid", "midi",
+];
 /// What a browser engine plays or shows on its own.
-const PLAYS: &[&str] = &["mp4", "m4v", "mov", "webm", "ogv", "mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus"];
+const PLAYS: &[&str] = &[
+    "mp4", "m4v", "mov", "webm", "ogv", "mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus",
+];
 const READS: &[&str] = &[
-    "pdf", "txt", "text", "md", "markdown", "log", "csv", "tsv", "json", "xml", "yaml", "yml", "toml", "ini", "cfg", "conf",
-    "html", "htm", "css", "js", "mjs", "jsx", "tsx", "py", "rb", "rs", "go", "java", "kt", "c", "h", "cpp", "hpp", "cs", "swift",
-    "php", "pl", "lua", "sql", "sh", "bash", "ps1", "psm1", "bat", "cmd", "reg", "vbs", "r", "tex", "srt", "vtt", "diff", "patch",
+    "pdf", "txt", "text", "md", "markdown", "log", "csv", "tsv", "json", "xml", "yaml", "yml",
+    "toml", "ini", "cfg", "conf", "html", "htm", "css", "js", "mjs", "jsx", "tsx", "py", "rb",
+    "rs", "go", "java", "kt", "c", "h", "cpp", "hpp", "cs", "swift", "php", "pl", "lua", "sql",
+    "sh", "bash", "ps1", "psm1", "bat", "cmd", "reg", "vbs", "r", "tex", "srt", "vtt", "diff",
+    "patch",
 ];
 impl FileKind {
     /// From the name alone, so a file that has gone still has a kind.
@@ -329,7 +398,10 @@ impl FileKind {
 pub fn can_preview(path: &str, is_directory: bool) -> bool {
     let e = extension(path);
     let e = e.as_str();
-    !is_directory && [IMAGES, MOVIES, AUDIO, READS].iter().any(|l| l.contains(&e))
+    !is_directory
+        && [IMAGES, MOVIES, AUDIO, READS]
+            .iter()
+            .any(|l| l.contains(&e))
 }
 pub fn can_play(path: &str) -> bool {
     PLAYS.contains(&extension(path).as_str())
@@ -370,7 +442,10 @@ impl DefaultAction {
         }
     }
     pub fn from_raw(raw: &str) -> Self {
-        Self::ALL.into_iter().find(|a| a.raw() == raw).unwrap_or(Self::Paste)
+        Self::ALL
+            .into_iter()
+            .find(|a| a.raw() == raw)
+            .unwrap_or(Self::Paste)
     }
     pub fn title(self, target: Option<&str>) -> String {
         match (self, target) {
@@ -385,7 +460,11 @@ impl DefaultAction {
     pub fn action(self, chord: Chord, item: &ClipItem) -> Option<Self> {
         let plain = item.plain_text().is_some();
         // An image has no text, so a plain-text default pastes it as it is.
-        let resolved = if self == Self::PastePlainText && !plain { Self::Paste } else { self };
+        let resolved = if self == Self::PastePlainText && !plain {
+            Self::Paste
+        } else {
+            self
+        };
         let own = match resolved {
             Self::Paste => Chord::Enter,
             Self::Copy => Chord::Ctrl,

@@ -4,7 +4,9 @@ export type Icon =
   | { t: 'symbol'; symbol: string }
   | { t: 'file'; key: string }
   | { t: 'emoji'; text: string }
-  | { t: 'color'; css: string };
+  | { t: 'color'; css: string }
+  | { t: 'plain'; symbol: string }
+  | { t: 'picture'; key: string; symbol: string };
 
 export interface Row {
   id: string;
@@ -46,13 +48,29 @@ export interface Section {
   rows: Row[];
 }
 export type Body =
-  | { kind: 'list'; sections: Section[]; empty: string; detail?: { kind: string } & Record<string, unknown> }
+  | { kind: 'list'; sections: Section[]; empty: string }
   | { kind: 'grid'; sections: Section[]; empty: string; columns: number }
   | { kind: 'page'; page: string; data: unknown };
+
+export type ClipStage =
+  | { t: 'text'; text: string }
+  | { t: 'color'; css: string; text: string }
+  | { t: 'picture'; key: string; symbol: string }
+  | { t: 'media'; id: string; key: string; audio: boolean }
+  | { t: 'missing'; text: string };
+export interface ClipDetail {
+  kind: 'clip';
+  id: string;
+  title: string;
+  stage: ClipStage;
+  info: { label: string; value: string; icon?: Icon }[];
+}
+export type Detail = ClipDetail;
 
 export interface MenuItem {
   title: string;
   symbol: string;
+  icon: Icon | null;
   detail: string | null;
   caps: string[];
   startsSection: boolean;
@@ -98,6 +116,8 @@ export interface PaletteView {
   draggable: boolean;
   bodyRev: number;
   body?: Body;
+  /** Absent when unchanged, null when nothing stands beside the list. */
+  detail?: Detail | null;
 }
 export interface Look {
   dark: boolean;

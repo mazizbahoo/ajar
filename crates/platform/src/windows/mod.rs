@@ -2,15 +2,20 @@
 
 mod appearance;
 mod apps;
+mod clipboard;
 mod icons;
+mod input;
 mod net;
+mod ocr;
 mod region;
 mod settings;
 mod shell;
 mod windows_of;
 
 use crate::*;
-use ::windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE};
+use ::windows::Win32::System::Com::{
+    CoInitializeEx, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
+};
 
 /// The shell's objects need COM on every thread that touches them. Threads here live briefly.
 pub(crate) fn com() {
@@ -47,7 +52,11 @@ impl Platform for Windows {
     fn region(&self) -> Region {
         region::read()
     }
-    fn download(&self, url: &str, timeout: std::time::Duration) -> std::result::Result<Vec<u8>, NetError> {
+    fn download(
+        &self,
+        url: &str,
+        timeout: std::time::Duration,
+    ) -> std::result::Result<Vec<u8>, NetError> {
         net::download(url, timeout)
     }
     fn settings_pages(&self) -> Vec<AppInfo> {
@@ -71,8 +80,44 @@ impl Platform for Windows {
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()> {
         windows_of::quit(identity, mode)
     }
-    fn copy_text(&self, text: &str) -> Result<()> {
-        shell::copy_text(text)
+    fn front_app(&self) -> Option<FrontApp> {
+        input::front()
+    }
+    fn watch_clipboard(&self, changed: Box<dyn Fn() + Send>) -> Box<dyn Send> {
+        Box::new(clipboard::Watch::start(changed))
+    }
+    fn clipboard_change(&self) -> u32 {
+        clipboard::change()
+    }
+    fn read_clipboard(&self) -> Option<Copy> {
+        clipboard::read()
+    }
+    fn write_clipboard(&self, clip: &Clip, marked: bool) -> Result<u32> {
+        clipboard::write(clip, marked)
+    }
+    fn paste(&self, into: &FrontApp, change: u32) -> Result<()> {
+        input::paste(into, change)
+    }
+    fn file_facts(&self, path: &str) -> FileFacts {
+        com();
+        shell::facts(path)
+    }
+    fn thumbnail(&self, path: &str, pixels: u32) -> Option<Vec<u8>> {
+        com();
+        icons::thumbnail(path, pixels)
+    }
+    fn volatile_folders(&self) -> (Vec<String>, Option<String>) {
+        shell::volatile_folders()
+    }
+    fn recognize_text(&self, path: &str, is_pdf: bool) -> Result<String> {
+        // Its results arrive on other threads, which a single-threaded home would have to pump for.
+        let path = path.to_owned();
+        std::thread::spawn(move || ocr::read(&path, is_pdf))
+            .join()
+            .unwrap_or_else(|_| unavailable("Text recognition"))
+    }
+    fn idle_seconds(&self) -> f64 {
+        input::idle_seconds()
     }
     fn appearance(&self) -> Appearance {
         appearance::current()
@@ -87,15 +132,38 @@ mod tests {
     fn finds_apps_with_names_and_icons() {
         let apps = Windows::new().apps();
         assert!(apps.len() > 5, "only {} apps", apps.len());
-        let notepad = apps.iter().find(|a| a.name.eq_ignore_ascii_case("notepad")).or(apps.first()).unwrap();
+        let notepad = apps
+            .iter()
+            .find(|a| a.name.eq_ignore_ascii_case("notepad"))
+            .or(apps.first())
+            .unwrap();
         assert!(!notepad.target.is_empty());
         let icon = Windows::new().icon(&notepad.id, 48).expect("an icon");
         assert_eq!(&icon[1..4], b"PNG");
     }
     #[test]
-    fn copies_text() {
-        Windows::new().copy_text("ajar ✓").unwrap();
-        assert_eq!(shell::read_text().as_deref(), Some("ajar ✓"));
+    fn a_file_is_described_and_drawn() {
+        let w = Windows::new();
+        let dir = std::env::var("WINDIR").unwrap();
+        let facts = w.file_facts(&format!("{dir}\\win.ini"));
+        assert!(
+            facts.exists
+                && !facts.is_directory
+                && facts.size.is_some()
+                && facts.type_name.is_some(),
+            "{facts:?}"
+        );
+        assert!(w.file_facts(&dir).is_directory);
+        assert_eq!(w.file_facts("C:\\nothing\\here"), FileFacts::default());
+        assert!(w.thumbnail("C:\\nothing\\here.png", 64).is_none());
+        let (temporary, packages) = w.volatile_folders();
+        assert!(
+            temporary
+                .iter()
+                .chain(&packages)
+                .all(|f| f.ends_with('\\') && !f.contains('~')),
+            "{temporary:?}"
+        );
     }
     #[test]
     fn a_missing_target_is_told_in_one_sentence() {
@@ -105,13 +173,18 @@ mod tests {
     #[test]
     fn opens_sees_and_quits_an_app() {
         let w = Windows::new();
-        let exe = format!("{}\\System32\\charmap.exe", std::env::var("WINDIR").unwrap());
+        let exe = format!(
+            "{}\\System32\\charmap.exe",
+            std::env::var("WINDIR").unwrap()
+        );
         w.open(&exe).unwrap();
         let id = exe.to_lowercase();
-        let wait = |on: bool| (0..100).any(|_| {
-            std::thread::sleep(std::time::Duration::from_millis(100));
-            w.running().contains(&id) == on
-        });
+        let wait = |on: bool| {
+            (0..100).any(|_| {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                w.running().contains(&id) == on
+            })
+        };
         assert!(wait(true), "never showed a window: {:?}", w.running());
         w.quit(&id, QuitMode::Polite).unwrap();
         assert!(wait(false), "never closed");

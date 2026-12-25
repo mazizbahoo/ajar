@@ -3,7 +3,8 @@ import { bridge, send } from '../bridge';
 import { IconView } from '../IconView';
 import { KeyCaps } from '../KeyCaps';
 import { Symbol } from '../Symbol';
-import type { Body, Look, PaletteView } from '../types';
+import type { Body, Detail, Look, PaletteView } from '../types';
+import { ClipPreview } from './ClipPreview';
 import { CompactBar } from './CompactBar';
 import { installKeys } from './keys';
 import { MenuLayer } from './PopoverMenu';
@@ -16,13 +17,15 @@ export function Palette({ look }: { look: Look }) {
 
   useEffect(() => {
     let body: Body | undefined;
+    let detail: Detail | null = null;
     const stop = bridge.listen((event, payload) => {
       if (event !== 'palette') return;
       const next = payload as PaletteView;
       if (latest.current && next.rev < latest.current.rev) return;
       // The body travels only when it changed, so a keystroke in a menu stays small.
       body = next.body ?? body;
-      latest.current = { ...next, body };
+      if (next.detail !== undefined) detail = next.detail;
+      latest.current = { ...next, body, detail };
       setView(latest.current);
     });
     void send('palette.ready');
@@ -42,7 +45,10 @@ export function Palette({ look }: { look: Look }) {
     <main className="panel" data-presentation={view.presentation} data-visible={view.visible || undefined} data-mode={view.mode}>
       {view.presentation === 'compactBar' ? <CompactBar view={view} /> : <div className="panel-ground" />}
       {!compact && view.body?.kind === 'list' && (
-        <Results view={view} sections={view.body.sections} empty={view.body.empty} scale={look.scale} />
+        <div className="content" data-split={view.detail ? true : undefined}>
+          <Results view={view} sections={view.body.sections} empty={view.body.empty} scale={look.scale} />
+          {view.detail && <ClipPreview detail={view.detail} visible={view.visible} />}
+        </div>
       )}
       <Header view={view} compact={compact} />
       {!compact && <BottomBar view={view} />}

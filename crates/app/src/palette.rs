@@ -35,10 +35,12 @@ pub struct Ui {
     body: Option<Body>,
     body_rev: u64,
     rev: u64,
+    detail: serde_json::Value,
+    detail_rev: u64,
     sent: Option<PaletteView>,
     frame: Option<PaletteFrame>,
     /// The words the screen was last told about.
-    told: Option<(PaletteMode, u64, u64)>,
+    told: Option<(PaletteMode, u64, u64, String)>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -118,6 +120,9 @@ impl Core {
         }
         if !visible && self.palette.query().trim().is_empty() {
             self.palette.force_expanded = false;
+        }
+        if !visible {
+            self.target = self.cx.platform.front_app();
         }
         self.palette.note_visible(true);
         if !visible {
@@ -223,15 +228,21 @@ impl Core {
         if self.offers(CommandId::CheckForUpdates) {
             items.push(MenuItem::new("Check for Updates", "arrow.down.circle", |c| c.run_command(CommandId::CheckForUpdates)));
         }
-        items.push(MenuItem::new(concat!("About ", ajar_core::brand!()), "info.circle", |c| c.run_command(CommandId::About)).section());
+        items.push(
+            MenuItem::new(concat!("About ", ajar_core::brand!()), "info.circle", |c| c.run_command(CommandId::About)).section(),
+        );
         items.push(MenuItem::new("Settings", "gearshape", |c| c.open_settings(None)).caps(&["Ctrl", ","]));
         items.push(
-            MenuItem::new(concat!("Quit ", ajar_core::brand!()), "rectangle.portrait.and.arrow.right", |c| c.cx.host.quit()).section().destructive(),
+            MenuItem::new(concat!("Quit ", ajar_core::brand!()), "rectangle.portrait.and.arrow.right", |c| c.cx.host.quit())
+                .section()
+                .destructive(),
         );
         Menu::new(format!("{} v{}", ajar_core::brand::NAME, self.version()), items)
     }
     fn step_menu(&mut self, delta: isize) {
-        let Some((menu, _)) = self.menu_content() else { return };
+        let Some((menu, _)) = self.menu_content() else {
+            return;
+        };
         let mut at = self.ui.menu_selection as isize + delta;
         while let Some(item) = usize::try_from(at).ok().and_then(|i| menu.items.get(i)) {
             if item.enabled {
@@ -243,10 +254,16 @@ impl Core {
     }
     fn enter_submenu(&mut self, i: usize) -> bool {
         // The path addresses unfiltered rows, so the row is found again by its title.
-        let Some((menu, _)) = self.menu_content() else { return false };
-        let Some(item) = menu.items.get(i).filter(|i| i.enabled && i.submenu.is_some()) else { return false };
+        let Some((menu, _)) = self.menu_content() else {
+            return false;
+        };
+        let Some(item) = menu.items.get(i).filter(|i| i.enabled && i.submenu.is_some()) else {
+            return false;
+        };
         let whole = self.screen().actions(self, self.selection()).and_then(|m| m.at(&self.ui.submenus));
-        let Some(at) = whole.and_then(|m| m.items.iter().position(|x| x.title == item.title)) else { return false };
+        let Some(at) = whole.and_then(|m| m.items.iter().position(|x| x.title == item.title)) else {
+            return false;
+        };
         self.ui.submenus.push(at);
         self.palette.menu_query.clear();
         self.ui.menu_token += 1;
@@ -254,7 +271,9 @@ impl Core {
         true
     }
     fn leave_submenu(&mut self) -> bool {
-        let Some(at) = self.ui.submenus.pop() else { return false };
+        let Some(at) = self.ui.submenus.pop() else {
+            return false;
+        };
         self.palette.menu_query.clear();
         self.ui.menu_token += 1;
         self.ui.menu_selection = at;
@@ -300,13 +319,17 @@ impl Core {
         }
     }
     pub(crate) fn sync_palette(&mut self) {
-        let now = (self.palette.mode(), self.palette.query_generation, self.palette.tokens.reset);
-        if self.ui.told != Some(now) {
+        let state = |c: &Self| {
+            let p = &c.palette;
+            Some((p.mode(), p.query_generation, p.tokens.reset, p.filter().to_owned()))
+        };
+        if self.ui.told != state(self) {
             self.palette.collapse_line_breaks();
             self.screen().query_changed(self);
             self.land(true);
-            self.ui.told = Some((self.palette.mode(), self.palette.query_generation, self.palette.tokens.reset));
+            self.ui.told = state(self);
         }
+        self.sync_clipboard();
         let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
         self.sync_rates(card.as_ref());
         self.publish_palette(false);
@@ -348,9 +371,8 @@ impl Core {
         }
     }
     fn escape(&mut self) {
-        let expanded_root = self.defaults.bool(Key::CompactMode)
-            && self.palette.mode() == PaletteMode::Launcher
-            && !self.collapsed();
+        let expanded_root =
+            self.defaults.bool(Key::CompactMode) && self.palette.mode() == PaletteMode::Launcher && !self.collapsed();
         let behavior = match self.defaults.str(Key::EscapeKeyBehavior) {
             "closeAndPopToRoot" => EscapeBehavior::CloseAndPopToRoot,
             _ => EscapeBehavior::NavigateBackOrClose,
@@ -457,7 +479,9 @@ impl Core {
                 }
             }
             key => {
-                let Some(shortcut) = windows_keys::resolve(k.ctrl, k.alt, k.shift, key) else { return };
+                let Some(shortcut) = windows_keys::resolve(k.ctrl, k.alt, k.shift, key) else {
+                    return;
+                };
                 if menu && shortcut == Shortcut::CommandDelete || shortcut.requires_expanded() && collapsed {
                     return;
                 }
@@ -483,7 +507,9 @@ impl Core {
         }
         let (s, i) = (self.screen(), self.selection());
         if k.ctrl {
-            if !(k.shift && s.perform(self, Shortcut::CopyCalculation, i)) {
+            if k.alt {
+                s.tertiary(self, i);
+            } else if !(k.shift && s.perform(self, Shortcut::CopyCalculation, i)) {
                 s.secondary(self, i);
             }
         } else if k.alt {
@@ -505,6 +531,16 @@ impl Core {
     }
     fn header_buttons(&self) -> Vec<HeaderButton> {
         self.screen().header_buttons(self)
+    }
+    pub(crate) fn header_is_open(&self, id: &str) -> bool {
+        matches!(self.ui.menu, Some(OpenMenu::Header(open)) if open == id)
+    }
+    /// Takes the keyboard back after it was lent to another app.
+    pub(crate) fn refocus_palette(&mut self) {
+        if self.palette.is_visible() {
+            self.cx.host.show_palette(self.frame());
+            self.palette.tokens.focus += 1;
+        }
     }
     fn press_header(&mut self, id: &'static str) {
         if let Some((_, light)) = self.screen().header_menu(self, id) {
@@ -542,6 +578,13 @@ impl Core {
                 self.palette.selection = index()?;
                 self.toggle_actions();
             }
+            "drag" => {
+                let i = index()?;
+                self.palette.selection = i;
+                if let Some(drag) = self.screen().drag(self, i) {
+                    self.start_drag(drag);
+                }
+            }
             "primary" => self.activate(self.selection()),
             "actions" => self.toggle_actions(),
             "appMenu" => self.toggle_menu(OpenMenu::App, 0),
@@ -572,7 +615,7 @@ impl Core {
             "editing" => self.palette.editing_field = args["on"].as_bool()?,
             // The user clicked elsewhere, so the focus is already where they want it.
             "blur" => {
-                if self.dialog().is_none() {
+                if self.dialog().is_none() && !self.holding {
                     self.hide_palette(false);
                 }
             }
@@ -593,6 +636,12 @@ impl Core {
         if changed {
             self.ui.body_rev += 1;
             self.ui.body = Some(body);
+        }
+        let detail = s.detail(self, i).filter(|_| self.palette.is_visible()).unwrap_or_default();
+        let detail_changed = self.ui.detail != detail;
+        if detail_changed {
+            self.ui.detail_rev += 1;
+            self.ui.detail = detail;
         }
         let acts = rows > 0 || s.acts_without_rows(self);
         let menu = self.menu_content().map(|(menu, _)| {
@@ -631,7 +680,11 @@ impl Core {
             selection: i,
             rows,
             can_go_back: self.palette.can_go_back(),
-            back_help: if self.palette.can_go_back() { "Esc to go back or Shift Esc to go to root search".into() } else { "Esc to close or Shift Esc to go to root search".into() },
+            back_help: if self.palette.can_go_back() {
+                "Esc to go back or Shift Esc to go to root search".into()
+            } else {
+                "Esc to close or Shift Esc to go to root search".into()
+            },
             click_selects: s.click_selects(self, i),
             dimmed: self.dialog().is_some(),
             hides_field: !collapsed && s.hides_field(self),
@@ -657,6 +710,8 @@ impl Core {
             draggable: self.defaults.bool(Key::PaletteDraggable),
             body_rev: self.ui.body_rev,
             body: None,
+            detail_rev: self.ui.detail_rev,
+            detail: None,
         };
         if !whole && self.ui.sent.as_ref() == Some(&view) {
             return;
@@ -666,6 +721,9 @@ impl Core {
         self.ui.sent = Some(view.clone());
         if whole || changed {
             view.body = self.ui.body.clone();
+        }
+        if whole || detail_changed {
+            view.detail = Some(self.ui.detail.clone());
         }
         self.cx.host.emit("palette", "palette", json!(view));
     }

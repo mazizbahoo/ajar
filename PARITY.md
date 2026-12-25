@@ -61,13 +61,13 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-calendar-auto-join-and-the-preview | Auto join and the preview | calendar | to do | – |
 | F-calendar-settings | Settings | calendar | to do | – |
 | F-clipboard-poll-based-capture | Poll-based capture | clipboard | to do | – |
-| F-clipboard-store | Store | clipboard | to do | – |
+| F-clipboard-store | Store | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-image-and-pdf-text-search | Image and PDF text search | clipboard | to do | – |
 | F-clipboard-copy-text-from-an-image | Copy Text from an image | clipboard | to do | – |
-| F-clipboard-edit-an-entry | Edit an entry | clipboard | to do | – |
-| F-clipboard-type-filter | Type filter | clipboard | to do | – |
-| F-clipboard-colours | Colours | clipboard | to do | – |
-| F-clipboard-pinned-entries | Pinned entries | clipboard | to do | – |
+| F-clipboard-edit-an-entry | Edit an entry | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
+| F-clipboard-type-filter | Type filter | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
+| F-clipboard-colours | Colours | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
+| F-clipboard-pinned-entries | Pinned entries | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-referenced-files | Referenced files | clipboard | to do | – |
 | F-clipboard-quick-look | Quick Look | clipboard | to do | – |
 | F-clipboard-dragging-out | Dragging out | clipboard | to do | – |

@@ -1,0 +1,143 @@
+//! Who has the focus, and pressing keys there.
+
+use super::windows_of::identities_of;
+use crate::{Error, FrontApp, Result};
+use ajar_core::tr;
+use std::path::Path;
+use std::time::{Duration, Instant};
+use windows::Win32::Foundation::*;
+use windows::Win32::Security::*;
+use windows::Win32::System::SystemInformation::GetTickCount;
+use windows::Win32::System::Threading::*;
+use windows::Win32::UI::Input::KeyboardAndMouse::*;
+use windows::Win32::UI::WindowsAndMessaging::*;
+
+/// On every key we press ourselves, so our own keyboard watching can pass over it.
+pub const TAG: usize = 0x414A_4152;
+/// Covers the gap between a window coming to the front and it accepting a key.
+const ACTIVATION: Duration = Duration::from_millis(80);
+/// Shorter: the window never lost the focus.
+const IN_PLACE: Duration = Duration::from_millis(50);
+
+pub fn front() -> Option<FrontApp> {
+    let window = unsafe { GetForegroundWindow() };
+    if window.is_invalid() {
+        return None;
+    }
+    let (process, identities) = identities_of(window);
+    if process == std::process::id() {
+        return None;
+    }
+    let identity = identities.first()?.clone();
+    let executable = identities.iter().find(|i| i.ends_with(".exe")).map(std::path::PathBuf::from);
+    let name = executable
+        .as_deref()
+        .and_then(Path::file_stem)
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| identity.split('_').next().unwrap_or_default().rsplit('.').next().unwrap_or_default().into());
+    let mut letters = name.chars();
+    let name = letters.next().map(|c| c.to_uppercase().chain(letters).collect()).unwrap_or(name);
+    Some(FrontApp { window: window.0 as isize, identity, executable, name })
+}
+
+/// A process Windows won't even describe is one we can't reach either.
+fn is_elevated(process: HANDLE) -> bool {
+    unsafe {
+        let mut token = HANDLE::default();
+        if OpenProcessToken(process, TOKEN_QUERY, &mut token).is_err() {
+            return true;
+        }
+        let (mut out, mut n) = (TOKEN_ELEVATION::default(), 0);
+        let size = size_of::<TOKEN_ELEVATION>() as u32;
+        let asked = GetTokenInformation(token, TokenElevation, Some(&mut out as *mut _ as *mut _), size, &mut n);
+        let _ = CloseHandle(token);
+        asked.is_err() || out.TokenIsElevated != 0
+    }
+}
+/// Whether the window runs as administrator while we don't: Windows then drops our keys without a word.
+pub fn out_of_reach(window: HWND) -> bool {
+    unsafe {
+        if is_elevated(GetCurrentProcess()) {
+            return false;
+        }
+        let mut id = 0;
+        GetWindowThreadProcessId(window, Some(&mut id));
+        let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id) else {
+            return true;
+        };
+        let out = is_elevated(process);
+        let _ = CloseHandle(process);
+        out
+    }
+}
+
+fn key(code: VIRTUAL_KEY, up: bool) -> INPUT {
+    let flags = if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) };
+    INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: code,
+                wScan: unsafe { MapVirtualKeyW(code.0 as u32, MAPVK_VK_TO_VSC) } as u16,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: TAG,
+            },
+        },
+    }
+}
+/// Presses Ctrl and `code`, whatever the user still holds down from the shortcut that led here.
+pub fn press_with_ctrl(code: VIRTUAL_KEY) -> bool {
+    let held: Vec<VIRTUAL_KEY> = [VK_LSHIFT, VK_RSHIFT, VK_LMENU, VK_RMENU, VK_LWIN, VK_RWIN, VK_LCONTROL, VK_RCONTROL]
+        .into_iter()
+        .filter(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0)
+        .collect();
+    let mut keys = vec![];
+    if held.iter().any(|k| matches!(*k, VK_LMENU | VK_RMENU | VK_LWIN | VK_RWIN)) {
+        // A key that means nothing: Alt or Win let go on its own would open a menu.
+        const NOTHING: VIRTUAL_KEY = VIRTUAL_KEY(0xE8);
+        keys.extend([key(NOTHING, false), key(NOTHING, true)]);
+    }
+    keys.extend(held.iter().map(|k| key(*k, true)));
+    keys.extend([key(VK_CONTROL, false), key(code, false), key(code, true), key(VK_CONTROL, true)]);
+    // Put back in the same breath, so a shortcut pressed again with its keys still held keeps working.
+    keys.extend(held.iter().map(|k| key(*k, false)));
+    unsafe { SendInput(&keys, size_of::<INPUT>() as i32) as usize == keys.len() }
+}
+
+pub fn paste(into: &FrontApp, change: u32) -> Result<()> {
+    let window = HWND(into.window as _);
+    let failed = || Error(tr!("Couldn’t paste. The item is on the clipboard."));
+    if !unsafe { IsWindow(Some(window)) }.as_bool() {
+        return Err(failed());
+    }
+    if out_of_reach(window) {
+        return Err(Error(tr!("%@ runs as administrator, so only the clipboard could be filled.", into.name)));
+    }
+    let in_front = || unsafe { GetForegroundWindow() } == window;
+    let mut wait = IN_PLACE;
+    if !in_front() {
+        wait = ACTIVATION;
+        let start = Instant::now();
+        while !in_front() {
+            if start.elapsed() > Duration::from_millis(800) {
+                return Err(failed());
+            }
+            let _ = unsafe { SetForegroundWindow(window) };
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+    std::thread::sleep(wait);
+    if super::clipboard::change() != change || !in_front() || !press_with_ctrl(VK_V) {
+        return Err(failed());
+    }
+    Ok(())
+}
+
+pub fn idle_seconds() -> f64 {
+    let mut info = LASTINPUTINFO { cbSize: size_of::<LASTINPUTINFO>() as u32, dwTime: 0 };
+    unsafe {
+        let _ = GetLastInputInfo(&mut info);
+        GetTickCount().wrapping_sub(info.dwTime) as f64 / 1000.0
+    }
+}

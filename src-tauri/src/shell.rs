@@ -2,9 +2,9 @@
 //! worker, and the core answers by posting back, so neither can wait for the other.
 
 use crate::windows_::{Dialog, Hud, Overlay, Palette};
-use crate::{drag, tray};
+use crate::{drag, drop, tray};
 use ajar_app::view::Look;
-use ajar_app::{App, DataDir, Host, PaletteFrame};
+use ajar_app::{App, DataDir, Drag, Host, PaletteFrame};
 use ajar_platform::windows::Windows;
 use ajar_platform::{Appearance, Platform};
 use serde_json::{json, Value};
@@ -146,6 +146,14 @@ impl Host for Bridge {
             });
         });
     }
+    fn drag(&self, what: Drag) {
+        self.0.on_main(move |s| {
+            let owner = s.handle.get_webview_window("palette").and_then(|w| w.hwnd().ok());
+            // Windows follows the pointer in here until the button is let go.
+            let landed = drop::hand_over(owner, &what).unwrap_or(false);
+            s.later(move |app| app.with(|c| c.drag_ended(landed)));
+        });
+    }
     fn quit(&self) {
         // The worker writes what is unsaved, then the main loop ends.
         let handle = self.0.handle.clone();
@@ -265,14 +273,27 @@ fn start_drag(window: WebviewWindow, shell: State<'_, Arc<Shell>>) {
     });
 }
 
-/// `icon://localhost/<pixels>/<key>`: only what the shell calls an icon ever comes back.
-fn icon(platform: &dyn Platform, path: &str) -> Response<Vec<u8>> {
+/// `icon://localhost/<pixels>/<key>`: only an icon or a picture of the clipboard history ever comes back.
+fn icon(app: Option<&Arc<App>>, path: &str) -> Response<Vec<u8>> {
     let path = percent_decode(path.trim_start_matches('/'));
-    let found = path.split_once('/').and_then(|(pixels, key)| platform.icon(key, pixels.parse().ok()?));
+    let found = path.split_once('/').and_then(|(pixels, key)| app?.picture(key, pixels.parse().ok()?));
     let response = Response::builder().header("Access-Control-Allow-Origin", "http://tauri.localhost");
     match found {
         Some(png) => response.header("Content-Type", "image/png").header("Cache-Control", "max-age=3600").body(png),
         None => response.status(404).body(vec![]),
+    }
+    .expect("a plain response")
+}
+
+/// `media://localhost/<entry>`: the film or sound that entry of the clipboard history points at.
+fn media(app: Option<&Arc<App>>, path: &str, range: Option<&str>) -> Response<Vec<u8>> {
+    let id = percent_decode(path.trim_start_matches('/'));
+    match app.and_then(|a| ajar_app::media::read(&a.media(&id)?, range)) {
+        Some(part) => {
+            let answer = Response::builder().status(part.status);
+            part.headers().into_iter().fold(answer, |a, (name, value)| a.header(name, value)).body(part.bytes)
+        }
+        None => Response::builder().status(404).body(vec![]),
     }
     .expect("a plain response")
 }
@@ -311,7 +332,6 @@ fn data_dir() -> std::path::PathBuf {
 
 pub fn run() {
     let platform = Arc::new(Windows::new());
-    let icons = platform.clone();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|handle, _args, _cwd| {
             if let Some(shell) = handle.try_state::<Arc<Shell>>() {
@@ -327,16 +347,27 @@ pub fn run() {
                 })
                 .build(),
         )
-        .register_asynchronous_uri_scheme_protocol("icon", move |_, request, responder| {
-            let platform = icons.clone();
-            tauri::async_runtime::spawn_blocking(move || responder.respond(icon(&*platform, request.uri().path())));
+        .register_asynchronous_uri_scheme_protocol("icon", |context, request, responder| {
+            let shell = context.app_handle().try_state::<Arc<Shell>>().map(|s| s.inner().clone());
+            tauri::async_runtime::spawn_blocking(move || {
+                responder.respond(icon(shell.as_ref().and_then(|s| s.app.get()), request.uri().path()));
+            });
+        })
+        .register_asynchronous_uri_scheme_protocol("media", |context, request, responder| {
+            let shell = context.app_handle().try_state::<Arc<Shell>>().map(|s| s.inner().clone());
+            tauri::async_runtime::spawn_blocking(move || {
+                let range = request.headers().get("Range").and_then(|r| r.to_str().ok());
+                responder.respond(media(shell.as_ref().and_then(|s| s.app.get()), request.uri().path(), range));
+            });
         })
         .invoke_handler(tauri::generate_handler![call, subscribe, start_drag, overlay])
         .on_window_event(|window, event| {
             // Clicking anywhere else dismisses the palette.
             if let WindowEvent::Focused(false) = event {
                 match window.label() {
-                    "palette" => window.state::<Arc<Shell>>().later(|app| drop(app.handle("palette", "palette.blur", Value::Null))),
+                    "palette" => {
+                        window.state::<Arc<Shell>>().later(|app| drop(app.handle("palette", "palette.blur", Value::Null)))
+                    }
                     "dialog" => window.state::<Arc<Shell>>().later(|app| app.with(|c| c.dismiss_dialog())),
                     _ => {}
                 }
@@ -375,7 +406,9 @@ pub fn run() {
             shell.later(move |app| {
                 app.appearance_changed();
                 if taken {
-                    app.with(|c| c.report(&format!("Another app uses {DEFAULT_HOTKEY}, so choose a different shortcut in Settings.")));
+                    app.with(|c| {
+                        c.report(&format!("Another app uses {DEFAULT_HOTKEY}, so choose a different shortcut in Settings."))
+                    });
                 }
                 if !std::env::args().any(|a| a == "--background") {
                     app.show_launcher();

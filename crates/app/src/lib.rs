@@ -1,9 +1,12 @@
 //! Ajar's state and behaviour. One `Core` behind one lock; the shells only pass events in and views out.
 
 pub mod calculator;
+pub mod clipboard;
 pub mod dialog;
+pub mod media;
 pub mod menu;
 mod palette;
+pub mod pictures;
 pub mod screens;
 mod store;
 pub mod view;
@@ -16,7 +19,8 @@ use ajar_core::launcher::*;
 use ajar_core::palette::placement::Point;
 use ajar_core::palette::{PaletteMode, PaletteState};
 use ajar_core::settings::{Defaults, Key};
-use ajar_platform::{AppInfo, Appearance, Error, Platform, QuitMode};
+use ajar_core::tr;
+use ajar_platform::{AppInfo, Appearance, Error, FrontApp, Platform, QuitMode};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
@@ -32,7 +36,21 @@ pub trait Host: Send + Sync + 'static {
     fn open_window(&self, name: &str, arg: Option<&str>);
     /// The look moved: backdrops and the tray icon follow it.
     fn look_changed(&self, look: &view::Look, appearance: &Appearance);
+    /// Hands `what` to the pointer, whose button is down on the palette. Afterwards `Core::drag_ended` hears.
+    fn drag(&self, what: Drag);
     fn quit(&self);
+}
+
+/// What a row carries when it is dragged into another app.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Drag {
+    File(String),
+    /// A browser takes the address, a text field the text.
+    Link {
+        url: String,
+        text: String,
+    },
+    Text(String),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -53,7 +71,10 @@ impl PaletteFrame {
     /// Kept against its display: right of its left edge, down from its top.
     pub fn dropped_at(&self, display: &str) -> Option<Point> {
         let p = self.positions.get(display)?;
-        Some(Point { x: p.get(0)?.as_f64()?, y: p.get(1)?.as_f64()? })
+        Some(Point {
+            x: p.get(0)?.as_f64()?,
+            y: p.get(1)?.as_f64()?,
+        })
     }
 }
 
@@ -75,6 +96,11 @@ pub struct Core {
     pub hotkeys: BTreeMap<String, Vec<String>>,
     pub running: HashSet<String>,
     pub calc: calculator::Calculator,
+    pub clip: clipboard::Clipboard,
+    /// The app behind the palette, where a paste goes.
+    pub target: Option<FrontApp>,
+    /// The palette lent its focus to that app and takes it back in a moment.
+    holding: bool,
     dialog: Option<dialog::Dialog>,
     dialog_id: u64,
     ids: u64,
@@ -96,15 +122,28 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(platform: Arc<dyn Platform>, host: Arc<dyn Host>, data: DataDir, version: &str) -> Arc<Self> {
+    pub fn new(
+        platform: Arc<dyn Platform>,
+        host: Arc<dyn Host>,
+        data: DataDir,
+        version: &str,
+    ) -> Arc<Self> {
         let now = platform.now();
         let defaults = Defaults::from_json(&data.read(PREFERENCES));
         let ranking = LauncherRankingStore::from_json(&data.read(RANKING), now);
         let appearance = platform.appearance();
-        let calc = calculator::Calculator::new(&data.read(RATES), &data.read(CALCULATIONS), platform.region());
+        let calc = calculator::Calculator::new(
+            &data.read(RATES),
+            &data.read(CALCULATIONS),
+            platform.region(),
+        );
         let app = Arc::new_cyclic(|weak| App {
             core: Mutex::new(Core {
-                cx: Ctx { platform, host, app: weak.clone() },
+                cx: Ctx {
+                    platform,
+                    host,
+                    app: weak.clone(),
+                },
                 defaults,
                 ranking,
                 index: AppIndex::default(),
@@ -113,6 +152,9 @@ impl App {
                 hotkeys: BTreeMap::new(),
                 running: HashSet::new(),
                 calc,
+                clip: clipboard::Clipboard::new(&data),
+                target: None,
+                holding: false,
                 dialog: None,
                 dialog_id: 0,
                 ids: 0,
@@ -127,6 +169,7 @@ impl App {
         app.with(|c| {
             c.palette.prepare(PaletteMode::Launcher);
             c.publish_builtin();
+            c.apply_clipboard_enabled();
             c.refresh_apps();
         });
         app
@@ -166,7 +209,31 @@ impl App {
 
     /// One intent from a window. Views travel back as events, never as this call's answer.
     pub fn handle(&self, window: &str, command: &str, args: Value) -> Result<Value, String> {
-        self.with(|c| c.handle(window, command, args)).map_err(|e| e.0)
+        self.with(|c| c.handle(window, command, args))
+            .map_err(|e| e.0)
+    }
+
+    pub fn platform(&self) -> Arc<dyn Platform> {
+        self.lock().cx.platform.clone()
+    }
+    /// The PNG behind an icon key, or behind an entry of the clipboard history.
+    pub fn picture(&self, key: &str, pixels: u32) -> Option<Vec<u8>> {
+        let Some(id) = key.strip_prefix("clip:") else {
+            return self.platform().icon(key, pixels);
+        };
+        let item = self.lock().clip.store.item(id)?;
+        match (&item.image_path, item.file_path()) {
+            (Some(blob), _) => pictures::small(std::path::Path::new(blob), pixels),
+            (_, Some(path)) => self.platform().thumbnail(path, pixels),
+            _ => None,
+        }
+    }
+    /// The film or sound a history entry points at. Nothing else on the disk is ever served.
+    pub fn media(&self, id: &str) -> Option<String> {
+        let item = self.lock().clip.store.item(id)?;
+        item.file_path()
+            .filter(|p| ajar_core::clipboard::can_play(p))
+            .map(str::to_owned)
     }
 
     pub fn toggle_palette(&self) {
@@ -245,13 +312,19 @@ impl Core {
     }
     /// A readout by the taskbar. Tones: `success`, `danger`, `neutral`, or `progress`, which stays.
     pub fn hud(&self, tone: &str, message: &str) {
-        self.cx.host.emit("hud", "hud", json!({ "tone": tone, "message": message }));
+        self.cx
+            .host
+            .emit("hud", "hud", json!({ "tone": tone, "message": message }));
     }
 
     // ---- The index
 
     fn publish_builtin(&mut self) {
-        let commands = CommandId::ALL.iter().copied().filter(|c| self.offers(*c)).map(AppEntry::command);
+        let commands = CommandId::ALL
+            .iter()
+            .copied()
+            .filter(|c| self.offers(*c))
+            .map(AppEntry::command);
         let (commands, quick): (Vec<_>, Vec<_>) = commands.partition(|e| e.kind == Kind::Command);
         self.index.set(Kind::Command, commands);
         self.index.set(Kind::QuickAction, quick);
@@ -259,7 +332,16 @@ impl Core {
 
     /// Whether a command has something to run: its feature is built and switched on.
     pub fn offers(&self, command: CommandId) -> bool {
-        matches!(command, CommandId::Settings | CommandId::About | CommandId::Quit | CommandId::CalculatorHistory)
+        match command {
+            CommandId::Settings
+            | CommandId::About
+            | CommandId::Quit
+            | CommandId::CalculatorHistory => true,
+            CommandId::ClipboardHistory | CommandId::PasteSequentially => {
+                self.defaults.bool(Key::ClipboardEnabled)
+            }
+            _ => false,
+        }
     }
 
     pub fn refresh_apps(&mut self) {
@@ -272,13 +354,18 @@ impl Core {
                 c.scanning = false;
                 c.running = running;
                 c.index.set(Kind::Application, app_entries(apps));
-                c.index.set(Kind::SystemSettings, pages.into_iter().map(settings_entry).collect());
+                c.index.set(
+                    Kind::SystemSettings,
+                    pages.into_iter().map(settings_entry).collect(),
+                );
             },
         );
     }
 
     pub fn is_running(&self, e: &AppEntry) -> bool {
-        e.bundle_id.as_ref().is_some_and(|id| self.running.contains(id))
+        e.bundle_id
+            .as_ref()
+            .is_some_and(|id| self.running.contains(id))
     }
     pub fn hotkey_caps(&self, e: &AppEntry) -> Option<Vec<String>> {
         self.hotkeys.get(&e.id).cloned()
@@ -290,8 +377,11 @@ impl Core {
         if query.trim().is_empty() {
             return vec![];
         }
-        let available: Vec<Fallback> =
-            BuiltinFallback::ALL.into_iter().filter(|f| self.offers(f.command())).map(Fallback::Builtin).collect();
+        let available: Vec<Fallback> = BuiltinFallback::ALL
+            .into_iter()
+            .filter(|f| self.offers(f.command()))
+            .map(Fallback::Builtin)
+            .collect();
         let off = Fallback::disabled(&self.defaults);
         Fallback::ordered(&available, &Fallback::stored_order(&self.defaults))
             .into_iter()
@@ -327,17 +417,50 @@ impl Core {
             return;
         }
         let query = self.palette.query().to_owned();
-        let named = Kind::named_by(&ajar_core::launcher::order::CategoryQuery::new(&query)) == Some(e.kind);
+        let named =
+            Kind::named_by(&ajar_core::launcher::order::CategoryQuery::new(&query)) == Some(e.kind);
         let now = self.now();
-        self.ranking.visit(e.preference_key(), (!named).then_some(query.as_str()), now);
+        self.ranking
+            .visit(e.preference_key(), (!named).then_some(query.as_str()), now);
     }
     pub fn run_command(&mut self, command: CommandId) {
         match command {
             CommandId::Settings => self.open_settings(None),
             CommandId::About => self.open_settings(Some("about")),
             CommandId::Quit => self.cx.host.quit(),
-            CommandId::CalculatorHistory => self.show_palette(PaletteMode::CalculatorHistory, false, None),
+            CommandId::CalculatorHistory => {
+                self.show_palette(PaletteMode::CalculatorHistory, false, None)
+            }
+            CommandId::ClipboardHistory => self.show_palette(PaletteMode::Clipboard, false, None),
+            CommandId::PasteSequentially => self.paste_sequentially(),
             _ => {}
+        }
+    }
+    pub(crate) fn start_drag(&mut self, what: Drag) {
+        let path = match &what {
+            Drag::File(path) => path.clone(),
+            _ => {
+                self.holding = true;
+                return self.cx.host.drag(what);
+            }
+        };
+        // A file that has gone is reported instead of handed over.
+        self.background(
+            move |p| p.file_facts(&path).exists,
+            |c, there| {
+                if there {
+                    c.holding = true;
+                    c.cx.host.drag(what);
+                } else {
+                    c.report(&tr!("That file has moved or been deleted."))
+                }
+            },
+        );
+    }
+    pub fn drag_ended(&mut self, landed: bool) {
+        self.holding = false;
+        if landed {
+            self.hide_palette(false);
         }
     }
     pub fn run_fallback(&mut self, fallback: &Fallback) {
@@ -360,7 +483,9 @@ impl Core {
         self.act(move |p| p.copy_text(&text));
     }
     pub fn quit_app(&mut self, e: &AppEntry, mode: QuitMode, reopen: bool) {
-        let Some(identity) = e.bundle_id.clone() else { return };
+        let Some(identity) = e.bundle_id.clone() else {
+            return;
+        };
         self.hide_palette(!reopen);
         let target = e.target.clone();
         self.act(move |p| {
@@ -372,7 +497,9 @@ impl Core {
                     }
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
-                return Err(Error("The app is still open, so it was not restarted.".into()));
+                return Err(Error(
+                    "The app is still open, so it was not restarted.".into(),
+                ));
             }
             Ok(())
         });
@@ -427,13 +554,18 @@ impl Core {
         Ok(match command {
             "look" => json!(self.look()),
             "settings.set" => {
-                let key = args["key"].as_str().and_then(Key::from_raw).ok_or_else(bad)?;
+                let key = args["key"]
+                    .as_str()
+                    .and_then(Key::from_raw)
+                    .ok_or_else(bad)?;
                 self.set_setting(key, args["value"].clone());
                 Value::Null
             }
             "settings.get" => {
-                let all: serde_json::Map<_, _> =
-                    Key::ALL.iter().map(|k| (k.raw().to_owned(), self.defaults.get(*k).clone())).collect();
+                let all: serde_json::Map<_, _> = Key::ALL
+                    .iter()
+                    .map(|k| (k.raw().to_owned(), self.defaults.get(*k).clone()))
+                    .collect();
                 json!({ "values": all, "version": self.version, "transparency": self.appearance.transparency,
                         "highContrast": self.appearance.high_contrast, "window": window })
             }
@@ -443,7 +575,12 @@ impl Core {
 
     /// The palette was dropped at `at` on a display, or back on its home, which forgets the place.
     pub fn palette_dropped(&mut self, display: &str, at: Option<Point>) {
-        let mut all = self.defaults.get(Key::PalettePosition).as_object().cloned().unwrap_or_default();
+        let mut all = self
+            .defaults
+            .get(Key::PalettePosition)
+            .as_object()
+            .cloned()
+            .unwrap_or_default();
         match at {
             Some(p) => all.insert(display.into(), json!([p.x, p.y])),
             None => all.remove(display),
@@ -454,8 +591,13 @@ impl Core {
     pub fn set_setting(&mut self, key: Key, value: Value) {
         self.defaults.set(key, value);
         self.publish_builtin();
+        self.clipboard_setting_changed(key);
         self.palette_layout_changed();
-        self.cx.host.emit("settings", "settings", json!({ key.raw(): self.defaults.get(key) }));
+        self.cx.host.emit(
+            "settings",
+            "settings",
+            json!({ key.raw(): self.defaults.get(key) }),
+        );
     }
 }
 
@@ -482,12 +624,19 @@ fn app_entries(apps: Vec<AppInfo>) -> Vec<AppEntry> {
             e
         })
         .collect();
-    out.sort_by(|a, b| ajar_core::text::name_compare(&a.name, &b.name).then_with(|| a.id.cmp(&b.id)));
+    out.sort_by(|a, b| {
+        ajar_core::text::name_compare(&a.name, &b.name).then_with(|| a.id.cmp(&b.id))
+    });
     out
 }
 
 fn settings_entry(a: AppInfo) -> AppEntry {
-    let mut e = AppEntry::new(a.id, a.name, Kind::SystemSettings, Icon::tile("gearshape", IconTint::Gray));
+    let mut e = AppEntry::new(
+        a.id,
+        a.name,
+        Kind::SystemSettings,
+        Icon::tile("gearshape", IconTint::Gray),
+    );
     e.target = a.target;
     e.alternate_titles = a.alternate_titles;
     e.keywords = a.keywords;

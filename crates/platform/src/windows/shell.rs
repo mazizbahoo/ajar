@@ -1,10 +1,8 @@
 use crate::windows::wide;
-use crate::{Error, Result};
+use crate::{Error, FileFacts, Result};
 use windows::core::{HRESULT, PCWSTR};
 use windows::Win32::Foundation::*;
-use windows::Win32::System::DataExchange::*;
-use windows::Win32::System::Memory::*;
-use windows::Win32::System::Ole::CF_UNICODETEXT;
+use windows::Win32::Storage::FileSystem::GetLongPathNameW;
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
@@ -18,7 +16,7 @@ pub fn open(target: &str) -> Result<()> {
     let on_disk = target.as_bytes().get(1) == Some(&b':');
     let mut info = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
-        // Windows must not raise its own dialogs: Ajar says what went wrong.
+        // Windows must not raise its own dialogs: we say what went wrong.
         fMask: SEE_MASK_FLAG_NO_UI | SEE_MASK_NOASYNC,
         lpVerb: PCWSTR::null(),
         lpFile: PCWSTR(file.as_ptr()),
@@ -29,11 +27,15 @@ pub fn open(target: &str) -> Result<()> {
     unsafe { ShellExecuteExW(&mut info) }.map_err(|e| {
         let name = short(target);
         Error(match e.code() {
-            c if c == HRESULT::from_win32(ERROR_CANCELLED.0) => format!("{name} was not opened because permission was declined."),
+            c if c == HRESULT::from_win32(ERROR_CANCELLED.0) => {
+                format!("{name} was not opened because permission was declined.")
+            }
             c if c == HRESULT::from_win32(ERROR_FILE_NOT_FOUND.0) || c == HRESULT::from_win32(ERROR_PATH_NOT_FOUND.0) => {
                 format!("{name} is no longer there.")
             }
-            c if c == HRESULT::from_win32(ERROR_NO_ASSOCIATION.0) => format!("No app is set to open {name}."),
+            c if c == HRESULT::from_win32(ERROR_NO_ASSOCIATION.0) => {
+                format!("No app is set to open {name}.")
+            }
             _ => format!("{name} could not be opened."),
         })
     })
@@ -54,48 +56,46 @@ pub fn reveal(path: &str) -> Result<()> {
     }
 }
 
-/// Another app may hold the clipboard for a moment, so it is worth asking again.
-fn with_clipboard<T>(f: impl FnOnce() -> Option<T>) -> Option<T> {
-    for _ in 0..20 {
-        if unsafe { OpenClipboard(None) }.is_ok() {
-            let out = f();
-            let _ = unsafe { CloseClipboard() };
-            return out;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(10));
+pub fn facts(path: &str) -> FileFacts {
+    let Ok(meta) = std::fs::metadata(path) else {
+        return FileFacts::default();
+    };
+    let name = wide(path);
+    let mut info = SHFILEINFOW::default();
+    let named = unsafe {
+        SHGetFileInfoW(
+            PCWSTR(name.as_ptr()),
+            Default::default(),
+            Some(&mut info),
+            size_of::<SHFILEINFOW>() as u32,
+            SHGFI_TYPENAME,
+        )
+    };
+    let end = info.szTypeName.iter().position(|c| *c == 0).unwrap_or(0);
+    FileFacts {
+        exists: true,
+        is_directory: meta.is_dir(),
+        size: meta.is_file().then(|| meta.len()),
+        type_name: (named != 0 && end > 0).then(|| String::from_utf16_lossy(&info.szTypeName[..end])),
     }
-    None
 }
 
-pub fn copy_text(text: &str) -> Result<()> {
-    let data = wide(text);
-    with_clipboard(|| unsafe {
-        EmptyClipboard().ok()?;
-        let memory = GlobalAlloc(GMEM_MOVEABLE, data.len() * 2).ok()?;
-        let to = GlobalLock(memory) as *mut u16;
-        if to.is_null() {
-            let _ = GlobalFree(Some(memory));
-            return None;
-        }
-        std::ptr::copy_nonoverlapping(data.as_ptr(), to, data.len());
-        let _ = GlobalUnlock(memory);
-        // The clipboard owns the memory once it accepts it.
-        if SetClipboardData(CF_UNICODETEXT.0 as u32, Some(HANDLE(memory.0))).is_err() {
-            let _ = GlobalFree(Some(memory));
-            return None;
-        }
-        Some(())
-    })
-    .ok_or_else(|| Error("The clipboard is in use by another app.".into()))
+/// The long spelling of a folder, ending in a separator: `RUNNER~1` would match nothing.
+fn folder(path: std::path::PathBuf) -> Option<String> {
+    let name = wide(path.to_str()?);
+    let mut long = [0u16; 1024];
+    let n = unsafe { GetLongPathNameW(PCWSTR(name.as_ptr()), Some(&mut long)) } as usize;
+    let long = if n > 0 && n < long.len() { String::from_utf16_lossy(&long[..n]) } else { path.to_str()?.into() };
+    Some(format!("{}\\", long.trim_end_matches('\\')))
 }
-
-#[cfg(test)]
-pub fn read_text() -> Option<String> {
-    with_clipboard(|| unsafe {
-        let memory = HGLOBAL(GetClipboardData(CF_UNICODETEXT.0 as u32).ok()?.0);
-        let text = PCWSTR(GlobalLock(memory) as *const u16).to_string().ok();
-        let _ = GlobalUnlock(memory);
-        text
-    })
+pub fn volatile_folders() -> (Vec<String>, Option<String>) {
+    let local = std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from);
+    let system = std::env::var_os("WINDIR").map(|w| std::path::PathBuf::from(w).join("Temp"));
+    let roots = [
+        Some(std::env::temp_dir()),
+        system,
+        local.as_ref().map(|l| l.join("Temp")),
+        local.as_ref().map(|l| l.join("Microsoft\\Windows\\INetCache")),
+    ];
+    (roots.into_iter().flatten().filter_map(folder).collect(), local.and_then(|l| folder(l.join("Packages"))))
 }
-

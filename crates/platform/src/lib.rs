@@ -4,6 +4,7 @@ pub mod fake;
 #[cfg(windows)]
 pub mod windows;
 
+use ajar_core::clipboard::capture::{Copied, ImageData};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -110,6 +111,73 @@ pub enum NetError {
     Status(u16),
 }
 
+/// The app whose window has the focus, when that is not one of our own.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct FrontApp {
+    /// The window's handle.
+    pub window: isize,
+    /// As `AppInfo::identity` spells it.
+    pub identity: String,
+    pub executable: Option<PathBuf>,
+    /// What to call it when the app index doesn't know it.
+    pub name: String,
+}
+
+/// What another app copied, in every form that matters.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Copy {
+    pub files: Vec<String>,
+    pub text: Option<String>,
+    /// Read only when there is no text to prefer; `has_image` tells whether one was offered.
+    pub image: Option<ImageData>,
+    pub has_image: bool,
+    pub rtf: Option<Vec<u8>>,
+    pub html: Option<String>,
+}
+impl Copied for Copy {
+    fn files(&self) -> Vec<String> {
+        self.files.clone()
+    }
+    fn text(&self) -> Option<String> {
+        self.text.clone()
+    }
+    fn image(&self) -> Option<ImageData> {
+        self.image.clone()
+    }
+    fn has_image(&self) -> bool {
+        self.has_image || self.image.is_some()
+    }
+    fn rtf(&self) -> Option<Vec<u8>> {
+        self.rtf.clone()
+    }
+    fn html(&self) -> Option<String> {
+        self.html.clone()
+    }
+}
+
+/// What we put on the clipboard.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Clip {
+    Text(String),
+    /// The same picture twice, for apps that read only one of the two.
+    Image {
+        png: Vec<u8>,
+        dib: Vec<u8>,
+    },
+    /// The file itself, and its path for a text field.
+    File(String),
+}
+
+/// What the disk says about a path.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct FileFacts {
+    pub exists: bool,
+    pub is_directory: bool,
+    pub size: Option<u64>,
+    /// As Explorer's Type column puts it.
+    pub type_name: Option<String>,
+}
+
 pub trait Platform: Send + Sync + 'static {
     fn apps(&self) -> Vec<AppInfo>;
     fn settings_pages(&self) -> Vec<AppInfo>;
@@ -121,13 +189,43 @@ pub trait Platform: Send + Sync + 'static {
     /// Shows the file selected in its folder.
     fn reveal(&self, path: &str) -> Result<()>;
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()>;
-    fn copy_text(&self, text: &str) -> Result<()>;
+    /// Copies text the way any app would, so it enters the clipboard history too.
+    fn copy_text(&self, text: &str) -> Result<()> {
+        self.write_clipboard(&Clip::Text(text.into()), false)
+            .map(drop)
+    }
+    fn front_app(&self) -> Option<FrontApp>;
+    /// Calls back after every change of the clipboard until the answer is dropped.
+    fn watch_clipboard(&self, changed: Box<dyn Fn() + Send>) -> Box<dyn Send>;
+    /// Moves whenever anything writes to the clipboard.
+    fn clipboard_change(&self) -> u32;
+    /// None for our own marked copies, and for any copy its app marked as secret.
+    fn read_clipboard(&self) -> Option<Copy>;
+    /// `marked` keeps it out of our own history. Answers the clipboard's new change number.
+    fn write_clipboard(&self, clip: &Clip, marked: bool) -> Result<u32>;
+    /// Gives `into` the focus and presses Ctrl V there, provided the clipboard is still at `change`.
+    fn paste(&self, into: &FrontApp, change: u32) -> Result<()>;
+    fn file_facts(&self, path: &str) -> FileFacts;
+    /// A picture of what is in the file, never a mere icon.
+    fn thumbnail(&self, path: &str, pixels: u32) -> Option<Vec<u8>>;
+    /// Folders anything may clean at any time, and the folder Store apps keep their data under.
+    fn volatile_folders(&self) -> (Vec<String>, Option<String>);
+    /// The words in a picture or a PDF, empty when there are none.
+    fn recognize_text(&self, path: &str, is_pdf: bool) -> Result<String>;
+    /// Seconds since the last key or mouse movement.
+    fn idle_seconds(&self) -> f64;
     fn appearance(&self) -> Appearance;
     fn region(&self) -> Region;
     /// Reads one small public page over HTTPS.
-    fn download(&self, url: &str, timeout: std::time::Duration) -> std::result::Result<Vec<u8>, NetError>;
+    fn download(
+        &self,
+        url: &str,
+        timeout: std::time::Duration,
+    ) -> std::result::Result<Vec<u8>, NetError>;
     /// Unix seconds.
     fn now(&self) -> f64 {
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0.0, |d| d.as_secs_f64())
     }
 }
