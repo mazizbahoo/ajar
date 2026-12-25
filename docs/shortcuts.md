@@ -46,3 +46,8 @@ it over while it runs. If another app already holds it, Ajar says so.
 | ⌥⌘↑ / ⌥⌘↓ | Ctrl Alt ↑ / Ctrl Alt ↓ | Move a favorite |
 | ⌘ Esc | Shift Esc | Go to root search (Windows keeps Ctrl Esc for the Start menu) |
 | ⌥⇥ (snippet editor) | Ctrl Tab | Type a tab (Alt Tab switches windows) |
+
+## Argument fields in the header
+
+Tab and Shift Tab walk the fields and the search field, and so do → and ← at a field's edge. Space opens a field with
+choices, Enter runs the row or moves to the first required field still empty, and Escape, ↑ and ↓ go back to the search field.

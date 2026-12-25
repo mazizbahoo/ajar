@@ -5,6 +5,7 @@ import { KeyCaps } from '../KeyCaps';
 import { Symbol } from '../Symbol';
 import type { Body, Detail, Look, PaletteView } from '../types';
 import { ClipPreview } from './ClipPreview';
+import { Arguments } from './Arguments';
 import { CompactBar } from './CompactBar';
 import { installKeys } from './keys';
 import { MenuLayer } from './PopoverMenu';
@@ -80,9 +81,18 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
     // While a keystroke is on its way, this view is older than what the field shows.
     if (el && !typing.current && el.value !== view.query) el.value = view.query;
   }, [tokens.rewrite, tokens.reset, view.visible, view.mode]);
+  const { strip } = view;
+  const inField = useRef(false);
   useLayoutEffect(() => {
-    if (!view.menu) field.current?.focus();
-  }, [tokens.focus, view.visible, view.menu === null]);
+    if (view.menu) return;
+    if (strip?.focus) inField.current = true;
+    else {
+      field.current?.focus();
+      // Coming back from a field, typing starts the search over.
+      if (inField.current) field.current?.select();
+      inField.current = false;
+    }
+  }, [tokens.focus, view.visible, view.menu === null, strip?.focus]);
 
   const drag = view.draggable
     ? (e: React.PointerEvent) => {
@@ -103,6 +113,8 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
       <input
         ref={field}
         className="search"
+        data-fits={strip?.afterQuery || undefined}
+        onFocus={() => strip?.focus && send('palette.searchFocus')}
         type="text"
         role="combobox"
         aria-expanded={!compact}
@@ -123,6 +135,7 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
           if (e.key === 'Escape' && !view.menu && !e.nativeEvent.isComposing) e.currentTarget.value = '';
         }}
       />
+      {strip && !compact && <Arguments key={`${strip.entry} ${tokens.reset}`} strip={strip} focused={view.menu ? null : strip.focus} token={`${tokens.focus} ${view.visible}`} />}
       {view.quickAiHint && (
         <button className="bar-button quick-ai" tabIndex={-1} onClick={() => send('palette.tab')}>
           Quick AI

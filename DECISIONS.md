@@ -98,3 +98,12 @@ A typed keyword simply stays as it was typed.
 
 **One copy written in several steps.** The clipboard is read 60 ms after its last change, not at every step.
 Reading in between stopped other apps from finishing their copy.
+
+**Windows paths with forward slashes.** `C:/Users/x` counts as a path in a quicklink, where the original takes it for nothing.
+On Windows both spellings are common, and reading it as a web address would help no one.
+
+**A new window for a quicklink.** `--new-window` goes to the app a web address opens with, and only for web addresses.
+Without a chosen app it goes to the default browser itself, for Windows passes no arguments along with an address.
+
+**The edge of a focused argument field.** It takes the user's Windows accent colour, as the original takes the Mac's.
+Our own brand colour stays out of the interface.

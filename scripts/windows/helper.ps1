@@ -17,7 +17,13 @@ public static class Native {
 '@
 [void][Native]::SetProcessDPIAware()
 $keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56; a = 0x41 }
-while ($null -ne ($line = [Console]::In.ReadLine())) {
+$in = New-Object System.IO.StreamReader ([Console]::OpenStandardInput())
+while ($true) {
+  # Messages keep flowing while nothing is asked. Windows waits for the last copy's owner before anyone may copy next.
+  $next = $in.ReadLineAsync()
+  while (-not $next.Wait(5)) { [System.Windows.Forms.Application]::DoEvents() }
+  $line = $next.Result
+  if ($null -eq $line) { break }
   $c, $rest = $line -split ' ', 2
   try {
     $answer = 'ok'

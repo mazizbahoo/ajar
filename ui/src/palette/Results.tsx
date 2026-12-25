@@ -5,6 +5,7 @@ import { KeyCaps } from '../KeyCaps';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { Empty, PaletteView, Row, Section } from '../types';
+import { Middle } from '../Middle';
 import { cardHeight, LeadCard } from './LeadCard';
 import { useWindowed } from './useWindowed';
 
@@ -22,7 +23,7 @@ function layout(sections: Section[], scale: number): { lines: Line[]; height: nu
       top += height;
     }
     for (const row of section.rows) {
-      const height = row.card ? cardHeight(row.card, px) : px(38);
+      const height = row.card ? cardHeight(row.card, px) : px(row.style === 'quicklink' ? 46 : 38);
       rowLine.push(lines.length);
       lines.push({ top, height, row, index: rowLine.length - 1 });
       top += height;
@@ -120,9 +121,14 @@ const ResultRow = memo(
           {row.prefix && <span className="row-prefix">{row.prefix}</span>}
           {row.title}
         </span>
-        {row.subtitle && <span className="row-subtitle">{row.subtitle}</span>}
+        {row.subtitle && <span className="row-subtitle">{row.style === 'quicklink' ? <Middle text={row.subtitle} keep={14} /> : row.subtitle}</span>}
         {row.alias && <span className="alias">{row.alias}</span>}
         <span className="spacer" />
+        {row.badge && (
+          <span className="row-badge">
+            <Symbol name={row.badge} />
+          </span>
+        )}
         {row.caps && <KeyCaps caps={row.caps} />}
         <span className="row-trailing" data-slot={row.slot !== undefined || undefined}>
           {row.trailing && <span className="row-kind">{row.trailing}</span>}

@@ -1,8 +1,9 @@
 use crate::windows::wide;
 use crate::{Error, FileFacts, Result};
-use windows::core::{HRESULT, PCWSTR};
+use windows::core::{w, HRESULT, PCWSTR, PWSTR};
 use windows::Win32::Foundation::*;
 use windows::Win32::Storage::FileSystem::GetLongPathNameW;
+use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_LOCAL_SERVER};
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
@@ -12,6 +13,10 @@ fn short(target: &str) -> &str {
 }
 
 pub fn open(target: &str) -> Result<()> {
+    start(target, None)
+}
+fn start(target: &str, arguments: Option<&str>) -> Result<()> {
+    let arguments = arguments.map(wide);
     let (file, folder) = (wide(target), wide(std::path::Path::new(target).parent().and_then(|p| p.to_str()).unwrap_or("")));
     let on_disk = target.as_bytes().get(1) == Some(&b':');
     let mut info = SHELLEXECUTEINFOW {
@@ -20,6 +25,7 @@ pub fn open(target: &str) -> Result<()> {
         fMask: SEE_MASK_FLAG_NO_UI | SEE_MASK_NOASYNC,
         lpVerb: PCWSTR::null(),
         lpFile: PCWSTR(file.as_ptr()),
+        lpParameters: arguments.as_ref().map_or(PCWSTR::null(), |a| PCWSTR(a.as_ptr())),
         lpDirectory: if on_disk { PCWSTR(folder.as_ptr()) } else { PCWSTR::null() },
         nShow: SW_SHOWNORMAL.0,
         ..Default::default()
@@ -39,6 +45,65 @@ pub fn open(target: &str) -> Result<()> {
             _ => format!("{name} could not be opened."),
         })
     })
+}
+
+/// `C:\\path\\app.exe`, as against a Store app's `Family_hash!App`.
+fn is_program(app: &str) -> bool {
+    app.contains('\\')
+}
+/// One argument, whatever is in it: nothing after it may be read as another.
+fn quoted(argument: &str) -> String {
+    let safe = argument.replace('"', "%22");
+    // A backslash before the closing quote would take the quote with it.
+    let tail = safe.len() - safe.trim_end_matches('\\').len();
+    format!("\"{safe}{}\"", "\\".repeat(tail))
+}
+/// The program that opens web pages.
+fn browser() -> Option<String> {
+    let mut path = [0u16; 1024];
+    let mut n = path.len() as u32;
+    unsafe {
+        let found = AssocQueryStringW(ASSOCF_NONE, ASSOCSTR_EXECUTABLE, w!("https"), w!("open"), Some(PWSTR(path.as_mut_ptr())), &mut n);
+        found.ok().ok()?;
+    }
+    let path = String::from_utf16_lossy(path.split(|c| *c == 0).next()?);
+    // A browser from the Store answers with a launcher of the system's, which knows nothing of windows.
+    (is_program(&path) && !path.to_lowercase().ends_with("\\launchwinapp.exe")).then_some(path)
+}
+pub fn open_with(target: &str, app: Option<&str>, new_window: bool) -> Result<()> {
+    let default = if app.is_none() && new_window { browser() } else { None };
+    match app.or(default.as_deref()) {
+        None => open(target),
+        Some(program) if is_program(program) => {
+            let window = if new_window { "--new-window " } else { "" };
+            start(program, Some(&format!("{window}{}", quoted(target))))
+        }
+        Some(app) => open_in_store_app(target, app),
+    }
+}
+fn open_in_store_app(target: &str, app: &str) -> Result<()> {
+    let (app, name) = (wide(app), wide(target));
+    let opened = unsafe {
+        let activate = || -> windows::core::Result<u32> {
+            let manager: IApplicationActivationManager = CoCreateInstance(&ApplicationActivationManager, None, CLSCTX_LOCAL_SERVER)?;
+            let item: IShellItem = SHCreateItemFromParsingName(PCWSTR(name.as_ptr()), None)?;
+            let items: IShellItemArray = SHCreateShellItemArrayFromShellItem(&item)?;
+            if target.contains("://") {
+                manager.ActivateForProtocol(PCWSTR(app.as_ptr()), &items)
+            } else {
+                manager.ActivateForFile(PCWSTR(app.as_ptr()), &items, w!("open"))
+            }
+        };
+        activate()
+    };
+    opened.map(drop).map_err(|_| Error(format!("The app does not open {}.", short(target))))
+}
+pub fn is_installed(app: &str) -> bool {
+    if is_program(app) {
+        return std::path::Path::new(app).is_file();
+    }
+    let name = wide(&format!("shell:AppsFolder\\{app}"));
+    unsafe { SHCreateItemFromParsingName::<_, _, IShellItem>(PCWSTR(name.as_ptr()), None) }.is_ok()
 }
 
 pub fn reveal(path: &str) -> Result<()> {
@@ -97,4 +162,41 @@ pub fn volatile_folders() -> (Vec<String>, Option<String>) {
         local.as_ref().map(|l| l.join("Microsoft\\Windows\\INetCache")),
     ];
     (roots.into_iter().flatten().filter_map(folder).collect(), local.and_then(|l| folder(l.join("Packages"))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_argument_stays_one_argument() {
+        assert_eq!(quoted("https://a.b/?q=x y"), "\"https://a.b/?q=x y\"");
+        assert_eq!(quoted("https://a.b/\" --evil"), "\"https://a.b/%22 --evil\"");
+        assert_eq!(quoted("C:\\"), "\"C:\\\\\"");
+    }
+    #[test]
+    fn installed_apps_are_known_from_gone_ones() {
+        crate::windows::com();
+        assert!(is_installed("c:\\windows\\explorer.exe"));
+        assert!(!is_installed("c:\\windows\\not-there.exe"));
+        assert!(!is_installed("Nobody.Nothing_0000000000000!App"));
+    }
+    #[test]
+    fn a_program_gets_the_target_as_its_argument() {
+        crate::windows::com();
+        let folder = tempfile::tempdir().unwrap();
+        let (from, to) = (folder.path().join("a file.txt"), folder.path().join("done.txt"));
+        std::fs::write(&from, "x").unwrap();
+        // A script that writes its first argument down stands in for an app.
+        let app = folder.path().join("app.cmd");
+        std::fs::write(&app, format!("@echo %~1> \"{}\"\r\n", to.display())).unwrap();
+        open_with(from.to_str().unwrap(), app.to_str(), false).unwrap();
+        for _ in 0..100 {
+            if std::fs::read_to_string(&to).is_ok_and(|t| !t.is_empty()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        assert_eq!(std::fs::read_to_string(&to).unwrap().trim(), from.to_str().unwrap());
+    }
 }

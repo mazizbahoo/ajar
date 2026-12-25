@@ -101,6 +101,10 @@ pub fn read() -> Option<Copy> {
     if ON_LOAN.load(Ordering::SeqCst) {
         return None;
     }
+    // Asked without opening it: the app we paste into may be reading our copy this very moment.
+    if has(format(OWN)) {
+        return None;
+    }
     with_clipboard(|| {
         let kept_out = bytes(format(HISTORY), 4).is_some_and(|b| b.iter().all(|b| *b == 0));
         if has(format(OWN)) || kept_out || SECRET.iter().any(|m| has(format(m))) {

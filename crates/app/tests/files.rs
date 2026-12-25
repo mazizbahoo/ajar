@@ -15,6 +15,10 @@ struct Disk {
     home: std::path::PathBuf,
     _home: tempfile::TempDir,
 }
+/// A shortened place, in the separators this system shows.
+fn shown(path: &str) -> String {
+    if cfg!(windows) { path.replace('/', "\\") } else { path.into() }
+}
 fn long(path: &Path) -> std::path::PathBuf {
     std::fs::canonicalize(path).unwrap().to_str().unwrap().trim_start_matches(r"\\?\").into()
 }
@@ -62,6 +66,10 @@ impl Disk {
     }
     fn path(&self, name: &str) -> String {
         ajar_core::files::native(&self.home.join(name).to_str().unwrap().replace('\\', "/"))
+    }
+    /// As the index and its keys spell it on every system.
+    fn key_path(&self, name: &str) -> String {
+        self.path(name).replace('\\', "/")
     }
     fn query(&self, text: &str) {
         self.send("palette.query", json!({ "text": text }));
@@ -134,7 +142,7 @@ fn files_are_found_shown_and_opened() {
     let labels: Vec<&str> = detail["info"].as_array().unwrap().iter().map(|i| i["label"].as_str().unwrap()).collect();
     assert_eq!(labels[..4], ["Name", "Where", "Type", "Size"]);
     assert_eq!(labels.last(), Some(&"Modified"));
-    assert_eq!(detail["info"][1]["value"], "~/projects/boat");
+    assert_eq!(detail["info"][1]["value"], shown("~/projects/boat"));
     assert_eq!(d.view()["primary"]["title"], "Open File");
     d.fake.take_calls();
     d.key("Enter");
@@ -208,7 +216,7 @@ fn every_action_does_its_own_thing() {
     d.says("Copied path");
     assert_eq!(d.fake.take_calls(), [format!("copy {file}")]);
     d.key("ctrl+shift+f");
-    let key = format!("file://{file}");
+    let key = format!("file://{}", d.key_path("projects/boat/budget.txt"));
     assert!(d.app.with(|c| Favorites::contains(&c.defaults, &key)));
     d.key("ctrl+shift+v");
     assert_eq!(d.calls(2), [format!("write the file {file}"), "paste into Notes".into()]);
@@ -245,7 +253,7 @@ fn what_changes_on_disk_is_found_without_a_new_index() {
     d.query("harbour");
     d.until(|_| d.body()["empty"] == "No files found");
     std::fs::write(d.path("projects/harbour.md"), "x").unwrap();
-    d.fake.disk_changed(vec![DiskChange::Folder { path: d.path("projects"), recursive: false }]);
+    d.fake.disk_changed(vec![DiskChange::Folder { path: d.key_path("projects"), recursive: false }]);
     d.query("harbour.md");
     d.finds(&["harbour.md"]);
     d.until(|r| r.app.with(|c| matches!(c.files.status, Status::Ready { items: 7, .. })));
@@ -296,7 +304,7 @@ fn the_launcher_lists_files_only_when_asked_to() {
     d.until(|_| d.sections().contains(&"Files".into()));
     let at = d.sections().iter().position(|s| s == "Files").unwrap();
     let row = d.body()["sections"][at]["rows"][0].clone();
-    assert_eq!((&row["trailing"], &row["subtitle"]), (&json!("File"), &json!("~/projects/boat")));
+    assert_eq!((&row["trailing"], &row["subtitle"]), (&json!("File"), &json!(shown("~/projects/boat"))));
     assert!(d.sections()[at + 1..].iter().all(|s| s.starts_with("Use “budget”")), "{:?}", d.sections());
     d.query("bu");
     d.until(|_| !d.sections().contains(&"Files".into()));
@@ -305,7 +313,7 @@ fn the_launcher_lists_files_only_when_asked_to() {
 #[test]
 fn a_favorite_file_stands_among_the_favorite_apps() {
     let d = Disk::on();
-    let file = format!("file://{}", d.path("photo.png"));
+    let file = format!("file://{}", d.key_path("photo.png"));
     d.app.toggle_palette();
     let app = d.app.with(|c| c.index.entries().iter().find(|e| e.name == "Paint").unwrap().preference_key().to_owned());
     d.app.with(|c| Favorites::replace(&mut c.defaults, vec![file.clone(), app.clone()]));

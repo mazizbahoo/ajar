@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { bridge } from '../bridge';
 import { IconView, Swatch } from '../IconView';
+import { Middle } from '../Middle';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { ClipDetail, ClipStage } from '../types';
@@ -34,17 +35,6 @@ export function ClipPreview({ detail, visible }: { detail: ClipDetail; visible: 
   );
 }
 
-/** Cut in the middle where it doesn't fit, so a path keeps its file name. */
-function Middle({ text }: { text: string }) {
-  const tail = Math.min(24, Math.floor(text.length / 2));
-  return (
-    <span className="middle" title={text}>
-      <span>{text.slice(0, text.length - tail)}</span>
-      <span>{text.slice(text.length - tail)}</span>
-    </span>
-  );
-}
-
 /** The thing itself, beside a list or in a window of its own. */
 export function Stage({ stage, visible }: { stage: ClipStage; visible: boolean }) {
   switch (stage.t) {
@@ -67,6 +57,12 @@ export function Stage({ stage, visible }: { stage: ClipStage; visible: boolean }
       return (
         <div className="clip-folder">
           <Symbol name="folder" size="calc(48px * var(--scale))" />
+        </div>
+      );
+    case 'symbol':
+      return (
+        <div className="clip-folder">
+          <Symbol name={stage.symbol} size={64} weight={1.6} />
         </div>
       );
     case 'pdf':

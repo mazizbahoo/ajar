@@ -31,6 +31,10 @@ pub struct Fake {
     pub secret_field: Mutex<bool>,
     /// Makes the next paste fail with this.
     pub paste_fails: Mutex<Option<String>>,
+    /// Makes the next copy fail.
+    pub copy_fails: Mutex<bool>,
+    /// What the user picks in the file window.
+    pub chosen: Mutex<Option<String>>,
 }
 
 /// The made-up clipboard.
@@ -121,7 +125,7 @@ impl Fake {
         Self {
             apps: Mutex::new(apps),
             running: Mutex::new(["microsoft edge", "visual studio code"].map(String::from).into()),
-            appearance: Mutex::new(Appearance { dark: true, taskbar_dark: true, transparency: true, ..Default::default() }),
+            appearance: Mutex::new(Appearance { dark: true, taskbar_dark: true, transparency: true, accent: Some([76, 194, 255]), ..Default::default() }),
             home: Mutex::new("/nowhere".into()),
             ..Default::default()
         }
@@ -137,6 +141,9 @@ impl Fake {
     }
     pub fn copies_text(&self, text: &str) {
         self.copies(Copy { text: Some(text.into()), ..Default::default() }, false);
+    }
+    pub fn clipboard_now(&self) -> String {
+        self.board.lock().unwrap().copy.text.clone().unwrap_or_default()
     }
     pub fn log(&self, call: impl Into<String>) {
         self.calls.lock().unwrap().push(call.into());
@@ -171,6 +178,18 @@ impl Platform for Fake {
         self.log(format!("open {target}"));
         Ok(())
     }
+    fn open_with(&self, target: &str, app: Option<&str>, new_window: bool) -> Result<()> {
+        let app = app.map(|a| format!(" with {a}")).unwrap_or_default();
+        self.log(format!("open {target}{app}{}", if new_window { " in a new window" } else { "" }));
+        Ok(())
+    }
+    fn is_installed(&self, app: &str) -> bool {
+        self.apps.lock().unwrap().iter().any(|a| a.identity.as_deref() == Some(app))
+    }
+    fn choose_file(&self, how: &Choose) -> Option<String> {
+        self.log(format!("choose {}", how.save_as.as_deref().unwrap_or("a file")));
+        self.chosen.lock().unwrap().clone()
+    }
     fn reveal(&self, path: &str) -> Result<()> {
         self.log(format!("reveal {path}"));
         Ok(())
@@ -196,6 +215,9 @@ impl Platform for Fake {
         (!b.hidden).then(|| b.copy.clone())
     }
     fn write_clipboard(&self, clip: &Clip, marked: bool) -> Result<u32> {
+        if std::mem::take(&mut *self.copy_fails.lock().unwrap()) {
+            return Err(Error("The clipboard is busy.".into()));
+        }
         let mark = if marked { "write" } else { "copy" };
         let copy = match clip {
             Clip::Text(t) => {
@@ -236,6 +258,9 @@ impl Platform for Fake {
     }
     fn selected_text(&self, _: &FrontApp, may_copy: bool) -> Option<String> {
         let (text, needs_copy) = self.selection.lock().unwrap().clone();
+        if needs_copy && may_copy {
+            self.log("copy the selection");
+        }
         (!needs_copy || may_copy).then_some(text)
     }
     fn insert_text(&self, into: &FrontApp, what: &Insertion, allowed: &dyn Fn() -> bool) -> Result<bool> {

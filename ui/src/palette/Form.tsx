@@ -1,9 +1,19 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { send } from '../bridge';
+import { IconView } from '../IconView';
+import { Middle } from '../Middle';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { FormField, FormPage } from '../types';
 import './form.css';
+
+/** A copied text may span lines where the field holds one. */
+function pasteLine(e: React.ClipboardEvent) {
+  const text = e.clipboardData.getData('text/plain');
+  if (!/[\r\n]/.test(text)) return;
+  e.preventDefault();
+  document.execCommand('insertText', false, text.trim().replace(/\s*[\r\n]+\s*/g, ' '));
+}
 
 /**
  * A screen of fields. They keep what is typed themselves and report it: the page comes again only when
@@ -45,7 +55,7 @@ export function Form({ data, focus, scale }: { data: FormPage; focus: string | n
   };
   return (
     <ScrollArea dissolve={{ top: px(78), bottom: px(80) }}>
-      <div ref={form} className="form" inert={data.disabled} onKeyDown={walk} onFocus={(e) => (last.current = e.target.closest('[data-field]') ?? last.current)}>
+      <div ref={form} className="form" data-layout={data.layout} inert={data.disabled} onKeyDown={walk} onFocus={(e) => (last.current = e.target.closest('[data-field]') ?? last.current)}>
         {data.columns.map((column, i) => (
           <div key={i} className="form-column">
             {column.map((f) => (
@@ -63,6 +73,14 @@ export function Form({ data, focus, scale }: { data: FormPage; focus: string | n
   );
 }
 
+/** Opens the menu `id`, keeping the caret where it is when it was clicked. */
+const opens = (id: string) => ({
+  'data-menu': id,
+  onPointerDown: (e: React.PointerEvent) => e.preventDefault(),
+  onClick: () => void send('palette.header', { id }),
+});
+const Chevron = () => <Symbol name="chevron.down" weight={2.6} />;
+
 function Field({ field: f }: { field: FormField }) {
   const tell = (value: string | boolean) => void send('palette.form', { field: f.id, value });
   switch (f.kind) {
@@ -70,8 +88,42 @@ function Field({ field: f }: { field: FormField }) {
       return (
         <label className="form-field">
           <span className="form-title">{f.title}</span>
-          <input data-field={f.id} className="form-box form-input" defaultValue={f.value} placeholder={f.placeholder} aria-label={f.label} aria-description={f.hint} spellCheck={false} autoComplete="off" onInput={(e) => tell(e.currentTarget.value)} />
+          <span className="form-box form-line">
+            <input data-field={f.id} className="form-input" defaultValue={f.value} placeholder={f.placeholder} aria-label={f.label} aria-description={f.hint || undefined} spellCheck={false} autoComplete="off" onInput={(e) => tell(e.currentTarget.value)} />
+            {f.icon && (
+              <button className="form-icon" {...opens(f.icon.id)} data-field={f.icon.id} data-trailing data-open={f.icon.open || undefined} title={f.icon.help} aria-label={f.icon.label} aria-haspopup="menu">
+                <Symbol name={f.icon.symbol} />
+                <Chevron />
+              </button>
+            )}
+          </span>
         </label>
+      );
+    case 'choice':
+      return (
+        <div className="form-field">
+          <span className="form-title">{f.title}</span>
+          <button className="form-box form-choice" {...opens(f.id)} data-field={f.id} data-open={f.open || undefined} aria-label={`${f.title}: ${f.value}`} aria-haspopup="menu" onKeyDown={(e) => e.key === 'ArrowDown' && send('palette.header', { id: f.id })}>
+            {f.icon && (
+              <span className="form-choice-icon">
+                <IconView icon={f.icon} points={20} />
+              </span>
+            )}
+            <span className="form-choice-title">{f.value}</span>
+            <Chevron />
+          </button>
+        </div>
+      );
+    case 'group':
+      return (
+        <div className="form-field">
+          <span className="form-title">{f.title}</span>
+          <div className="form-group">
+            {f.fields.map((one) => (
+              <Field key={one.id} field={one} />
+            ))}
+          </div>
+        </div>
       );
     case 'check':
       return (
@@ -87,15 +139,21 @@ function Field({ field: f }: { field: FormField }) {
       return (
         <div className="form-field">
           <span className="form-title">{f.title}</span>
-          <div className="form-box form-area">
-            <textarea data-field={f.id} defaultValue={f.value} aria-label={f.label} spellCheck={false} onInput={(e) => tell(e.currentTarget.value)} />
+          <div className="form-box form-area" data-single={f.single || undefined}>
+            <textarea data-field={f.id} defaultValue={f.value} aria-label={f.label} spellCheck={false} onKeyDown={f.single ? (e) => e.key === 'Enter' && e.preventDefault() : undefined} onPaste={f.single ? pasteLine : undefined} onInput={(e) => tell(e.currentTarget.value)} />
             {f.menu && (
-              <button className="form-menu" data-menu={f.menu.id} data-open={f.menuOpen || undefined} tabIndex={-1} onPointerDown={(e) => e.preventDefault()} onClick={() => send('palette.header', { id: f.menu!.id })}>
+              <button className="form-menu" {...opens(f.menu.id)} data-trailing={f.single || undefined} data-open={f.menuOpen || undefined} tabIndex={-1}>
                 {f.menu.title}
-                <Symbol name="chevron.down" weight={2.6} />
+                <Chevron />
               </button>
             )}
           </div>
+          {f.preview !== undefined && (
+            <p className="form-preview" data-warns={f.preview?.warns}>
+              {f.preview?.symbol && <Symbol name={f.preview.symbol} />}
+              {f.preview?.symbol ? <Middle text={f.preview.text} /> : f.preview?.text}
+            </p>
+          )}
           {f.note && <p className="form-note">{f.note}</p>}
         </div>
       );

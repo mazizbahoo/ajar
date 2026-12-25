@@ -30,13 +30,19 @@
   font-size: var(--font-body-size);
 }
 .form-box:focus,
-.form-box:has(textarea:focus) {
+.form-box:has(:focus) {
   outline: 0;
   box-shadow: inset 0 0 0 var(--size-form-field-focus-stroke) var(--color-border);
 }
-.form-input {
-  width: 100%;
+.form-line {
+  display: flex;
+  align-items: center;
   height: var(--size-dialog-button-height);
+}
+.form-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
   padding: 0 var(--space-xl);
 }
 .form ::placeholder {
@@ -126,6 +132,103 @@
 .form-check input:focus-visible {
   outline: 2px solid var(--color-text-secondary);
   outline-offset: 2px;
+}
+/* Titles on the left, and as much room again on the right. */
+.form[data-layout='rows'] .form-field {
+  display: grid;
+  grid-template-columns: var(--form-label) minmax(0, 1fr) var(--form-label);
+  align-items: center;
+  gap: var(--space-md) var(--space-xxl);
+  --form-label: round(calc(var(--size-panel-width) * 0.16), 1px);
+}
+.form[data-layout='rows'] .form-field > :not(.form-title) {
+  grid-column: 2;
+}
+.form[data-layout='rows'] .form-title {
+  text-align: right;
+}
+.form[data-layout='rows'] .form-field:has(.form-area) .form-title {
+  align-self: start;
+  padding-top: var(--space-lg);
+}
+.form[data-layout='rows'] .form-error {
+  margin: calc(var(--space-lg) - var(--space-xxl)) calc(round(calc(var(--size-panel-width) * 0.16), 1px) + var(--space-xxl)) 0;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+.form-area[data-single] textarea {
+  min-height: calc(var(--size-text-area-unit) * 2 + var(--space-xl) - var(--space-xs) - 15px * var(--scale));
+}
+.form-area[data-single] .form-menu {
+  align-self: flex-end;
+}
+.form-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: var(--size-menu-icon);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+}
+.form-preview[data-warns] {
+  color: var(--color-warning);
+}
+.form-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 100%;
+  padding: 0 var(--space-xl);
+}
+.form-icon::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: var(--size-menu-icon);
+  background: var(--color-separator);
+}
+.form-icon .symbol:first-child {
+  width: var(--type-menu-symbol-size);
+  height: var(--type-menu-symbol-size);
+}
+.form-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  height: var(--size-dialog-button-height);
+  padding: 0 var(--space-xl);
+  text-align: left;
+}
+.form-choice-icon {
+  flex: none;
+  width: var(--size-menu-icon);
+  height: var(--size-menu-icon);
+}
+.form-choice-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.form-icon, .form-choice) > .symbol:last-child {
+  flex: none;
+  width: var(--type-disclosure-size);
+  height: var(--type-disclosure-size);
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-menu-chevron) cubic-bezier(0.16, 1, 0.3, 1);
+}
+:is(.form-icon, .form-choice)[data-open] > .symbol:last-child {
+  transform: rotate(180deg);
+}
+:is(.form-icon, .form-choice):focus {
+  outline: 0;
 }
 .menu[data-anchor='control'] {
   width: var(--size-form-menu-minimum-width);

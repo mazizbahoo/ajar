@@ -10,9 +10,11 @@ pub mod menu;
 mod palette;
 pub mod pictures;
 pub mod preview;
+pub mod quicklinks;
 pub mod screens;
 pub mod snippets;
 mod store;
+pub mod strip;
 pub mod view;
 
 pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
@@ -22,6 +24,7 @@ use ajar_core::launcher::ranking::LauncherRankingStore;
 use ajar_core::launcher::*;
 use ajar_core::palette::placement::Point;
 use ajar_core::palette::{PaletteMode, PaletteState};
+use ajar_core::quicklinks::Quicklink;
 use ajar_core::settings::{Defaults, Key};
 use ajar_core::snippets::Stored;
 use ajar_core::tr;
@@ -110,6 +113,7 @@ pub struct Core {
     pub files: files::Files,
     pub previews: preview::Previews,
     pub snippets: snippets::Snippets,
+    pub quicklinks: quicklinks::Quicklinks,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -175,6 +179,7 @@ impl App {
                 files: files::Files::new(data.path()),
                 previews: Default::default(),
                 snippets: Default::default(),
+                quicklinks: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -197,6 +202,7 @@ impl App {
             c.apply_files_policy();
             c.apply_files_enabled();
             c.apply_snippets_enabled();
+            c.apply_quicklinks_enabled();
             c.refresh_apps();
         });
         app
@@ -385,6 +391,10 @@ impl Core {
             CommandId::SearchEmoji => self.defaults.bool(Key::EmojiEnabled),
             CommandId::SearchFiles => self.defaults.bool(Key::FileSearchEnabled),
             CommandId::SearchSnippets | CommandId::CreateSnippet => self.defaults.bool(Key::SnippetsEnabled),
+            CommandId::CreateQuicklink
+            | CommandId::SearchQuicklinks
+            | CommandId::ImportQuicklinks
+            | CommandId::ExportQuicklinks => self.defaults.bool(Key::QuicklinksEnabled),
             _ => false,
         }
     }
@@ -393,6 +403,10 @@ impl Core {
     fn lists(&self, command: CommandId) -> bool {
         match command {
             CommandId::SearchSnippets | CommandId::CreateSnippet => self.defaults.bool(Key::SnippetsShowInLauncher),
+            CommandId::CreateQuicklink
+            | CommandId::SearchQuicklinks
+            | CommandId::ImportQuicklinks
+            | CommandId::ExportQuicklinks => self.defaults.bool(Key::QuicklinksShowInLauncher),
             _ => true,
         }
     }
@@ -434,6 +448,7 @@ impl Core {
             .into_iter()
             .filter(|f| self.offers(f.command()))
             .map(Fallback::Builtin)
+            .chain(self.fallback_quicklinks().into_iter().map(|q| Fallback::Quicklink(q.id.to_string())))
             .collect();
         let off = Fallback::disabled(&self.defaults);
         Fallback::ordered(&available, &Fallback::stored_order(&self.defaults))
@@ -442,7 +457,7 @@ impl Core {
             .filter_map(|f| {
                 let entry = match &f {
                     Fallback::Builtin(b) => AppEntry::command(b.command()),
-                    Fallback::Quicklink(_) => self.index.get(&f.id())?.clone(),
+                    Fallback::Quicklink(_) => quicklinks::quicklink_entry(self.quicklink(Quicklink::id_of(&f.id())?)?),
                 };
                 Some((f, entry))
             })
@@ -454,10 +469,17 @@ impl Core {
     pub fn launch(&mut self, e: &AppEntry) {
         self.learn(e);
         self.palette.launching_entry = Some(e.id.clone());
-        if let Some(command) = CommandId::from_raw(&e.id) {
+        if e.id == CommandId::OpenInBrowser.raw() {
+            self.hide_palette(false);
+            let target = e.target.clone();
+            self.act(move |p| p.open_with(&target, None, false));
+        } else if let Some(command) = CommandId::from_raw(&e.id) {
             self.run_command(command);
         } else if let Some(id) = Stored::from_entry_id(&e.id) {
             self.expand_from_palette(id);
+        } else if let Some(id) = Quicklink::id_of(&e.id) {
+            // Before the palette goes: one that has to ask first stays up.
+            self.open_quicklink(id, false, self.typed_arguments(&e.id));
         } else if matches!(e.kind, Kind::Application | Kind::SystemSettings) {
             // The opened app takes the focus itself.
             self.hide_palette(false);
@@ -492,6 +514,10 @@ impl Core {
             CommandId::SearchFiles => self.show_palette(PaletteMode::FileSearch, false, None),
             CommandId::SearchSnippets => self.show_palette(PaletteMode::Snippets, false, None),
             CommandId::CreateSnippet => self.create_snippet_from_selection(),
+            CommandId::SearchQuicklinks => self.show_palette(PaletteMode::Quicklinks, false, None),
+            CommandId::CreateQuicklink => self.edit_quicklink(None),
+            CommandId::ImportQuicklinks => self.import_quicklinks(),
+            CommandId::ExportQuicklinks => self.export_quicklinks(),
             _ => {}
         }
     }
@@ -529,7 +555,11 @@ impl Core {
                 self.show_palette(PaletteMode::FileSearch, false, Some(&query))
             }
             Fallback::Builtin(b) => self.run_command(b.command()),
-            Fallback::Quicklink(_) => {}
+            Fallback::Quicklink(id) => {
+                if let Ok(id) = id.parse() {
+                    self.open_quicklink_with(id, &query);
+                }
+            }
         }
     }
     pub fn open_settings(&mut self, tab: Option<&str>) {
@@ -587,6 +617,7 @@ impl Core {
             },
             translucent,
             high_contrast: a.high_contrast,
+            accent: a.accent.map(|[r, g, b]| format!("rgb({r} {g} {b})")),
             animations: self.defaults.bool(Key::AnimationsEnabled) && !a.reduced_motion,
             scale: self.scale(),
             language: self.defaults.opt_str(Key::Language).unwrap_or("en").into(),
@@ -670,6 +701,7 @@ impl Core {
         self.clipboard_setting_changed(key);
         self.files_setting_changed(key);
         self.snippets_setting_changed(key);
+        self.quicklinks_setting_changed(key);
         if key == Key::EmojiEnabled {
             self.apply_emoji_enabled();
         }

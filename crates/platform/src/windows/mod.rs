@@ -4,6 +4,7 @@ mod appearance;
 mod apps;
 mod caret;
 mod clipboard;
+mod dialogs;
 mod folders;
 mod icons;
 mod input;
@@ -84,6 +85,18 @@ impl Platform for Windows {
     fn open(&self, target: &str) -> Result<()> {
         com();
         shell::open(target)
+    }
+    fn open_with(&self, target: &str, app: Option<&str>, new_window: bool) -> Result<()> {
+        com();
+        shell::open_with(target, app, new_window)
+    }
+    fn is_installed(&self, app: &str) -> bool {
+        com();
+        shell::is_installed(app)
+    }
+    fn choose_file(&self, how: &Choose) -> Option<String> {
+        com();
+        dialogs::choose(how)
     }
     fn reveal(&self, path: &str) -> Result<()> {
         com();

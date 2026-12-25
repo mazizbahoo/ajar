@@ -20,6 +20,8 @@ export interface Row {
   running?: boolean;
   card?: Card;
   style?: string;
+  /** A small glyph before the shortcut. */
+  badge?: string;
   /** Dimmed, right before the title. */
   prefix?: string;
   /** It can be carried into another app. */
@@ -58,12 +60,16 @@ export type Body =
   | { kind: 'grid'; sections: Section[]; empty: string; columns: number }
   | { kind: 'page'; page: 'form'; data: FormPage };
 export type FormField = { id: string; title: string } & (
-  | { kind: 'text'; value: string; placeholder: string; label: string; hint: string }
-  | { kind: 'area'; value: string; label: string; note?: string; menu?: { id: string; title: string }; menuOpen?: boolean }
+  | { kind: 'text'; value: string; placeholder: string; label: string; hint: string; icon?: { id: string; symbol: string; label: string; help: string; open: boolean } }
+  | { kind: 'area'; value: string; label: string; note?: string; menu?: { id: string; title: string }; menuOpen?: boolean; single?: boolean; preview?: { text: string; symbol?: string; warns?: boolean } | null }
   | { kind: 'check'; value: boolean; hint: string }
+  | { kind: 'choice'; value: string; icon: Icon | null; open: boolean }
+  | { kind: 'group'; fields: FormField[] }
 );
 export interface FormPage {
   id: string;
+  /** Titles stand left of their fields, in one column. */
+  layout?: 'rows';
   columns: FormField[][];
   /** Goes in at the caret, once for every `n`. */
   insert: { field: string; text: string; n: number } | null;
@@ -78,10 +84,11 @@ export type ClipStage =
   | { t: 'media'; id: string; key: string; audio: boolean }
   | { t: 'pdf'; key: string; pages: [number, number][] }
   | { t: 'folder' }
+  | { t: 'symbol'; symbol: string }
   | { t: 'none' }
   | { t: 'missing'; text: string };
 export interface ClipDetail {
-  kind: 'clip' | 'file' | 'snippet';
+  kind: 'clip' | 'file' | 'snippet' | 'quicklink';
   id: string;
   title: string;
   stage: ClipStage;
@@ -112,6 +119,14 @@ export interface Menu {
   depth: number;
   token: number;
 }
+/** The fields the highlighted row wants filled before it runs. */
+export interface Strip {
+  entry: string;
+  icon: Icon | null;
+  afterQuery: boolean;
+  fields: { id: string; title: string; value: string; choice: boolean; optional: boolean }[];
+  focus: string | null;
+}
 export interface PaletteView {
   rev: number;
   mode: string;
@@ -129,6 +144,7 @@ export interface PaletteView {
   dimmed: boolean;
   hidesField: boolean;
   quickAiHint: boolean;
+  strip: Strip | null;
   header: { id: string; title: string; icon: Icon; help: string; open: boolean }[];
   primary: { title: string; caps: string[]; enabled: boolean; destructive: boolean } | null;
   actions: boolean;
@@ -145,6 +161,7 @@ export interface Look {
   dark: boolean;
   translucent: boolean;
   highContrast: boolean;
+  accent: string | null;
   animations: boolean;
   scale: number;
   language: string;

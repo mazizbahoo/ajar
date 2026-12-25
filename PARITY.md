@@ -96,16 +96,16 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-emoji-search | Search | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | F-emoji-rendering | Rendering | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | F-emoji-categories-pins-and-density | Categories, pins and density | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
-| F-file-search-building-the-index | Building the index | file-search | to do | – |
-| F-file-search-searching | Searching | file-search | to do | – |
+| F-file-search-building-the-index | Building the index | file-search | done | Windows run 51842500301; app/tests/files.rs |
+| F-file-search-searching | Searching | file-search | done | Windows run 51842500301; app/tests/files.rs |
 | F-file-search-live-updates | Live updates | file-search | done | Windows run 51840123624 (disk is followed, Recycle Bin), app/tests/files.rs |
-| F-file-search-type-filter | Type filter | file-search | to do | – |
-| F-file-search-scopes-and-ignore-patterns | Scopes and ignore patterns | file-search | to do | – |
-| F-file-search-palette-and-actions | Palette and actions | file-search | to do | – |
-| F-file-search-quick-look | Quick Look | file-search | to do | – |
+| F-file-search-type-filter | Type filter | file-search | done | app/tests/files.rs; core/tests/files.rs |
+| F-file-search-scopes-and-ignore-patterns | Scopes and ignore patterns | file-search | done | app/tests/files.rs; core/tests/files.rs |
+| F-file-search-palette-and-actions | Palette and actions | file-search | done | Windows run 51842500301; app/tests/files.rs |
+| F-file-search-quick-look | Quick Look | file-search | done | Windows run 51842500301; app/tests/files.rs |
 | F-file-search-dragging-out | Dragging out | file-search | to do | – |
-| F-file-search-in-the-launcher | In the launcher | file-search | to do | – |
-| F-file-search-invocation | Invocation | file-search | to do | – |
+| F-file-search-in-the-launcher | In the launcher | file-search | done | app/tests/files.rs; core/tests/files.rs |
+| F-file-search-invocation | Invocation | file-search | done | Windows run 51842500301; app/tests/files.rs |
 | F-hotkeys-persistence | Persistence | hotkeys | to do | – |
 | F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | to do | – |
 | F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | to do | – |
@@ -146,7 +146,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-window-commands | Window commands | launcher | to do | – |
 | F-launcher-window-layouts | Window layouts | launcher | to do | – |
 | F-launcher-rooms | Rooms | launcher | to do | – |
-| F-launcher-quicklinks | Quicklinks | launcher | to do | – |
+| F-launcher-quicklinks | Quicklinks | launcher | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-launcher-apple-shortcuts | Apple Shortcuts | launcher | to do | – |
 | F-launcher-extension-commands | Extension commands | launcher | to do | – |
 | F-launcher-the-extension-screen | The extension screen | launcher | to do | – |
@@ -188,7 +188,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-palette-summoning | Summoning | palette | to do | – |
 | F-palette-screens | Screens | palette | to do | – |
 | F-palette-navigation | Navigation | palette | to do | – |
-| F-palette-inline-row-arguments | Inline row arguments | palette | to do | – |
+| F-palette-inline-row-arguments | Inline row arguments | palette | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-palette-the-compact-bar | The compact bar | palette | to do | – |
 | F-palette-window-placement | Window placement | palette | to do | – |
 | F-palette-drag-to-reposition | Drag to reposition | palette | to do | – |
@@ -212,15 +212,15 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-quick-actions-the-panel | The panel | quick-actions | to do | – |
 | F-quick-actions-reading-the-selection | Reading the selection | quick-actions | to do | – |
 | F-quick-actions-delivery | Delivery | quick-actions | to do | – |
-| F-quicklinks-destinations | Destinations | quicklinks | to do | – |
-| F-quicklinks-placeholders | Placeholders | quicklinks | to do | – |
-| F-quicklinks-arguments | Arguments | quicklinks | to do | – |
+| F-quicklinks-destinations | Destinations | quicklinks | done | core/tests/quicklinks.rs |
+| F-quicklinks-placeholders | Placeholders | quicklinks | done | core/tests/quicklinks.rs |
+| F-quicklinks-arguments | Arguments | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-quicklinks-opening | Opening | quicklinks | to do | – |
-| F-quicklinks-search-and-pinning | Search and pinning | quicklinks | to do | – |
-| F-quicklinks-search-quicklinks | Search Quicklinks | quicklinks | to do | – |
-| F-quicklinks-launcher-editor | Launcher editor | quicklinks | to do | – |
-| F-quicklinks-storage | Storage | quicklinks | to do | – |
-| F-quicklinks-hotkeys | Hotkeys | quicklinks | to do | – |
+| F-quicklinks-search-and-pinning | Search and pinning | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| F-quicklinks-search-quicklinks | Search Quicklinks | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| F-quicklinks-launcher-editor | Launcher editor | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| F-quicklinks-storage | Storage | quicklinks | done | core/tests/quicklinks.rs |
+| F-quicklinks-hotkeys | Hotkeys | quicklinks | partial | Works in app/tests/quicklinks.rs; recording a shortcut comes with Settings. The original deletes with ⌃X, here Ctrl Alt X |
 | F-quicklinks-import-export | Import & export | quicklinks | to do | – |
 | F-raycast-import-wire-format | Wire format | raycast-import | to do | – |
 | F-raycast-import-mapping | Mapping | raycast-import | to do | – |
@@ -235,12 +235,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-snippets-importing-from-raycast | Importing from Raycast | snippets | done | core/tests/snippets.rs |
 | F-snippets-markdown-format | Markdown format | snippets | done | core/tests/snippets.rs |
 | F-snippets-template-tokens | Template tokens | snippets | done | core/tests/snippets.rs |
-| F-snippets-launcher-and-automatic-keywords | Launcher and automatic keywords | snippets | to do | – |
+| F-snippets-launcher-and-automatic-keywords | Launcher and automatic keywords | snippets | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
 | F-snippets-search-snippets | Search Snippets | snippets | done | app/tests/snippets.rs; shots snippet-* |
 | F-snippets-launcher-editor | Launcher editor | snippets | done | app/tests/snippets.rs; shots snippet-* |
 | F-snippets-shortcuts | Shortcuts | snippets | to do | – |
-| F-snippets-confirmation-hud | Confirmation HUD | snippets | to do | – |
-| F-snippets-text-delivery-and-pasteboard-safety | Text delivery and pasteboard safety | snippets | to do | – |
+| F-snippets-confirmation-hud | Confirmation HUD | snippets | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
+| F-snippets-text-delivery-and-pasteboard-safety | Text delivery and pasteboard safety | snippets | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
 | F-snippets-external-edits-and-conflicts | External edits and conflicts | snippets | done | app/tests/snippets.rs; shots snippet-* |
 | F-support-the-window | The window | support | to do | – |
 | F-uninstall-attribution | Attribution | uninstall | to do | – |
@@ -318,12 +318,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-iconStyle | iconStyle | – | to do | – |
 | S-palettePosition | palettePosition | – | to do | – |
 | S-paletteExpandedCenterDisplays | paletteExpandedCenterDisplays | – | to do | – |
-| S-fileSearchEnabled | fileSearchEnabled | – | to do | – |
-| S-fileSearchScopes | fileSearchScopes | – | to do | – |
+| S-fileSearchEnabled | fileSearchEnabled | – | done | Windows run 51842500301; app/tests/files.rs |
+| S-fileSearchScopes | fileSearchScopes | – | done | Windows run 51842500301; app/tests/files.rs |
 | S-fileSearchIgnorePatterns | fileSearchIgnorePatterns | – | to do | – |
 | S-fileSearchRemovedDefaultPatterns | fileSearchRemovedDefaultPatterns | – | to do | – |
-| S-fileSearchShowInLauncher | fileSearchShowInLauncher | – | to do | – |
-| S-fileSearchIncludesHiddenFiles | fileSearchIncludesHiddenFiles | – | to do | – |
+| S-fileSearchShowInLauncher | fileSearchShowInLauncher | – | done | app/tests/files.rs; core/tests/files.rs |
+| S-fileSearchIncludesHiddenFiles | fileSearchIncludesHiddenFiles | – | done | app/tests/files.rs; core/tests/files.rs |
 | S-notesEnabled | notesEnabled | – | to do | – |
 | S-notesRendersMarkdown | notesRendersMarkdown | – | to do | – |
 | S-notesShowsFormattingBar | notesShowsFormattingBar | – | to do | – |
@@ -331,7 +331,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-notesFolder | notesFolder | – | to do | – |
 | S-customCommandsEnabled | customCommandsEnabled | – | to do | – |
 | S-customCommandsShowInLauncher | customCommandsShowInLauncher | – | to do | – |
-| S-snippetsEnabled | snippetsEnabled | – | to do | – |
+| S-snippetsEnabled | snippetsEnabled | – | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
 | S-snippetsShowInLauncher | snippetsShowInLauncher | – | done | app/tests/snippets.rs; shots snippet-* |
 | S-snippetsFolder | snippetsFolder | – | done | app/tests/snippets.rs; shots snippet-* |
 | S-snippetDefaultAction | snippetDefaultAction | – | done | app/tests/snippets.rs; shots snippet-* |
@@ -346,11 +346,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-windowKeepsProportions | windowManagementKeepProportions | – | to do | – |
 | S-windowLayoutsShowInLauncher | windowLayoutsShowInLauncher | – | to do | – |
 | S-windowRoomsShowInLauncher | windowRoomsShowInLauncher | – | to do | – |
-| S-quicklinksEnabled | quicklinksEnabled | – | to do | – |
-| S-quicklinksShowInLauncher | quicklinksShowInLauncher | – | to do | – |
+| S-quicklinksEnabled | quicklinksEnabled | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| S-quicklinksShowInLauncher | quicklinksShowInLauncher | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-quicklinkOpensNewWindow | quicklinkOpensNewWindow | – | to do | – |
-| S-quicklinkPassesSelectedText | quicklinkPassesSelectedText | – | to do | – |
-| S-quicklinkConfirmsBeforeDelete | quicklinkConfirmsBeforeDelete | – | to do | – |
+| S-quicklinkPassesSelectedText | quicklinkPassesSelectedText | – | partial | Works in app/tests/quicklinks.rs; recording a shortcut comes with Settings. The original deletes with ⌃X, here Ctrl Alt X |
+| S-quicklinkConfirmsBeforeDelete | quicklinkConfirmsBeforeDelete | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-appleShortcutsEnabled | appleShortcutsEnabled | – | to do | – |
 | S-calendarEnabled | calendarEnabled | – | to do | – |
 | S-calendarShowInLauncher | calendarShowInLauncher | – | to do | – |
@@ -451,8 +451,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-create-room | Create Room | – | to do | – |
 | C-switch-to-previous-room | Switch to Previous Room | – | to do | – |
 | C-tidy-current-room | Tidy Current Room | – | to do | – |
-| C-create-quicklink | Create Quicklink | – | to do | – |
-| C-search-quicklinks | Search Quicklinks | – | to do | – |
+| C-create-quicklink | Create Quicklink | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| C-search-quicklinks | Search Quicklinks | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | C-import-quicklinks | Import Quicklinks | – | to do | – |
 | C-export-quicklinks | Export Quicklinks | – | to do | – |
 | C-search-snippets | Search Snippets | – | done | app/tests/snippets.rs; shots snippet-* |
@@ -572,7 +572,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-018 | Launcher: Hide from Search | ⇧⌘H | to do | – |
 | K-019 | Launcher: Restart Application (running apps only) | ⌘R | to do | – |
 | K-020 | Launcher: Quit Application (running apps only) | ⌃⇧Q | to do | – |
-| K-021 | Launcher: Edit Quicklink, Snippet or Custom Command | ⌘E | to do | – |
+| K-021 | Launcher: Edit Quicklink, Snippet or Custom Command | ⌘E | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | K-022 | Launcher: Put Answer in Search Bar (calculator) | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-023 | Launcher: Copy Calculation, on a calculator card | ⇧⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-024 | Widgets: Previous or next widget | ← / → | to do | – |
@@ -591,7 +591,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-037 | Quick Action panel: Close the panel | esc | to do | – |
 | K-038 | Clipboard: Paste | return | done | Windows run 51840123624 (drive.log) |
 | K-039 | Clipboard: Copy to Clipboard | ⌘return | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
-| K-040 | Clipboard: Paste and Keep Window Open | ⌥return | to do | – |
+| K-040 | Clipboard: Paste and Keep Window Open | ⌥return | done | Windows run 51842500301; app/tests/clipboard.rs |
 | K-041 | Clipboard: Filter by type | ⌘P | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-042 | Clipboard: Pin / Unpin Entry | ⌘. | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-043 | Clipboard: Edit Entry | ⌘E | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
@@ -609,31 +609,31 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-055 | Calculator History: Put Answer in Search Bar, on a new calculation | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-056 | Calculator History: Delete Entry | ⌃X | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-057 | Calculator History: Delete All Entries | ⌃⇧X | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
-| K-058 | File search: Open File / Open Folder | return | to do | – |
+| K-058 | File search: Open File / Open Folder | return | done | Windows run 51842500301; app/tests/files.rs |
 | K-059 | File search: Show in Finder | ⌘return | to do | – |
-| K-060 | File search: Quick Look | ⌘Y | to do | – |
-| K-061 | File search: Filter by type | ⌘P | to do | – |
-| K-062 | File search: Copy File | ⇧⌘C | to do | – |
-| K-063 | File search: Paste File to … | ⇧⌘V | to do | – |
-| K-064 | File search: Copy Name | ⌥⌘C | to do | – |
-| K-065 | File search: Copy Path | ⌃⌘C | to do | – |
-| K-066 | File search: Add to Favorites / Remove from Favorites | ⇧⌘F | to do | – |
-| K-067 | File search: Move to Trash | ⌃X | to do | – |
+| K-060 | File search: Quick Look | ⌘Y | done | Windows run 51842500301; app/tests/files.rs |
+| K-061 | File search: Filter by type | ⌘P | done | app/tests/files.rs; core/tests/files.rs |
+| K-062 | File search: Copy File | ⇧⌘C | done | app/tests/files.rs; core/tests/files.rs |
+| K-063 | File search: Paste File to … | ⇧⌘V | done | app/tests/files.rs; core/tests/files.rs |
+| K-064 | File search: Copy Name | ⌥⌘C | done | app/tests/files.rs; core/tests/files.rs |
+| K-065 | File search: Copy Path | ⌃⌘C | done | app/tests/files.rs; core/tests/files.rs |
+| K-066 | File search: Add to Favorites / Remove from Favorites | ⇧⌘F | done | app/tests/files.rs; core/tests/files.rs |
+| K-067 | File search: Move to Trash | ⌃X | done | Windows run 51842500301; app/tests/files.rs |
 | K-068 | Switch Windows: Switch to Window | return | to do | – |
 | K-069 | Switch Windows: Minimize Window | ⌃⇧M | to do | – |
 | K-070 | Switch Windows: Hide Application | ⌃⇧H | to do | – |
 | K-071 | Switch Windows: Quit Application | ⌃⇧Q | to do | – |
-| K-072 | Quicklinks: Open Quicklink | return | to do | – |
-| K-073 | Quicklinks: Open With Default App | ⌘return | to do | – |
-| K-074 | Quicklinks: Edit Quicklink | ⌘E | to do | – |
-| K-075 | Quicklinks: Duplicate Quicklink | ⌘D | to do | – |
-| K-076 | Quicklinks: Pin / Unpin | ⌘. | to do | – |
-| K-077 | Quicklinks: Show in Finder | ⌘F | to do | – |
-| K-078 | Quicklinks: Delete Quicklink | ⌘delete | to do | – |
-| K-079 | Snippets: Paste Snippet | return | to do | – |
+| K-072 | Quicklinks: Open Quicklink | return | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| K-073 | Quicklinks: Open With Default App | ⌘return | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| K-074 | Quicklinks: Edit Quicklink | ⌘E | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| K-075 | Quicklinks: Duplicate Quicklink | ⌘D | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| K-076 | Quicklinks: Pin / Unpin | ⌘. | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| K-077 | Quicklinks: Show in Finder | ⌘F | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
+| K-078 | Quicklinks: Delete Quicklink | ⌘delete | done | app/tests/quicklinks.rs: the code answers ⌃X, not ⌘delete; here Ctrl Alt X |
+| K-079 | Snippets: Paste Snippet | return | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
 | K-080 | Snippets: Show in Finder | ⌘return | to do | – |
-| K-081 | Snippets: Edit Snippet | ⌘E | to do | – |
-| K-082 | Snippets: Create Snippet | ⌘N | to do | – |
+| K-081 | Snippets: Edit Snippet | ⌘E | done | app/tests/snippets.rs; shots snippet-* |
+| K-082 | Snippets: Create Snippet | ⌘N | done | app/tests/snippets.rs; shots snippet-* |
 | K-083 | Meeting card: Join Meeting | return | to do | – |
 | K-084 | Meeting card: Copy Meeting Link | ⌘return | to do | – |
 | K-085 | Uninstall: Uninstall Application | return | to do | – |

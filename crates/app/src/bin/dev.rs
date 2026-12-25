@@ -87,6 +87,10 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                 app.with(|c| c.show_palette(Default::default(), true, None));
                 json!({ "ok": null })
             }
+            "dev.quicklinks" => {
+                let all = ajar_core::quicklinks::archive::decode(&args.to_string());
+                json!({ "ok": all.map(|all| app.with(|c| c.replace_quicklinks(&all))).ok() })
+            }
             "dev.copy" => {
                 let text = |k: &str| args[k].as_str().map(str::to_owned);
                 *fake.front.lock().unwrap() = Some(ajar_platform::FrontApp {

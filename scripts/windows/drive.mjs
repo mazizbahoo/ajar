@@ -507,6 +507,61 @@ try {
     await set('fileSearchEnabled', false);
     await until('the index file to go', async () => !existsSync(`${data}/FileIndex`), 10000);
   });
+  await step('quicklinks open apps, pages and files', async () => {
+    await leave();
+    await set('quicklinksEnabled', true);
+    const create = async (name, link, open) => {
+      await type('create quicklink');
+      await until('the command', async () => (await titles())[0] === 'Create Quicklink');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.form');
+      await page.keyboard.type(link);
+      await page.keyboard.press('Tab');
+      await page.keyboard.type(name);
+      if (open) {
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('.menu');
+        await page.keyboard.type(open);
+        await wait(200);
+        await page.keyboard.press('Enter');
+        await until('the app', () => page.evaluate((o) => document.querySelector('.form-choice-title').textContent.includes(o), open));
+      }
+      await shot(`40-quicklink-${name.toLowerCase()}`);
+      await page.keyboard.press('Control+Enter');
+      await until('the save', async () => !(await visible()) || !(await page.$('.form')));
+    };
+    mkdirSync(`${files}/pier`, { recursive: true });
+    writeFileSync(`${files}/pier/low tide.txt`, 'Mind the step.');
+    writeFileSync(`${files}/pier/mooring.html`, '<title>Mooring</title>A page');
+    await create('Pier', `${files}\\pier\\{argument name="What"}.txt`, 'Notepad');
+    await type('pier');
+    await first('Pier');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('low tide');
+    await shot('41-quicklink-argument');
+    await page.keyboard.press('Enter');
+    await until('the note', async () => (await ask('title')).startsWith('low tide'), 15000);
+    await create('Mooring', `${files}\\pier`);
+    await type('mooring');
+    await first('Mooring');
+    await page.keyboard.press('Enter');
+    await until('Explorer', async () => (await ask('title')).startsWith('pier'), 15000);
+    await shot('42-quicklink-folder');
+  });
+  await step('quicklinks are saved to a file Windows asks about', async () => {
+    await type('export quicklinks');
+    await until('the command', async () => (await titles())[0] === 'Export Quicklinks');
+    await page.keyboard.press('Enter');
+    await until('the file window', async () => (await ask('title')) === 'Save As', 15000);
+    await wait(500);
+    await shot('43-export');
+    await ask('press ctrl+a');
+    await ask(`type ${files}\\out.json`);
+    await ask('press enter');
+    await until('the file', async () => existsSync(`${files}/out.json`));
+  });
   const looks = [
     ['followWindows', 1, 'translucent'],
     ['followWindows', 0, 'solid'],
@@ -552,6 +607,13 @@ try {
   app.kill();
   await ended;
   helper.stdin.end();
-  for (const made of [data, resolve('ci-out-files')]) rmSync(made, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  for (const made of [data, resolve('ci-out-files')]) {
+    try {
+      rmSync(made, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    } catch (e) {
+      // Notepad still sits in the folder of the file it was given.
+      console.log(`left behind: ${e.message}`);
+    }
+  }
 }
 process.exit(failures.length ? 1 : 0);

@@ -1,6 +1,7 @@
 //! What the core tells the interface to draw. The interface holds no state of its own beyond this.
 
 use crate::menu::ItemView;
+use crate::strip::StripView;
 use ajar_core::launcher::Icon;
 use ajar_core::palette::{PaletteMode, Presentation, Tokens};
 use serde::Serialize;
@@ -32,6 +33,9 @@ pub struct Row {
     /// Names another arrangement of the same parts, which the style sheet knows.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style: Option<&'static str>,
+    /// A small dimmed glyph before the shortcut.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub badge: Option<&'static str>,
     /// Dimmed, right before the title.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prefix: Option<String>,
@@ -159,6 +163,8 @@ pub struct PaletteView {
     /// The search field is hidden because the screen's own fields own the keys.
     pub hides_field: bool,
     pub quick_ai_hint: bool,
+    /// The fields the highlighted row wants filled.
+    pub strip: Option<StripView>,
     pub header: Vec<HeaderButton>,
     pub primary: Option<Primary>,
     pub actions: bool,
@@ -184,6 +190,8 @@ pub struct Look {
     /// Whether the desktop shows through; false draws the solid background.
     pub translucent: bool,
     pub high_contrast: bool,
+    /// The user's accent as a CSS colour, for the edge of the field that has the caret.
+    pub accent: Option<String>,
     pub animations: bool,
     pub scale: f64,
     pub language: String,

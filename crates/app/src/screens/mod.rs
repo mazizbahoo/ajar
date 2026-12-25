@@ -5,9 +5,11 @@ pub mod clipboard;
 pub mod emoji;
 pub mod files;
 pub mod launcher;
+pub mod quicklinks;
 pub mod snippets;
 
 use crate::menu::Menu;
+use crate::strip::Strip;
 use crate::view::{Body, HeaderButton};
 use crate::Core;
 use ajar_core::calc::CalcResult;
@@ -31,6 +33,10 @@ pub trait Screen: Sync {
     }
     fn primary_destructive(&self, _: &Core, _: usize) -> bool {
         false
+    }
+    /// The fields the row wants filled before it runs.
+    fn strip(&self, _: &Core, _: usize) -> Option<Strip> {
+        None
     }
     fn has_actions(&self, c: &Core, i: usize) -> bool {
         self.primary(c, i).is_some()
@@ -131,6 +137,8 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::FileSearch => &files::Files,
         PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
         PaletteMode::Snippets => &snippets::Browser,
+        PaletteMode::Quicklinks => &quicklinks::Browser,
+        PaletteMode::QuicklinkEditor => &quicklinks::Editor,
         PaletteMode::SnippetEditor => &snippets::Editor,
         _ => &Missing,
     }

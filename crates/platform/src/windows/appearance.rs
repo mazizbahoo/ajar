@@ -4,7 +4,7 @@ use windows::Foundation::TypedEventHandler;
 use windows::Win32::System::Registry::*;
 use windows::Win32::UI::Accessibility::{HCF_HIGHCONTRASTON, HIGHCONTRASTW};
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::UI::ViewManagement::{AccessibilitySettings, UISettings};
+use windows::UI::ViewManagement::{AccessibilitySettings, UIColorType, UISettings};
 
 const PERSONALIZE: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
 
@@ -27,8 +27,13 @@ pub fn current() -> Appearance {
         let _ = SystemParametersInfoW(SPI_GETHIGHCONTRAST, contrast.cbSize, Some(&mut contrast as *mut _ as *mut _), none);
         let _ = SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some(&mut animates as *mut _ as *mut _), none);
     }
+    let dark = !theme_flag(w!("AppsUseLightTheme")).unwrap_or(true);
+    // The shades Windows' own controls take.
+    let shade = if dark { UIColorType::AccentLight2 } else { UIColorType::AccentDark1 };
+    let accent = settings.as_ref().ok().and_then(|s| s.GetColorValue(shade).ok());
     Appearance {
-        dark: !theme_flag(w!("AppsUseLightTheme")).unwrap_or(true),
+        dark,
+        accent: accent.map(|c| [c.R, c.G, c.B]),
         taskbar_dark: !theme_flag(w!("SystemUsesLightTheme")).unwrap_or(true),
         // Windows also turns effects off by itself, in battery saver for one, but is late to say the switch moved.
         transparency: transparency.unwrap_or(false) && theme_flag(w!("EnableTransparency")).unwrap_or(true),

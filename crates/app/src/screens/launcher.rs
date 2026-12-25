@@ -1,7 +1,8 @@
 //! Root search: favorites, suggestions, every category, and the fallbacks under a typed query.
 
-use super::{files, Screen};
+use super::{files, quicklinks, Screen};
 use crate::menu::{Menu, MenuItem};
+use crate::strip::Strip;
 use crate::view::{Body, Row as RowView, Section};
 use crate::Core;
 use ajar_core::calc::CalcResult;
@@ -11,6 +12,8 @@ use ajar_core::launcher::index::Context;
 use ajar_core::launcher::stores::favorite_digit;
 use ajar_core::launcher::*;
 use ajar_core::palette::Shortcut;
+use ajar_core::quicklinks::destination::Destination;
+use ajar_core::snippets::Stored;
 use ajar_core::tr;
 use ajar_platform::QuitMode;
 use std::sync::Arc;
@@ -109,6 +112,12 @@ fn build(c: &Core) -> Rows {
         out.rows.push(Row::Color(color));
     }
     out.first = out.rows.len();
+    let mut r = r;
+    // A typed web address leads: nothing the index holds answers it better.
+    if let Some(browser) = open_in_browser(query).filter(|b| Visibility::load(&c.defaults).is_visible(b)) {
+        r.entries.insert(r.favorites + r.meetings + r.suggestions, browser);
+        r.matches += 1;
+    }
     let mut entries = r.entries.into_iter();
     let apps: Vec<AppEntry> = entries.by_ref().take(r.favorites).collect();
     out.rows.extend(favorites(c, query, apps));
@@ -144,6 +153,13 @@ fn build(c: &Core) -> Rows {
         out.rows.extend(fallbacks.into_iter().map(|(f, e)| Row::Fallback(f, e)));
     }
     out
+}
+
+fn open_in_browser(query: &str) -> Option<AppEntry> {
+    let Some(Destination::Web(url)) = Destination::detect(query, "") else { return None };
+    let mut e = AppEntry::command(CommandId::OpenInBrowser);
+    (e.target, e.subtitle) = (url, Some(tr!("URL")));
+    Some(e)
 }
 
 /// Apps and files in the one order the user gave them.
@@ -206,16 +222,32 @@ impl Launcher {
         let Some(e) = self.entry(c, i).filter(|e| !e.is_query_driven()) else {
             return false;
         };
-        if !e.kind.descriptor().can_hide {
+        // Its editor puts it back.
+        if let Some(id) = quicklinks::of_entry(c, &e) {
+            c.show_quicklink_in_root(id, false);
+        } else if e.kind.descriptor().can_hide {
+            Visibility::set_item_visible(&mut c.defaults, e.preference_key(), false);
+        } else {
             return false;
         }
-        Visibility::set_item_visible(&mut c.defaults, e.preference_key(), false);
         let last = rows(c).rows.len().saturating_sub(1);
         self.select(c, i.min(last));
         true
     }
     fn running(&self, c: &Core, i: usize) -> Option<AppEntry> {
         self.entry(c, i).filter(|e| e.kind == Kind::Application && c.is_running(e))
+    }
+    /// Opens the editor of a row that has one.
+    fn edit(&self, c: &mut Core, i: usize) -> bool {
+        let Some(e) = self.entry(c, i) else { return false };
+        if let Some(q) = c.quicklink_of(&e).cloned() {
+            c.edit_quicklink(Some(q));
+        } else if let Some(s) = snippet(c, &e) {
+            c.edit_snippet(Some(s));
+        } else {
+            return false;
+        }
+        true
     }
     fn quit(&self, c: &mut Core, i: usize, mode: QuitMode) -> bool {
         let Some(e) = self.running(c, i) else {
@@ -226,7 +258,24 @@ impl Launcher {
     }
 }
 
+fn snippet(c: &Core, e: &AppEntry) -> Option<Stored> {
+    let id = Stored::from_entry_id(&e.id)?;
+    c.snippets.library.snippets.iter().find(|s| s.id() == id).cloned()
+}
+
 impl Screen for Launcher {
+    fn strip(&self, c: &Core, i: usize) -> Option<Strip> {
+        let e = self.entry(c, i)?;
+        let q = c.quicklink_of(&e)?;
+        Strip::of_template(e.id.clone(), &q.link, Some(e.icon.clone()), true)
+    }
+    fn placeholder(&self, c: &Core) -> String {
+        // The strip stands right where the prompt would.
+        if self.strip(c, c.selection()).is_some() {
+            return String::new();
+        }
+        c.palette.mode().placeholder().into()
+    }
     fn reorder(&self, c: &mut Core, delta: isize, i: usize) -> Option<bool> {
         Some(move_favorite(c, delta, i))
     }
@@ -364,6 +413,11 @@ impl Screen for Launcher {
                 c.quit_app(&e, QuitMode::Polite, true);
                 true
             }
+            Shortcut::Edit => self.edit(c, i),
+            Shortcut::CopyPath => {
+                let id = self.entry(c, i).and_then(|e| quicklinks::of_entry(c, &e));
+                id.map(|id| c.copy_quicklink(id)).is_some()
+            }
             Shortcut::CopyFile => {
                 let Some(link) = self.entry(c, i).and_then(|e| c.deep_link(&e)) else {
                     return false;
@@ -416,6 +470,9 @@ impl Screen for Launcher {
         };
         let launched = e.clone();
         let mut items = vec![MenuItem::new(d.open_verb, symbol, move |c| c.launch(&launched)).caps(&["↵"])];
+        if e.kind == Kind::Snippet {
+            items.push(MenuItem::new(tr!("Edit Snippet"), "pencil", act(Shortcut::Edit)).key(Shortcut::Edit));
+        }
         if d.can_reveal {
             items.push(
                 MenuItem::new("Show in Explorer", "folder", move |c| {
@@ -442,9 +499,11 @@ impl Screen for Launcher {
                 }
             }));
         }
-        if persistent && d.can_hide {
+        let is_quicklink = e.kind == Kind::Quicklink;
+        if persistent && (d.can_hide || is_quicklink) {
+            let title = if is_quicklink { tr!("Hide from Root Search") } else { tr!("Hide from Search") };
             items.push(
-                MenuItem::new("Hide from Search", "eye.slash", act(Shortcut::HideFromSearch)).key(Shortcut::HideFromSearch),
+                MenuItem::new(title, "eye.slash", act(Shortcut::HideFromSearch)).key(Shortcut::HideFromSearch),
             );
         }
         if e.kind == Kind::Application && c.is_running(&e) {
@@ -454,6 +513,12 @@ impl Screen for Launcher {
             items.push(MenuItem::new("Quit Application", "power", act(Shortcut::Quit)).key(Shortcut::Quit));
             items
                 .push(MenuItem::new("Force Quit Application", "xmark.circle", act(Shortcut::ForceQuit)).key(Shortcut::ForceQuit));
+        }
+        if is_quicklink {
+            items.push(
+                MenuItem::new(tr!("Copy Link"), "doc.on.clipboard", act(Shortcut::CopyPath)).section().key(Shortcut::CopyPath),
+            );
+            items.push(MenuItem::new(tr!("Edit Quicklink"), "pencil", act(Shortcut::Edit)).key(Shortcut::Edit));
         }
         Some(Menu::new(e.name.clone(), items))
     }

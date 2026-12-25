@@ -9,5 +9,7 @@ export function applyLook(look: Look, scales: boolean) {
   root.toggleAttribute('data-still', !look.animations);
   root.lang = look.language;
   // Only the palette, its menus and its dialogs grow with the interface size.
+  if (look.accent) root.style.setProperty('--focus-edge', look.accent);
+  else root.style.removeProperty('--focus-edge');
   root.style.setProperty('--scale', String(scales ? look.scale : 1));
 }

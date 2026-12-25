@@ -19,17 +19,22 @@ const WIDGET_ROW: f64 = 64.0;
 pub enum OpenMenu {
     Actions,
     App,
+    /// What the focused field of the strip offers.
+    Argument,
     /// A header control's own menu, by the control's id.
     Header(&'static str),
 }
 
 /// The menu under a form's text, opened like a header control's.
 pub const PLACEHOLDERS: &str = "placeholders";
+const FORM_MENUS: [&str; 3] = [PLACEHOLDERS, crate::screens::quicklinks::ICON_MENU, crate::screens::quicklinks::APP_MENU];
 
 /// What only the palette's own drawing needs, beside `PaletteState`.
 #[derive(Default)]
 pub struct Ui {
     menu: Option<OpenMenu>,
+    /// The strip's field with the caret.
+    pub(crate) argument: Option<String>,
     submenus: Vec<usize>,
     menu_selection: usize,
     menu_token: u64,
@@ -68,7 +73,7 @@ impl KeyPress {
 }
 
 impl Core {
-    fn screen(&self) -> &'static dyn Screen {
+    pub(crate) fn screen(&self) -> &'static dyn Screen {
         screen(self.palette.mode())
     }
     pub fn presentation(&self) -> Presentation {
@@ -80,10 +85,10 @@ impl Core {
             false,
         )
     }
-    fn collapsed(&self) -> bool {
+    pub(crate) fn collapsed(&self) -> bool {
         self.presentation() != Presentation::Expanded
     }
-    fn selection(&self) -> usize {
+    pub(crate) fn selection(&self) -> usize {
         self.palette.clamped_selection(self.screen().rows(self))
     }
     fn bar_commands(&self) -> Vec<CommandId> {
@@ -151,6 +156,7 @@ impl Core {
         } else {
             self.palette.prepare(mode);
         }
+        self.focus_argument(None);
         self.close_menus();
     }
     pub fn hide_palette(&mut self, restore_focus: bool) {
@@ -158,6 +164,7 @@ impl Core {
             return;
         }
         self.close_menus();
+        self.focus_argument(None);
         self.close_quick_look();
         self.lent = false;
         self.ui.bar = Default::default();
@@ -202,8 +209,11 @@ impl Core {
         self.palette.menu_open = false;
         self.palette.menu_query.clear();
     }
-    fn open_menu(&mut self, menu: OpenMenu, light: usize) {
+    pub(crate) fn open_menu(&mut self, menu: OpenMenu, light: usize) {
         self.close_menus();
+        if menu != OpenMenu::Argument {
+            self.focus_argument(None);
+        }
         self.ui.menu = Some(menu);
         self.ui.menu_token += 1;
         self.palette.menu_open = true;
@@ -225,6 +235,7 @@ impl Core {
         let menu = match self.ui.menu.as_ref()? {
             OpenMenu::Actions => self.screen().actions(self, self.selection())?.at(&self.ui.submenus)?,
             OpenMenu::App => self.app_menu(),
+            OpenMenu::Argument => self.argument_options()?,
             OpenMenu::Header(id) => self.screen().header_menu(self, id)?.0,
         };
         Some(menu.matching(&self.palette.menu_query))
@@ -335,6 +346,7 @@ impl Core {
             self.land(true);
             self.ui.told = state(self);
         }
+        self.sync_arguments();
         self.sync_clipboard();
         self.sync_preview();
         let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
@@ -401,8 +413,7 @@ impl Core {
                 }
             }
             EscapeAction::LeaveArgumentField => {
-                self.palette.editing_field = false;
-                self.palette.tokens.focus += 1;
+                self.focus_argument(None);
             }
             EscapeAction::ClearQuery => self.palette.rewrite_query(""),
             EscapeAction::GoBack => self.go_back(),
@@ -445,6 +456,8 @@ impl Core {
                         self.palette.selection = self.screen().landing(self);
                     }
                 } else {
+                    // The fields belong to the row being left.
+                    self.focus_argument(None);
                     self.step(delta, false);
                 }
             }
@@ -459,7 +472,7 @@ impl Core {
                 } else if self.presentation() == Presentation::CompactBar && k.bare() && self.palette.query().is_empty() {
                     let commands = self.bar_commands();
                     self.ui.bar.step(delta, &commands);
-                } else if !collapsed && k.bare() {
+                } else if !collapsed && k.bare() && !self.step_argument(delta < 0) {
                     self.step(delta, true);
                 }
             }
@@ -472,7 +485,16 @@ impl Core {
                 self.palette.tokens.focus += 1;
             }
             "Escape" => self.escape(),
-            "Tab" if !menu => self.cycle_mode(),
+            "Tab" if !menu => {
+                if !self.step_argument(k.shift) {
+                    self.cycle_mode();
+                }
+            }
+            " " if !menu => {
+                if let Some(field) = self.focused_choice().and(self.ui.argument.clone()) {
+                    self.open_argument_options(&field);
+                }
+            }
             "k" | "K" if k.ctrl && !k.alt && !k.shift => self.toggle_actions(),
             "," if k.ctrl && !k.alt => self.open_settings(None),
             "p" | "P" if k.ctrl && !k.alt && !k.shift => {
@@ -527,8 +549,16 @@ impl Core {
             }
         } else if k.alt {
             s.paste_keeping_open(self, i);
+        } else if self.focused_choice() == Some(true) {
+            let field = self.ui.argument.clone().unwrap_or_default();
+            self.open_argument_options(&field);
         } else {
-            self.activate(i);
+            self.activate_selection();
+        }
+    }
+    fn activate_selection(&mut self) {
+        if !self.asks_for_argument() {
+            self.activate(self.selection());
         }
     }
     fn activate(&mut self, i: usize) {
@@ -598,12 +628,12 @@ impl Core {
                     self.start_drag(drag);
                 }
             }
-            "primary" => self.activate(self.selection()),
+            "primary" => self.activate_selection(),
             "actions" => self.toggle_actions(),
             "appMenu" => self.toggle_menu(OpenMenu::App, 0),
             "header" => {
                 let id = args["id"].as_str()?.to_owned();
-                let id = self.header_buttons().iter().map(|b| b.id).chain([PLACEHOLDERS]).find(|b| *b == id)?;
+                let id = self.header_buttons().iter().map(|b| b.id).chain(FORM_MENUS).find(|b| *b == id)?;
                 self.press_header(id);
             }
             "form" => self.screen().form(self, args["field"].as_str()?, &args["value"]),
@@ -626,7 +656,16 @@ impl Core {
             }
             "expand" => self.palette.force_expanded = true,
             "tab" => self.cycle_mode(),
-            "editing" => self.palette.editing_field = args["on"].as_bool()?,
+            "argument" => {
+                let field = args["field"].as_str()?;
+                match args["value"].as_str() {
+                    Some(text) => self.type_argument(field, text),
+                    None if args["options"] == true => self.open_argument_options(field),
+                    None => self.focus_argument(Some(field.into())),
+                }
+            }
+            // The search field was clicked.
+            "searchFocus" => self.focus_argument(None),
             // The user clicked elsewhere, so the focus is already where they want it.
             "blur" => {
                 if std::mem::take(&mut self.lent) {
@@ -664,11 +703,12 @@ impl Core {
         }
         let acts = rows > 0 || s.acts_without_rows(self);
         let menu = self.menu_content().map(|(menu, _)| {
-            let actions = !matches!(self.ui.menu, Some(OpenMenu::Header(_)));
+            let actions = !matches!(self.ui.menu, Some(OpenMenu::Header(_) | OpenMenu::Argument));
             MenuView {
                 anchor: match self.ui.menu {
                     Some(OpenMenu::App) => "app",
                     Some(OpenMenu::Header(id)) => id,
+                    Some(OpenMenu::Argument) => "argument",
                     _ => "actions",
                 },
                 header: menu.header.clone(),
@@ -687,6 +727,7 @@ impl Core {
                 self.defaults.bool(Key::AiEnabled) && self.offers(CommandId::QuickAI),
                 false,
             ) == TabAction::Ask;
+        let strip = self.strip_view();
         let mut view = PaletteView {
             rev: self.ui.rev,
             mode: self.palette.mode(),
@@ -707,7 +748,8 @@ impl Core {
             click_selects: s.click_selects(self, i),
             dimmed: self.dialog().is_some(),
             hides_field: !collapsed && s.hides_field(self),
-            quick_ai_hint: hint,
+            quick_ai_hint: hint && strip.is_none(),
+            strip,
             header: if collapsed { vec![] } else { self.header_buttons() },
             primary: s.primary(self, i).filter(|_| acts && !collapsed).map(|title| Primary {
                 title,

@@ -63,6 +63,8 @@ pub struct Appearance {
     pub transparency: bool,
     pub high_contrast: bool,
     pub reduced_motion: bool,
+    /// The user's own accent colour, in the shade meant for this theme.
+    pub accent: Option<[u8; 3]>,
 }
 
 /// How the user's region writes things.
@@ -236,6 +238,21 @@ pub struct Insertion {
     pub keyword: Option<String>,
 }
 
+/// What Windows' own file window is opened for.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Choose {
+    /// The name offered for a new file. None picks one that is there.
+    pub save_as: Option<String>,
+    pub kind: String,
+    /// Without its dot.
+    pub extension: &'static str,
+}
+impl Choose {
+    pub fn json() -> Self {
+        Self { save_as: None, kind: "JSON".into(), extension: "json" }
+    }
+}
+
 pub trait Platform: Send + Sync + 'static {
     fn apps(&self) -> Vec<AppInfo>;
     fn settings_pages(&self) -> Vec<AppInfo>;
@@ -244,6 +261,12 @@ pub trait Platform: Send + Sync + 'static {
     /// A PNG for an `Icon::File` key.
     fn icon(&self, key: &str, pixels: u32) -> Option<Vec<u8>>;
     fn open(&self, target: &str) -> Result<()>;
+    /// Opens an address or a path, in `app` as `AppInfo::identity` spells it, or in whatever Windows gives it to.
+    /// `new_window` asks a browser for a window of its own.
+    fn open_with(&self, target: &str, app: Option<&str>, new_window: bool) -> Result<()>;
+    fn is_installed(&self, app: &str) -> bool;
+    /// Blocks until the user has chosen. None when they turned away.
+    fn choose_file(&self, how: &Choose) -> Option<String>;
     /// Shows the file selected in its folder.
     fn reveal(&self, path: &str) -> Result<()>;
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()>;

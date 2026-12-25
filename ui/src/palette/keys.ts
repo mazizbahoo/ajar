@@ -11,6 +11,9 @@ function belongsToField(e: KeyboardEvent, view: PaletteView): boolean {
   if (e.isComposing || e.getModifierState('AltGraph')) return true;
   // A form's fields are fields like any other: it only leaves, saves and opens Settings by key.
   if (view.hidesField && !view.menu) return !(e.key === 'Escape' || (e.ctrlKey && (e.key === 'Enter' || e.key === ',')));
+  const target = e.target as HTMLElement;
+  const choice = view.strip && !view.menu && target instanceof HTMLButtonElement && target.dataset.argument;
+  if (choice && e.key === ' ') return false;
   switch (e.key) {
     case 'ArrowUp':
     case 'ArrowDown':
@@ -27,6 +30,18 @@ function belongsToField(e: KeyboardEvent, view: PaletteView): boolean {
   }
   if (e.ctrlKey && !e.altKey) return CARET.has(e.key) || (!e.shiftKey && EDITING.has(e.key.toLowerCase()));
   return !e.ctrlKey && !e.altKey;
+}
+
+/** An arrow at the edge of a field steps to the next one, or back to the search field. */
+function leavesField(e: KeyboardEvent, view: PaletteView): 'back' | 'on' | null {
+  const on = e.key === 'ArrowRight';
+  if (!view.strip || view.menu || !(on || e.key === 'ArrowLeft') || e.ctrlKey || e.altKey || e.shiftKey || e.isComposing) return null;
+  const el = e.target as HTMLInputElement;
+  // Nothing stands before the search field.
+  if (!on && el.dataset.argument === undefined) return null;
+  const typed = el instanceof HTMLInputElement;
+  const atEdge = !typed || (el.selectionStart === el.selectionEnd && el.selectionStart === (on ? el.value.length : 0));
+  return atEdge ? (on ? 'on' : 'back') : null;
 }
 
 /** Sends the palette's keys to the core, and shows the favorites' digits once Ctrl is held on its own. */
@@ -49,6 +64,12 @@ export function installKeys(current: () => PaletteView | null) {
       root.removeAttribute('data-slots');
     }
     const view = current();
+    const step = view && leavesField(e, view);
+    if (step) {
+      e.preventDefault();
+      void send('palette.key', { key: 'Tab', ctrl: false, alt: false, shift: step === 'back', repeat: false });
+      return;
+    }
     if (!view || MODIFIERS.has(e.key) || belongsToField(e, view)) return;
     e.preventDefault();
     // A held key repeats for moving, never for acting.

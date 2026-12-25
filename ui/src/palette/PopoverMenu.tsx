@@ -26,6 +26,9 @@ export function MenuLayer({ menu, scale }: { menu: Menu | null; scale: number })
   );
 }
 
+/** Those that hang from a form's own control. */
+const CONTROL_MENUS = new Set(['placeholders', 'icon', 'application']);
+
 function PopoverMenu({ menu, closing, scale }: { menu: Menu; closing: boolean; scale: number }) {
   const box = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -57,11 +60,13 @@ function PopoverMenu({ menu, closing, scale }: { menu: Menu; closing: boolean; s
     const panel = box.current?.offsetParent;
     if (!box.current || !control || !panel) return;
     const [c, p] = [control.getBoundingClientRect(), panel.getBoundingClientRect()];
+    // As wide as a wide control, and never narrower than its own least width.
+    box.current.style.minWidth = `${c.width}px`;
     const { offsetHeight: height, offsetWidth: width } = box.current;
     const under = c.bottom - p.top + inset;
     const fits = under + height <= p.height - inset;
     const left = control.dataset.trailing ? c.right - p.left - width : c.left - p.left;
-    setSpot({ left: Math.max(left, inset), top: fits ? under : Math.max(c.top - p.top - inset - height, inset), transformOrigin: fits ? '0 0' : '0 100%' });
+    setSpot({ minWidth: c.width, left: Math.max(left, inset), top: fits ? under : Math.max(c.top - p.top - inset - height, inset), transformOrigin: fits ? '0 0' : '0 100%' });
   }, []);
   useEffect(() => {
     disarmHover();
@@ -79,6 +84,7 @@ function PopoverMenu({ menu, closing, scale }: { menu: Menu; closing: boolean; s
     else if (el.scrollTop < top + row + inset * 2 - el.clientHeight) el.scrollTop = top + row + inset * 2 - el.clientHeight;
   }, [menu.selection, menu.items.length]);
 
+  const onControl = CONTROL_MENUS.has(menu.anchor);
   const below = menu.anchor !== 'actions' && menu.anchor !== 'app';
   const search = (
     <input
@@ -105,7 +111,7 @@ function PopoverMenu({ menu, closing, scale }: { menu: Menu; closing: boolean; s
     </div>
   );
   return (
-    <div ref={box} className="menu" style={spot} data-anchor={menu.anchor === 'placeholders' ? 'control' : below ? 'header' : menu.anchor} data-closing={closing || undefined} role="menu">
+    <div ref={box} className="menu" style={spot} data-wide={menu.anchor === 'argument' || undefined} data-anchor={onControl ? 'control' : below ? 'header' : menu.anchor} data-closing={closing || undefined} role="menu">
       {below && search}
       {below && <hr />}
       {menu.items.length ? (
