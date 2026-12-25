@@ -1,327 +1,328 @@
     Updating crates.io index
  Downloading crates ...
-  Downloaded fastrand v2.5.0
-  Downloaded erased-serde v0.4.12
-  Downloaded option-ext v0.2.0
-  Downloaded potential_utf v0.1.6
-  Downloaded new_debug_unreachable v1.0.6
-  Downloaded fallible-iterator v0.3.0
-  Downloaded phf_codegen v0.14.0
-  Downloaded zeroize v1.9.2
-  Downloaded zerovec-derive v0.11.7
-  Downloaded flate2 v1.1.11
-  Downloaded hashbrown v0.12.3
-  Downloaded ico v0.6.0
-  Downloaded jiff-tzdb v1.0.0
-  Downloaded same-file v1.0.6
-  Downloaded windows-strings v0.5.1
   Downloaded adler2 v2.0.1
-  Downloaded crc32fast v1.5.6
-  Downloaded hashbrown v0.17.2
-  Downloaded icu_locale_fallback_data v2.4.0
-  Downloaded icu_properties_data v2.4.0
-  Downloaded idna_adapter v1.2.2
-  Downloaded fdeflate v0.3.7
-  Downloaded image v0.25.10
-  Downloaded indexmap v2.15.0
-  Downloaded heck v0.5.0
-  Downloaded infer v0.22.0
-  Downloaded tauri-codegen v2.8.1
-  Downloaded find-msvc-tools v0.1.18
-  Downloaded httparse v1.10.1
-  Downloaded cargo_metadata v0.23.1
-  Downloaded icu_normalizer_data v2.4.0
-  Downloaded windows-result v0.4.1
-  Downloaded equivalent v1.0.3
-  Downloaded fallible-streaming-iterator v0.1.9
-  Downloaded regex-syntax v0.8.12
-  Downloaded bytes v1.12.2
-  Downloaded cargo-platform v0.3.5
-  Downloaded libm v0.2.16
-  Downloaded percent-encoding v2.3.2
-  Downloaded windows-numerics v0.3.1
-  Downloaded bitflags v2.13.2
-  Downloaded camino v1.2.6
-  Downloaded darling v0.24.1
-  Downloaded hashlink v0.10.0
-  Downloaded glob v0.3.4
-  Downloaded yoke-derive v0.8.4
-  Downloaded darling_core v0.24.1
   Downloaded form_urlencoded v1.2.3
-  Downloaded icu_locale_fallback v2.4.0
-  Downloaded autocfg v1.5.2
-  Downloaded winreg v0.56.0
-  Downloaded zerofrom v0.1.8
-  Downloaded json-patch v5.0.0
   Downloaded itoa v1.0.19
-  Downloaded block-buffer v0.12.3
-  Downloaded cargo_toml v1.0.1
-  Downloaded cookie v0.18.4
-  Downloaded pem-rfc7468 v1.0.0
-  Downloaded phf v0.14.0
-  Downloaded pin-project-lite v0.2.19
-  Downloaded tinyvec v1.13.3
-  Downloaded icu_provider v2.4.0
-  Downloaded lock_api v0.4.14
-  Downloaded quote v1.0.47
-  Downloaded raw-window-handle v0.6.2
-  Downloaded urlpattern v0.6.0
-  Downloaded windows-version v0.1.7
-  Downloaded icu_locale_core v2.4.0
-  Downloaded indexmap v1.9.3
-  Downloaded ixdtf v0.6.7
-  Downloaded litemap v0.8.3
-  Downloaded miniz_oxide v0.8.9
-  Downloaded miniz_oxide v0.9.1
-  Downloaded num-traits v0.2.19
-  Downloaded parking_lot_core v0.9.12
-  Downloaded quick-xml v0.42.0
-  Downloaded stable_deref_trait v1.2.1
-  Downloaded tray-icon v0.27.0
-  Downloaded deranged v0.5.9
-  Downloaded embed-resource v3.0.12
-  Downloaded foldhash v0.2.0
-  Downloaded global-hotkey v0.8.0
+  Downloaded fallible-iterator v0.3.0
+  Downloaded glob v0.3.4
+  Downloaded markup5ever v0.40.0
+  Downloaded httparse v1.10.1
+  Downloaded zerofrom-derive v0.1.8
   Downloaded html5ever v0.40.1
-  Downloaded icu_collections v2.4.0
+  Downloaded miniz_oxide v0.9.1
+  Downloaded icu_properties v2.4.0
+  Downloaded indexmap v2.15.0
+  Downloaded jiff-static v1.1.1
+  Downloaded lock_api v0.4.14
+  Downloaded block-buffer v0.12.3
+  Downloaded same-file v1.0.6
+  Downloaded windows-link v0.2.1
+  Downloaded windows-numerics v0.3.1
+  Downloaded jiff v1.1.1
+  Downloaded mime v0.3.18
+  Downloaded native-tls v0.2.18
+  Downloaded ident_case v1.0.1
+  Downloaded icu_normalizer v2.4.0
+  Downloaded idna v1.1.0
+  Downloaded pem-rfc7468 v1.0.0
+  Downloaded icu_provider v2.4.0
+  Downloaded windows-result v0.4.1
+  Downloaded indexmap v1.9.3
+  Downloaded memmap2 v0.9.12
+  Downloaded embed-resource v3.0.12
+  Downloaded schemars_derive v0.8.22
+  Downloaded keyboard-types v0.8.3
   Downloaded log v0.4.35
+  Downloaded num-traits v0.2.19
+  Downloaded icu_normalizer_data v2.4.0
+  Downloaded fdeflate v0.3.7
+  Downloaded infer v0.22.0
+  Downloaded pkg-config v0.3.34
+  Downloaded idna_adapter v1.2.2
+  Downloaded keyboard-types v0.7.0
+  Downloaded phf v0.14.0
+  Downloaded phf_generator v0.14.0
+  Downloaded phf_macros v0.14.0
+  Downloaded ixdtf v0.6.7
+  Downloaded jiff-tzdb v1.0.0
+  Downloaded miniz_oxide v0.8.9
+  Downloaded precomputed-hash v0.1.1
+  Downloaded json-patch v5.0.0
+  Downloaded litemap v0.8.3
+  Downloaded option-ext v0.2.0
+  Downloaded fnv v1.0.7
+  Downloaded new_debug_unreachable v1.0.6
+  Downloaded parking_lot v0.12.5
+  Downloaded quote v1.0.47
+  Downloaded equivalent v1.0.3
+  Downloaded icu_calendar_data v2.4.0
+  Downloaded image v0.25.10
+  Downloaded num-conv v0.2.2
+  Downloaded pin-project-lite v0.2.19
+  Downloaded dyn-clone v1.0.20
+  Downloaded once_cell v1.21.4
+  Downloaded fallible-streaming-iterator v0.1.9
+  Downloaded fastrand v2.5.0
+  Downloaded parking_lot_core v0.9.12
+  Downloaded phf_shared v0.14.0
+  Downloaded find-msvc-tools v0.1.18
+  Downloaded muda v0.22.3
+  Downloaded potential_utf v0.1.6
+  Downloaded getrandom v0.3.4
+  Downloaded proc-macro2 v1.0.107
+  Downloaded foldhash v0.1.5
+  Downloaded mio v1.2.6
+  Downloaded phf_codegen v0.14.0
+  Downloaded icu_locale_fallback_data v2.4.0
+  Downloaded powerfmt v0.2.1
+  Downloaded heck v0.5.0
+  Downloaded jsonptr v0.8.2
+  Downloaded moxcms v0.8.2
+  Downloaded vswhom-sys v0.1.3
+  Downloaded flate2 v1.1.11
+  Downloaded foldhash v0.2.0
+  Downloaded hashbrown v0.12.3
+  Downloaded hybrid-array v0.4.16
+  Downloaded ico v0.6.0
+  Downloaded icu_collections v2.4.0
+  Downloaded icu_locale_core v2.4.0
+  Downloaded icu_locale_fallback v2.4.0
+  Downloaded icu_properties_data v2.4.0
+  Downloaded jiff-core v1.1.1
+  Downloaded libm v0.2.16
   Downloaded memchr v2.8.4
   Downloaded plist v1.11.0
-  Downloaded hashbrown v0.15.5
-  Downloaded http v1.6.0
-  Downloaded parking_lot v0.12.5
-  Downloaded calendrical_calculations v0.2.4
-  Downloaded getrandom v0.4.4
-  Downloaded jiff v1.1.1
-  Downloaded num-conv v0.2.2
-  Downloaded serialize-to-javascript v0.1.2
-  Downloaded windows-targets v0.52.6
-  Downloaded darling_macro v0.24.1
-  Downloaded markup5ever v0.40.0
-  Downloaded mime v0.3.18
-  Downloaded proc-macro2 v1.0.107
-  Downloaded getrandom v0.3.4
-  Downloaded icu_calendar v2.4.0
-  Downloaded anyhow v1.0.105
+  Downloaded socket2 v0.6.7
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded tauri-build v2.8.1
+  Downloaded tinyvec v1.13.3
   Downloaded libc v0.2.192
-  Downloaded serde_repr v0.1.21
-  Downloaded strsim v0.11.1
-  Downloaded zerofrom-derive v0.1.8
-  Downloaded byteorder v1.5.1
-  Downloaded core_maths v0.1.1
-  Downloaded derive_more-impl v2.1.1
-  Downloaded dpi v0.1.2
-  Downloaded idna v1.1.0
-  Downloaded jiff-static v1.1.1
-  Downloaded phf_macros v0.14.0
-  Downloaded regex-automata v0.4.19
-  Downloaded thiserror v2.0.24
-  Downloaded dtoa-short v0.3.5
-  Downloaded unicode-segmentation v1.14.0
-  Downloaded utf8_iter v1.1.0
-  Downloaded windows-threading v0.2.1
-  Downloaded writeable v0.6.4
-  Downloaded yoke v0.8.4
-  Downloaded zmij v1.0.23
-  Downloaded alloc-no-stdlib v3.0.0
-  Downloaded alloc-stdlib v0.3.0
-  Downloaded bit-set v0.11.1
-  Downloaded bit-vec v0.10.2
-  Downloaded bytemuck v1.25.2
-  Downloaded byteorder-lite v0.1.0
-  Downloaded crypto-common v0.2.2
-  Downloaded cssparser-macros v0.7.1
-  Downloaded ctor v1.0.15
-  Downloaded digest v0.11.3
-  Downloaded dirs-sys v0.5.0
-  Downloaded displaydoc v0.2.7
-  Downloaded dyn-clone v1.0.20
-  Downloaded jiff-core v1.1.1
-  Downloaded keyboard-types v0.8.3
-  Downloaded moxcms v0.8.2
+  Downloaded simd-adler32 v0.3.10
+  Downloaded cargo-platform v0.3.5
+  Downloaded dirs v7.0.0
+  Downloaded global-hotkey v0.8.0
   Downloaded pinyin v0.10.0
   Downloaded rustc-hash v2.1.5
-  Downloaded rustc_version v0.4.1
-  Downloaded rustls-pki-types v1.16.0
   Downloaded scopeguard v1.2.0
-  Downloaded serde_spanned v1.1.3
-  Downloaded tracing-attributes v0.1.32
-  Downloaded utf_types v1.0.0
-  Downloaded web_atoms v0.3.0
-  Downloaded base64 v0.23.1
-  Downloaded cfg-if v1.0.5
-  Downloaded const-oid v0.10.3
-  Downloaded cpufeatures v0.3.2
-  Downloaded crossbeam-utils v0.8.23
-  Downloaded derive_more v2.1.1
-  Downloaded dunce v1.0.5
-  Downloaded foldhash v0.1.5
-  Downloaded icu_normalizer v2.4.0
-  Downloaded pkg-config v0.3.34
+  Downloaded tray-icon v0.27.0
+  Downloaded erased-serde v0.4.12
+  Downloaded syn v2.0.119
+  Downloaded siphasher v1.0.6
+  Downloaded utf8-zero v0.8.1
+  Downloaded tauri-plugin-global-shortcut v2.4.1
+  Downloaded percent-encoding v2.3.2
+  Downloaded serde_with_macros v3.25.0
+  Downloaded dtoa-short v0.3.5
+  Downloaded raw-window-handle v0.6.2
+  Downloaded windows-version v0.1.7
+  Downloaded dirs-sys v0.5.0
+  Downloaded yoke-derive v0.8.4
+  Downloaded windows-targets v0.52.6
+  Downloaded http v1.6.0
+  Downloaded dpi v0.1.2
   Downloaded png v0.18.1
-  Downloaded regex v1.13.2
-  Downloaded selectors v0.41.0
+  Downloaded quick-xml v0.42.0
+  Downloaded tao v0.38.0
+  Downloaded cfg-if v1.0.5
+  Downloaded cssparser-macros v0.7.1
+  Downloaded darling_macro v0.24.1
+  Downloaded serde_repr v0.1.21
+  Downloaded zerofrom v0.1.8
+  Downloaded alloc-no-stdlib v3.0.0
+  Downloaded core_maths v0.1.1
+  Downloaded byteorder-lite v0.1.0
+  Downloaded dunce v1.0.5
+  Downloaded icu_calendar v2.4.0
+  Downloaded rustc_version v0.4.1
+  Downloaded tokio v1.55.0
+  Downloaded windows-strings v0.5.1
+  Downloaded utf8_iter v1.1.0
+  Downloaded vswhom v0.1.0
+  Downloaded yoke v0.8.4
+  Downloaded alloc-stdlib v0.3.0
+  Downloaded base64ct v1.8.3
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded tauri-plugin v2.8.1
+  Downloaded version_check v0.9.5
+  Downloaded bit-vec v0.10.2
+  Downloaded cargo_metadata v0.23.1
+  Downloaded cpufeatures v0.3.2
+  Downloaded crypto-common v0.2.2
+  Downloaded deranged v0.5.9
+  Downloaded digest v0.11.3
+  Downloaded dtoa v1.0.11
+  Downloaded hashbrown v0.17.2
+  Downloaded pxfm v0.2.4
+  Downloaded serde_derive_internals v0.29.1
+  Downloaded urlpattern v0.6.0
+  Downloaded web-time v1.1.0
+  Downloaded windows-link v0.101.0
+  Downloaded windows-threading v0.2.1
+  Downloaded winreg v0.56.0
+  Downloaded writeable v0.6.4
+  Downloaded zerovec-derive v0.11.7
+  Downloaded bit-set v0.11.1
+  Downloaded byteorder v1.5.1
+  Downloaded cargo_toml v1.0.1
+  Downloaded displaydoc v0.2.7
+  Downloaded rustls-pki-types v1.16.0
   Downloaded semver v1.0.28
+  Downloaded serde-untagged v0.1.9
+  Downloaded tauri-macros v2.8.1
+  Downloaded zeroize v1.9.2
+  Downloaded zmij v1.0.23
+  Downloaded anyhow v1.0.105
+  Downloaded autocfg v1.5.2
+  Downloaded camino v1.2.6
+  Downloaded const-oid v0.10.3
+  Downloaded crc32fast v1.5.6
+  Downloaded ctor v1.0.15
+  Downloaded darling v0.24.1
+  Downloaded hashlink v0.10.0
+  Downloaded schannel v0.1.31
+  Downloaded schemars v0.8.22
   Downloaded serde_core v1.0.230
   Downloaded serde_derive v1.0.230
-  Downloaded serde_derive_internals v0.29.1
-  Downloaded tendril v0.5.1
-  Downloaded winnow v1.0.5
-  Downloaded zerotrie v0.2.5
-  Downloaded zerovec v0.11.9
-  Downloaded base64ct v1.8.3
+  Downloaded serde_spanned v1.1.3
+  Downloaded strsim v0.11.1
+  Downloaded tauri-plugin-single-instance v2.5.5
+  Downloaded tauri-runtime v2.13.1
+  Downloaded tauri-utils v2.11.1
+  Downloaded toml v1.2.3+spec-1.1.0
+  Downloaded unicode-general-category v1.1.0
+  Downloaded bitflags v2.13.2
+  Downloaded bytemuck v1.25.2
+  Downloaded bytes v1.12.2
+  Downloaded calendrical_calculations v0.2.4
   Downloaded cssparser v0.38.0
-  Downloaded der v0.8.3
-  Downloaded dirs v7.0.0
-  Downloaded hybrid-array v0.4.16
-  Downloaded ident_case v1.0.1
-  Downloaded pxfm v0.2.4
-  Downloaded schemars v0.8.22
-  Downloaded schemars_derive v0.8.22
-  Downloaded serde-untagged v0.1.9
-  Downloaded serde_with_macros v3.25.0
-  Downloaded servo_arc v0.5.0
-  Downloaded synstructure v0.14.0
-  Downloaded tracing-core v0.1.37
-  Downloaded cc v1.16.0
+  Downloaded selectors v0.41.0
+  Downloaded serde v1.0.230
+  Downloaded tauri-runtime-wry v2.14.0
+  Downloaded zerotrie v0.2.5
   Downloaded cfb v0.14.0
+  Downloaded cookie v0.18.4
   Downloaded crossbeam-channel v0.5.17
-  Downloaded icu_calendar_data v2.4.0
-  Downloaded rusqlite v0.37.0
+  Downloaded darling_core v0.24.1
+  Downloaded derive_more v2.1.1
+  Downloaded serialize-to-javascript-impl v0.1.2
+  Downloaded syn v3.0.10
+  Downloaded tendril v0.5.1
+  Downloaded base64 v0.23.1
+  Downloaded derive_more-impl v2.1.1
+  Downloaded web_atoms v0.3.0
+  Downloaded winapi-util v0.1.11
+  Downloaded windows-core v0.62.2
+  Downloaded der v0.8.3
+  Downloaded tauri-codegen v2.8.1
+  Downloaded tinystr v0.8.5
+  Downloaded zerovec v0.11.9
+  Downloaded regex v1.13.2
   Downloaded serde_json v1.0.157
-  Downloaded shlex v2.0.1
-  Downloaded tao v0.38.0
-  Downloaded walkdir v2.5.1
+  Downloaded tauri-winres v0.3.7
+  Downloaded unicode-ident v1.0.27
+  Downloaded cc v1.16.0
+  Downloaded rusqlite v0.37.0
+  Downloaded synstructure v0.14.0
+  Downloaded vcpkg v0.2.15
+  Downloaded serde_with v3.25.0
+  Downloaded winnow v1.0.5
   Downloaded zlib-rs v0.6.10
   Downloaded aho-corasick v1.1.5
-  Downloaded dtoa v1.0.11
-  Downloaded tauri-plugin-single-instance v2.5.5
-  Downloaded version_check v0.9.5
-  Downloaded webview2-com-macros v0.8.1
-  Downloaded brotli-decompressor v6.4.2
-  Downloaded phf_generator v0.14.0
-  Downloaded serde v1.0.230
-  Downloaded string_cache v0.11.0
-  Downloaded tauri v2.13.1
-  Downloaded time-macros v0.2.32
-  Downloaded typenum v1.20.1
-  Downloaded vswhom-sys v0.1.3
-  Downloaded wry v0.58.2
-  Downloaded any_ascii v0.3.3
-  Downloaded serialize-to-javascript-impl v0.1.2
-  Downloaded ureq-proto v0.7.2
-  Downloaded vcpkg v0.2.15
-  Downloaded libsqlite3-sys v0.35.0
-  Downloaded serde_with v3.25.0
-  Downloaded thiserror-impl v2.0.24
-  Downloaded windows-interface v0.59.3
-  Downloaded icu_properties v2.4.0
   Downloaded dom_query v0.30.1
-  Downloaded schannel v0.1.31
-  Downloaded web-time v1.1.0
-  Downloaded windows-implement v0.60.2
-  Downloaded powerfmt v0.2.1
-  Downloaded tauri-winres v0.3.7
-  Downloaded windows_x86_64_msvc v0.52.6
-  Downloaded toml_writer v1.2.0+spec-1.1.0
-  Downloaded static_vcruntime v3.0.0
-  Downloaded syn v3.0.10
-  Downloaded windows-future v0.3.2
-  Downloaded brotli v9.1.6
-  Downloaded tauri-runtime-wry v2.14.0
-  Downloaded mio v1.2.6
-  Downloaded toml v1.2.3+spec-1.1.0
+  Downloaded thiserror v2.0.24
+  Downloaded wry v0.58.2
+  Downloaded shlex v2.0.1
+  Downloaded hashbrown v0.15.5
   Downloaded unicode-normalization v0.1.26
-  Downloaded ureq v3.6.0
-  Downloaded windows-collections v0.3.2
-  Downloaded windows-link v0.101.0
-  Downloaded typeid v1.0.3
-  Downloaded vswhom v0.1.0
-  Downloaded jsonptr v0.8.2
-  Downloaded native-tls v0.2.18
-  Downloaded sha2 v0.11.3
-  Downloaded smallvec v1.16.7
-  Downloaded syn v2.0.119
-  Downloaded tauri-plugin-global-shortcut v2.4.1
-  Downloaded unicode-general-category v1.1.0
+  Downloaded brotli-decompressor v6.4.2
+  Downloaded tracing-attributes v0.1.32
+  Downloaded webview2-com-macros v0.8.1
+  Downloaded any_ascii v0.3.3
   Downloaded uuid v1.30.0
-  Downloaded tauri-runtime v2.13.1
-  Downloaded toml_datetime v1.1.3+spec-1.1.0
-  Downloaded tauri-utils v2.11.1
-  Downloaded tracing v0.1.45
-  Downloaded time-core v0.1.9
-  Downloaded windows-sys v0.59.0
-  Downloaded windows-sys v0.101.0
-  Downloaded phf_shared v0.14.0
-  Downloaded windows-sys v0.61.2
-  Downloaded precomputed-hash v0.1.1
-  Downloaded fnv v1.0.7
-  Downloaded keyboard-types v0.7.0
-  Downloaded once_cell v1.21.4
-  Downloaded tauri-plugin v2.8.1
-  Downloaded siphasher v1.0.6
-  Downloaded simd-adler32 v0.3.10
-  Downloaded string_cache_codegen v0.11.2
-  Downloaded unicode-ident v1.0.27
-  Downloaded windows-link v0.2.1
-  Downloaded socket2 v0.6.7
+  Downloaded regex-syntax v0.8.12
+  Downloaded serialize-to-javascript v0.1.2
+  Downloaded static_vcruntime v3.0.0
+  Downloaded getrandom v0.4.4
   Downloaded toml_parser v1.1.7+spec-1.1.0
   Downloaded url v2.5.9
-  Downloaded utf8-zero v0.8.1
-  Downloaded muda v0.22.3
-  Downloaded webpki-root-certs v1.0.12
-  Downloaded tinystr v0.8.5
-  Downloaded tauri-macros v2.8.1
-  Downloaded webview2-com v0.39.1
-  Downloaded windows v0.62.2
+  Downloaded ureq-proto v0.7.2
+  Downloaded regex-automata v0.4.19
   Downloaded time v0.3.55
-  Downloaded tauri-build v2.8.1
-  Downloaded windows-core v0.62.2
-  Downloaded winapi-util v0.1.11
-  Downloaded webview2-com-sys v0.39.1
-  Downloaded tokio v1.55.0
+  Downloaded string_cache v0.11.0
+  Downloaded thiserror-impl v2.0.24
+  Downloaded brotli v9.1.6
+  Downloaded windows_x86_64_msvc v0.52.6
+  Downloaded windows-collections v0.3.2
+  Downloaded tracing v0.1.45
+  Downloaded time-core v0.1.9
+  Downloaded windows-interface v0.59.3
+  Downloaded toml_writer v1.2.0+spec-1.1.0
+  Downloaded webpki-root-certs v1.0.12
+  Downloaded sha2 v0.11.3
+  Downloaded unicode-segmentation v1.14.0
+  Downloaded utf_types v1.0.0
+  Downloaded string_cache_codegen v0.11.2
+  Downloaded toml_datetime v1.1.3+spec-1.1.0
+  Downloaded windows-future v0.3.2
+  Downloaded walkdir v2.5.1
+  Downloaded smallvec v1.16.7
+  Downloaded time-macros v0.2.32
+  Downloaded webview2-com v0.39.1
+  Downloaded windows-sys v0.61.2
+  Downloaded servo_arc v0.5.0
+  Downloaded windows-implement v0.60.2
+  Downloaded libsqlite3-sys v0.35.0
+  Downloaded tracing-core v0.1.37
+  Downloaded windows-sys v0.59.0
+  Downloaded windows-sys v0.101.0
+  Downloaded typeid v1.0.3
+  Downloaded tauri v2.13.1
+  Downloaded ureq v3.6.0
+  Downloaded typenum v1.20.1
+  Downloaded windows v0.62.2
   Downloaded window-vibrancy v0.8.1
+  Downloaded webview2-com-sys v0.39.1
    Compiling proc-macro2 v1.0.107
    Compiling unicode-ident v1.0.27
    Compiling quote v1.0.47
    Compiling serde_core v1.0.230
    Compiling cfg-if v1.0.5
-   Compiling zmij v1.0.23
-   Compiling icu_properties_data v2.4.0
-   Compiling siphasher v1.0.6
    Compiling windows-link v0.2.1
+   Compiling icu_properties_data v2.4.0
+   Compiling zmij v1.0.23
+   Compiling siphasher v1.0.6
    Compiling icu_normalizer_data v2.4.0
    Compiling phf_shared v0.14.0
+   Compiling stable_deref_trait v1.2.1
    Compiling syn v3.0.10
    Compiling syn v2.0.119
-   Compiling stable_deref_trait v1.2.1
    Compiling thiserror v2.0.24
    Compiling getrandom v0.4.4
    Compiling fastrand v2.5.0
-   Compiling smallvec v1.16.7
    Compiling phf_generator v0.14.0
-   Compiling memchr v2.8.4
+   Compiling smallvec v1.16.7
    Compiling parking_lot_core v0.9.12
-   Compiling typeid v1.0.3
+   Compiling memchr v2.8.4
    Compiling serde v1.0.230
+   Compiling typeid v1.0.3
    Compiling num-conv v0.2.2
-   Compiling autocfg v1.5.2
    Compiling time-core v0.1.9
-   Compiling strsim v0.11.1
+   Compiling autocfg v1.5.2
+   Compiling utf_types v1.0.0
    Compiling itoa v1.0.19
+   Compiling erased-serde v0.4.12
    Compiling writeable v0.6.4
+   Compiling ident_case v1.0.1
+   Compiling strsim v0.11.1
    Compiling litemap v0.8.3
    Compiling synstructure v0.14.0
-   Compiling utf_types v1.0.0
-   Compiling erased-serde v0.4.12
-   Compiling ident_case v1.0.1
    Compiling darling_core v0.24.1
    Compiling utf8_iter v1.1.0
-   Compiling scopeguard v1.2.0
-   Compiling anyhow v1.0.105
    Compiling new_debug_unreachable v1.0.6
-   Compiling lock_api v0.4.14
+   Compiling anyhow v1.0.105
+   Compiling scopeguard v1.2.0
    Compiling phf_macros v0.14.0
+   Compiling lock_api v0.4.14
    Compiling zerofrom-derive v0.1.8
    Compiling yoke-derive v0.8.4
    Compiling zerovec-derive v0.11.7
@@ -341,30 +342,30 @@
    Compiling darling v0.24.1
    Compiling phf v0.14.0
    Compiling windows-sys v0.61.2
-   Compiling string_cache_codegen v0.11.2
    Compiling phf_codegen v0.14.0
-   Compiling precomputed-hash v0.1.1
+   Compiling string_cache_codegen v0.11.2
    Compiling serde_json v1.0.157
+   Compiling precomputed-hash v0.1.1
    Compiling web_atoms v0.3.0
+   Compiling parking_lot v0.12.5
    Compiling icu_normalizer v2.4.0
    Compiling icu_properties v2.4.0
    Compiling serde_with_macros v3.25.0
-   Compiling parking_lot v0.12.5
    Compiling semver v1.0.28
    Compiling winnow v1.0.5
    Compiling toml_parser v1.1.7+spec-1.1.0
-   Compiling string_cache v0.11.0
    Compiling idna_adapter v1.2.2
+   Compiling string_cache v0.11.0
    Compiling serde_spanned v1.1.3
    Compiling toml_datetime v1.1.3+spec-1.1.0
-   Compiling toml_writer v1.2.0+spec-1.1.0
-   Compiling crc32fast v1.5.6
-   Compiling log v0.4.35
-   Compiling dtoa v1.0.11
    Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling toml_writer v1.2.0+spec-1.1.0
    Compiling percent-encoding v2.3.2
-   Compiling form_urlencoded v1.2.3
+   Compiling crc32fast v1.5.6
+   Compiling dtoa v1.0.11
    Compiling dtoa-short v0.3.5
+   Compiling form_urlencoded v1.2.3
    Compiling toml v1.2.3+spec-1.1.0
    Compiling idna v1.1.0
    Compiling uuid v1.30.0
@@ -373,13 +374,13 @@
    Compiling tendril v0.5.1
    Compiling indexmap v1.9.3
    Compiling aho-corasick v1.1.5
-   Compiling find-msvc-tools v0.1.18
-   Compiling camino v1.2.6
-   Compiling shlex v2.0.1
    Compiling regex-syntax v0.8.12
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
    Compiling alloc-no-stdlib v3.0.0
-   Compiling alloc-stdlib v0.3.0
+   Compiling camino v1.2.6
    Compiling cc v1.16.0
+   Compiling alloc-stdlib v0.3.0
    Compiling derive_more v2.1.1
    Compiling markup5ever v0.40.0
    Compiling cssparser v0.38.0
@@ -392,50 +393,50 @@
    Compiling servo_arc v0.5.0
    Compiling windows-strings v0.5.1
    Compiling windows-result v0.4.1
-   Compiling hashbrown v0.17.2
-   Compiling hashbrown v0.12.3
-   Compiling powerfmt v0.2.1
-   Compiling fnv v1.0.7
-   Compiling deranged v0.5.9
    Compiling equivalent v1.0.3
+   Compiling fnv v1.0.7
+   Compiling powerfmt v0.2.1
    Compiling libc v0.2.192
+   Compiling hashbrown v0.12.3
+   Compiling deranged v0.5.9
    Compiling bit-vec v0.10.2
-   Compiling schemars v0.8.22
+   Compiling hashbrown v0.17.2
    Compiling rustc-hash v2.1.5
    Compiling web-time v1.1.0
-   Compiling selectors v0.41.0
+   Compiling schemars v0.8.22
    Compiling cfb v0.14.0
-   Compiling time v0.3.55
-   Compiling bit-set v0.11.1
    Compiling indexmap v2.15.0
+   Compiling time v0.3.55
+   Compiling selectors v0.41.0
+   Compiling bit-set v0.11.1
    Compiling regex v1.13.2
-   Compiling schemars_derive v0.8.22
    Compiling windows-core v0.62.2
+   Compiling schemars_derive v0.8.22
    Compiling same-file v1.0.6
    Compiling html5ever v0.40.1
    Compiling brotli-decompressor v6.4.2
    Compiling jsonptr v0.8.2
    Compiling quick-xml v0.42.0
    Compiling cargo-platform v0.3.5
-   Compiling bytes v1.12.2
-   Compiling base64 v0.23.1
-   Compiling dyn-clone v1.0.20
    Compiling dunce v1.0.5
-   Compiling foldhash v0.2.0
+   Compiling dyn-clone v1.0.20
+   Compiling bytes v1.12.2
    Compiling tauri-utils v2.11.1
+   Compiling foldhash v0.2.0
+   Compiling base64 v0.23.1
    Compiling dom_query v0.30.1
    Compiling plist v1.11.0
    Compiling http v1.6.0
    Compiling brotli v9.1.6
    Compiling cargo_metadata v0.23.1
    Compiling json-patch v5.0.0
-   Compiling walkdir v2.5.1
    Compiling serde-untagged v0.1.9
+   Compiling walkdir v2.5.1
    Compiling urlpattern v0.6.0
    Compiling infer v0.22.0
    Compiling serde_with v3.25.0
-   Compiling ctor v1.0.15
    Compiling glob v0.3.4
+   Compiling ctor v1.0.15
    Compiling windows-threading v0.2.1
    Compiling windows-future v0.3.2
    Compiling windows-collections v0.3.2
@@ -445,8 +446,8 @@
    Compiling adler2 v2.0.1
    Compiling crossbeam-utils v0.8.23
    Compiling time-macros v0.2.32
-   Compiling typenum v1.20.1
    Compiling unicode-segmentation v1.14.0
+   Compiling typenum v1.20.1
    Compiling hybrid-array v0.4.16
    Compiling miniz_oxide v0.9.1
    Compiling dpi v0.1.2
@@ -457,63 +458,63 @@
    Compiling crossbeam-channel v0.5.17
    Compiling vswhom-sys v0.1.3
    Compiling num-traits v0.2.19
-   Compiling libm v0.2.16
-   Compiling heck v0.5.0
    Compiling raw-window-handle v0.6.2
    Compiling cpufeatures v0.3.2
-   Compiling crypto-common v0.2.2
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
    Compiling block-buffer v0.12.3
+   Compiling crypto-common v0.2.2
    Compiling miniz_oxide v0.8.9
    Compiling fdeflate v0.3.7
    Compiling webview2-com-macros v0.8.1
    Compiling windows-version v0.1.7
    Compiling pkg-config v0.3.34
+   Compiling const-oid v0.10.3
+   Compiling vcpkg v0.2.15
    Compiling icu_locale_fallback_data v2.4.0
    Compiling windows-link v0.101.0
-   Compiling vcpkg v0.2.15
-   Compiling const-oid v0.10.3
-   Compiling digest v0.11.3
    Compiling libsqlite3-sys v0.35.0
+   Compiling digest v0.11.3
    Compiling png v0.18.1
    Compiling tauri v2.13.1
-   Compiling zeroize v1.9.2
-   Compiling httparse v1.10.1
-   Compiling pxfm v0.2.4
-   Compiling tauri-runtime v2.13.1
-   Compiling foldhash v0.1.5
    Compiling icu_calendar_data v2.4.0
-   Compiling wry v0.58.2
-   Compiling windows_x86_64_msvc v0.52.6
+   Compiling zeroize v1.9.2
+   Compiling tauri-runtime v2.13.1
+   Compiling pxfm v0.2.4
    Compiling muda v0.22.3
+   Compiling foldhash v0.1.5
    Compiling byteorder v1.5.1
+   Compiling windows_x86_64_msvc v0.52.6
+   Compiling httparse v1.10.1
+   Compiling wry v0.58.2
    Compiling ico v0.6.0
-   Compiling moxcms v0.8.2
    Compiling hashbrown v0.15.5
+   Compiling moxcms v0.8.2
    Compiling windows-sys v0.101.0
    Compiling core_maths v0.1.1
    Compiling sha2 v0.11.3
    Compiling vswhom v0.1.0
    Compiling webview2-com v0.39.1
    Compiling keyboard-types v0.8.3
-   Compiling rustc_version v0.4.1
    Compiling winreg v0.56.0
-   Compiling base64ct v1.8.3
-   Compiling tray-icon v0.27.0
-   Compiling native-tls v0.2.18
+   Compiling rustc_version v0.4.1
    Compiling pinyin v0.10.0
-   Compiling byteorder-lite v0.1.0
-   Compiling tauri-runtime-wry v2.14.0
-   Compiling option-ext v0.2.0
-   Compiling bytemuck v1.25.2
-   Compiling unicode-general-category v1.1.0
+   Compiling base64ct v1.8.3
    Compiling getrandom v0.3.4
+   Compiling option-ext v0.2.0
+   Compiling byteorder-lite v0.1.0
+   Compiling tray-icon v0.27.0
    Compiling pin-project-lite v0.2.19
+   Compiling native-tls v0.2.18
+   Compiling unicode-general-category v1.1.0
+   Compiling bytemuck v1.25.2
+   Compiling tauri-runtime-wry v2.14.0
    Compiling image v0.25.10
    Compiling dirs-sys v0.5.0
    Compiling pem-rfc7468 v1.0.0
    Compiling embed-resource v3.0.12
-   Compiling icu_locale_fallback v2.4.0
    Compiling tao v0.38.0
+   Compiling icu_locale_fallback v2.4.0
    Compiling tauri-codegen v2.8.1
    Compiling calendrical_calculations v0.2.4
    Compiling hashlink v0.10.0
@@ -522,24 +523,24 @@
    Compiling mio v1.2.6
    Compiling socket2 v0.6.7
    Compiling serialize-to-javascript-impl v0.1.2
-   Compiling tinyvec v1.13.3
    Compiling jiff-tzdb v1.0.0
    Compiling ixdtf v0.6.7
-   Compiling schannel v0.1.31
    Compiling fallible-streaming-iterator v0.1.9
    Compiling jiff-core v1.1.1
+   Compiling schannel v0.1.31
+   Compiling tinyvec v1.13.3
    Compiling fallible-iterator v0.3.0
-   Compiling rusqlite v0.37.0
-   Compiling icu_calendar v2.4.0
-   Compiling jiff v1.1.1
    Compiling unicode-normalization v0.1.26
+   Compiling rusqlite v0.37.0
+   Compiling jiff v1.1.1
+   Compiling icu_calendar v2.4.0
    Compiling tokio v1.55.0
    Compiling serialize-to-javascript v0.1.2
    Compiling tauri-plugin-global-shortcut v2.4.1
    Compiling webpki-root-certs v1.0.12
+   Compiling ureq-proto v0.7.2
    Compiling windows-targets v0.52.6
    Compiling tauri-macros v2.8.1
-   Compiling ureq-proto v0.7.2
    Compiling tauri-winres v0.3.7
    Compiling der v0.8.3
    Compiling dirs v7.0.0
@@ -548,14 +549,15 @@
    Compiling serde_repr v0.1.21
    Compiling mime v0.3.18
    Compiling any_ascii v0.3.3
-   Compiling utf8-zero v0.8.1
    Compiling static_vcruntime v3.0.0
-   Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
+   Compiling utf8-zero v0.8.1
    Compiling ureq v3.6.0
+   Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
    Compiling tauri-build v2.8.1
    Compiling windows-sys v0.59.0
    Compiling keyboard-types v0.7.0
    Compiling tracing-attributes v0.1.32
+   Compiling memmap2 v0.9.12
    Compiling once_cell v1.21.4
    Compiling tracing-core v0.1.37
    Compiling global-hotkey v0.8.0
@@ -564,4 +566,4 @@
    Compiling ajar v0.1.0 (D:\a\ajar\ajar\src-tauri)
    Compiling ajar-app v0.1.0 (D:\a\ajar\ajar\crates\app)
    Compiling tauri-plugin-single-instance v2.5.5
-    Finished `release` profile [optimized] target(s) in 6m 43s
+    Finished `release` profile [optimized] target(s) in 6m 18s

@@ -2,7 +2,7 @@ ok    starts hidden
 ok    Alt+Space shows the compact bar with the focus
 ok    Alt+Space again hides it
 ok    warm show is measured
-ok    lists real apps with icons
+FAIL  lists real apps with icons: no icon loaded
 ok    finds, opens and learns an app
 ok    actions menu quits it
 ok    a click elsewhere dismisses it
@@ -13,11 +13,14 @@ ok    the clock follows this PC
 ok    clearing the history asks first
 ok    copies reach the history and secrets do not
 ok    an entry is pasted into the app behind
-FAIL  Alt Enter pastes and keeps the palette: hiding never happened
-ok    a picture is kept, drawn, pasted and read
-ok    a file shows what it is and can be dragged out
+FAIL  Alt Enter pastes and keeps the palette: Notepad holds "first copy", not "#7c3aed"
+FAIL  a picture is kept, drawn, pasted and read: clipboardkinds: error Exception calling "GetDataObject" with "0" argument(s): "Requested Clipboard operation did not succeed."
+FAIL  a file shows what it is and can be dragged out: LICENSE on top never happened
 ok    sequential paste walks back through the copies
 ok    emoji are drawn, found and pasted
+ok    the home folder is indexed
+FAIL  files are found, looked at and opened: the new index never happened
+ok    the disk is followed and the Recycle Bin used
 ok    dark, background followWindows, transparency on
 ok    dark, background followWindows, transparency off
 ok    dark, background translucent, transparency on
@@ -35,77 +38,55 @@ ok    memory is measured warm
 {
   "warmShowMs": {
     "median": 24,
-    "worst": 36,
+    "worst": 33,
     "all": [
+      18,
+      20,
       20,
       21,
-      22,
-      22,
-      23,
       24,
       24,
-      26,
       27,
-      36
+      28,
+      29,
+      33
     ]
   },
-  "apps": 3,
+  "apps": 0,
   "keystrokeMs": {
-    "median": 11.6,
-    "worst": 21.4
+    "median": 11.4,
+    "worst": 18
   },
-  "currencyCard": "100 USDUS Dollar93.42 EUREuroUpdated today at 7:47 PM",
-  "timeCard": "7:47 PMUTC4:47 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.42 EUREuroUpdated today at 8:10 PM",
+  "timeCard": "8:10 PMUTC5:10 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 7:47:14 PM"
+    "Copied": "Today at 8:10:43 PM"
   },
-  "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
-  "fileFacts": {
-    "Source": "Notepad",
-    "Type": "File",
-    "Path": "D:\\a\\ajar\\ajar\\LICENSE",
-    "Size": "34.1 KB",
-    "Copied": "Today at 7:47:30 PM"
+  "fileIndex": {
+    "ms": 76,
+    "items": 62
   },
-  "dropTitle": "LICENSE - Notepad",
   "memoryWarmMB": {
-    "total": 184.2,
+    "total": 176.4,
     "parts": [
-      "ajar:18.3",
-      "msedgewebview2:32",
-      "msedgewebview2:2.1",
-      "msedgewebview2:6.3",
-      "msedgewebview2:9.2",
-      "msedgewebview2:2.7",
-      "msedgewebview2:75.7",
-      "msedgewebview2:21.2",
-      "msedgewebview2:16.7"
+      "ajar:18",
+      "msedgewebview2:32.2",
+      "msedgewebview2:1.9",
+      "msedgewebview2:6.7",
+      "msedgewebview2:9.4",
+      "msedgewebview2:3",
+      "msedgewebview2:70.6",
+      "msedgewebview2:17.7",
+      "msedgewebview2:16.9"
     ]
   },
   "failures": [
-    "Alt Enter pastes and keeps the palette"
+    "lists real apps with icons",
+    "Alt Enter pastes and keeps the palette",
+    "a picture is kept, drawn, pasted and read",
+    "a file shows what it is and can be dragged out",
+    "files are found, looked at and opened"
   ]
 }
-node:fs:1948
-  binding.unlink(getValidatedPath(path));
-          ^
-
-Error: EBUSY: resource busy or locked, unlink 'D:\a\ajar\ajar\ci-out-data\clipboard.sqlite3'
-    at unlinkSync (node:fs:1948:11)
-    at _unlinkSync (node:internal/fs/rimraf:215:14)
-    at rimrafSync (node:internal/fs/rimraf:196:7)
-    at node:internal/fs/rimraf:254:9
-    at Array.forEach (<anonymous>)
-    at _rmdirSync (node:internal/fs/rimraf:251:7)
-    at rimrafSync (node:internal/fs/rimraf:194:7)
-    at rmSync (node:fs:1239:10)
-    at file:///D:/a/ajar/ajar/scripts/windows/drive.mjs:413:3 {
-  errno: -4082,
-  code: 'EBUSY',
-  syscall: 'unlink',
-  path: 'D:\\a\\ajar\\ajar\\ci-out-data\\clipboard.sqlite3'
-}
-
-Node.js v22.24.0

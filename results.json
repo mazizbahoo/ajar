@@ -1,56 +1,55 @@
 {
   "warmShowMs": {
     "median": 24,
-    "worst": 36,
+    "worst": 33,
     "all": [
+      18,
+      20,
       20,
       21,
-      22,
-      22,
-      23,
       24,
       24,
-      26,
       27,
-      36
+      28,
+      29,
+      33
     ]
   },
-  "apps": 3,
+  "apps": 0,
   "keystrokeMs": {
-    "median": 11.6,
-    "worst": 21.4
+    "median": 11.4,
+    "worst": 18
   },
-  "currencyCard": "100 USDUS Dollar93.42 EUREuroUpdated today at 7:47 PM",
-  "timeCard": "7:47 PMUTC4:47 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.42 EUREuroUpdated today at 8:10 PM",
+  "timeCard": "8:10 PMUTC5:10 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 7:47:14 PM"
+    "Copied": "Today at 8:10:43 PM"
   },
-  "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
-  "fileFacts": {
-    "Source": "Notepad",
-    "Type": "File",
-    "Path": "D:\\a\\ajar\\ajar\\LICENSE",
-    "Size": "34.1 KB",
-    "Copied": "Today at 7:47:30 PM"
+  "fileIndex": {
+    "ms": 76,
+    "items": 62
   },
-  "dropTitle": "LICENSE - Notepad",
   "memoryWarmMB": {
-    "total": 184.2,
+    "total": 176.4,
     "parts": [
-      "ajar:18.3",
-      "msedgewebview2:32",
-      "msedgewebview2:2.1",
-      "msedgewebview2:6.3",
-      "msedgewebview2:9.2",
-      "msedgewebview2:2.7",
-      "msedgewebview2:75.7",
-      "msedgewebview2:21.2",
-      "msedgewebview2:16.7"
+      "ajar:18",
+      "msedgewebview2:32.2",
+      "msedgewebview2:1.9",
+      "msedgewebview2:6.7",
+      "msedgewebview2:9.4",
+      "msedgewebview2:3",
+      "msedgewebview2:70.6",
+      "msedgewebview2:17.7",
+      "msedgewebview2:16.9"
     ]
   },
   "failures": [
-    "Alt Enter pastes and keeps the palette"
+    "lists real apps with icons",
+    "Alt Enter pastes and keeps the palette",
+    "a picture is kept, drawn, pasted and read",
+    "a file shows what it is and can be dragged out",
+    "files are found, looked at and opened"
   ]
 }
