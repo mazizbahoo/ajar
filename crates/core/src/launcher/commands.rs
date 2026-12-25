@@ -4,7 +4,7 @@ use crate::launcher::tint::IconTint;
 use crate::settings::SettingsTab;
 
 macro_rules! commands {
-    ($($id:ident = $raw:literal, $name:literal, $symbol:literal, $tint:ident, $owner:expr;)*) => {
+    ($($id:ident = $raw:literal, $name:expr, $symbol:literal, $tint:ident, $owner:expr;)*) => {
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
         pub enum CommandId { $($id),* }
 
@@ -68,8 +68,8 @@ commands! {
     ImportFromRaycast = "command:import-from-raycast", "Import from Raycast", "arrow.down.doc.fill", Cyan, None;
     CheckForUpdates = "command:check-for-updates", "Check for Updates", "arrow.down.circle.fill", Green, None;
     ManageWidgets = "command:manage-widgets", "Manage Widgets", "rectangle.3.group.fill", Indigo, None;
-    Settings = "command:settings", "Ajar Settings", "gearshape.fill", Gray, None;
-    About = "command:about", "About Ajar", "info.circle.fill", Gray, None;
-    Support = "command:support", "Support Ajar", "heart.fill", Pink, None;
-    Quit = "command:quit", "Quit Ajar", "power", Red, None;
+    Settings = "command:settings", concat!(crate::brand!(), " Settings"), "gearshape.fill", Gray, None;
+    About = "command:about", concat!("About ", crate::brand!()), "info.circle.fill", Gray, None;
+    Support = "command:support", concat!("Support ", crate::brand!()), "heart.fill", Pink, None;
+    Quit = "command:quit", concat!("Quit ", crate::brand!()), "power", Red, None;
 }

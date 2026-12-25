@@ -91,6 +91,8 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `eject.fill` | ArrowUpFromLine |
 | `ellipsis` | Ellipsis |
 | `ellipsis.bubble.fill` | MessageCircleMore |
+| `exclamationmark` | TriangleAlert |
+| `info` | Info |
 | `exclamationmark.circle.fill` | CircleAlert |
 | `exclamationmark.icloud` | CloudAlert |
 | `exclamationmark.icloud.fill` | CloudAlert |

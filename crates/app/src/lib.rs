@@ -200,7 +200,11 @@ impl Core {
     }
     /// One sentence the user must not miss.
     pub fn report(&mut self, message: &str) {
-        self.cx.host.emit("hud", "hud", json!({ "symbol": "exclamationmark.triangle", "title": message }));
+        self.hud("danger", message);
+    }
+    /// A readout by the taskbar. Tones: `success`, `danger`, `neutral`, or `progress`, which stays.
+    pub fn hud(&self, tone: &str, message: &str) {
+        self.cx.host.emit("hud", "hud", json!({ "tone": tone, "message": message }));
     }
 
     // ---- The index

@@ -1,0 +1,55 @@
+[data-view='hud'] #root {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 48px;
+}
+.hud {
+  --tint: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  max-width: var(--size-hud-max-width);
+  padding: var(--space-lg) var(--space-xl);
+  border-radius: 99px;
+  background: radial-gradient(150px at 0 50%, rgb(from var(--tint) r g b / 0.14), transparent), var(--color-panel-scrim);
+  box-shadow: inset 0 0 0 1px rgb(from var(--tint) r g b / 0.25), 0 8px 24px rgb(0 0 0 / 0.24);
+  font: var(--type-bar-weight) var(--type-bar-size) / 1.35 var(--font);
+  animation: hud-in var(--duration-enter) ease-out;
+}
+[data-background='solid'] .hud {
+  background: radial-gradient(150px at 0 50%, rgb(from var(--tint) r g b / 0.14), transparent), var(--solid-panel);
+}
+.hud[data-tone='success'] { --tint: var(--color-success); }
+.hud[data-tone='danger'] { --tint: var(--color-destructive); }
+.hud[data-tone='progress'] { --tint: var(--color-progress); }
+.hud[data-leaving] {
+  opacity: 0;
+  transition: opacity var(--duration-exit) ease-in;
+}
+@keyframes hud-in {
+  from {
+    opacity: 0;
+  }
+}
+.hud-mark {
+  display: flex;
+  justify-content: center;
+  width: var(--size-menu-icon);
+  color: var(--tint);
+}
+.hud-text {
+  /* A sentence must be readable whole, so a long one takes a second line. */
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.hud[data-tone='progress'] .symbol {
+  animation: hud-spin 1s linear infinite;
+}
+@keyframes hud-spin {
+  to {
+    rotate: 1turn;
+  }
+}

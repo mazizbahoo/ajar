@@ -3,22 +3,34 @@
   "productName": "Ajar",
   "identifier": "io.github.mazizbahoo.ajar",
   "mainBinaryName": "ajar",
-  "build": { "frontendDist": "../ui/dist" },
+  "build": {
+    "frontendDist": "../ui/dist"
+  },
   "app": {
     "windows": [],
     "security": {
       "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: http://icon.localhost; connect-src ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       "freezePrototype": true,
-      "capabilities": ["main"]
+      "capabilities": [
+        "main"
+      ]
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "icon": ["../brand/ajar.ico"],
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "../brand/ajar.ico"
+    ],
     "copyright": "Copyright (C) 2026 mazizbahoo",
     "licenseFile": "../LICENSE",
     "shortDescription": "Every app, already ajar.",
-    "windows": { "nsis": { "installMode": "currentUser" } }
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
   }
 }

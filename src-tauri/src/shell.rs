@@ -1,7 +1,7 @@
 //! Joins the core to Windows. The core's lock is never taken on the main thread: windows report to a
 //! worker, and the core answers by posting back, so neither can wait for the other.
 
-use crate::windows_::Palette;
+use crate::windows_::{Hud, Palette};
 use crate::{drag, tray};
 use ajar_app::view::Look;
 use ajar_app::{App, DataDir, Host, PaletteFrame};
@@ -30,6 +30,7 @@ pub struct Shell {
     app: OnceLock<Arc<App>>,
     jobs: Sender<Job>,
     channels: Mutex<HashMap<String, Channel<Value>>>,
+    waiting_hud: Mutex<Option<Value>>,
     translucent: AtomicBool,
     animated: AtomicBool,
     /// Moves on every show and hide, so a delayed step can tell it is out of date.
@@ -39,6 +40,7 @@ pub struct Shell {
 thread_local! {
     /// The main thread's own: windows and the glass behind them.
     static PALETTE: RefCell<Option<Palette>> = const { RefCell::new(None) };
+    static HUD: RefCell<Option<Hud>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
 }
 
@@ -79,6 +81,9 @@ struct Bridge(Arc<Shell>);
 impl Host for Bridge {
     fn emit(&self, window: &str, event: &str, payload: Value) {
         let message = json!({ "event": event, "payload": payload });
+        if window == "hud" {
+            return hud(&self.0, message);
+        }
         let channels = self.0.channels.lock().unwrap();
         for (_, channel) in channels.iter().filter(|(label, _)| window == "*" || *label == window) {
             let _ = channel.send(message.clone());
@@ -146,6 +151,22 @@ impl Host for Bridge {
     }
 }
 
+/// The readout's window exists only around a message, so an idle app keeps no webview for it.
+fn hud(shell: &Arc<Shell>, message: Value) {
+    if let Some(channel) = shell.channels.lock().unwrap().get("hud") {
+        let _ = channel.send(message);
+        return;
+    }
+    // Kept for the window being made, which takes it as soon as it listens.
+    let making = shell.waiting_hud.lock().unwrap().replace(message).is_some();
+    if !making {
+        shell.on_main(|s| {
+            let made = Hud::new(&s.handle).map_err(|e| eprintln!("hud: {e}")).ok();
+            HUD.with(|h| *h.borrow_mut() = made);
+        });
+    }
+}
+
 fn sleep(s: &Arc<Shell>) {
     s.channels.lock().unwrap().remove("palette");
     if let Some(p) = PALETTE.with(|p| p.borrow_mut().take()) {
@@ -161,7 +182,34 @@ fn call(window: WebviewWindow, shell: State<'_, Arc<Shell>>, command: String, ar
 
 #[tauri::command]
 fn subscribe(window: WebviewWindow, shell: State<'_, Arc<Shell>>, channel: Channel<Value>) {
+    if window.label() == "hud" {
+        if let Some(message) = shell.waiting_hud.lock().unwrap().take() {
+            let _ = channel.send(message);
+        }
+    }
     shell.channels.lock().unwrap().insert(window.label().into(), channel);
+}
+
+/// The readout tells how large its pill came out, that it is leaving (-1), or that it has gone (0).
+#[tauri::command]
+fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, width: f64, height: f64) {
+    if window.label() != "hud" {
+        return;
+    }
+    let shell = shell.inner().clone();
+    shell.clone().on_main(move |s| {
+        let translucent = s.translucent.load(Ordering::SeqCst);
+        if width > 0.0 {
+            HUD.with(|h| h.borrow_mut().as_mut().map(|h| h.show(width, height, translucent)));
+        } else if width < 0.0 {
+            HUD.with(|h| h.borrow().as_ref().map(Hud::leave));
+        } else {
+            s.channels.lock().unwrap().remove("hud");
+            if let Some(h) = HUD.with(|h| h.borrow_mut().take()) {
+                let _ = h.window.destroy();
+            }
+        }
+    });
 }
 
 #[tauri::command]
@@ -230,7 +278,7 @@ fn data_dir() -> std::path::PathBuf {
     if let Some(dir) = beside.filter(|d| d.join("portable").exists()) {
         return dir.join("data");
     }
-    std::path::PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join("Ajar")
+    std::path::PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(ajar_core::brand::NAME)
 }
 
 pub fn run() {
@@ -255,7 +303,7 @@ pub fn run() {
             let platform = icons.clone();
             tauri::async_runtime::spawn_blocking(move || responder.respond(icon(&*platform, request.uri().path())));
         })
-        .invoke_handler(tauri::generate_handler![call, subscribe, start_drag])
+        .invoke_handler(tauri::generate_handler![call, subscribe, start_drag, overlay])
         .on_window_event(|window, event| {
             // Clicking anywhere else dismisses the palette.
             if let (WindowEvent::Focused(false), "palette") = (event, window.label()) {
@@ -269,6 +317,7 @@ pub fn run() {
                 app: OnceLock::new(),
                 jobs,
                 channels: Default::default(),
+                waiting_hud: Default::default(),
                 translucent: AtomicBool::new(false),
                 animated: AtomicBool::new(true),
                 visit: AtomicU64::new(0),

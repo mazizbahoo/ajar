@@ -6,6 +6,8 @@ export interface Bridge {
   iconUrl(key: string, pixels: number): string;
   /** Moves the window with the pointer, where there is a window. */
   startDrag?(): void;
+  /** An overlay's own size, so its glass fits; -1 when it starts to leave and 0 once it has gone. */
+  overlay?(width: number, height: number): void;
 }
 
 const params = new URLSearchParams(location.search);
@@ -44,6 +46,7 @@ async function tauriBridge(): Promise<Bridge> {
     },
     iconUrl: (key, pixels) => convertFileSrc(`${pixels}/${encodeURIComponent(key)}`, 'icon'),
     startDrag: () => void invoke('start_drag'),
+    overlay: (width, height) => void invoke('overlay', { width, height }),
   };
 }
 

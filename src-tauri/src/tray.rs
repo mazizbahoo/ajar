@@ -1,4 +1,6 @@
+use crate::art::{TRAY_DARK, TRAY_LIGHT};
 use crate::shell::Shell;
+use ajar_core::brand;
 use ajar_core::launcher::CommandId;
 use std::sync::Arc;
 use tauri::image::Image;
@@ -8,24 +10,22 @@ use tauri::AppHandle;
 
 /// The glyph's own shade is in the file's name: light ink for a dark taskbar.
 fn icon(taskbar_dark: bool) -> Image<'static> {
-    let bytes: &[u8] =
-        if taskbar_dark { include_bytes!("../../brand/tray-light.ico") } else { include_bytes!("../../brand/tray-dark.ico") };
-    Image::from_bytes(bytes).expect("the tray icon is part of the program")
+    Image::from_bytes(if taskbar_dark { TRAY_LIGHT } else { TRAY_DARK }).expect("the tray icon is part of the program")
 }
 
 pub fn create(app: &AppHandle, shell: &Arc<Shell>, taskbar_dark: bool) -> tauri::Result<TrayIcon> {
     let item = |id: &str, title: &str| MenuItemBuilder::with_id(id, title).build(app);
     let menu = MenuBuilder::new(app)
-        .items(&[&item("open", "Open Ajar")?, &item("settings", "Settings…")?])
+        .items(&[&item("open", concat!("Open ", brand!()))?, &item("settings", "Settings…")?])
         .separator()
-        .item(&item("about", "About Ajar")?)
+        .item(&item("about", concat!("About ", brand!()))?)
         .separator()
-        .item(&item("quit", "Quit Ajar")?)
+        .item(&item("quit", concat!("Quit ", brand!()))?)
         .build()?;
     let (on_menu, on_click) = (shell.clone(), shell.clone());
-    TrayIconBuilder::with_id("ajar")
+    TrayIconBuilder::with_id("main")
         .icon(icon(taskbar_dark))
-        .tooltip("Ajar")
+        .tooltip(brand::NAME)
         .menu(&menu)
         // Windows habit: a click opens, a right click offers the menu.
         .show_menu_on_left_click(false)

@@ -1,0 +1,45 @@
+# Keyboard shortcuts
+
+Every chord of the original and the keys Ajar uses for it. ⌘ becomes Ctrl and ⌥ becomes Alt. Where a chord with ⌃
+would then clash, it becomes Ctrl Alt. The table in code is `windows_keys` in `crates/core/src/palette.rs`, where a
+test makes sure no two actions share a chord.
+
+The palette opens with Alt Space, the original's ⌥ Space. Alt Space normally opens a window's system menu; Ajar takes
+it over while it runs. If another app already holds it, Ajar says so.
+
+| Original | Ajar | Action |
+|---|---|---|
+| ⌘⌫ | Ctrl ⌫ / Ctrl Delete | the screen's own delete |
+| ⌃X | Ctrl Alt X | Delete the selected item (Ctrl X stays Cut) |
+| ⌃⇧X | Ctrl Alt Shift X | Delete all items |
+| ⇧⌘C | Ctrl Shift C | Copy file |
+| ⌥⌘C | Ctrl Alt C | Copy name |
+| ⌃⌘C | Ctrl Alt Shift C | Copy path (⌃⌘ and ⌘ would both be Ctrl) |
+| ⇧⌘T | Ctrl Shift T | Copy text |
+| ⇧⌘↵ | Ctrl Shift Enter | Copy calculation |
+| ⇧⌘V | Ctrl Shift V | Paste file |
+| ⌘Y | Ctrl Y | Quick look |
+| ⌘O | Ctrl O | Open in app |
+| ⌘I | Ctrl I | Show details |
+| ⇧⌘F | Ctrl Shift F | Add to or remove from Favorites |
+| ⇧⌘H | Ctrl Shift H | Hide from Search |
+| ⌃⇧Q | Ctrl Shift Q | Quit application |
+| ⌃⌥⇧Q | Ctrl Alt Shift Q | Force quit application |
+| ⌃⇧M | Ctrl Shift M | Minimize window |
+| ⌃⇧H | Ctrl Alt H | Hide application (Ctrl Shift H is Hide from Search) |
+| ⌘R | Ctrl R | Restart |
+| ⌘N | Ctrl N | New item |
+| ⌘E | Ctrl E | Edit |
+| ⌘D | Ctrl D | Duplicate |
+| ⌘F | Ctrl F | Show in Explorer |
+| ⌥⌘, | Ctrl Alt , | The screen's settings |
+| ⌘J | Ctrl J | Continue in AI Chat |
+| ⌘. | Ctrl . | Pin |
+| ⌘1…⌘0 | Ctrl 1…Ctrl 0 | Open a favorite; hold Ctrl to see the digits |
+| ⌘K | Ctrl K | Actions |
+| ⌘P | Ctrl P | The header's filter |
+| ⌘, | Ctrl , | Settings |
+| ⌘↵ | Ctrl Enter | Secondary action |
+| ⌥↵ | Alt Enter | Paste and keep the palette open |
+| ⌥⌘↑ / ⌥⌘↓ | Ctrl Alt ↑ / Ctrl Alt ↓ | Move a favorite |
+| ⌘ Esc | not yet carried over | Go to root search |

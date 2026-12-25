@@ -220,12 +220,12 @@ impl Core {
         if self.offers(CommandId::CheckForUpdates) {
             items.push(MenuItem::new("Check for Updates", "arrow.down.circle", |c| c.run_command(CommandId::CheckForUpdates)));
         }
-        items.push(MenuItem::new("About Ajar", "info.circle", |c| c.run_command(CommandId::About)).section());
+        items.push(MenuItem::new(concat!("About ", ajar_core::brand!()), "info.circle", |c| c.run_command(CommandId::About)).section());
         items.push(MenuItem::new("Settings", "gearshape", |c| c.open_settings(None)).caps(&["Ctrl", ","]));
         items.push(
-            MenuItem::new("Quit Ajar", "rectangle.portrait.and.arrow.right", |c| c.cx.host.quit()).section().destructive(),
+            MenuItem::new(concat!("Quit ", ajar_core::brand!()), "rectangle.portrait.and.arrow.right", |c| c.cx.host.quit()).section().destructive(),
         );
-        Menu::new(format!("Ajar v{}", self.version()), items)
+        Menu::new(format!("{} v{}", ajar_core::brand::NAME, self.version()), items)
     }
     fn step_menu(&mut self, delta: isize) {
         let Some((menu, _)) = self.menu_content() else { return };

@@ -662,7 +662,7 @@ pub mod windows_keys {
             if c.shift {
                 out.push("Shift".into());
             }
-            out.push(if c.key.len() == 1 { c.key.to_uppercase() } else { "⌫".into() });
+            out.push(if c.key.len() == 1 { c.key.to_uppercase() } else { "Backspace".into() });
             out
         })
     }
