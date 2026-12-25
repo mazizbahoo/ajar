@@ -8,6 +8,7 @@ import { ClipPreview } from './ClipPreview';
 import { CompactBar } from './CompactBar';
 import { installKeys } from './keys';
 import { MenuLayer } from './PopoverMenu';
+import { Grid } from './Grid';
 import { Results } from './Results';
 import './palette.css';
 
@@ -48,6 +49,11 @@ export function Palette({ look }: { look: Look }) {
         <div className="content" data-split={view.detail ? true : undefined}>
           <Results view={view} sections={view.body.sections} empty={view.body.empty} scale={look.scale} />
           {view.detail && <ClipPreview detail={view.detail} visible={view.visible} />}
+        </div>
+      )}
+      {!compact && view.body?.kind === 'grid' && (
+        <div className="content">
+          <Grid view={view} body={view.body} scale={look.scale} />
         </div>
       )}
       <Header view={view} compact={compact} />

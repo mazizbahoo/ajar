@@ -2,6 +2,7 @@
 
 pub mod calculator_history;
 pub mod clipboard;
+pub mod emoji;
 pub mod launcher;
 
 use crate::menu::Menu;
@@ -68,6 +69,10 @@ pub trait Screen: Sync {
     fn step(&self, _: &Core, _delta: isize, _horizontal: bool, _from: usize) -> Option<usize> {
         None
     }
+    /// Ctrl Alt ↑ and ↓. Some means the screen keeps those keys, and whether something moved.
+    fn reorder(&self, _: &mut Core, _delta: isize, _: usize) -> Option<bool> {
+        None
+    }
     /// The restored highlight's place, for a list that may have reordered meanwhile.
     fn restored(&self, c: &Core) -> Option<usize> {
         c.palette.restored_selection()
@@ -114,6 +119,7 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
     match mode {
         PaletteMode::Launcher => &launcher::Launcher,
         PaletteMode::Clipboard => &clipboard::Clipboard,
+        PaletteMode::Emoji => &emoji::EmojiGrid,
         PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
         _ => &Missing,
     }

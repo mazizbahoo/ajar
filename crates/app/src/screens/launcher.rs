@@ -180,6 +180,9 @@ impl Launcher {
 }
 
 impl Screen for Launcher {
+    fn reorder(&self, c: &mut Core, delta: isize, i: usize) -> Option<bool> {
+        Some(move_favorite(c, delta, i))
+    }
     fn rows(&self, c: &Core) -> usize {
         rows(c).rows.len()
     }

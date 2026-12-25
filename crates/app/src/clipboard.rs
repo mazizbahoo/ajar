@@ -287,12 +287,34 @@ impl Core {
     }
     /// The palette stays, so several entries go over without summoning it again.
     pub fn paste_clip_keeping_open(&mut self, item: &ClipItem) {
-        let (item, target) = (item.clone(), self.paste_target());
+        let (item, copy) = (item.clone(), item.clone());
+        self.paste_in_place(
+            move |p| write(p, &copy),
+            move |c| c.clip_is_gone(&item),
+        );
+    }
+    /// Text of the app's own making, which the history leaves alone. Without a target it is only copied.
+    pub fn put_text(&mut self, text: String, target: Option<FrontApp>) {
+        self.act(move |p| {
+            let change = p.write_clipboard(&Clip::Text(text), true)?;
+            target.map_or(Ok(()), |t| p.paste(&t, change))
+        });
+    }
+    pub fn put_text_keeping_open(&mut self, text: String) {
+        let write = move |p: &dyn Platform| p.write_clipboard(&Clip::Text(text), true).map_or_else(Written::Failed, Written::Done);
+        self.paste_in_place(write, |_| {});
+    }
+    fn paste_in_place(
+        &mut self,
+        write: impl FnOnce(&dyn Platform) -> Written + Send + 'static,
+        gone: impl FnOnce(&mut Core) + Send + 'static,
+    ) {
+        let target = self.paste_target();
         // The palette gives the focus away for a moment, which must not close it.
         self.holding = true;
         self.background(
             move |p| {
-                let written = write(p, &item);
+                let written = write(p);
                 let pasted = match (&written, &target) {
                     (Written::Done(change), Some(t)) => {
                         let pasted = p.paste(t, *change);
@@ -302,13 +324,13 @@ impl Core {
                     }
                     _ => Ok(()),
                 };
-                (item, written, pasted)
+                (written, pasted)
             },
-            |c, (item, written, pasted)| {
+            |c, (written, pasted)| {
                 c.holding = false;
                 c.refocus_palette();
                 match (written, pasted) {
-                    (Written::Missing, _) => c.clip_is_gone(&item),
+                    (Written::Missing, _) => gone(c),
                     (Written::Failed(e), _) | (_, Err(e)) => c.report(&e.0),
                     _ => {}
                 }

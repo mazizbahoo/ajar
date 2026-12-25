@@ -2,6 +2,7 @@
 
 pub mod calculator;
 pub mod clipboard;
+pub mod emoji;
 pub mod dialog;
 pub mod media;
 pub mod menu;
@@ -97,6 +98,7 @@ pub struct Core {
     pub running: HashSet<String>,
     pub calc: calculator::Calculator,
     pub clip: clipboard::Clipboard,
+    pub emoji: emoji::Emoji,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -114,6 +116,8 @@ const PREFERENCES: &str = "preferences.json";
 const RANKING: &str = "ranking.json";
 const CALCULATIONS: &str = "calculator-history.json";
 const RATES: &str = "currency-rates.json";
+const FREQUENT_EMOJI: &str = "emoji-frequency.json";
+const PINNED_EMOJI: &str = "emoji-pinned.json";
 
 pub struct App {
     core: Mutex<Core>,
@@ -153,6 +157,7 @@ impl App {
                 running: HashSet::new(),
                 calc,
                 clip: clipboard::Clipboard::new(&data),
+                emoji: emoji::Emoji::new(&data.read(FREQUENT_EMOJI), &data.read(PINNED_EMOJI)),
                 target: None,
                 holding: false,
                 dialog: None,
@@ -170,6 +175,7 @@ impl App {
             c.palette.prepare(PaletteMode::Launcher);
             c.publish_builtin();
             c.apply_clipboard_enabled();
+            c.apply_emoji_enabled();
             c.refresh_apps();
         });
         app
@@ -259,12 +265,14 @@ impl Core {
     }
 
     /// Everything kept in a file, with a number that moves when it changes.
-    fn files(&self) -> [(&'static str, u64); 4] {
+    fn files(&self) -> [(&'static str, u64); 6] {
         [
             (PREFERENCES, self.defaults.revision),
             (RANKING, self.ranking.revision),
             (CALCULATIONS, self.calc.history.revision),
             (RATES, self.calc.rates.revision),
+            (FREQUENT_EMOJI, self.emoji.frequent.revision),
+            (PINNED_EMOJI, self.emoji.pinned.revision),
         ]
     }
     fn file(&self, name: &str) -> String {
@@ -272,6 +280,8 @@ impl Core {
             PREFERENCES => self.defaults.to_json(),
             RANKING => self.ranking.to_json(),
             CALCULATIONS => self.calc.history.to_json(),
+            FREQUENT_EMOJI => self.emoji.frequent.to_json(),
+            PINNED_EMOJI => self.emoji.pinned.to_json(),
             _ => self.calc.rates.to_json(),
         }
     }
@@ -340,6 +350,7 @@ impl Core {
             CommandId::ClipboardHistory | CommandId::PasteSequentially => {
                 self.defaults.bool(Key::ClipboardEnabled)
             }
+            CommandId::SearchEmoji => self.defaults.bool(Key::EmojiEnabled),
             _ => false,
         }
     }
@@ -433,6 +444,7 @@ impl Core {
             }
             CommandId::ClipboardHistory => self.show_palette(PaletteMode::Clipboard, false, None),
             CommandId::PasteSequentially => self.paste_sequentially(),
+            CommandId::SearchEmoji => self.show_palette(PaletteMode::Emoji, false, None),
             _ => {}
         }
     }
@@ -592,6 +604,9 @@ impl Core {
         self.defaults.set(key, value);
         self.publish_builtin();
         self.clipboard_setting_changed(key);
+        if key == Key::EmojiEnabled {
+            self.apply_emoji_enabled();
+        }
         self.palette_layout_changed();
         self.cx.host.emit(
             "settings",

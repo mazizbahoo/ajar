@@ -1,18 +1,15 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useMemo } from 'react';
 import { send } from '../bridge';
-import { disarmHover } from '../hover';
 import { IconView } from '../IconView';
 import { KeyCaps } from '../KeyCaps';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { PaletteView, Row, Section } from '../types';
 import { cardHeight, LeadCard } from './LeadCard';
+import { useWindowed } from './useWindowed';
 
 type Line = { top: number; height: number } & ({ header: Section; first: boolean } | { row: Row; index: number });
 
-const OVERSCAN = 240;
-
-/** Every line has a stated height, so a list of thousands draws only what is on screen. */
 function layout(sections: Section[], scale: number): { lines: Line[]; height: number; rowLine: number[] } {
   const px = (n: number) => Math.round(n * scale);
   const lines: Line[] = [];
@@ -35,64 +32,33 @@ function layout(sections: Section[], scale: number): { lines: Line[]; height: nu
 }
 
 export function Results({ view, sections, empty, scale }: { view: PaletteView; sections: Section[]; empty: string; scale: number }) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const [range, setRange] = useState({ from: 0, to: 800 });
   const { lines, height, rowLine } = useMemo(() => layout(sections, scale), [sections, scale]);
   const px = (n: number) => Math.round(n * scale);
   const insets = { top: px(46) + px(4), bottom: px(52) + px(8) };
+  const { scroller, shown } = useWindowed(view, lines, lines[rowLine[view.selection] ?? -1], view.selection === 0, insets);
 
-  const track = () => {
-    const el = scroller.current;
-    if (!el) return;
-    const from = el.scrollTop - insets.top;
-    const next = { from: Math.floor(from / OVERSCAN) * OVERSCAN - OVERSCAN, to: Math.ceil((from + el.clientHeight) / OVERSCAN) * OVERSCAN + OVERSCAN };
-    setRange((r) => (r.from === next.from && r.to === next.to ? r : next));
-  };
-  useEffect(() => {
-    const el = scroller.current;
-    el?.addEventListener('scroll', track, { passive: true });
-    return () => el?.removeEventListener('scroll', track);
-  }, []);
-
-  // The core says when to follow: a pointer's own selection never moves the list.
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    disarmHover();
-    const line = lines[rowLine[view.selection] ?? -1];
-    if (!line || view.selection === 0) {
-      el.scrollTop = 0;
-    } else {
-      const above = line.top;
-      const below = line.top + line.height + insets.top + insets.bottom - el.clientHeight;
-      if (el.scrollTop > above) el.scrollTop = above;
-      else if (el.scrollTop < below) el.scrollTop = below;
-    }
-    track();
-  }, [view.tokens.follow, view.tokens.reset, lines]);
-
-  if (!lines.length) {
-    return (
-      <div className="empty-results">
-        <Symbol name="magnifyingglass" size="calc(26px * var(--scale))" />
-        <span>{empty}</span>
-      </div>
-    );
-  }
+  if (!lines.length) return <EmptyResults text={empty} />;
   return (
     <ScrollArea scroller={scroller} dissolve={{ top: px(78), bottom: px(80) }}>
       <div className="results" role="listbox" id="results" style={{ height: height + insets.top + insets.bottom }}>
-        {lines
-          .filter((l) => l.top + l.height >= range.from && l.top <= range.to)
-          .map((l) =>
-            'row' in l ? (
-              <ResultRow key={`${l.index}-${l.row.id}`} row={l.row} index={l.index} top={l.top + insets.top} selected={l.index === view.selection} />
-            ) : (
-              <SectionHeader key={`h-${l.top}`} section={l.header} first={l.first} top={l.top + insets.top} />
-            ),
-          )}
+        {shown.map((l) =>
+          'row' in l ? (
+            <ResultRow key={`${l.index}-${l.row.id}`} row={l.row} index={l.index} top={l.top + insets.top} selected={l.index === view.selection} />
+          ) : (
+            <SectionHeader key={`h-${l.top}`} section={l.header} first={l.first} top={l.top + insets.top} />
+          ),
+        )}
       </div>
     </ScrollArea>
+  );
+}
+
+export function EmptyResults({ text }: { text: string }) {
+  return (
+    <div className="empty-results">
+      <Symbol name="magnifyingglass" size="calc(26px * var(--scale))" />
+      <span>{text}</span>
+    </div>
   );
 }
 

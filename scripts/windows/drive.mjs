@@ -348,6 +348,25 @@ try {
     const text = await words();
     if (text !== 'newerolder') throw new Error(`Notepad holds "${text}"`);
   });
+  await step('emoji are drawn, found and pasted', async () => {
+    await type('search emoji');
+    await until('the command', async () => (await titles())[0] === 'Search Emoji & Symbols');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.emoji-cell');
+    await shot('09-emoji');
+    await page.keyboard.type('flag italy');
+    const first = (glyph) => until(glyph, () => page.evaluate((g) => document.querySelector('.emoji-cell > span')?.textContent === g, glyph));
+    await first('🇮🇹');
+    await shot('09-emoji-flag');
+    await page.keyboard.press('Control+a');
+    await page.keyboard.type('rocket');
+    await first('🚀');
+    await page.keyboard.press('Enter');
+    await gone();
+    await wait(700);
+    const text = await words();
+    if (!text.endsWith('🚀')) throw new Error(`Notepad holds "${text}"`);
+  });
   const looks = [
     ['followWindows', 1, 'translucent'],
     ['followWindows', 0, 'solid'],

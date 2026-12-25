@@ -64,6 +64,8 @@ pub struct Appearance {
 /// How the user's region writes things.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Region {
+    /// What this person reads, most wanted first, such as `fr-CA`.
+    pub languages: Vec<String>,
     pub decimal: String,
     pub grouping: Option<String>,
     /// Digits in the last group, then in each before it where that differs.
@@ -85,6 +87,7 @@ pub struct Region {
 impl Default for Region {
     fn default() -> Self {
         Self {
+            languages: vec!["en-US".into()],
             decimal: ".".into(),
             grouping: Some(",".into()),
             primary: 3,

@@ -9,6 +9,8 @@ pub mod brand;
 pub mod calc;
 pub mod clipboard;
 pub mod color;
+pub mod emoji;
+pub mod grid;
 pub mod launcher;
 pub mod palette;
 pub mod settings;

@@ -35,6 +35,8 @@ it over while it runs. If another app already holds it, Ajar says so.
 | ⌥⌘, | Ctrl Alt , | The screen's settings |
 | ⌘J | Ctrl J | Continue in AI Chat |
 | ⌘. | Ctrl . | Pin |
+| ⌘0, ⌘+, ⌘- | Ctrl 0, Ctrl +, Ctrl - | Emoji: actual size, larger, smaller |
+| ⌥⌘↑, ⌥⌘↓ (pinned emoji) | Ctrl Alt ↑, Ctrl Alt ↓ | Move a pinned emoji |
 | ⌘1…⌘0 | Ctrl 1…Ctrl 0 | Open a favorite; hold Ctrl to see the digits |
 | ⌘K | Ctrl K | Actions |
 | ⌘P | Ctrl P | The header's filter |

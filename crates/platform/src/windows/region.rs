@@ -1,7 +1,7 @@
 //! Settings → Time & language, read afresh each time it is asked for.
 
 use crate::Region;
-use windows::core::PCWSTR;
+use windows::core::{PCWSTR, PWSTR};
 use windows::Globalization::Calendar;
 use windows::Win32::Globalization::*;
 
@@ -15,12 +15,27 @@ fn number(field: u32) -> i64 {
     text(field).and_then(|t| t.parse().ok()).unwrap_or(0)
 }
 
+/// Each display language, then what it falls back to.
+fn languages() -> Vec<String> {
+    let (mut count, mut length) = (0, 0);
+    let mut read = |buffer| unsafe { GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, buffer, &mut length) };
+    if read(None).is_err() {
+        return vec![];
+    }
+    let mut buffer = vec![0u16; length as usize];
+    if unsafe { GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, Some(PWSTR(buffer.as_mut_ptr())), &mut length) }.is_err() {
+        return vec![];
+    }
+    String::from_utf16_lossy(&buffer).split('\0').filter(|l| !l.is_empty()).map(str::to_owned).collect()
+}
+
 pub fn read() -> Region {
     let usual = Region::default();
     // `3;0` repeats threes, `3;2;0` is India's, and `0` writes no groups at all.
     let groups: Vec<usize> =
         text(LOCALE_SGROUPING).unwrap_or_default().split(';').filter_map(|g| g.parse().ok()).filter(|g| *g > 0).collect();
     Region {
+        languages: languages(),
         decimal: text(LOCALE_SDECIMAL).unwrap_or(usual.decimal),
         grouping: text(LOCALE_STHOUSAND).filter(|_| !groups.is_empty()),
         primary: groups.first().copied().unwrap_or(3),

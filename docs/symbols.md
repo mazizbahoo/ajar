@@ -88,6 +88,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `doc.text.magnifyingglass` | FileSearch |
 | `doc.text.viewfinder` | ScanText |
 | `doc.zipper` | FileArchive |
+| `dollarsign` | DollarSign |
 | `door.left.hand.open` | DoorOpen |
 | `eject.fill` | ArrowUpFromLine |
 | `ellipsis` | Ellipsis |
@@ -112,6 +113,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `folder` | Folder |
 | `folder.fill` | Folder |
 | `forward.end.fill` | SkipForward |
+| `gamecontroller` | Gamepad2 |
 | `gearshape` | Settings |
 | `gearshape.fill` | Settings |
 | `globe` | Globe |
@@ -160,7 +162,9 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `number.sign` | Hash |
 | `paintpalette` | Palette |
 | `paperclip` | Paperclip |
+| `paperplane` | Send |
 | `pause.circle` | CirclePause |
+| `pawprint` | PawPrint |
 | `pencil` | Pencil |
 | `person.fill` | User |
 | `photo` | Image |
@@ -168,6 +172,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `pin` | Pin |
 | `pin.fill` | Pin |
 | `pin.slash` | PinOff |
+| `pizza.slice` | Pizza |
 | `play` | Play |
 | `playpause.fill` | Play |
 | `plus` | Plus |
@@ -209,7 +214,9 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `square.and.arrow.up.fill` | Upload |
 | `square.and.pencil` | SquarePen |
 | `square.grid.2x2.fill` | LayoutGrid |
+| `square.grid.3x3.square` | Grid3x3 |
 | `square.on.square` | Copy |
+| `squareroot` | Radical |
 | `squares.leading.rectangle.fill` | PanelLeft |
 | `star` | Star |
 | `star.fill` | Star |
@@ -234,6 +241,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `trash.slash` | ArchiveRestore |
 | `trash.slash.fill` | ArchiveRestore |
 | `tray.and.arrow.down` | Inbox |
+| `triangle` | Triangle |
 | `video.fill` | Video |
 | `video.slash` | VideoOff |
 | `wand.and.sparkles` | WandSparkles |

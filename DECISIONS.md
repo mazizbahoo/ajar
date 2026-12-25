@@ -61,3 +61,8 @@ The item stays on the clipboard and a message says so in one sentence.
 
 **Formatting.** `rustfmt.toml` holds the width the code is written in. `cargo fmt` is not run over untouched files.
 Its output still differs in places, and mass reformatting hides real changes.
+
+**Emoji pictures.** Glyphs come from Segoe UI Emoji, as Apple's drawings may not be shipped. Windows has no country
+flags, so a small Twemoji font draws those in the picker; other Windows apps still show two letters.
+
+**Apple logo in the symbol list.** Left out: only Apple's fonts have a picture for that character.

@@ -819,3 +819,98 @@
 .row[data-style='calculation'] .row-icon {
   color: var(--color-text-secondary);
 }
+
+/* The emoji grid. */
+.emoji-header {
+  position: absolute;
+  top: 0;
+  left: var(--inset);
+  right: var(--inset);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: calc(var(--space-emoji-section-spacing) + round(calc(14px * var(--scale)), 1px) + var(--space-md));
+  padding: var(--space-emoji-section-spacing) 0 var(--space-md);
+  color: var(--color-text-secondary);
+  font: var(--type-section-header-weight) var(--type-section-header-size) / 1 var(--font);
+}
+.emoji-header[data-first] {
+  height: calc(var(--space-xs) + round(calc(14px * var(--scale)), 1px) + var(--space-md));
+  padding-top: var(--space-xs);
+}
+.emoji-count {
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.emoji-row {
+  position: absolute;
+  top: 0;
+  left: var(--inset);
+  display: flex;
+  gap: var(--gap);
+}
+.emoji-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: var(--radius-emoji-cell);
+  background: var(--color-emoji-cell);
+  font: 400 var(--glyph) / 1 var(--font-emoji);
+  color: var(--color-text-primary);
+}
+.emoji-cell > span {
+  position: relative;
+}
+.emoji-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-emoji-hover-border);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-emoji-inner-border);
+  opacity: 0;
+  transition: opacity var(--duration-hover) ease-out;
+}
+[data-hover] .emoji-cell:hover {
+  background: var(--color-row-hover);
+}
+[data-hover] .emoji-cell:hover::after {
+  opacity: 1;
+}
+.emoji-cell[aria-selected='true'],
+[data-hover] .emoji-cell[aria-selected='true']:hover {
+  background: var(--color-selection);
+}
+.emoji-cell[aria-selected='true']::after {
+  border-color: var(--color-emoji-selection-border);
+  opacity: 1;
+  transition: none;
+}
+/* A blurred copy keeps every colour of the glyph instead of inventing a tint. */
+.halo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  font-style: normal;
+  font-size: var(--cell);
+  line-height: 1;
+  opacity: 0.25;
+}
+.halo::before {
+  content: attr(data-glyph);
+  transform: scale(1.6);
+  filter: blur(calc(var(--blur) / 1.6)) saturate(2);
+  opacity: 0.76;
+}
+.halo.ring {
+  z-index: 1;
+  padding: 2px;
+  opacity: 0.3;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}

@@ -91,6 +91,8 @@ pub struct PaletteState {
     pub selected_widget: Option<String>,
     /// The filter a screen's header menu holds, by its raw value; empty means all.
     filter: String,
+    /// The emoji grid's columns after a zoom, for as long as that screen stays open.
+    pub columns: Option<usize>,
     pub grid_columns: Option<usize>,
     visible: bool,
     popped_to_root: bool,
@@ -272,6 +274,7 @@ impl PaletteState {
         self.pending_argument_entry = None;
         self.argument_entry = None;
         self.filter.clear();
+        self.columns = None;
         self.grid_columns = None;
         self.force_expanded = false;
         self.menu_open = false;

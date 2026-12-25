@@ -93,9 +93,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-deeplinks-focus | Focus | deeplinks | to do | – |
 | F-deeplinks-karabiner-elements | Karabiner-Elements | deeplinks | to do | – |
 | F-dictionary-actions | Actions | dictionary | to do | – |
-| F-emoji-search | Search | emoji | to do | – |
-| F-emoji-rendering | Rendering | emoji | to do | – |
-| F-emoji-categories-pins-and-density | Categories, pins and density | emoji | to do | – |
+| F-emoji-search | Search | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
+| F-emoji-rendering | Rendering | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
+| F-emoji-categories-pins-and-density | Categories, pins and density | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | F-file-search-building-the-index | Building the index | file-search | to do | – |
 | F-file-search-searching | Searching | file-search | to do | – |
 | F-file-search-live-updates | Live updates | file-search | to do | – |
@@ -291,9 +291,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-hyperKeyIncludesShift | hyperKeyIncludesShift | – | to do | – |
 | S-hyperKeyQuickPress | hyperKeyQuickPress | – | to do | – |
 | S-hyperKeySecureInputCompatibility | hyperKeySecureInputCompatibility | – | to do | – |
-| S-emojiEnabled | emojiEnabled | – | to do | – |
-| S-emojiSkinTone | emojiSkinTone | – | to do | – |
-| S-emojiGridColumns | emojiGridColumns | – | to do | – |
+| S-emojiEnabled | emojiEnabled | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
+| S-emojiSkinTone | emojiSkinTone | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
+| S-emojiGridColumns | emojiGridColumns | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-showInMenuBar | showInMenuBar | – | to do | – |
 | S-automaticallyCheckForUpdates | automaticallyCheckForUpdates | – | to do | – |
 | S-popToRootTimeout | popToRootTimeout | – | to do | – |
@@ -426,7 +426,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-calculator-history | Calculator History | – | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | C-clipboard-history | Clipboard History | – | to do | – |
 | C-paste-sequentially | Paste Sequentially | – | to do | – |
-| C-search-emoji | Search Emoji & Symbols | – | to do | – |
+| C-search-emoji | Search Emoji & Symbols | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | C-search-files | Search Files | – | to do | – |
 | C-search-menu-items | Search Menu Bar Items | – | to do | – |
 | C-switch-windows | Switch Windows | – | to do | – |
@@ -603,7 +603,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-049 | Emoji: Paste | return | to do | – |
 | K-050 | Emoji: Copy to Clipboard | ⌘return | to do | – |
 | K-051 | Emoji: Paste and Keep Window Open | ⌥return | to do | – |
-| K-052 | Emoji: Move through the grid, in all four directions | Arrow keys | to do | – |
+| K-052 | Emoji: Move through the grid, in all four directions | Arrow keys | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | K-053 | Calculator History: Copy Answer | return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-054 | Calculator History: Copy Expression, on a past entry | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-055 | Calculator History: Put Answer in Search Bar, on a new calculation | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |

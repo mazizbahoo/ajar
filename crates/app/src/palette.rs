@@ -1,10 +1,11 @@
 //! The palette's behaviour: showing, keys, menus, and the view the interface draws.
 
 use crate::menu::{ItemView, Menu, MenuItem};
-use crate::screens::{launcher, screen, Screen};
+use crate::screens::{screen, Screen};
 use crate::view::*;
 use crate::{Core, PaletteFrame};
 use ajar_core::launcher::CommandId;
+use ajar_core::emoji::Zoom;
 use ajar_core::palette::*;
 use ajar_core::settings::Key;
 use serde::Deserialize;
@@ -423,13 +424,10 @@ impl Core {
             "ArrowDown" | "ArrowUp" => {
                 let delta = if k.key == "ArrowDown" { 1 } else { -1 };
                 if k.ctrl && k.alt && !collapsed {
-                    if self.palette.mode() == PaletteMode::Launcher {
-                        let i = self.selection();
-                        if launcher::move_favorite(self, delta, i) {
-                            self.close_menus();
-                        }
-                    } else {
-                        self.step(delta, false);
+                    match self.screen().reorder(self, delta, self.selection()) {
+                        Some(true) if self.palette.mode() == PaletteMode::Launcher => self.close_menus(),
+                        Some(_) => {}
+                        None => drop(self.step(delta, false)),
                     }
                 } else if menu {
                     self.step_menu(delta);
@@ -477,6 +475,13 @@ impl Core {
                         self.press_header(first.id);
                     }
                 }
+            }
+            "0" | "=" | "+" | "-" if k.ctrl && !k.alt && self.palette.mode() == PaletteMode::Emoji && !collapsed => {
+                self.zoom_emoji(match k.key.as_str() {
+                    "0" => Zoom::ActualSize,
+                    "-" => Zoom::Out,
+                    _ => Zoom::In,
+                });
             }
             key => {
                 let Some(shortcut) = windows_keys::resolve(k.ctrl, k.alt, k.shift, key) else {
