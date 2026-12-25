@@ -126,7 +126,7 @@ impl CalcResult {
         matches!(self.payload, Payload::Value { .. })
     }
 }
-fn capitalized(text: &str) -> String {
+pub fn capitalized(text: &str) -> String {
     let (mut out, mut start) = (String::new(), true);
     for c in text.chars() {
         if start {

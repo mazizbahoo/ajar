@@ -92,6 +92,10 @@ pub struct DateStyle {
     pub pm: String,
     /// A clock in Windows' own notation: `h:mm tt` or `HH:mm`.
     pub clock: String,
+    /// A date with a short month, in Unicode's letters.
+    pub medium: String,
+    /// What stands between a date and a clock.
+    pub join: String,
 }
 impl Default for DateStyle {
     fn default() -> Self {
@@ -108,7 +112,15 @@ impl Default for DateStyle {
             am: "AM".into(),
             pm: "PM".into(),
             clock: "h:mm tt".into(),
+            medium: "MMM d, yyyy".into(),
+            join: " at ".into(),
         }
+    }
+}
+
+impl DateStyle {
+    pub fn joined(&self, date: &str, clock: &str) -> String {
+        format!("{date}{}{clock}", self.join)
     }
 }
 
