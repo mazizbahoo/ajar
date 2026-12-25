@@ -433,6 +433,13 @@ impl Core {
                 }
             }
             "Enter" => self.enter(&k, menu),
+            // The original's ⌘Esc. Ctrl+Esc opens the Start menu, which no app may take.
+            "Escape" if k.shift => {
+                self.close_menus();
+                self.palette.prepare(PaletteMode::Launcher);
+                self.palette.force_expanded = false;
+                self.palette.tokens.focus += 1;
+            }
             "Escape" => self.escape(),
             "Tab" if !menu => self.cycle_mode(),
             "k" | "K" if k.ctrl && !k.alt && !k.shift => self.toggle_actions(),
@@ -607,7 +614,7 @@ impl Core {
             selection: i,
             rows,
             can_go_back: self.palette.can_go_back(),
-            back_help: if self.palette.can_go_back() { "Back  esc".into() } else { "Close  esc".into() },
+            back_help: if self.palette.can_go_back() { "Esc to go back or Shift Esc to go to root search".into() } else { "Esc to close or Shift Esc to go to root search".into() },
             hides_field: !collapsed && s.hides_field(self),
             quick_ai_hint: hint,
             header: if collapsed { vec![] } else { self.header_buttons() },

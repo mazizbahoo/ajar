@@ -221,3 +221,14 @@ fn the_background_follows_windows_unless_told_otherwise() {
     r.app.appearance_changed();
     assert!(!translucent(&r));
 }
+
+#[test]
+fn shift_escape_goes_to_root_search_from_anywhere() {
+    let r = Rig::expanded();
+    r.send("palette.query", json!({ "text": "edge" }));
+    r.key("ctrl+k");
+    r.key("shift+Escape");
+    assert!(r.view()["menu"].is_null());
+    assert_eq!(r.view()["query"], "");
+    assert_eq!(r.view()["visible"], true);
+}
