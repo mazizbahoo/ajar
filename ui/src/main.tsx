@@ -13,6 +13,7 @@ const views = {
   palette: lazy(() => import('./palette/Palette').then((m) => ({ default: m.Palette }))),
   dialog: lazy(() => import('./dialog/Dialog').then((m) => ({ default: m.Dialog }))),
   quicklook: lazy(() => import('./quicklook/QuickLook').then((m) => ({ default: m.QuickLook }))),
+  output: lazy(() => import('./output/Output').then((m) => ({ default: m.Output }))),
   hud: lazy(() => import('./hud/Hud').then((m) => ({ default: m.Hud }))),
 } as const;
 

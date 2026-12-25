@@ -69,7 +69,8 @@ impl Disk {
     }
     /// As the index and its keys spell it on every system.
     fn key_path(&self, name: &str) -> String {
-        self.path(name).replace('\\', "/")
+        // A drive letter is part of the path, never of the address before it.
+        format!("/{}", self.path(name).replace('\\', "/").trim_start_matches('/'))
     }
     fn query(&self, text: &str) {
         self.send("palette.query", json!({ "text": text }));

@@ -1,0 +1,72 @@
+//! The ordinary windows, with a title bar. Each is made when it is opened and gone when it is closed.
+
+use crate::windows_::guarded;
+use ajar_app::Window;
+use tauri::window::Color;
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use windows::Win32::Foundation::{COLORREF, POINT};
+use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_CAPTION_COLOR};
+use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTONULL};
+
+pub const LABELS: [&str; 1] = ["output"];
+
+/// Brings the window to the front, making it first if there is none. Runs on the main thread.
+pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
+    if !LABELS.contains(&w.name) {
+        return Ok(());
+    }
+    if let Some(open) = app.get_webview_window(w.name) {
+        let _ = open.unminimize();
+        return raise(&open);
+    }
+    let page = WebviewUrl::App(format!("index.html?view={}", w.name).into());
+    let builder = WebviewWindowBuilder::new(app, w.name, page)
+        .title(&w.title)
+        .inner_size(w.size.0, w.size.1)
+        .min_inner_size(w.size.0, w.size.1)
+        .resizable(w.is_resizable)
+        .maximizable(w.is_resizable)
+        .visible(false)
+        .center();
+    let window = guarded(builder).build()?;
+    dress(&window, dark);
+    if let Some([x, y, width, height]) = w.frame.filter(|f| is_on_a_display(f)) {
+        let _ = window.set_position(PhysicalPosition::new(x, y));
+        if w.is_resizable {
+            let _ = window.set_size(PhysicalSize::new(width, height));
+        }
+    }
+    raise(&window)
+}
+fn raise(window: &WebviewWindow) -> tauri::Result<()> {
+    window.show()?;
+    window.set_focus()
+}
+/// Whether its title bar can still be reached: a display may be gone since.
+fn is_on_a_display([x, y, width, _]: &[f64; 4]) -> bool {
+    let at = POINT { x: (x + width / 2.0) as i32, y: *y as i32 + 16 };
+    !unsafe { MonitorFromPoint(at, MONITOR_DEFAULTTONULL) }.is_invalid()
+}
+
+/// The title bar takes the page's colour, so the two read as one surface.
+pub fn dress(window: &WebviewWindow, dark: bool) {
+    let ground: u8 = if dark { 18 } else { 252 };
+    let _ = window.set_theme(Some(if dark { Theme::Dark } else { Theme::Light }));
+    let _ = window.set_background_color(Some(Color(ground, ground, ground, 255)));
+    let colour = COLORREF(u32::from_be_bytes([0, ground, ground, ground]));
+    if let Ok(hwnd) = window.hwnd() {
+        // Windows 10 keeps its own.
+        let _ = unsafe {
+            DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, &colour as *const COLORREF as _, size_of::<COLORREF>() as u32)
+        };
+    }
+}
+
+/// Where it stands, unless it is out of sight or fills the screen.
+pub fn frame(window: &WebviewWindow) -> Option<[f64; 4]> {
+    if window.is_minimized().ok()? || window.is_maximized().ok()? {
+        return None;
+    }
+    let (at, size) = (window.outer_position().ok()?, window.inner_size().ok()?);
+    Some([at.x as f64, at.y as f64, size.width as f64, size.height as f64])
+}

@@ -472,8 +472,7 @@ impl Core {
         );
     }
     pub fn share_file(&mut self, f: &FileResult) {
-        // Windows' own share window takes the focus, which must not close the palette under it.
-        self.lent = true;
+        self.lend_focus();
         self.cx.host.share(f.native());
     }
 }

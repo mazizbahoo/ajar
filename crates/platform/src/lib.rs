@@ -1,5 +1,6 @@
 //! Everything Ajar asks of the operating system. `windows` answers for real, `fake` answers in tests.
 
+pub mod commands;
 pub mod disk;
 pub mod fake;
 pub mod file_index;
@@ -9,6 +10,8 @@ pub mod windows;
 use ajar_core::calc::DateStyle;
 use ajar_core::clipboard::capture::{Copied, ImageData};
 use ajar_core::snippets::keywords;
+use ajar_core::custom_commands::shell::Outcome;
+pub use commands::{Run, Stop};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -246,10 +249,17 @@ pub struct Choose {
     pub kind: String,
     /// Without its dot.
     pub extension: &'static str,
+    /// Picks a folder instead: what the window says and its button.
+    pub folder: Option<(String, String)>,
+    /// The folder it opens at.
+    pub at: Option<String>,
 }
 impl Choose {
     pub fn json() -> Self {
-        Self { save_as: None, kind: "JSON".into(), extension: "json" }
+        Self { save_as: None, kind: "JSON".into(), extension: "json", folder: None, at: None }
+    }
+    pub fn folder(message: String, button: String) -> Self {
+        Self { folder: Some((message, button)), ..Self::json() }
     }
 }
 
@@ -275,6 +285,10 @@ pub trait Platform: Send + Sync + 'static {
         self.write_clipboard(&Clip::Text(text.into()), false)
             .map(drop)
     }
+    /// Runs a command to its end, out of sight.
+    fn run_command(&self, run: &Run) -> Outcome;
+    /// Runs one on a console of its own and hands on what it prints as it prints it, until it ends or is stopped.
+    fn stream_command(&self, run: &Run, stop: &Stop, printed: &mut dyn FnMut(String)) -> Outcome;
     fn front_app(&self) -> Option<FrontApp>;
     /// Calls back after every change of the clipboard until the answer is dropped.
     fn watch_clipboard(&self, changed: Box<dyn Fn() + Send>) -> Box<dyn Send>;

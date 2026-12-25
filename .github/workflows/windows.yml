@@ -44,7 +44,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          cargo test --workspace --exclude ajar 2>&1 | tee ci-out/test.log
+          cargo test --workspace --exclude ajar --no-fail-fast 2>&1 | tee ci-out/test.log
       - name: Drive the real app
         if: always()
         shell: pwsh

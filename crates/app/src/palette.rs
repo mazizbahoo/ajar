@@ -578,6 +578,26 @@ impl Core {
     pub(crate) fn header_is_open(&self, id: &str) -> bool {
         matches!(self.ui.menu, Some(OpenMenu::Header(open)) if open == id)
     }
+    /// A window of Windows' own is about to take the keyboard, which must not close the palette under it.
+    pub(crate) fn lend_focus(&mut self) {
+        self.lent = true;
+    }
+    pub(crate) fn take_focus_back(&mut self) {
+        self.lent = false;
+        self.refocus_palette();
+    }
+    /// A webview made anew starts its form from what was typed into the last one.
+    fn restart_forms(&mut self) {
+        if let Some(e) = &mut self.snippets.editor {
+            e.first = e.draft.clone();
+        }
+        if let Some(e) = &mut self.quicklinks.editor {
+            e.first = e.draft.clone();
+        }
+        if let Some(e) = &mut self.commands.editor {
+            e.first = e.draft.clone();
+        }
+    }
     /// Takes the keyboard back after it was lent to another app.
     pub(crate) fn refocus_palette(&mut self) {
         if self.palette.is_visible() {
@@ -597,7 +617,10 @@ impl Core {
         let index = || args["i"].as_u64().map(|i| i as usize);
         match command {
             // A new webview has nothing yet.
-            "ready" => self.publish_palette(true),
+            "ready" => {
+                self.restart_forms();
+                self.publish_palette(true)
+            }
             "query" => {
                 self.palette.set_query(args["text"].as_str()?);
                 self.ui.bar = Default::default();

@@ -2,9 +2,9 @@
 //! worker, and the core answers by posting back, so neither can wait for the other.
 
 use crate::windows_::{Dialog, Hud, Overlay, Palette};
-use crate::{drag, drop, tray};
+use crate::{drag, drop, framed, tray};
 use ajar_app::view::Look;
-use ajar_app::{App, DataDir, Drag, Host, PaletteFrame};
+use ajar_app::{App, DataDir, Drag, Host, PaletteFrame, Window};
 use ajar_platform::windows::Windows;
 use ajar_platform::{Appearance, Platform};
 use serde_json::{json, Value};
@@ -34,6 +34,7 @@ pub struct Shell {
     waiting: Mutex<HashMap<&'static str, Value>>,
     translucent: AtomicBool,
     animated: AtomicBool,
+    dark: AtomicBool,
     /// Moves on every show and hide, so a delayed step can tell it is out of date.
     visit: AtomicU64,
 }
@@ -134,12 +135,26 @@ impl Host for Bridge {
             with_palette(&s.handle, false, |p| p.resize(frame, translucent));
         });
     }
-    fn open_window(&self, name: &str, arg: Option<&str>) {
-        let _ = (name, arg);
+    fn open_window(&self, window: Window) {
+        self.0.on_main(move |s| {
+            if let Err(e) = framed::open(&s.handle, window, s.dark.load(Ordering::SeqCst)) {
+                eprintln!("window: {e}");
+            }
+        });
+    }
+    fn close_window(&self, name: &str) {
+        let name = name.to_owned();
+        self.0.on_main(move |s| {
+            if let Some(w) = s.handle.get_webview_window(&name) {
+                let _ = w.close();
+            }
+        });
     }
     fn look_changed(&self, look: &Look, appearance: &Appearance) {
         self.0.translucent.store(look.translucent, Ordering::SeqCst);
         self.0.animated.store(look.animations, Ordering::SeqCst);
+        let dark = look.dark;
+        self.0.dark.store(dark, Ordering::SeqCst);
         let (translucent, taskbar_dark) = (look.translucent, appearance.taskbar_dark);
         self.0.on_main(move |s| {
             with_palette(&s.handle, false, |p| {
@@ -148,6 +163,9 @@ impl Host for Bridge {
                     p.resize(frame, translucent);
                 }
             });
+            for window in framed::LABELS.iter().filter_map(|l| s.handle.get_webview_window(l)) {
+                framed::dress(&window, dark);
+            }
             TRAY.with(|t| {
                 if let Some(t) = &*t.borrow() {
                     tray::follow_taskbar(t, taskbar_dark);
@@ -181,6 +199,11 @@ impl Host for Bridge {
         // The worker writes what is unsaved, then the main loop ends.
         let handle = self.0.handle.clone();
         self.0.later(move |app| {
+            for window in framed::LABELS.iter().filter_map(|l| handle.get_webview_window(l)) {
+                if let Some(frame) = framed::frame(&window) {
+                    app.with(|c| c.window_moved(window.label(), frame));
+                }
+            }
             app.flush();
             handle.exit(0);
         });
@@ -395,16 +418,31 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![call, subscribe, start_drag, overlay])
         .on_window_event(|window, event| {
+            let shell = window.state::<Arc<Shell>>();
+            if framed::LABELS.contains(&window.label()) {
+                let label = window.label().to_owned();
+                match event {
+                    WindowEvent::CloseRequested { .. } => {
+                        let frame = window.app_handle().get_webview_window(&label).and_then(|w| framed::frame(&w));
+                        if let Some(frame) = frame {
+                            shell.later(move |app| app.with(|c| c.window_moved(&label, frame)));
+                        }
+                    }
+                    WindowEvent::Destroyed => drop(shell.channels.lock().unwrap().remove(&label)),
+                    _ => {}
+                }
+                return;
+            }
             // Clicking anywhere else dismisses the palette.
             if let WindowEvent::Focused(false) = event {
                 match window.label() {
                     "palette" => {
-                        window.state::<Arc<Shell>>().later(|app| drop(app.handle("palette", "palette.blur", Value::Null)))
+                        shell.later(|app| drop(app.handle("palette", "palette.blur", Value::Null)))
                     }
                     "quicklook" => {
-                        window.state::<Arc<Shell>>().later(|app| drop(app.handle("quicklook", "quicklook.blur", Value::Null)))
+                        shell.later(|app| drop(app.handle("quicklook", "quicklook.blur", Value::Null)))
                     }
-                    "dialog" => window.state::<Arc<Shell>>().later(|app| app.with(|c| c.dismiss_dialog())),
+                    "dialog" => shell.later(|app| app.with(|c| c.dismiss_dialog())),
                     _ => {}
                 }
             }
@@ -419,6 +457,7 @@ pub fn run() {
                 waiting: Default::default(),
                 translucent: AtomicBool::new(false),
                 animated: AtomicBool::new(true),
+                dark: AtomicBool::new(true),
                 visit: AtomicU64::new(0),
             });
             tauri.manage(shell.clone());

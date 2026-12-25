@@ -62,30 +62,30 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-calendar-settings | Settings | calendar | to do | – |
 | F-clipboard-poll-based-capture | Poll-based capture | clipboard | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
 | F-clipboard-store | Store | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
-| F-clipboard-image-and-pdf-text-search | Image and PDF text search | clipboard | to do | – |
-| F-clipboard-copy-text-from-an-image | Copy Text from an image | clipboard | to do | – |
+| F-clipboard-image-and-pdf-text-search | Image and PDF text search | clipboard | partial | Pictures read in Windows run 51844656623; searching PDF text is not yet checked on Windows |
+| F-clipboard-copy-text-from-an-image | Copy Text from an image | clipboard | done | Windows run 51844656623; app/tests/clipboard.rs |
 | F-clipboard-edit-an-entry | Edit an entry | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-type-filter | Type filter | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-colours | Colours | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-pinned-entries | Pinned entries | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
-| F-clipboard-referenced-files | Referenced files | clipboard | to do | – |
-| F-clipboard-quick-look | Quick Look | clipboard | to do | – |
-| F-clipboard-dragging-out | Dragging out | clipboard | to do | – |
+| F-clipboard-referenced-files | Referenced files | clipboard | done | Windows run 51844656623; app/tests/clipboard.rs |
+| F-clipboard-quick-look | Quick Look | clipboard | partial | The window works in Windows run 51844656623 from file search; not yet checked from the clipboard |
+| F-clipboard-dragging-out | Dragging out | clipboard | done | Windows run 51844656623; app/tests/clipboard.rs |
 | F-clipboard-paste-sequentially | Paste Sequentially | clipboard | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
-| F-custom-commands-ownership-and-persistence | Ownership and persistence | custom-commands | to do | – |
-| F-custom-commands-launcher-integration | Launcher integration | custom-commands | to do | – |
-| F-custom-commands-launcher-editor | Launcher editor | custom-commands | to do | – |
-| F-custom-commands-execution-contract | Execution contract | custom-commands | to do | – |
-| F-custom-commands-load-shell-environment | Load shell environment | custom-commands | to do | – |
-| F-custom-commands-another-interpreter | Another interpreter | custom-commands | to do | – |
-| F-custom-commands-arguments | Arguments | custom-commands | to do | – |
-| F-custom-commands-show-output | Show output | custom-commands | to do | – |
-| F-custom-commands-run-in | Run In | custom-commands | to do | – |
-| F-custom-commands-icon | Icon | custom-commands | to do | – |
-| F-custom-commands-needs-confirmation | Needs confirmation | custom-commands | to do | – |
-| F-custom-commands-show-confirmation | Show confirmation | custom-commands | to do | – |
-| F-custom-commands-reporting | Reporting | custom-commands | to do | – |
-| F-custom-commands-importing-raycast-scripts | Importing Raycast scripts | custom-commands | to do | – |
+| F-custom-commands-ownership-and-persistence | Ownership and persistence | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| F-custom-commands-launcher-integration | Launcher integration | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| F-custom-commands-launcher-editor | Launcher editor | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| F-custom-commands-execution-contract | Execution contract | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| F-custom-commands-load-shell-environment | Load shell environment | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| F-custom-commands-another-interpreter | Another interpreter | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| F-custom-commands-arguments | Arguments | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| F-custom-commands-show-output | Show output | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| F-custom-commands-run-in | Run In | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| F-custom-commands-icon | Icon | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| F-custom-commands-needs-confirmation | Needs confirmation | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| F-custom-commands-show-confirmation | Show confirmation | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| F-custom-commands-reporting | Reporting | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| F-custom-commands-importing-raycast-scripts | Importing Raycast scripts | custom-commands | partial | Works in app/tests/custom_commands.rs; its button comes with Settings |
 | F-deeplinks-links | Links | deeplinks | to do | – |
 | F-deeplinks-input | Input | deeplinks | to do | – |
 | F-deeplinks-consent | Consent | deeplinks | to do | – |
@@ -103,7 +103,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-file-search-scopes-and-ignore-patterns | Scopes and ignore patterns | file-search | done | app/tests/files.rs; core/tests/files.rs |
 | F-file-search-palette-and-actions | Palette and actions | file-search | done | Windows run 51842500301; app/tests/files.rs |
 | F-file-search-quick-look | Quick Look | file-search | done | Windows run 51842500301; app/tests/files.rs |
-| F-file-search-dragging-out | Dragging out | file-search | to do | – |
+| F-file-search-dragging-out | Dragging out | file-search | partial | Same drag as the clipboard's in Windows run 51844656623; not yet checked from file search |
 | F-file-search-in-the-launcher | In the launcher | file-search | done | app/tests/files.rs; core/tests/files.rs |
 | F-file-search-invocation | Invocation | file-search | done | Windows run 51842500301; app/tests/files.rs |
 | F-hotkeys-persistence | Persistence | hotkeys | to do | – |
@@ -150,7 +150,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-apple-shortcuts | Apple Shortcuts | launcher | to do | – |
 | F-launcher-extension-commands | Extension commands | launcher | to do | – |
 | F-launcher-the-extension-screen | The extension screen | launcher | to do | – |
-| F-launcher-custom-commands | Custom commands | launcher | to do | – |
+| F-launcher-custom-commands | Custom commands | launcher | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-launcher-quick-actions | Quick Actions | launcher | to do | – |
 | F-launcher-notes-commands | Notes commands | launcher | to do | – |
 | F-launcher-pane-owned-commands | Pane-owned commands | launcher | to do | – |
@@ -215,13 +215,13 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-quicklinks-destinations | Destinations | quicklinks | done | core/tests/quicklinks.rs |
 | F-quicklinks-placeholders | Placeholders | quicklinks | done | core/tests/quicklinks.rs |
 | F-quicklinks-arguments | Arguments | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
-| F-quicklinks-opening | Opening | quicklinks | to do | – |
+| F-quicklinks-opening | Opening | quicklinks | done | Windows run 51844656623 (apps, files, folders); app/tests/quicklinks.rs |
 | F-quicklinks-search-and-pinning | Search and pinning | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-quicklinks-search-quicklinks | Search Quicklinks | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-quicklinks-launcher-editor | Launcher editor | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-quicklinks-storage | Storage | quicklinks | done | core/tests/quicklinks.rs |
 | F-quicklinks-hotkeys | Hotkeys | quicklinks | partial | Works in app/tests/quicklinks.rs; recording a shortcut comes with Settings. The original deletes with ⌃X, here Ctrl Alt X |
-| F-quicklinks-import-export | Import & export | quicklinks | to do | – |
+| F-quicklinks-import-export | Import & export | quicklinks | done | Windows run 51844656623 (export); app/tests/quicklinks.rs |
 | F-raycast-import-wire-format | Wire format | raycast-import | to do | – |
 | F-raycast-import-mapping | Mapping | raycast-import | to do | – |
 | F-settings-file-location | Location | settings-file | to do | – |
@@ -329,8 +329,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-notesShowsFormattingBar | notesShowsFormattingBar | – | to do | – |
 | S-notesShowsInMenuBar | notesShowsInMenuBar | – | to do | – |
 | S-notesFolder | notesFolder | – | to do | – |
-| S-customCommandsEnabled | customCommandsEnabled | – | to do | – |
-| S-customCommandsShowInLauncher | customCommandsShowInLauncher | – | to do | – |
+| S-customCommandsEnabled | customCommandsEnabled | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| S-customCommandsShowInLauncher | customCommandsShowInLauncher | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | S-snippetsEnabled | snippetsEnabled | – | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
 | S-snippetsShowInLauncher | snippetsShowInLauncher | – | done | app/tests/snippets.rs; shots snippet-* |
 | S-snippetsFolder | snippetsFolder | – | done | app/tests/snippets.rs; shots snippet-* |
@@ -348,7 +348,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-windowRoomsShowInLauncher | windowRoomsShowInLauncher | – | to do | – |
 | S-quicklinksEnabled | quicklinksEnabled | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-quicklinksShowInLauncher | quicklinksShowInLauncher | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
-| S-quicklinkOpensNewWindow | quicklinkOpensNewWindow | – | to do | – |
+| S-quicklinkOpensNewWindow | quicklinkOpensNewWindow | – | done | Windows run 51844656623 (apps, files, folders); app/tests/quicklinks.rs |
 | S-quicklinkPassesSelectedText | quicklinkPassesSelectedText | – | partial | Works in app/tests/quicklinks.rs; recording a shortcut comes with Settings. The original deletes with ⌃X, here Ctrl Alt X |
 | S-quicklinkConfirmsBeforeDelete | quicklinkConfirmsBeforeDelete | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-appleShortcutsEnabled | appleShortcutsEnabled | – | to do | – |
@@ -433,9 +433,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-switch-windows-backwards | Switch Windows Backwards | – | to do | – |
 | C-open-camera | Open Camera | – | to do | – |
 | C-open-in-browser | Open in Browser | – | to do | – |
-| C-run-shell-command | Run Shell Command | – | to do | – |
-| C-create-custom-command | Create Custom Command | – | to do | – |
-| C-search-custom-commands | Search Custom Commands | – | to do | – |
+| C-run-shell-command | Run Shell Command | – | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| C-create-custom-command | Create Custom Command | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
+| C-search-custom-commands | Search Custom Commands | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | C-define | Define Word | – | to do | – |
 | C-join-next-meeting | Join Next Meeting | – | to do | – |
 | C-my-schedule | My Schedule | – | to do | – |
@@ -453,8 +453,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-tidy-current-room | Tidy Current Room | – | to do | – |
 | C-create-quicklink | Create Quicklink | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | C-search-quicklinks | Search Quicklinks | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
-| C-import-quicklinks | Import Quicklinks | – | to do | – |
-| C-export-quicklinks | Export Quicklinks | – | to do | – |
+| C-import-quicklinks | Import Quicklinks | – | done | Windows run 51844656623 (export); app/tests/quicklinks.rs |
+| C-export-quicklinks | Export Quicklinks | – | done | Windows run 51844656623 (export); app/tests/quicklinks.rs |
 | C-search-snippets | Search Snippets | – | done | app/tests/snippets.rs; shots snippet-* |
 | C-create-snippet | Create Snippet | – | done | app/tests/snippets.rs; shots snippet-* |
 | C-export-settings | Export Backup | – | to do | – |
@@ -596,13 +596,13 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-042 | Clipboard: Pin / Unpin Entry | ⌘. | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-043 | Clipboard: Edit Entry | ⌘E | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-044 | Clipboard: Show in Finder | ⌘F | to do | – |
-| K-045 | Clipboard: Quick Look | ⌘Y | to do | – |
-| K-046 | Clipboard: Paste pinned entry 1 to 10 | ⌘1 … ⌘0 | to do | – |
+| K-045 | Clipboard: Quick Look | ⌘Y | partial | The window works in Windows run 51844656623 from file search; not yet checked from the clipboard |
+| K-046 | Clipboard: Paste pinned entry 1 to 10 | ⌘1 … ⌘0 | done | app/tests/clipboard.rs |
 | K-047 | Clipboard: Delete Entry | ⌃X | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-048 | Clipboard: Delete All Entries | ⌃⇧X | done | Windows run 51840123624 (drive.log) |
 | K-049 | Emoji: Paste | return | done | Windows run 51840123624 (drive.log) |
 | K-050 | Emoji: Copy to Clipboard | ⌘return | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
-| K-051 | Emoji: Paste and Keep Window Open | ⌥return | to do | – |
+| K-051 | Emoji: Paste and Keep Window Open | ⌥return | done | app/tests/emoji.rs |
 | K-052 | Emoji: Move through the grid, in all four directions | Arrow keys | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | K-053 | Calculator History: Copy Answer | return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-054 | Calculator History: Copy Expression, on a past entry | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |

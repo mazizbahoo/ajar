@@ -1,12 +1,14 @@
 //! Root search: favorites, suggestions, every category, and the fallbacks under a typed query.
 
-use super::{files, quicklinks, Screen};
+use super::{custom_commands, files, quicklinks, Screen};
+use crate::custom_commands::{command_entry, command_strip};
 use crate::menu::{Menu, MenuItem};
 use crate::strip::Strip;
 use crate::view::{Body, Row as RowView, Section};
 use crate::Core;
 use ajar_core::calc::CalcResult;
 use ajar_core::color::{ColorFormat, ColorValue};
+use ajar_core::custom_commands::CustomCommand;
 use ajar_core::files::FileResult;
 use ajar_core::launcher::index::Context;
 use ajar_core::launcher::stores::favorite_digit;
@@ -81,7 +83,7 @@ fn rows(c: &Core) -> Arc<Rows> {
         c.files.revision,
         minute,
     ];
-    let key = (c.palette.query().to_owned(), moved);
+    let key = (format!("{}\0{}", c.palette.query(), c.palette.argument_entry.as_deref().unwrap_or("")), moved);
     if let Some((k, rows)) = &*c.launcher_cache.0.borrow() {
         if *k == key {
             return rows.clone();
@@ -101,8 +103,15 @@ fn ordered(c: &Core) -> Results {
 
 fn build(c: &Core) -> Rows {
     let query = c.palette.query();
-    let r = ordered(c);
     let mut out = Rows::default();
+    // Alone, even when it is hidden from search: the shortcut that asked for its values must be answered.
+    if let Some(asking) = asking(c) {
+        out.sections.push((tr!("Results"), 0, false));
+        out.rows.push(Row::Entry(asking));
+        add_fallbacks(c, query, &mut out);
+        return out;
+    }
+    let r = ordered(c);
     // The answer to what was typed leads, whatever else matches it.
     if let Some(result) = c.answer(query) {
         out.sections.push((tr!("Calculator"), 0, false));
@@ -147,12 +156,20 @@ fn build(c: &Core) -> Rows {
         out.sections.push((tr!("Files"), out.rows.len(), false));
         out.rows.extend(found.into_iter().map(Row::File));
     }
+    add_fallbacks(c, query, &mut out);
+    out
+}
+/// The row a shortcut opened root search for, while its name is what is typed.
+fn asking(c: &Core) -> Option<AppEntry> {
+    let command = c.custom_command_of(c.palette.argument_entry.as_deref()?)?;
+    (command.name == c.palette.query()).then(|| command_entry(command))
+}
+fn add_fallbacks(c: &Core, query: &str, out: &mut Rows) {
     let fallbacks = c.fallbacks(query);
     if !fallbacks.is_empty() {
         out.sections.push((Fallback::section_title(query, 72), out.rows.len(), true));
         out.rows.extend(fallbacks.into_iter().map(|(f, e)| Row::Fallback(f, e)));
     }
-    out
 }
 
 fn open_in_browser(query: &str) -> Option<AppEntry> {
@@ -225,6 +242,8 @@ impl Launcher {
         // Its editor puts it back.
         if let Some(id) = quicklinks::of_entry(c, &e) {
             c.show_quicklink_in_root(id, false);
+        } else if let Some(id) = CustomCommand::id_of(&e.id) {
+            c.show_custom_command_in_root(id, false);
         } else if e.kind.descriptor().can_hide {
             Visibility::set_item_visible(&mut c.defaults, e.preference_key(), false);
         } else {
@@ -242,6 +261,8 @@ impl Launcher {
         let Some(e) = self.entry(c, i) else { return false };
         if let Some(q) = c.quicklink_of(&e).cloned() {
             c.edit_quicklink(Some(q));
+        } else if let Some(command) = c.custom_command_of(&e.id).cloned() {
+            c.edit_custom_command(Some(command));
         } else if let Some(s) = snippet(c, &e) {
             c.edit_snippet(Some(s));
         } else {
@@ -266,6 +287,9 @@ fn snippet(c: &Core, e: &AppEntry) -> Option<Stored> {
 impl Screen for Launcher {
     fn strip(&self, c: &Core, i: usize) -> Option<Strip> {
         let e = self.entry(c, i)?;
+        if let Some(command) = c.custom_command_of(&e.id) {
+            return command_strip(command, e.icon.clone(), true);
+        }
         let q = c.quicklink_of(&e)?;
         Strip::of_template(e.id.clone(), &q.link, Some(e.icon.clone()), true)
     }
@@ -469,7 +493,10 @@ impl Screen for Launcher {
             }
         };
         let launched = e.clone();
-        let mut items = vec![MenuItem::new(d.open_verb, symbol, move |c| c.launch(&launched)).caps(&["↵"])];
+        let mut items = match c.custom_command_of(&e.id) {
+            Some(command) => custom_commands::leading_items(command, move |c| c.launch(&launched)),
+            None => vec![MenuItem::new(d.open_verb, symbol, move |c| c.launch(&launched)).caps(&["↵"])],
+        };
         if e.kind == Kind::Snippet {
             items.push(MenuItem::new(tr!("Edit Snippet"), "pencil", act(Shortcut::Edit)).key(Shortcut::Edit));
         }
@@ -500,8 +527,10 @@ impl Screen for Launcher {
             }));
         }
         let is_quicklink = e.kind == Kind::Quicklink;
-        if persistent && (d.can_hide || is_quicklink) {
-            let title = if is_quicklink { tr!("Hide from Root Search") } else { tr!("Hide from Search") };
+        // These have a switch of their own in their editor.
+        let hides_from_root = is_quicklink || e.kind == Kind::CustomCommand;
+        if persistent && (d.can_hide || hides_from_root) {
+            let title = if hides_from_root { tr!("Hide from Root Search") } else { tr!("Hide from Search") };
             items.push(
                 MenuItem::new(title, "eye.slash", act(Shortcut::HideFromSearch)).key(Shortcut::HideFromSearch),
             );

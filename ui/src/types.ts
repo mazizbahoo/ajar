@@ -60,9 +60,10 @@ export type Body =
   | { kind: 'grid'; sections: Section[]; empty: string; columns: number }
   | { kind: 'page'; page: 'form'; data: FormPage };
 export type FormField = { id: string; title: string } & (
-  | { kind: 'text'; value: string; placeholder: string; label: string; hint: string; icon?: { id: string; symbol: string; label: string; help: string; open: boolean } }
-  | { kind: 'area'; value: string; label: string; note?: string; menu?: { id: string; title: string }; menuOpen?: boolean; single?: boolean; preview?: { text: string; symbol?: string; warns?: boolean } | null }
+  | { kind: 'text'; value: string; placeholder: string; label: string; hint: string; button?: { id: string; title: string }; note?: string; icon?: { id: string; symbol: string; label: string; help: string; open: boolean } }
+  | { kind: 'area'; value: string; label: string; note?: string; menu?: { id: string; title: string }; menuOpen?: boolean; single?: boolean; code?: boolean; preview?: { text: string; symbol?: string; warns?: boolean } | null }
   | { kind: 'check'; value: boolean; hint: string }
+  | { kind: 'arguments'; rows: { id: string; value: string; optional: boolean }[]; full: boolean; note: string; words: { name: string; optional: string; remove: string; add: string } }
   | { kind: 'choice'; value: string; icon: Icon | null; open: boolean }
   | { kind: 'group'; fields: FormField[] }
 );
@@ -71,8 +72,10 @@ export interface FormPage {
   /** Titles stand left of their fields, in one column. */
   layout?: 'rows';
   columns: FormField[][];
-  /** Goes in at the caret, once for every `n`. */
-  insert: { field: string; text: string; n: number } | null;
+  /** Goes in at the caret, or in place of everything, once for every `n`. */
+  insert: { field: string; text: string; n: number; whole?: boolean } | null;
+  /** Where the caret goes, once for every `n`. */
+  focus?: { field: string; n: number };
   error: string | null;
   disabled: boolean;
 }
@@ -88,7 +91,7 @@ export type ClipStage =
   | { t: 'none' }
   | { t: 'missing'; text: string };
 export interface ClipDetail {
-  kind: 'clip' | 'file' | 'snippet' | 'quicklink';
+  kind: 'clip' | 'file' | 'snippet' | 'quicklink' | 'command';
   id: string;
   title: string;
   stage: ClipStage;

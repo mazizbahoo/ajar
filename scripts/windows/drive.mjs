@@ -562,6 +562,70 @@ try {
     await ask('press enter');
     await until('the file', async () => existsSync(`${files}/out.json`));
   });
+  await step('commands run, ask first and show what they print', async () => {
+    await leave();
+    await set('customCommandsEnabled', true);
+    /** `on` names the options to switch on. */
+    const create = async (name, command, on, folder = '') => {
+      await type('create custom command');
+      await until('the command', async () => (await titles())[0] === 'Create Custom Command');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.form');
+      await page.keyboard.type(name);
+      await page.fill('[data-field=command]', command);
+      await page.fill('[data-field=folder]', folder);
+      for (const option of on) await page.check(`[data-field=${option}]`);
+    };
+    const save = async () => {
+      await page.keyboard.press('Control+Enter');
+      await until('the save', async () => !(await visible()) || !(await page.$('.form')));
+    };
+    const run = async (name) => {
+      await type(name.toLowerCase());
+      await first(name);
+      await page.keyboard.press('Enter');
+    };
+    const written = `${files}/said.txt`;
+    await create('Harbour Note', `Set-Content '${files}\\said.txt' "$1 in $PWD"`, ['confirm'], files);
+    await page.click('[data-field=add]');
+    await until('the argument', () => page.$('[data-field=argument-1]'));
+    await page.keyboard.type('Word');
+    await shot('50-command-editor');
+    await save();
+    await type('harbour note');
+    await first('Harbour Note');
+    await page.keyboard.press('Tab');
+    // Would write another file if anything read it as code.
+    await page.keyboard.type(`'"; Set-Content '${files}\\bad.txt' x #`);
+    await page.keyboard.press('Enter');
+    await until('the question', async () => (await ask('title')) === 'Ajar' && browser.contexts()[0].pages().some((p) => p.url().includes('view=dialog')));
+    await shot('51-command-question');
+    if (existsSync(written)) throw new Error('it ran without a yes');
+    await ask('press enter');
+    await until('the file', async () => existsSync(written), 15000);
+    if (existsSync(`${files}/bad.txt`)) throw new Error('a value ran as code');
+    await create('Tide Table', "'one','two' | % { Write-Host -ForegroundColor Green \"$_ é\"; Start-Sleep -Milliseconds 300 }; Start-Sleep 60", ['output']);
+    await save();
+    await run('Tide Table');
+    const output = () => browser.contexts()[0].pages().find((p) => p.url().includes('view=output'));
+    await until('the window', async () => (await ask('title')) === 'Command Output' && output(), 15000);
+    await until('what it prints', () => output().evaluate(() => document.querySelector('pre')?.textContent.includes('two é')), 20000);
+    await shot('52-output-running');
+    if (!(await output().$('pre [data-color="2"]'))) throw new Error('no green');
+    await output().click('[title=Stop]');
+    await until('the end', () => output().evaluate(() => document.querySelector('.output-status').textContent.startsWith('Stopped')), 6000);
+    await shot('53-output-stopped');
+    await ask('press escape');
+    await until('the window to close', async () => !output());
+    // Any line can run without being kept.
+    await type('whoami /user');
+    await until('the fallback', async () => (await titles()).includes('Run Shell Command'));
+    await page.click('.row:has-text("Run Shell Command")');
+    await until('the answer', async () => output() && output().evaluate(() => document.querySelector('.output-status')?.textContent.startsWith('Finished')), 30000);
+    await shot('54-output-line');
+    await ask('press escape');
+    await until('the window to close', async () => !output());
+  });
   const looks = [
     ['followWindows', 1, 'translucent'],
     ['followWindows', 0, 'solid'],

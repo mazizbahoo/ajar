@@ -37,9 +37,16 @@ export function Form({ data, focus, scale }: { data: FormPage; focus: string | n
     seen.current = insert.n;
     const el = field(insert.field) as HTMLTextAreaElement;
     el.focus();
+    if (insert.whole) el.select();
     // Goes through the editor, so Ctrl Z takes it back.
     document.execCommand('insertText', false, insert.text);
   }, [data.insert?.n]);
+  const sent = useRef(data.focus?.n ?? 0);
+  useEffect(() => {
+    if (!data.focus || data.focus.n === sent.current) return;
+    sent.current = data.focus.n;
+    field(data.focus.field)?.focus();
+  }, [data.focus?.n]);
 
   // Tab walks the fields and comes round again.
   const walk = (e: React.KeyboardEvent) => {
@@ -86,7 +93,7 @@ function Field({ field: f }: { field: FormField }) {
   switch (f.kind) {
     case 'text':
       return (
-        <label className="form-field">
+        <div className="form-field" data-tall={f.note ? true : undefined}>
           <span className="form-title">{f.title}</span>
           <span className="form-box form-line">
             <input data-field={f.id} className="form-input" defaultValue={f.value} placeholder={f.placeholder} aria-label={f.label} aria-description={f.hint || undefined} spellCheck={false} autoComplete="off" onInput={(e) => tell(e.currentTarget.value)} />
@@ -96,9 +103,45 @@ function Field({ field: f }: { field: FormField }) {
                 <Chevron />
               </button>
             )}
+            {f.button && (
+              <button className="form-button" data-field={f.button.id} onClick={() => void send('palette.form', { field: f.button!.id, value: true })}>
+                {f.button.title}
+              </button>
+            )}
           </span>
-        </label>
+          {f.note && <p className="form-note">{f.note}</p>}
+        </div>
       );
+    case 'arguments': {
+      const set = (field: string, value: string | boolean) => void send('palette.form', { field, value });
+      return (
+        <div className="form-field" data-tall data-inset={f.rows.length > 0 || undefined}>
+          <span className="form-title">{f.title}</span>
+          <div className="form-arguments">
+            {f.rows.map((row, i) => (
+              <div key={row.id} className="form-argument">
+                <span>${i + 1}</span>
+                <span className="form-box form-line">
+                  <input data-field={row.id} className="form-input" defaultValue={row.value} placeholder={f.words.name} aria-label={`${f.words.name} $${i + 1}`} spellCheck={false} autoComplete="off" onInput={(e) => set(row.id, e.currentTarget.value)} />
+                </span>
+                <label className="form-check">
+                  <input data-field={`${row.id}-optional`} type="checkbox" defaultChecked={row.optional} onChange={(e) => set(`${row.id}-optional`, e.target.checked)} />
+                  <span>{f.words.optional}</span>
+                </label>
+                <button className="form-remove" data-field={`${row.id}-remove`} aria-label={f.words.remove} title={f.words.remove} onClick={() => set(`${row.id}-remove`, true)}>
+                  <Symbol name="minus.circle" />
+                </button>
+              </div>
+            ))}
+            <button className="form-add" data-field={f.full ? undefined : 'add'} disabled={f.full} onClick={() => set('add', true)}>
+              <Symbol name="plus" />
+              {f.words.add}
+            </button>
+            <p className="form-note">{f.note}</p>
+          </div>
+        </div>
+      );
+    }
     case 'choice':
       return (
         <div className="form-field">
@@ -139,7 +182,7 @@ function Field({ field: f }: { field: FormField }) {
       return (
         <div className="form-field">
           <span className="form-title">{f.title}</span>
-          <div className="form-box form-area" data-single={f.single || undefined}>
+          <div className="form-box form-area" data-single={f.single || undefined} data-code={f.code || undefined}>
             <textarea data-field={f.id} defaultValue={f.value} aria-label={f.label} spellCheck={false} onKeyDown={f.single ? (e) => e.key === 'Enter' && e.preventDefault() : undefined} onPaste={f.single ? pasteLine : undefined} onInput={(e) => tell(e.currentTarget.value)} />
             {f.menu && (
               <button className="form-menu" {...opens(f.menu.id)} data-trailing={f.single || undefined} data-open={f.menuOpen || undefined} tabIndex={-1}>

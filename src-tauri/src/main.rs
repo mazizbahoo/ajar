@@ -8,6 +8,7 @@ mod backdrop;
 mod drag;
 #[cfg(windows)]
 mod drop;
+mod framed;
 #[cfg(windows)]
 mod share;
 #[cfg(windows)]

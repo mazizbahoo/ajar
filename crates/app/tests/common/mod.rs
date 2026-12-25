@@ -34,8 +34,11 @@ impl Host for Shell {
     fn resize_palette(&self, f: PaletteFrame) {
         self.0.lock().unwrap().push(format!("resize {}x{}", f.width, f.height));
     }
-    fn open_window(&self, name: &str, arg: Option<&str>) {
-        self.0.lock().unwrap().push(format!("window {name} {}", arg.unwrap_or("-")));
+    fn open_window(&self, w: Window) {
+        self.0.lock().unwrap().push(format!("window {} {}", w.name, w.arg.as_deref().unwrap_or("-")));
+    }
+    fn close_window(&self, name: &str) {
+        self.0.lock().unwrap().push(format!("close {name}"));
     }
     fn look_changed(&self, _: &Look, _: &Appearance) {}
     fn drag(&self, what: Drag) {

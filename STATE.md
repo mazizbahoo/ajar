@@ -8,7 +8,8 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Stage 2: the whole calculator (engine with the original's cases, card, history, exchange rates), colour card,
   dialogs with every accessory, readout pill and volume box (drawn, not used yet), clipboard history, the emoji picker,
   file search with previews and the Quick Look window, snippets with keywords, browser and editor,
-  quicklinks with argument fields in the header, editor, import and export (Windows run pending).
+  quicklinks with argument fields in the header, editor, import and export,
+  custom commands with their editor, output window and script import (Windows run pending).
 
 ## Half done
 - Stage 1: Settings and About open nothing yet; drag guides; three tray items; compact widgets; onboarding;
@@ -16,12 +17,12 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Memory asleep is not measured.
 
 ## Next step
-- Read the Windows run of the last push and mark what it proves in PARITY (quicklink opening, import and export,
-  C-import/export-quicklinks, S-quicklinkOpensNewWindow, clipboard pictures and dragging out).
-- Then custom commands (reuse `strip.rs`, the form's `rows` layout and `Choose`), system actions, fallbacks, HUD wiring.
+- Read the Windows run of the last push: custom commands (step "commands run, ask first and show what they print", PNGs 50–54)
+  and mark what it proves in PARITY.
+- Then system actions with confirmations, fallbacks, HUD wiring (volume box, action and cancel in the pill).
 - A quicklink with our own scheme is still handed to Windows; route it inside the app with the deeplinks of stage 4.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

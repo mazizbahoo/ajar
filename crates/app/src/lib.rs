@@ -2,6 +2,7 @@
 
 pub mod calculator;
 pub mod clipboard;
+pub mod custom_commands;
 pub mod emoji;
 pub mod dialog;
 pub mod files;
@@ -20,6 +21,7 @@ pub mod view;
 pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
 pub use store::DataDir;
 
+use ajar_core::custom_commands::{store::CommandStore, CustomCommand};
 use ajar_core::launcher::ranking::LauncherRankingStore;
 use ajar_core::launcher::*;
 use ajar_core::palette::placement::Point;
@@ -40,8 +42,9 @@ pub trait Host: Send + Sync + 'static {
     fn hide_palette(&self, restore_focus: bool);
     /// The palette is up and its size changed.
     fn resize_palette(&self, frame: PaletteFrame);
-    /// Opens or focuses one of the ordinary windows: `settings`, `onboarding`, `notes`, `chat`.
-    fn open_window(&self, name: &str, arg: Option<&str>);
+    /// Opens one of the ordinary windows, or brings it to the front.
+    fn open_window(&self, window: Window);
+    fn close_window(&self, name: &str);
     /// The look moved: backdrops and the tray icon follow it.
     fn look_changed(&self, look: &view::Look, appearance: &Appearance);
     /// Hands `what` to the pointer, whose button is down on the palette. Afterwards `Core::drag_ended` hears.
@@ -49,6 +52,20 @@ pub trait Host: Send + Sync + 'static {
     /// Windows' own window for sending a file to someone.
     fn share(&self, path: String);
     fn quit(&self);
+}
+
+/// A window with a frame of its own: `settings`, `output`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Window {
+    pub name: &'static str,
+    pub title: String,
+    /// What it opens on, such as a page of the settings.
+    pub arg: Option<String>,
+    /// Its first size, and the smallest it can be made.
+    pub size: (f64, f64),
+    pub is_resizable: bool,
+    /// Where it was left: x, y, width and height in the screen's own pixels.
+    pub frame: Option<[f64; 4]>,
 }
 
 /// What a row carries when it is dragged into another app.
@@ -114,6 +131,7 @@ pub struct Core {
     pub previews: preview::Previews,
     pub snippets: snippets::Snippets,
     pub quicklinks: quicklinks::Quicklinks,
+    pub commands: custom_commands::CustomCommands,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -129,6 +147,8 @@ pub struct Core {
     version: String,
 }
 
+/// Where the windows were left.
+const FRAMES: &str = "windowFrames";
 const PREFERENCES: &str = "preferences.json";
 const RANKING: &str = "ranking.json";
 const CALCULATIONS: &str = "calculator-history.json";
@@ -180,6 +200,7 @@ impl App {
                 previews: Default::default(),
                 snippets: Default::default(),
                 quicklinks: Default::default(),
+                commands: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -203,6 +224,8 @@ impl App {
             c.apply_files_enabled();
             c.apply_snippets_enabled();
             c.apply_quicklinks_enabled();
+            c.commands.store = CommandStore::load(&mut c.defaults);
+            c.apply_custom_commands_enabled();
             c.refresh_apps();
         });
         app
@@ -395,6 +418,11 @@ impl Core {
             | CommandId::SearchQuicklinks
             | CommandId::ImportQuicklinks
             | CommandId::ExportQuicklinks => self.defaults.bool(Key::QuicklinksEnabled),
+            CommandId::CreateCustomCommand | CommandId::SearchCustomCommands => {
+                self.defaults.bool(Key::CustomCommandsEnabled)
+            }
+            // Needs no library: it runs what is typed.
+            CommandId::RunShellCommand => true,
             _ => false,
         }
     }
@@ -407,6 +435,9 @@ impl Core {
             | CommandId::SearchQuicklinks
             | CommandId::ImportQuicklinks
             | CommandId::ExportQuicklinks => self.defaults.bool(Key::QuicklinksShowInLauncher),
+            CommandId::CreateCustomCommand | CommandId::SearchCustomCommands => {
+                self.defaults.bool(Key::CustomCommandsShowInLauncher)
+            }
             _ => true,
         }
     }
@@ -480,6 +511,8 @@ impl Core {
         } else if let Some(id) = Quicklink::id_of(&e.id) {
             // Before the palette goes: one that has to ask first stays up.
             self.open_quicklink(id, false, self.typed_arguments(&e.id));
+        } else if let Some(id) = CustomCommand::id_of(&e.id) {
+            self.run_custom_command(id, self.typed_arguments(&e.id));
         } else if matches!(e.kind, Kind::Application | Kind::SystemSettings) {
             // The opened app takes the focus itself.
             self.hide_palette(false);
@@ -518,6 +551,8 @@ impl Core {
             CommandId::CreateQuicklink => self.edit_quicklink(None),
             CommandId::ImportQuicklinks => self.import_quicklinks(),
             CommandId::ExportQuicklinks => self.export_quicklinks(),
+            CommandId::SearchCustomCommands => self.show_palette(PaletteMode::CustomCommands, false, None),
+            CommandId::CreateCustomCommand => self.edit_custom_command(None),
             _ => {}
         }
     }
@@ -554,6 +589,7 @@ impl Core {
             Fallback::Builtin(b) if b.command() == CommandId::SearchFiles => {
                 self.show_palette(PaletteMode::FileSearch, false, Some(&query))
             }
+            Fallback::Builtin(b) if b.command() == CommandId::RunShellCommand => self.run_shell_line(&query),
             Fallback::Builtin(b) => self.run_command(b.command()),
             Fallback::Quicklink(id) => {
                 if let Ok(id) = id.parse() {
@@ -564,7 +600,25 @@ impl Core {
     }
     pub fn open_settings(&mut self, tab: Option<&str>) {
         self.hide_palette(false);
-        self.cx.host.open_window("settings", tab);
+        self.open_window(Window {
+            name: "settings",
+            title: tr!("Settings"),
+            arg: tab.map(str::to_owned),
+            size: (820.0, 560.0),
+            is_resizable: false,
+            frame: None,
+        });
+    }
+    /// Opens a window where it was left.
+    pub(crate) fn open_window(&mut self, window: Window) {
+        let kept = self.defaults.raw(FRAMES).and_then(|all| serde_json::from_value(all[window.name].clone()).ok());
+        self.cx.host.open_window(Window { frame: kept, ..window });
+    }
+    /// A window was moved, or made larger.
+    pub fn window_moved(&mut self, name: &str, frame: [f64; 4]) {
+        let mut all = self.defaults.raw(FRAMES).cloned().unwrap_or(json!({}));
+        all[name] = json!(frame);
+        self.defaults.set_raw(FRAMES, all);
     }
     pub fn reveal(&mut self, path: &str) {
         self.hide_palette(false);
@@ -649,6 +703,9 @@ impl Core {
         if let Some(rest) = command.strip_prefix("quicklook.") {
             return self.quick_look_intent(rest).ok_or_else(bad);
         }
+        if let Some(rest) = command.strip_prefix("output.") {
+            return self.output_intent(rest).ok_or_else(bad);
+        }
         Ok(match command {
             "fileIndex" => self.files.status.view(),
             "fileIndex.rebuild" => {
@@ -702,6 +759,7 @@ impl Core {
         self.files_setting_changed(key);
         self.snippets_setting_changed(key);
         self.quicklinks_setting_changed(key);
+        self.custom_commands_setting_changed(key);
         if key == Key::EmojiEnabled {
             self.apply_emoji_enabled();
         }

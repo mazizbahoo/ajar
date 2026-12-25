@@ -2,7 +2,7 @@
 //!
 //! `ajar-dev [port]` answers `POST /invoke/<window>/<command>` and streams events from `/events/<window>`.
 
-use ajar_app::{view::Look, App, DataDir, Drag, Host, PaletteFrame};
+use ajar_app::{view::Look, App, DataDir, Drag, Host, PaletteFrame, Window};
 use ajar_platform::fake::Fake;
 use ajar_platform::Appearance;
 use serde_json::{json, Value};
@@ -23,9 +23,10 @@ impl Host for Browser {
     fn show_palette(&self, _: PaletteFrame) {}
     fn hide_palette(&self, _: bool) {}
     fn resize_palette(&self, _: PaletteFrame) {}
-    fn open_window(&self, name: &str, arg: Option<&str>) {
-        self.emit("palette", "openWindow", json!({ "name": name, "arg": arg }));
+    fn open_window(&self, window: Window) {
+        self.emit("palette", "openWindow", json!({ "name": window.name, "arg": window.arg }));
     }
+    fn close_window(&self, _: &str) {}
     fn look_changed(&self, _: &Look, _: &Appearance) {}
     fn drag(&self, _: Drag) {}
     fn share(&self, _: String) {}
@@ -90,6 +91,23 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
             "dev.quicklinks" => {
                 let all = ajar_core::quicklinks::archive::decode(&args.to_string());
                 json!({ "ok": all.map(|all| app.with(|c| c.replace_quicklinks(&all))).ok() })
+            }
+            "dev.commands" => {
+                let all = serde_json::from_value::<Vec<_>>(args);
+                json!({ "ok": all.map(|all| app.with(|c| c.replace_custom_commands(&all))).ok() })
+            }
+            // How the next commands go: what they print, and the status they end with. None lets them run on.
+            "dev.runs" => {
+                use ajar_core::custom_commands::shell::{Outcome, Termination};
+                let status = args["status"].as_i64();
+                *fake.endless.lock().unwrap() = status.is_none();
+                *fake.prints.lock().unwrap() = serde_json::from_value(args["prints"].clone()).unwrap_or_default();
+                let outcome = Outcome {
+                    errors: args["errors"].as_str().map(str::to_owned),
+                    ..Outcome::new(Termination::Exited(status.unwrap_or(0) as i32))
+                };
+                *fake.outcomes.lock().unwrap() = vec![outcome];
+                json!({ "ok": null })
             }
             "dev.copy" => {
                 let text = |k: &str| args[k].as_str().map(str::to_owned);

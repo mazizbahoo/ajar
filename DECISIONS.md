@@ -107,3 +107,21 @@ Without a chosen app it goes to the default browser itself, for Windows passes n
 
 **The edge of a focused argument field.** It takes the user's Windows accent colour, as the original takes the Mac's.
 Our own brand colour stays out of the interface.
+
+**The shell for custom commands.** Windows PowerShell, which every PC has, without the profile unless "Load shell environment" is on.
+The text and the values travel in environment variables and never become code; `AJAR=1` stands where the original sets its own.
+
+**Words in the command editor.** The hint speaks of the PowerShell profile, and the example is `shutdown /l`.
+The original names zsh files and a `pmset` command that Windows doesn't have.
+
+**Commands that begin with `#!`.** The named program runs them from a temporary file, found by its name in PATH.
+WSL's `bash` is passed over, for it sees another file system; with none found the run ends with 127, as on a Mac.
+
+**Importing Raycast scripts.** Each becomes a call of the script by its path, and a `.ps1` needs no `#!` line.
+`.bat` and `.cmd` files are left out, because cmd would read values as code.
+
+**Showing output.** The run gets a real console behind the scenes, so programs print colours and progress as in a terminal.
+Stop sends Ctrl C, and two seconds later ends whatever the command started.
+
+**The output window.** An ordinary Windows window with its title bar in the page's colour.
+It keeps the last 256 KiB, and Copy leaves the colours out.

@@ -68,14 +68,19 @@ pub fn create(app: &AppHandle, label: &str, view: &str) -> tauri::Result<Webview
         .resizable(false)
         .skip_taskbar(true)
         .always_on_top(true)
-        .focused(false)
-        // Pages load only from the app itself.
-        .on_navigation(|url| url.host_str() == Some("tauri.localhost") || url.scheme() == "tauri");
+        .focused(false);
+    guarded(builder).build()
+}
+type Builder<'a> = WebviewWindowBuilder<'a, tauri::Wry, AppHandle>;
+/// What every window of ours has in common.
+pub fn guarded(builder: Builder) -> Builder {
+    // Pages load only from the app itself.
+    let builder = builder.on_navigation(|url| url.host_str() == Some("tauri.localhost") || url.scheme() == "tauri");
     #[cfg(feature = "drive")]
     let builder = builder.additional_browser_args(
         "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9222",
     );
-    builder.build()
+    builder
 }
 
 pub struct Palette {

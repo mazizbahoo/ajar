@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
   "description": "Ajar's own windows may talk to its core, and to nothing else.",
-  "windows": ["palette", "settings", "hud", "dialog", "quicklook"],
+  "windows": ["palette", "settings", "output", "hud", "dialog", "quicklook"],
   "permissions": ["allow-call", "allow-subscribe", "allow-start-drag", "allow-overlay"]
 }

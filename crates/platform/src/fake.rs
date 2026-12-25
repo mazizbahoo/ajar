@@ -1,5 +1,6 @@
 //! A made-up computer: fixed apps, recorded calls. Tests and the browser preview run on it.
 
+use ajar_core::custom_commands::shell::{Launch, Outcome, Termination};
 use crate::*;
 use std::sync::{Arc, Mutex};
 
@@ -35,6 +36,29 @@ pub struct Fake {
     pub copy_fails: Mutex<bool>,
     /// What the user picks in the file window.
     pub chosen: Mutex<Option<String>>,
+    /// How the next commands end; with none left they succeed.
+    pub outcomes: Mutex<Vec<Outcome>>,
+    /// What a shown command prints, piece by piece.
+    pub prints: Mutex<Vec<String>>,
+    /// Shown commands go on until they are stopped.
+    pub endless: Mutex<bool>,
+}
+impl Fake {
+    fn outcome(&self) -> Outcome {
+        let mut all = self.outcomes.lock().unwrap();
+        if all.is_empty() { Outcome::new(Termination::Exited(0)) } else { all.remove(0) }
+    }
+    fn started(&self, run: &Run) -> std::result::Result<(), Outcome> {
+        let failed = |e| Outcome::new(Termination::LaunchFailed(e));
+        let folder = commands::folder(run.folder.as_deref(), &self.home_folder()).map_err(failed)?;
+        let profile = matches!(run.launch, Launch::PowerShell { loads_profile: true, .. });
+        let (text, values) = match &run.launch {
+            Launch::PowerShell { text, values, .. } => (text.clone(), values),
+            Launch::Program { program, arguments, values, .. } => (format!("{program} {}", arguments.join(" ")), values),
+        };
+        self.log(format!("run {text} {values:?} in {folder}{}", if profile { " with the profile" } else { "" }));
+        Ok(())
+    }
 }
 
 /// The made-up clipboard.
@@ -187,8 +211,22 @@ impl Platform for Fake {
         self.apps.lock().unwrap().iter().any(|a| a.identity.as_deref() == Some(app))
     }
     fn choose_file(&self, how: &Choose) -> Option<String> {
-        self.log(format!("choose {}", how.save_as.as_deref().unwrap_or("a file")));
+        let what = if how.folder.is_some() { "a folder" } else { "a file" };
+        self.log(format!("choose {}", how.save_as.as_deref().unwrap_or(what)));
         self.chosen.lock().unwrap().clone()
+    }
+    fn run_command(&self, run: &Run) -> Outcome {
+        self.started(run).map_or_else(|e| e, |()| self.outcome())
+    }
+    fn stream_command(&self, run: &Run, stop: &Stop, printed: &mut dyn FnMut(String)) -> Outcome {
+        if let Err(e) = self.started(run) {
+            return e;
+        }
+        self.prints.lock().unwrap().clone().into_iter().for_each(printed);
+        while *self.endless.lock().unwrap() && !stop.is_set() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        if stop.is_set() { Outcome::new(Termination::Stopped) } else { self.outcome() }
     }
     fn reveal(&self, path: &str) -> Result<()> {
         self.log(format!("reveal {path}"));

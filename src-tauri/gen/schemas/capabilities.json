@@ -1,1 +1,1 @@
-{"main":{"identifier":"main","description":"Ajar's own windows may talk to its core, and to nothing else.","local":true,"windows":["palette","settings","hud","dialog","quicklook"],"permissions":["allow-call","allow-subscribe","allow-start-drag","allow-overlay"]}}
+{"main":{"identifier":"main","description":"Ajar's own windows may talk to its core, and to nothing else.","local":true,"windows":["palette","settings","output","hud","dialog","quicklook"],"permissions":["allow-call","allow-subscribe","allow-start-drag","allow-overlay"]}}

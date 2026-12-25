@@ -44,7 +44,7 @@ pub struct Quicklink {
 fn yes() -> bool {
     true
 }
-fn capital<S: serde::Serializer>(id: &Uuid, s: S) -> Result<S::Ok, S::Error> {
+pub(crate) fn capital<S: serde::Serializer>(id: &Uuid, s: S) -> Result<S::Ok, S::Error> {
     s.serialize_str(&capital_id(id))
 }
 pub fn capital_id(id: &Uuid) -> String {

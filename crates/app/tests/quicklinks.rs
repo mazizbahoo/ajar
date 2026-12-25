@@ -496,8 +496,9 @@ fn exporting_and_importing_go_through_a_file() {
     *s.fake.chosen.lock().unwrap() = Some(file.to_str().unwrap().into());
     s.app.with(|c| c.run_command(CommandId::ExportQuicklinks));
     s.told("Exported 2 Quicklinks");
-    let asked = s.fake.take_calls().remove(0);
-    assert!(asked.starts_with("choose Ajar-Quicklinks-") && asked.ends_with(".json"), "{asked}");
+    let asked = s.fake.take_calls().into_iter().find(|c| c.starts_with("choose ")).unwrap();
+    let day = asked.strip_prefix("choose Ajar-Quicklinks-").and_then(|n| n.strip_suffix(".json")).unwrap();
+    assert!(day.len() == 10 && day.split('-').all(|n| n.parse::<u32>().is_ok()), "{asked}");
     s.app.with(|c| c.run_command(CommandId::ImportQuicklinks));
     assert_eq!(s.dialog()["title"], "Nothing to Import");
     s.answer(0);

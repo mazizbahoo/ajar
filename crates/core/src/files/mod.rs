@@ -26,7 +26,7 @@ fn drive_length(path: &str) -> usize {
     }
 }
 /// Whether this is a path as Windows has them, so it is shown with `\`.
-fn is_windows(path: &str) -> bool {
+pub fn is_windows(path: &str) -> bool {
     drive_length(path) > 0 || path.starts_with("//")
 }
 /// The spelling the system and a person expect.

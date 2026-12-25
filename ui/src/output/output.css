@@ -1,0 +1,123 @@
+[data-view='output'] body {
+  background: var(--color-terminal-surface);
+}
+.output {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.output > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 20px 10px;
+  color: var(--color-text-secondary);
+}
+.output > header > div {
+  flex: 1;
+  min-width: 0;
+}
+.output h1 {
+  color: var(--color-text-primary);
+  font: 700 13px / 16px var(--font);
+}
+.output > header p {
+  margin-top: 2px;
+  color: var(--color-text-tertiary);
+  font: 400 12px / 15px var(--mono);
+}
+.output-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  margin-left: -4px;
+  border-radius: var(--radius-row);
+  color: var(--color-text-secondary);
+}
+.output-button:hover {
+  background: var(--color-row-hover);
+}
+.output-button:focus-visible {
+  outline: 2px solid var(--color-text-secondary);
+}
+.output-button[data-copied] {
+  color: var(--color-success);
+}
+.output-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.output pre {
+  padding: 4px 20px;
+  color: var(--color-text-primary);
+  font: 400 12px / 15px var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 8;
+  user-select: text;
+  cursor: text;
+}
+.output pre [data-bold] {
+  font-weight: 700;
+}
+.output pre [data-dim] {
+  opacity: 0.6;
+}
+.output pre [data-color='0'] {
+  color: var(--color-text-secondary);
+}
+.output pre [data-color='1'] {
+  color: var(--color-destructive);
+}
+.output pre [data-color='2'] {
+  color: var(--color-success);
+}
+.output pre [data-color='3'] {
+  color: var(--color-warning);
+}
+.output pre [data-color='4'] {
+  color: var(--color-progress);
+}
+.output pre [data-color='5'] {
+  color: light-dark(#cb30e0, #db34f2);
+}
+.output pre [data-color='6'] {
+  color: light-dark(#00c3d0, #00d2e0);
+}
+.output > footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 20px;
+  color: var(--color-text-secondary);
+  font: 400 12px / 15px var(--font);
+}
+.output > footer p button {
+  color: var(--color-progress);
+}
+.output > footer p button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.output-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.output-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-progress);
+}
+.output-status i[data-state='success'] {
+  background: var(--color-success);
+}
+.output-status i[data-state='failure'] {
+  background: var(--color-destructive);
+}
+.output-faint {
+  color: var(--color-text-tertiary);
+}

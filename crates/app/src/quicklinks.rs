@@ -405,7 +405,7 @@ impl Core {
         if all.is_empty() {
             return self.notice(tr!("Nothing to Export"), tr!("You haven’t created any quicklinks yet."), SYMBOL, Tone::Neutral);
         }
-        let day = self.calc.calendar.text(crate::calculator::instant(self.now()), "yyyy-MM-dd");
+        let day = ajar_core::date_format::format(&self.calc.calendar, crate::calculator::instant(self.now()), "yyyy-MM-dd");
         let choose = Choose { save_as: Some(format!("{}-Quicklinks-{day}.json", brand::NAME)), ..Choose::json() };
         let count = all.len().to_string();
         self.background(

@@ -4,6 +4,8 @@ mod appearance;
 mod apps;
 mod caret;
 mod clipboard;
+mod commands;
+mod console;
 mod dialogs;
 mod folders;
 mod icons;
@@ -104,6 +106,12 @@ impl Platform for Windows {
     }
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()> {
         windows_of::quit(identity, mode)
+    }
+    fn run_command(&self, run: &Run) -> Outcome {
+        commands::run(run, &self.home_folder())
+    }
+    fn stream_command(&self, run: &Run, stop: &Stop, printed: &mut dyn FnMut(String)) -> Outcome {
+        commands::stream(run, &self.home_folder(), stop, printed)
     }
     fn front_app(&self) -> Option<FrontApp> {
         input::front()

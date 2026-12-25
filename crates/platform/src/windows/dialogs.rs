@@ -6,9 +6,14 @@ use crate::Choose;
 use windows::core::PCWSTR;
 use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER};
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
+use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Shell::*;
+use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
 
 pub fn choose(how: &Choose) -> Option<String> {
+    if let Some((message, button)) = &how.folder {
+        return choose_folder(message, button, how.at.as_deref());
+    }
     let (kind, extension) = (wide(&how.kind), wide(how.extension));
     let pattern = wide(&format!("*.{}", how.extension));
     let kinds = [COMDLG_FILTERSPEC { pszName: PCWSTR(kind.as_ptr()), pszSpec: PCWSTR(pattern.as_ptr()) }];
@@ -26,7 +31,31 @@ pub fn choose(how: &Choose) -> Option<String> {
         let options = dialog.GetOptions().ok()?;
         dialog.SetOptions(options | FOS_FORCEFILESYSTEM | FOS_NOCHANGEDIR).ok()?;
         // Fails when the user turns away.
-        dialog.Show(None).ok()?;
+        dialog.Show(ours_in_front()).ok()?;
+        owned(dialog.GetResult().ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok()?)
+    }
+}
+/// Our own window, if one is in front: it stays above everything, this one included unless it belongs to it.
+fn ours_in_front() -> Option<HWND> {
+    let (window, mut owner) = (unsafe { GetForegroundWindow() }, 0);
+    unsafe { GetWindowThreadProcessId(window, Some(&mut owner)) };
+    (owner == std::process::id()).then_some(window)
+}
+
+fn choose_folder(message: &str, button: &str, at: Option<&str>) -> Option<String> {
+    let (message, button) = (wide(message), wide(button));
+    unsafe {
+        let dialog: IFileDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
+        dialog.SetOptions(dialog.GetOptions().ok()? | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_NOCHANGEDIR).ok()?;
+        dialog.SetTitle(PCWSTR(message.as_ptr())).ok()?;
+        dialog.SetOkButtonLabel(PCWSTR(button.as_ptr())).ok()?;
+        if let Some(at) = at.map(wide) {
+            // One that has gone just opens where it would have.
+            if let Ok(folder) = SHCreateItemFromParsingName::<_, _, IShellItem>(PCWSTR(at.as_ptr()), None) {
+                let _ = dialog.SetFolder(&folder);
+            }
+        }
+        dialog.Show(ours_in_front()).ok()?;
         owned(dialog.GetResult().ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok()?)
     }
 }
