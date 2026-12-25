@@ -3,4 +3,6 @@
 //! Ported from Tinycast (AGPL-3.0), Copyright (C) 2026 Abue Ammar. See NOTICE.md.
 
 pub mod launcher;
+pub mod palette;
+pub mod settings;
 pub mod text;

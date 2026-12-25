@@ -1,0 +1,659 @@
+# Parity with Tinycast d86200b
+
+Every feature, setting, command and shortcut of the original, and where Ajar stands.
+
+Status is one of `done`, `partial`, `impossible` or `to do`. A row is `done` only with a test or a
+screenshot named in the last column. `win` in that column means it passed on Windows CI. Update rows with
+`node scripts/parity.mjs set <id> <status> "<proof or reason>"`; `node scripts/parity.mjs` prints totals.
+
+## Features
+
+| ID | Item | Doc | Status | Proof or reason |
+|---|---|---|---|---|
+| F-ai-connections-and-routing | Connections and routing | ai | to do | – |
+| F-ai-provider-interface | Provider interface | ai | to do | – |
+| F-ai-chat-surfaces | Chat surfaces | ai | to do | – |
+| F-ai-quick-ai | Quick AI | ai | to do | – |
+| F-ai-ai-chat | AI Chat | ai | to do | – |
+| F-ai-palette-integration | Palette integration | ai | to do | – |
+| F-ai-installed-commands | Installed commands | ai | to do | – |
+| F-ai-plan-usage-in-the-menu-bar | Plan usage in the menu bar | ai | to do | – |
+| F-ai-web-search-and-attachments | Web search and attachments | ai | to do | – |
+| F-ai-chat-presets | Chat presets | ai | to do | – |
+| F-ai-settings-and-backup-boundary | Settings and backup boundary | ai | to do | – |
+| F-apple-shortcuts-discovery | Discovery | apple-shortcuts | to do | – |
+| F-apple-shortcuts-sweeping-deleted-shortcuts | Sweeping deleted shortcuts | apple-shortcuts | to do | – |
+| F-apple-shortcuts-running | Running | apple-shortcuts | to do | – |
+| F-apple-shortcuts-launcher-and-settings | Launcher and Settings | apple-shortcuts | to do | – |
+| F-backup-inside-the-file | Inside the file | backup | to do | – |
+| F-backup-coverage-and-why-it-is-spelled-out | Coverage, and why it is spelled out | backup | to do | – |
+| F-backup-importing | Importing | backup | to do | – |
+| F-calculator-evaluation-pipeline | Evaluation pipeline | calculator | to do | – |
+| F-calculator-date-facts | Date facts | calculator | to do | – |
+| F-calculator-time-zones | Time zones | calculator | to do | – |
+| F-calculator-months-and-years | Months and years | calculator | to do | – |
+| F-calculator-timespans | Timespans | calculator | to do | – |
+| F-calculator-workdays | Workdays | calculator | to do | – |
+| F-calculator-implicit-multiplication | Implicit multiplication | calculator | to do | – |
+| F-calculator-natural-language-forms | Natural-language forms | calculator | to do | – |
+| F-calculator-ingredients | Ingredients | calculator | to do | – |
+| F-calculator-shared-amounts | Shared amounts | calculator | to do | – |
+| F-calculator-modulo | Modulo | calculator | to do | – |
+| F-calculator-currency | Currency | calculator | to do | – |
+| F-calculator-crypto | Crypto | calculator | to do | – |
+| F-calculator-the-mac-s-own-currency | The Mac's own currency | calculator | to do | – |
+| F-calculator-exchange-rates | Exchange rates | calculator | to do | – |
+| F-calculator-result-and-rendering | Result and rendering | calculator | to do | – |
+| F-calculator-number-format | Number format | calculator | to do | – |
+| F-calculator-additional-units-and-transfer-rates | Additional units and transfer rates | calculator | to do | – |
+| F-calculator-functions-and-comparisons | Functions and comparisons | calculator | to do | – |
+| F-calculator-compound-prices-and-timestamps | Compound prices and timestamps | calculator | to do | – |
+| F-calendar-the-pure-layer | The pure layer | calendar | to do | – |
+| F-calendar-finding-the-link | Finding the link | calendar | to do | – |
+| F-calendar-opening-it | Opening it | calendar | to do | – |
+| F-calendar-the-card | The card | calendar | to do | – |
+| F-calendar-the-chord | The chord | calendar | to do | – |
+| F-calendar-commands | Commands | calendar | to do | – |
+| F-calendar-create-event | Create Event | calendar | to do | – |
+| F-calendar-reading-the-store | Reading the store | calendar | to do | – |
+| F-calendar-the-details-page | The details page | calendar | to do | – |
+| F-calendar-the-menu-bar | The menu bar | calendar | to do | – |
+| F-calendar-auto-join-and-the-preview | Auto join and the preview | calendar | to do | – |
+| F-calendar-settings | Settings | calendar | to do | – |
+| F-clipboard-poll-based-capture | Poll-based capture | clipboard | to do | – |
+| F-clipboard-store | Store | clipboard | to do | – |
+| F-clipboard-image-and-pdf-text-search | Image and PDF text search | clipboard | to do | – |
+| F-clipboard-copy-text-from-an-image | Copy Text from an image | clipboard | to do | – |
+| F-clipboard-edit-an-entry | Edit an entry | clipboard | to do | – |
+| F-clipboard-type-filter | Type filter | clipboard | to do | – |
+| F-clipboard-colours | Colours | clipboard | to do | – |
+| F-clipboard-pinned-entries | Pinned entries | clipboard | to do | – |
+| F-clipboard-referenced-files | Referenced files | clipboard | to do | – |
+| F-clipboard-quick-look | Quick Look | clipboard | to do | – |
+| F-clipboard-dragging-out | Dragging out | clipboard | to do | – |
+| F-clipboard-paste-sequentially | Paste Sequentially | clipboard | to do | – |
+| F-custom-commands-ownership-and-persistence | Ownership and persistence | custom-commands | to do | – |
+| F-custom-commands-launcher-integration | Launcher integration | custom-commands | to do | – |
+| F-custom-commands-launcher-editor | Launcher editor | custom-commands | to do | – |
+| F-custom-commands-execution-contract | Execution contract | custom-commands | to do | – |
+| F-custom-commands-load-shell-environment | Load shell environment | custom-commands | to do | – |
+| F-custom-commands-another-interpreter | Another interpreter | custom-commands | to do | – |
+| F-custom-commands-arguments | Arguments | custom-commands | to do | – |
+| F-custom-commands-show-output | Show output | custom-commands | to do | – |
+| F-custom-commands-run-in | Run In | custom-commands | to do | – |
+| F-custom-commands-icon | Icon | custom-commands | to do | – |
+| F-custom-commands-needs-confirmation | Needs confirmation | custom-commands | to do | – |
+| F-custom-commands-show-confirmation | Show confirmation | custom-commands | to do | – |
+| F-custom-commands-reporting | Reporting | custom-commands | to do | – |
+| F-custom-commands-importing-raycast-scripts | Importing Raycast scripts | custom-commands | to do | – |
+| F-deeplinks-links | Links | deeplinks | to do | – |
+| F-deeplinks-input | Input | deeplinks | to do | – |
+| F-deeplinks-consent | Consent | deeplinks | to do | – |
+| F-deeplinks-copy-deeplink | Copy Deeplink | deeplinks | to do | – |
+| F-deeplinks-focus | Focus | deeplinks | to do | – |
+| F-deeplinks-karabiner-elements | Karabiner-Elements | deeplinks | to do | – |
+| F-dictionary-actions | Actions | dictionary | to do | – |
+| F-emoji-search | Search | emoji | to do | – |
+| F-emoji-rendering | Rendering | emoji | to do | – |
+| F-emoji-categories-pins-and-density | Categories, pins and density | emoji | to do | – |
+| F-file-search-building-the-index | Building the index | file-search | to do | – |
+| F-file-search-searching | Searching | file-search | to do | – |
+| F-file-search-live-updates | Live updates | file-search | to do | – |
+| F-file-search-type-filter | Type filter | file-search | to do | – |
+| F-file-search-scopes-and-ignore-patterns | Scopes and ignore patterns | file-search | to do | – |
+| F-file-search-palette-and-actions | Palette and actions | file-search | to do | – |
+| F-file-search-quick-look | Quick Look | file-search | to do | – |
+| F-file-search-dragging-out | Dragging out | file-search | to do | – |
+| F-file-search-in-the-launcher | In the launcher | file-search | to do | – |
+| F-file-search-invocation | Invocation | file-search | to do | – |
+| F-hotkeys-persistence | Persistence | hotkeys | to do | – |
+| F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | to do | – |
+| F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | to do | – |
+| F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | to do | – |
+| F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | to do | – |
+| F-hotkeys-per-keyboard-remapping | Per-keyboard remapping | hotkeys | to do | – |
+| F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | to do | – |
+| F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | to do | – |
+| F-hotkeys-secure-input | Secure Input | hotkeys | to do | – |
+| F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | to do | – |
+| F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | to do | – |
+| F-hotkeys-lifecycle | Lifecycle | hotkeys | to do | – |
+| F-hotkeys-recorder | Recorder | hotkeys | to do | – |
+| F-icloud-sync-setup-on-a-new-mac | Setup on a new Mac | icloud-sync | to do | – |
+| F-icloud-sync-what-syncs | What syncs | icloud-sync | to do | – |
+| F-icloud-sync-cloudkit | CloudKit | icloud-sync | to do | – |
+| F-launcher-search-scopes | Search scopes | launcher | to do | – |
+| F-launcher-search-fields | Search fields | launcher | to do | – |
+| F-launcher-ranking | Ranking | launcher | to do | – |
+| F-launcher-the-scorer | The scorer | launcher | to do | – |
+| F-launcher-sensitivity | Sensitivity | launcher | to do | – |
+| F-launcher-the-comparator | The comparator | launcher | to do | – |
+| F-launcher-kind-priority-and-boosts | Kind priority and boosts | launcher | to do | – |
+| F-launcher-one-fold-everywhere | One fold, everywhere | launcher | to do | – |
+| F-launcher-names-in-the-user-s-language | Names in the user's language | launcher | to do | – |
+| F-launcher-non-latin-names | Non-Latin names | launcher | to do | – |
+| F-launcher-subtitles | Subtitles | launcher | to do | – |
+| F-launcher-category-search | Category search | launcher | to do | – |
+| F-launcher-contextual-commands | Contextual commands | launcher | to do | – |
+| F-launcher-files | Files | launcher | to do | – |
+| F-launcher-fallbacks | Fallbacks | launcher | to do | – |
+| F-launcher-user-aliases | User aliases | launcher | to do | – |
+| F-launcher-alternate-names | Alternate names | launcher | to do | – |
+| F-launcher-learned-ranking | Learned ranking | launcher | to do | – |
+| F-launcher-the-empty-list | The empty list | launcher | to do | – |
+| F-launcher-suggestions | Suggestions | launcher | to do | – |
+| F-launcher-system-actions | System actions | launcher | to do | – |
+| F-launcher-window-commands | Window commands | launcher | to do | – |
+| F-launcher-window-layouts | Window layouts | launcher | to do | – |
+| F-launcher-rooms | Rooms | launcher | to do | – |
+| F-launcher-quicklinks | Quicklinks | launcher | to do | – |
+| F-launcher-apple-shortcuts | Apple Shortcuts | launcher | to do | – |
+| F-launcher-extension-commands | Extension commands | launcher | to do | – |
+| F-launcher-the-extension-screen | The extension screen | launcher | to do | – |
+| F-launcher-custom-commands | Custom commands | launcher | to do | – |
+| F-launcher-quick-actions | Quick Actions | launcher | to do | – |
+| F-launcher-notes-commands | Notes commands | launcher | to do | – |
+| F-launcher-pane-owned-commands | Pane-owned commands | launcher | to do | – |
+| F-launcher-navigation-commands | Navigation commands | launcher | to do | – |
+| F-launcher-favorites | Favorites | launcher | to do | – |
+| F-launcher-widgets-and-the-start-of-the-results | Widgets and the start of the results | launcher | to do | – |
+| F-launcher-digit-slots | ⌘-digit slots | launcher | to do | – |
+| F-launcher-hiding-one-result | Hiding one result | launcher | to do | – |
+| F-launcher-reveal-in-finder | Reveal in Finder | launcher | to do | – |
+| F-launcher-dragging-an-application-out | Dragging an application out | launcher | to do | – |
+| F-launcher-quitting-and-restarting-apps | Quitting and restarting apps | launcher | to do | – |
+| F-mcp-transports | Transports | mcp | to do | – |
+| F-mcp-http-oauth | HTTP OAuth | mcp | to do | – |
+| F-mcp-tool-names | Tool names | mcp | to do | – |
+| F-mcp-the-loop | The loop | mcp | to do | – |
+| F-mcp-the-loop-somebody-else-runs | The loop somebody else runs | mcp | to do | – |
+| F-mcp-settings | Settings | mcp | to do | – |
+| F-navigation-recency-without-a-private-symbol | Recency without a private symbol | navigation | to do | – |
+| F-navigation-the-sweep | The sweep | navigation | to do | – |
+| F-navigation-stepping-with-the-shortcut | Stepping with the shortcut | navigation | to do | – |
+| F-navigation-raising | Raising | navigation | to do | – |
+| F-navigation-the-k-menu | The ⌘K menu | navigation | to do | – |
+| F-notes-storage-and-identity | Storage and identity | notes | to do | – |
+| F-notes-derived-titles | Derived titles | notes | to do | – |
+| F-notes-ownership-and-enablement | Ownership and enablement | notes | to do | – |
+| F-notes-commands-switcher-and-window | Commands, switcher, and window | notes | to do | – |
+| F-notes-editor | Editor | notes | to do | – |
+| F-notes-parsing | Parsing | notes | to do | – |
+| F-notes-rendering | Rendering | notes | to do | – |
+| F-notes-block-drawing | Block drawing | notes | to do | – |
+| F-notes-editing | Editing | notes | to do | – |
+| F-notes-the-formatting-bar | The formatting bar | notes | to do | – |
+| F-notes-the-setting | The setting | notes | to do | – |
+| F-notes-autosave | Autosave | notes | to do | – |
+| F-palette-summoning | Summoning | palette | to do | – |
+| F-palette-screens | Screens | palette | to do | – |
+| F-palette-navigation | Navigation | palette | to do | – |
+| F-palette-inline-row-arguments | Inline row arguments | palette | to do | – |
+| F-palette-the-compact-bar | The compact bar | palette | to do | – |
+| F-palette-window-placement | Window placement | palette | to do | – |
+| F-palette-drag-to-reposition | Drag to reposition | palette | to do | – |
+| F-palette-drop-guides-and-snapping | Drop guides and snapping | palette | to do | – |
+| F-palette-remembering-where-it-was-left | Remembering where it was left | palette | to do | – |
+| F-palette-search-field-layout | Search field layout | palette | to do | – |
+| F-palette-ime-composition | IME composition | palette | to do | – |
+| F-palette-text-cursor | Text cursor | palette | to do | – |
+| F-palette-one-menu-at-a-time | One menu at a time | palette | to do | – |
+| F-palette-the-menu-s-own-window | The menu's own window | palette | to do | – |
+| F-palette-menu-open-input-freeze | Menu-open input freeze | palette | to do | – |
+| F-palette-never-commits-the-search-field | ↵ never commits the search field | palette | to do | – |
+| F-palette-the-query-is-one-line | The query is one line | palette | to do | – |
+| F-palette-chords-onkeypress-never-sees | Chords onKeyPress never sees | palette | to do | – |
+| F-palette-emacs-navigation-chords | Emacs navigation chords | palette | to do | – |
+| F-palette-the-keyboard-belongs-to-the-search-field | The keyboard belongs to the search field | palette | to do | – |
+| F-palette-focus-restoration-load-bearing | Focus restoration (load-bearing) | palette | to do | – |
+| F-quick-actions-the-actions | The actions | quick-actions | to do | – |
+| F-quick-actions-custom-actions | Custom actions | quick-actions | to do | – |
+| F-quick-actions-translation | Translation | quick-actions | to do | – |
+| F-quick-actions-the-panel | The panel | quick-actions | to do | – |
+| F-quick-actions-reading-the-selection | Reading the selection | quick-actions | to do | – |
+| F-quick-actions-delivery | Delivery | quick-actions | to do | – |
+| F-quicklinks-destinations | Destinations | quicklinks | to do | – |
+| F-quicklinks-placeholders | Placeholders | quicklinks | to do | – |
+| F-quicklinks-arguments | Arguments | quicklinks | to do | – |
+| F-quicklinks-opening | Opening | quicklinks | to do | – |
+| F-quicklinks-search-and-pinning | Search and pinning | quicklinks | to do | – |
+| F-quicklinks-search-quicklinks | Search Quicklinks | quicklinks | to do | – |
+| F-quicklinks-launcher-editor | Launcher editor | quicklinks | to do | – |
+| F-quicklinks-storage | Storage | quicklinks | to do | – |
+| F-quicklinks-hotkeys | Hotkeys | quicklinks | to do | – |
+| F-quicklinks-import-export | Import & export | quicklinks | to do | – |
+| F-raycast-import-wire-format | Wire format | raycast-import | to do | – |
+| F-raycast-import-mapping | Mapping | raycast-import | to do | – |
+| F-settings-file-location | Location | settings-file | to do | – |
+| F-settings-file-sync | Sync | settings-file | to do | – |
+| F-settings-file-the-format | The format | settings-file | to do | – |
+| F-settings-file-shortcut-chords | Shortcut chords | settings-file | to do | – |
+| F-settings-file-launcher-items | Launcher items | settings-file | to do | – |
+| F-settings-file-window-management | Window management | settings-file | to do | – |
+| F-settings-file-adding-a-setting | Adding a setting | settings-file | to do | – |
+| F-snippets-storage-and-identity | Storage and identity | snippets | to do | – |
+| F-snippets-importing-from-raycast | Importing from Raycast | snippets | to do | – |
+| F-snippets-markdown-format | Markdown format | snippets | to do | – |
+| F-snippets-template-tokens | Template tokens | snippets | to do | – |
+| F-snippets-launcher-and-automatic-keywords | Launcher and automatic keywords | snippets | to do | – |
+| F-snippets-search-snippets | Search Snippets | snippets | to do | – |
+| F-snippets-launcher-editor | Launcher editor | snippets | to do | – |
+| F-snippets-shortcuts | Shortcuts | snippets | to do | – |
+| F-snippets-confirmation-hud | Confirmation HUD | snippets | to do | – |
+| F-snippets-text-delivery-and-pasteboard-safety | Text delivery and pasteboard safety | snippets | to do | – |
+| F-snippets-external-edits-and-conflicts | External edits and conflicts | snippets | to do | – |
+| F-support-the-window | The window | support | to do | – |
+| F-uninstall-attribution | Attribution | uninstall | to do | – |
+| F-uninstall-roots | Roots | uninstall | to do | – |
+| F-uninstall-locking | Locking | uninstall | to do | – |
+| F-uninstall-sizing | Sizing | uninstall | to do | – |
+| F-uninstall-the-screen | The screen | uninstall | to do | – |
+| F-updates-the-pill | The pill | updates | to do | – |
+| F-updates-channel-and-version | Channel and version | updates | to do | – |
+| F-updates-checking | Checking | updates | to do | – |
+| F-updates-installing | Installing | updates | to do | – |
+| F-updates-releasing-into-it | Releasing into it | updates | to do | – |
+| F-widgets-arrange-a-row | Arrange a row | widgets | to do | – |
+| F-widgets-keyboard-and-pointer | Keyboard and pointer | widgets | to do | – |
+| F-widgets-sources-and-lifetimes | Sources and lifetimes | widgets | to do | – |
+| F-widgets-extension-lists-in-tinycast-dev | Extension lists in Tinycast Dev | widgets | to do | – |
+| F-widgets-flight-tracker | Flight Tracker | widgets | to do | – |
+| F-window-layouts-geometry | Geometry | window-layouts | to do | – |
+| F-window-layouts-running | Running | window-layouts | to do | – |
+| F-window-layouts-the-launch-wait | The launch wait | window-layouts | to do | – |
+| F-window-layouts-capture | Capture | window-layouts | to do | – |
+| F-window-layouts-the-editor | The editor | window-layouts | to do | – |
+| F-window-management-coordinate-space | Coordinate space | window-management | to do | – |
+| F-window-management-geometry | Geometry | window-management | to do | – |
+| F-window-management-custom-sizes | Custom sizes | window-management | to do | – |
+| F-window-management-cycling-and-restore | Cycling and Restore | window-management | to do | – |
+| F-window-management-choosing-a-target | Choosing a target | window-management | to do | – |
+| F-window-management-applying-a-placement | Applying a placement | window-management | to do | – |
+| F-window-management-leaving-fullscreen | Leaving fullscreen | window-management | to do | – |
+| F-window-management-switching-space | Switching Space | window-management | to do | – |
+| F-window-management-shortcut-presets | Shortcut presets | window-management | to do | – |
+| F-window-rooms-layouts | Layouts | window-rooms | to do | – |
+| F-window-rooms-the-rooms-screen | The Rooms screen | window-rooms | to do | – |
+| F-window-rooms-the-preview | The preview | window-rooms | to do | – |
+| F-window-rooms-entering-a-room | Entering a room | window-rooms | to do | – |
+| F-window-rooms-the-current-room | The current room | window-rooms | to do | – |
+
+## Settings
+
+| ID | Item | Note | Status | Proof or reason |
+|---|---|---|---|---|
+| S-clipboardEnabled | clipboardEnabled | – | to do | – |
+| S-clipboardTextSearchEnabled | clipboardTextSearchEnabled | – | to do | – |
+| S-clipboardRetention | clipboardRetentionDays | – | to do | – |
+| S-clipboardDefaultAction | clipboardDefaultAction | – | to do | – |
+| S-clipboardDisabledApps | clipboardDisabledApps | – | to do | – |
+| S-hyperKey | hyperKeyPhysicalKey | – | to do | – |
+| S-hyperKeyIncludesShift | hyperKeyIncludesShift | – | to do | – |
+| S-hyperKeyQuickPress | hyperKeyQuickPress | – | to do | – |
+| S-hyperKeySecureInputCompatibility | hyperKeySecureInputCompatibility | – | to do | – |
+| S-emojiEnabled | emojiEnabled | – | to do | – |
+| S-emojiSkinTone | emojiSkinTone | – | to do | – |
+| S-emojiGridColumns | emojiGridColumns | – | to do | – |
+| S-showInMenuBar | showInMenuBar | – | to do | – |
+| S-automaticallyCheckForUpdates | automaticallyCheckForUpdates | – | to do | – |
+| S-popToRootTimeout | popToRootTimeout | – | to do | – |
+| S-escapeKeyBehavior | escapeKeyBehavior | – | to do | – |
+| S-appearance | appearance | – | to do | – |
+| S-language | AppleLanguages | – | to do | – |
+| S-calcNumberStyle | calculatorNumberStyle | – | to do | – |
+| S-interfaceSize | interfaceSize | – | to do | – |
+| S-compactMode | compactMode | – | to do | – |
+| S-showWidgetsInCompactMode | showWidgetsInCompactMode | – | to do | – |
+| S-compactBarCommands | compactBarCommands | – | to do | – |
+| S-widgetLayout | widgetLayout | – | to do | – |
+| S-weatherPlace | weatherPlace | – | to do | – |
+| S-widgetFlight | widgetFlight | – | to do | – |
+| S-searchScopes | launcherSearchScopes | – | to do | – |
+| S-launcherShowsSuggestions | launcherShowsSuggestions | – | to do | – |
+| S-rootSearchSensitivity | rootSearchSensitivity | – | to do | – |
+| S-openOnCursorScreen | openOnCursorScreen | – | to do | – |
+| S-autoSwitchInputSource | autoSwitchInputSource | – | to do | – |
+| S-paletteDraggable | paletteDraggable | – | to do | – |
+| S-animationsEnabled | animationsEnabled | – | to do | – |
+| S-iconStyle | iconStyle | – | to do | – |
+| S-palettePosition | palettePosition | – | to do | – |
+| S-paletteExpandedCenterDisplays | paletteExpandedCenterDisplays | – | to do | – |
+| S-fileSearchEnabled | fileSearchEnabled | – | to do | – |
+| S-fileSearchScopes | fileSearchScopes | – | to do | – |
+| S-fileSearchIgnorePatterns | fileSearchIgnorePatterns | – | to do | – |
+| S-fileSearchRemovedDefaultPatterns | fileSearchRemovedDefaultPatterns | – | to do | – |
+| S-fileSearchShowInLauncher | fileSearchShowInLauncher | – | to do | – |
+| S-fileSearchIncludesHiddenFiles | fileSearchIncludesHiddenFiles | – | to do | – |
+| S-notesEnabled | notesEnabled | – | to do | – |
+| S-notesRendersMarkdown | notesRendersMarkdown | – | to do | – |
+| S-notesShowsFormattingBar | notesShowsFormattingBar | – | to do | – |
+| S-notesShowsInMenuBar | notesShowsInMenuBar | – | to do | – |
+| S-notesFolder | notesFolder | – | to do | – |
+| S-customCommandsEnabled | customCommandsEnabled | – | to do | – |
+| S-customCommandsShowInLauncher | customCommandsShowInLauncher | – | to do | – |
+| S-snippetsEnabled | snippetsEnabled | – | to do | – |
+| S-snippetsShowInLauncher | snippetsShowInLauncher | – | to do | – |
+| S-snippetsFolder | snippetsFolder | – | to do | – |
+| S-snippetDefaultAction | snippetDefaultAction | – | to do | – |
+| S-navigationEnabled | navigationEnabled | – | to do | – |
+| S-menuSearchDisabledApps | menuSearchDisabledApps | – | to do | – |
+| S-menuSearchShowsAppleMenu | menuSearchShowsAppleMenu | – | to do | – |
+| S-windowManagementEnabled | windowManagementEnabled | – | to do | – |
+| S-windowManagementShowInLauncher | windowManagementShowInLauncher | – | to do | – |
+| S-windowGap | windowManagementGap | – | to do | – |
+| S-windowCycle | windowManagementCycleMode | – | to do | – |
+| S-windowWrapsDisplays | windowManagementWrapDisplays | – | to do | – |
+| S-windowKeepsProportions | windowManagementKeepProportions | – | to do | – |
+| S-windowLayoutsShowInLauncher | windowLayoutsShowInLauncher | – | to do | – |
+| S-windowRoomsShowInLauncher | windowRoomsShowInLauncher | – | to do | – |
+| S-quicklinksEnabled | quicklinksEnabled | – | to do | – |
+| S-quicklinksShowInLauncher | quicklinksShowInLauncher | – | to do | – |
+| S-quicklinkOpensNewWindow | quicklinkOpensNewWindow | – | to do | – |
+| S-quicklinkPassesSelectedText | quicklinkPassesSelectedText | – | to do | – |
+| S-quicklinkConfirmsBeforeDelete | quicklinkConfirmsBeforeDelete | – | to do | – |
+| S-appleShortcutsEnabled | appleShortcutsEnabled | – | to do | – |
+| S-calendarEnabled | calendarEnabled | – | to do | – |
+| S-calendarShowInLauncher | calendarShowInLauncher | – | to do | – |
+| S-calendarLauncherLimit | calendarLauncherLimit | – | to do | – |
+| S-calendarSpan | calendarSpan | – | to do | – |
+| S-joinWindowMinutes | joinWindowMinutes | – | to do | – |
+| S-autoJoinMeetings | autoJoinMeetings | – | to do | – |
+| S-autoJoinConfirms | autoJoinConfirms | – | to do | – |
+| S-autoJoinNamedProvidersOnly | autoJoinNamedProvidersOnly | – | to do | – |
+| S-cameraPreview | cameraPreview | – | to do | – |
+| S-meetingBrowser | meetingBrowser | – | to do | – |
+| S-menuBarEvents | menuBarEvents | – | to do | – |
+| S-calendarMenuBarDisplay | calendarMenuBarDisplay | – | to do | – |
+| S-menuBarLinkedEventsOnly | menuBarLinkedEventsOnly | – | to do | – |
+| S-calendarMenuBarHidesWhenEmpty | calendarMenuBarHidesWhenEmpty | – | to do | – |
+| S-hideCurrentEvent | hideCurrentEvent | – | to do | – |
+| S-aiEnabled | aiEnabled | – | to do | – |
+| S-aiInstalledProviders | aiInstalledProviders | – | to do | – |
+| S-aiConnections | aiConnections | – | to do | – |
+| S-aiDefaultModel | aiDefaultModel | – | to do | – |
+| S-aiWebSearch | aiWebSearch | – | to do | – |
+| S-aiChoices | aiChoices | – | to do | – |
+| S-aiExpandsReasoning | aiExpandsReasoning | – | to do | – |
+| S-aiUsageMenuBar | aiUsageMenuBar | – | to do | – |
+| S-aiUsageAlerts | aiUsageAlerts | – | to do | – |
+| S-aiSystemPrompt | aiSystemPrompt | – | to do | – |
+| S-aiSystemPromptEnabled | aiSystemPromptEnabled | – | to do | – |
+| S-aiRetention | aiRetentionDays | – | to do | – |
+| S-aiOpensTo | aiOpensTo | – | to do | – |
+| S-aiNewChatAfter | aiNewChatAfterMinutes | – | to do | – |
+| S-aiToolRounds | aiToolRounds | – | to do | – |
+| S-aiShownModels | aiShownModels | – | to do | – |
+| S-aiDisabledRoutes | aiDisabledRoutes | – | to do | – |
+| S-aiInstalledOverrides | aiInstalledOverrides | – | to do | – |
+| S-mcpEnabled | mcpEnabled | – | to do | – |
+| S-mcpServers | mcpServers | – | to do | – |
+| S-quickActionsEnabled | quickActionsEnabled | – | to do | – |
+| S-quickActionModel | quickActionModel | – | to do | – |
+| S-quickActionModelOverrides | quickActionModelOverrides | – | to do | – |
+| S-quickActionPreviews | quickActionPreviews | – | to do | – |
+| S-quickActionInstructions | quickActionInstructions | – | to do | – |
+| S-quickActionLanguage | quickActionLanguage | – | to do | – |
+| S-extensionsEnabled | extensionsEnabled | – | to do | – |
+| S-extensionDeveloperMode | extensionDeveloperMode | – | to do | – |
+| S-dictationEnabled | dictationEnabled | – | to do | – |
+| S-dictationMode | dictationMode | – | to do | – |
+| S-dictationModel | dictationModel | – | to do | – |
+| S-dictationMicrophone | dictationMicrophone | – | to do | – |
+| S-dictationDestination | dictationDestination | – | to do | – |
+| S-dictationAdaptsCapitalization | dictationAdaptsCapitalization | – | to do | – |
+| S-dictationLiveInsertion | dictationLiveInsertion | – | to do | – |
+| S-dictationPlaysSounds | dictationPlaysSounds | – | to do | – |
+| S-dictationIdleRelease | dictationIdleReleaseMinutes | – | to do | – |
+| S-dictationLanguage | dictationLanguage | – | to do | – |
+| S-supportReminders | supportReminders | – | to do | – |
+| S-settingsFileEnabled | settingsFileEnabled | – | to do | – |
+| S-iCloudSyncEnabled | iCloudSyncEnabled | – | to do | – |
+| S-iCloudSyncDisabledCategories | iCloudSyncDisabledCategories | – | to do | – |
+| S-iCloudSyncOptedInCategories | iCloudSyncOptedInCategories | – | to do | – |
+| S-allowedDeepLinks | allowedDeepLinks | – | to do | – |
+| S-background | background (added by us) | – | to do | – |
+
+## Built-in commands
+
+| ID | Item | Note | Status | Proof or reason |
+|---|---|---|---|---|
+| C-ai-chat | Quick AI | – | to do | – |
+| C-ai-chat-window | AI Chat | – | to do | – |
+| C-fix-grammar | Fix Grammar | – | to do | – |
+| C-rewrite | Rewrite | – | to do | – |
+| C-translate | Translate | – | to do | – |
+| C-summarize | Summarize | – | to do | – |
+| C-calculator-history | Calculator History | – | to do | – |
+| C-clipboard-history | Clipboard History | – | to do | – |
+| C-paste-sequentially | Paste Sequentially | – | to do | – |
+| C-search-emoji | Search Emoji & Symbols | – | to do | – |
+| C-search-files | Search Files | – | to do | – |
+| C-search-menu-items | Search Menu Bar Items | – | to do | – |
+| C-switch-windows | Switch Windows | – | to do | – |
+| C-switch-windows-backwards | Switch Windows Backwards | – | to do | – |
+| C-open-camera | Open Camera | – | to do | – |
+| C-open-in-browser | Open in Browser | – | to do | – |
+| C-run-shell-command | Run Shell Command | – | to do | – |
+| C-create-custom-command | Create Custom Command | – | to do | – |
+| C-search-custom-commands | Search Custom Commands | – | to do | – |
+| C-define | Define Word | – | to do | – |
+| C-join-next-meeting | Join Next Meeting | – | to do | – |
+| C-my-schedule | My Schedule | – | to do | – |
+| C-create-event | Create Event | – | to do | – |
+| C-copy-meeting-link | Copy Meeting Link | – | to do | – |
+| C-open-in-calendar | Open in Calendar | – | to do | – |
+| C-show-notes | Show Notes | – | to do | – |
+| C-create-note | Create Note | – | to do | – |
+| C-search-notes | Search Notes | – | to do | – |
+| C-create-window-layout | Create Window Layout | – | to do | – |
+| C-capture-window-layout | Create Layout from Current Windows | – | to do | – |
+| C-switch-room | Switch Room | – | to do | – |
+| C-create-room | Create Room | – | to do | – |
+| C-switch-to-previous-room | Switch to Previous Room | – | to do | – |
+| C-tidy-current-room | Tidy Current Room | – | to do | – |
+| C-create-quicklink | Create Quicklink | – | to do | – |
+| C-search-quicklinks | Search Quicklinks | – | to do | – |
+| C-import-quicklinks | Import Quicklinks | – | to do | – |
+| C-export-quicklinks | Export Quicklinks | – | to do | – |
+| C-search-snippets | Search Snippets | – | to do | – |
+| C-create-snippet | Create Snippet | – | to do | – |
+| C-export-settings | Export Backup | – | to do | – |
+| C-import-settings | Import Backup | – | to do | – |
+| C-import-from-raycast | Import from Raycast | – | to do | – |
+| C-check-for-updates | Check for Updates | – | to do | – |
+| C-manage-widgets | Manage Widgets | – | to do | – |
+| C-settings | Ajar Settings | – | to do | – |
+| C-about | About Ajar | – | to do | – |
+| C-support | Support Ajar | – | to do | – |
+| C-quit | Quit Ajar | – | to do | – |
+
+## System actions
+
+| ID | Item | Note | Status | Proof or reason |
+|---|---|---|---|---|
+| A-lock-screen | Lock Screen | – | to do | – |
+| A-sleep | Sleep | – | to do | – |
+| A-sleep-displays | Sleep Displays | – | to do | – |
+| A-restart | Restart | – | to do | – |
+| A-shut-down | Shut Down | – | to do | – |
+| A-log-out | Log Out | – | to do | – |
+| A-show-screen-saver | Show Screen Saver | – | to do | – |
+| A-play-pause | Play / Pause | – | to do | – |
+| A-next-track | Next Track | – | to do | – |
+| A-previous-track | Previous Track | – | to do | – |
+| A-toggle-mute | Toggle Mute | – | to do | – |
+| A-toggle-microphone-mute | Toggle Microphone Mute | – | to do | – |
+| A-volume-up | Turn Volume Up | – | to do | – |
+| A-volume-down | Turn Volume Down | – | to do | – |
+| A-set-volume | Set Volume… | – | to do | – |
+| A-volume-0 | Set Volume to 0% | – | to do | – |
+| A-volume-25 | Set Volume to 25% | – | to do | – |
+| A-volume-50 | Set Volume to 50% | – | to do | – |
+| A-volume-75 | Set Volume to 75% | – | to do | – |
+| A-volume-100 | Set Volume to 100% | – | to do | – |
+| A-show-desktop | Show Desktop | – | to do | – |
+| A-toggle-system-appearance | Toggle System Appearance | – | to do | – |
+| A-toggle-stage-manager | Toggle Stage Manager | – | to do | – |
+| A-open-trash | Open Trash | – | to do | – |
+| A-empty-trash | Empty Trash | – | to do | – |
+| A-eject-all-disks | Eject All Disks | – | to do | – |
+| A-toggle-hidden-files | Toggle Hidden Files | – | to do | – |
+| A-hide-all-apps-except-frontmost | Hide All Apps Except Frontmost | – | to do | – |
+| A-unhide-all-hidden-apps | Unhide All Hidden Apps | – | to do | – |
+| A-quit-all-apps | Quit All Applications | – | to do | – |
+| A-dismiss-notifications | Dismiss Notifications | – | to do | – |
+| A-toggle-bluetooth | Toggle Bluetooth | – | to do | – |
+
+## Window commands
+
+| ID | Item | Note | Status | Proof or reason |
+|---|---|---|---|---|
+| W-left-half | Left Half | – | to do | – |
+| W-right-half | Right Half | – | to do | – |
+| W-top-half | Top Half | – | to do | – |
+| W-bottom-half | Bottom Half | – | to do | – |
+| W-top-left-quarter | Top Left Quarter | – | to do | – |
+| W-top-right-quarter | Top Right Quarter | – | to do | – |
+| W-bottom-left-quarter | Bottom Left Quarter | – | to do | – |
+| W-bottom-right-quarter | Bottom Right Quarter | – | to do | – |
+| W-first-three-fourths | First Three Fourths | – | to do | – |
+| W-last-three-fourths | Last Three Fourths | – | to do | – |
+| W-first-third | First Third | – | to do | – |
+| W-center-third | Center Third | – | to do | – |
+| W-last-third | Last Third | – | to do | – |
+| W-first-two-thirds | First Two Thirds | – | to do | – |
+| W-last-two-thirds | Last Two Thirds | – | to do | – |
+| W-maximize | Maximize | – | to do | – |
+| W-almost-maximize | Almost Maximize | – | to do | – |
+| W-reasonable-size | Reasonable Size | – | to do | – |
+| W-maximize-height | Maximize Height | – | to do | – |
+| W-maximize-width | Maximize Width | – | to do | – |
+| W-center | Center | – | to do | – |
+| W-center-half | Center Half | – | to do | – |
+| W-center-two-thirds | Center Two Thirds | – | to do | – |
+| W-make-larger | Make Larger | – | to do | – |
+| W-make-smaller | Make Smaller | – | to do | – |
+| W-restore | Restore Window | – | to do | – |
+| W-move-left | Move Left | – | to do | – |
+| W-move-right | Move Right | – | to do | – |
+| W-move-up | Move Up | – | to do | – |
+| W-move-down | Move Down | – | to do | – |
+| W-move-to-left-edge | Move to Left Edge | – | to do | – |
+| W-move-to-right-edge | Move to Right Edge | – | to do | – |
+| W-move-to-top-edge | Move to Top Edge | – | to do | – |
+| W-move-to-bottom-edge | Move to Bottom Edge | – | to do | – |
+| W-next-display | Move to Next Display | – | to do | – |
+| W-previous-display | Move to Previous Display | – | to do | – |
+| W-toggle-fullscreen | Toggle Fullscreen | – | to do | – |
+| W-previous-space | Switch to Previous Space | – | to do | – |
+| W-next-space | Switch to Next Space | – | to do | – |
+
+## Shortcuts
+
+| ID | Item | Original keys | Status | Proof or reason |
+|---|---|---|---|---|
+| K-001 | Everywhere in the palette: Main action | return | to do | – |
+| K-002 | Everywhere in the palette: Second action | ⌘return | to do | – |
+| K-003 | Everywhere in the palette: Actions menu | ⌘K | to do | – |
+| K-004 | Everywhere in the palette: Move the selection | ↑ ↓ | to do | – |
+| K-005 | Everywhere in the palette: Same as ↓ / ↑ | ⌃N / ⌃P | to do | – |
+| K-006 | Everywhere in the palette: Same as → / ← | ⌃F / ⌃B | to do | – |
+| K-007 | Everywhere in the palette: Launcher → Quick AI → clipboard, or move through fields | tab | to do | – |
+| K-008 | Everywhere in the palette: Clear the search, go back a screen, then close | esc | to do | – |
+| K-009 | Everywhere in the palette: Back to the root search from any screen | ⌘esc | to do | – |
+| K-010 | Everywhere in the palette: In an empty search, go back a screen | delete | to do | – |
+| K-011 | Everywhere in the palette: Settings | ⌘, | to do | – |
+| K-012 | Everywhere in the palette: Close the window | ⌘W | to do | – |
+| K-013 | Launcher: Open | return | to do | – |
+| K-014 | Launcher: Show in Finder (app, setting, snippet) | ⌘return | to do | – |
+| K-015 | Launcher: Add to / Remove from Favorites | ⇧⌘F | to do | – |
+| K-016 | Launcher: Move a favorite up or down | ⌥⌘↑ / ↓ | to do | – |
+| K-017 | Launcher: Open favorite 1 to 10 | ⌘1 … ⌘0 | to do | – |
+| K-018 | Launcher: Hide from Search | ⇧⌘H | to do | – |
+| K-019 | Launcher: Restart Application (running apps only) | ⌘R | to do | – |
+| K-020 | Launcher: Quit Application (running apps only) | ⌃⇧Q | to do | – |
+| K-021 | Launcher: Edit Quicklink, Snippet or Custom Command | ⌘E | to do | – |
+| K-022 | Launcher: Put Answer in Search Bar (calculator) | ⌘return | to do | – |
+| K-023 | Launcher: Copy Calculation, on a calculator card | ⇧⌘return | to do | – |
+| K-024 | Widgets: Previous or next widget | ← / → | to do | – |
+| K-025 | Widgets: Return to the first result | ↓ | to do | – |
+| K-026 | Widgets: Previous page of the selected widget | ⇧⌘↑ | to do | – |
+| K-027 | Widgets: Next page of the selected widget | ⇧⌘↓ | to do | – |
+| K-028 | Widgets: Widen or narrow a widget in a row of 2 or 3 | ⌘+ / ⌘− | to do | – |
+| K-029 | Quick AI: Send, or stop a reply that's streaming | return | to do | – |
+| K-030 | Quick AI: Attach an image, PDF or text file | ⌘V | to do | – |
+| K-031 | Quick AI: In an empty message box, remove the last attachment | delete | to do | – |
+| K-032 | Chat History: Open Chat | return | to do | – |
+| K-033 | Chat History: Delete Chat | ⌃X | to do | – |
+| K-034 | Chat History: Delete All Chats | ⌃⇧X | to do | – |
+| K-035 | Quick Action panel: Replace your selection | return | to do | – |
+| K-036 | Quick Action panel: Copy the result | ⌘C | to do | – |
+| K-037 | Quick Action panel: Close the panel | esc | to do | – |
+| K-038 | Clipboard: Paste | return | to do | – |
+| K-039 | Clipboard: Copy to Clipboard | ⌘return | to do | – |
+| K-040 | Clipboard: Paste and Keep Window Open | ⌥return | to do | – |
+| K-041 | Clipboard: Filter by type | ⌘P | to do | – |
+| K-042 | Clipboard: Pin / Unpin Entry | ⌘. | to do | – |
+| K-043 | Clipboard: Edit Entry | ⌘E | to do | – |
+| K-044 | Clipboard: Show in Finder | ⌘F | to do | – |
+| K-045 | Clipboard: Quick Look | ⌘Y | to do | – |
+| K-046 | Clipboard: Paste pinned entry 1 to 10 | ⌘1 … ⌘0 | to do | – |
+| K-047 | Clipboard: Delete Entry | ⌃X | to do | – |
+| K-048 | Clipboard: Delete All Entries | ⌃⇧X | to do | – |
+| K-049 | Emoji: Paste | return | to do | – |
+| K-050 | Emoji: Copy to Clipboard | ⌘return | to do | – |
+| K-051 | Emoji: Paste and Keep Window Open | ⌥return | to do | – |
+| K-052 | Emoji: Move through the grid, in all four directions | Arrow keys | to do | – |
+| K-053 | Calculator History: Copy Answer | return | to do | – |
+| K-054 | Calculator History: Copy Expression, on a past entry | ⌘return | to do | – |
+| K-055 | Calculator History: Put Answer in Search Bar, on a new calculation | ⌘return | to do | – |
+| K-056 | Calculator History: Delete Entry | ⌃X | to do | – |
+| K-057 | Calculator History: Delete All Entries | ⌃⇧X | to do | – |
+| K-058 | File search: Open File / Open Folder | return | to do | – |
+| K-059 | File search: Show in Finder | ⌘return | to do | – |
+| K-060 | File search: Quick Look | ⌘Y | to do | – |
+| K-061 | File search: Filter by type | ⌘P | to do | – |
+| K-062 | File search: Copy File | ⇧⌘C | to do | – |
+| K-063 | File search: Paste File to … | ⇧⌘V | to do | – |
+| K-064 | File search: Copy Name | ⌥⌘C | to do | – |
+| K-065 | File search: Copy Path | ⌃⌘C | to do | – |
+| K-066 | File search: Add to Favorites / Remove from Favorites | ⇧⌘F | to do | – |
+| K-067 | File search: Move to Trash | ⌃X | to do | – |
+| K-068 | Switch Windows: Switch to Window | return | to do | – |
+| K-069 | Switch Windows: Minimize Window | ⌃⇧M | to do | – |
+| K-070 | Switch Windows: Hide Application | ⌃⇧H | to do | – |
+| K-071 | Switch Windows: Quit Application | ⌃⇧Q | to do | – |
+| K-072 | Quicklinks: Open Quicklink | return | to do | – |
+| K-073 | Quicklinks: Open With Default App | ⌘return | to do | – |
+| K-074 | Quicklinks: Edit Quicklink | ⌘E | to do | – |
+| K-075 | Quicklinks: Duplicate Quicklink | ⌘D | to do | – |
+| K-076 | Quicklinks: Pin / Unpin | ⌘. | to do | – |
+| K-077 | Quicklinks: Show in Finder | ⌘F | to do | – |
+| K-078 | Quicklinks: Delete Quicklink | ⌘delete | to do | – |
+| K-079 | Snippets: Paste Snippet | return | to do | – |
+| K-080 | Snippets: Show in Finder | ⌘return | to do | – |
+| K-081 | Snippets: Edit Snippet | ⌘E | to do | – |
+| K-082 | Snippets: Create Snippet | ⌘N | to do | – |
+| K-083 | Meeting card: Join Meeting | return | to do | – |
+| K-084 | Meeting card: Copy Meeting Link | ⌘return | to do | – |
+| K-085 | Uninstall: Uninstall Application | return | to do | – |
+| K-086 | Uninstall: Select / Unselect File | ⌘return | to do | – |
+| K-087 | Uninstall: Copy Path | ⌥⌘C | to do | – |
+| K-088 | Uninstall: Show in Finder | ⇧⌘O | to do | – |
+| K-089 | Uninstall: Show Info in Finder | ⇧⌘I | to do | – |
+| K-090 | Notes window: Create a note | ⌘N | to do | – |
+| K-091 | Notes window: Open the switcher | ⌘P | to do | – |
+| K-092 | Notes window: Open the Notes folder | ⌘O | to do | – |
+| K-093 | Notes window: Hide the window | ⌘W | to do | – |
+| K-094 | Notes window: Close the switcher, then hide | esc | to do | – |
+| K-095 | Notes window: Move the selected note to Trash | ⌘delete | to do | – |
+| K-096 | Switch Room: Enter the room | return | to do | – |
+| K-097 | Switch Room: Next or previous layout that fits | tab / ⇧tab | to do | – |
+| K-098 | Switch Room: Room actions | ⌘K | to do | – |
+| K-099 | Switch Room: Create a room | ⌘N | to do | – |
+| K-100 | Switch Room: Delete the room; its windows stay open | ⌃X | to do | – |
+| K-101 | Custom commands: Run Command | return | to do | – |
+| K-102 | Custom commands: Create Custom Command | ⌘N | to do | – |
+| K-103 | Custom commands: Edit Custom Command | ⌘E | to do | – |
+| K-104 | Custom commands: Delete Custom Command | ⌃X | to do | – |
+| K-105 | Window layout editor: Save | ⌘return | to do | – |
