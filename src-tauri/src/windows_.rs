@@ -59,7 +59,7 @@ impl Display {
 }
 
 pub fn create(app: &AppHandle, label: &str, view: &str) -> tauri::Result<WebviewWindow> {
-    let window = WebviewWindowBuilder::new(app, label, WebviewUrl::App(format!("index.html?view={view}").into()))
+    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(format!("index.html?view={view}").into()))
         .title(ajar_core::brand::NAME)
         .visible(false)
         .decorations(false)
@@ -70,9 +70,12 @@ pub fn create(app: &AppHandle, label: &str, view: &str) -> tauri::Result<Webview
         .always_on_top(true)
         .focused(false)
         // Pages load only from the app itself.
-        .on_navigation(|url| url.host_str() == Some("tauri.localhost") || url.scheme() == "tauri")
-        .build()?;
-    Ok(window)
+        .on_navigation(|url| url.host_str() == Some("tauri.localhost") || url.scheme() == "tauri");
+    #[cfg(feature = "drive")]
+    let builder = builder.additional_browser_args(
+        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9222",
+    );
+    builder.build()
 }
 
 pub struct Palette {

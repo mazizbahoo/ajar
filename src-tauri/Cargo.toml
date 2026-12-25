@@ -40,3 +40,5 @@ windows = { version = "0.62", features = [
 [features]
 # Set by `tauri build`: the interface is inside the program instead of on a dev server.
 custom-protocol = ["tauri/custom-protocol"]
+# Only for the automated check on Windows: opens the interface to a debugger. Never in a release.
+drive = []

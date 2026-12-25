@@ -33,12 +33,13 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
+          node scripts/brand.mjs --check
           npm run build:ui 2>&1 | tee ci-out/ui.log
       - name: Build the app
         shell: bash
         run: |
           set -o pipefail
-          cargo build --release -p ajar --features custom-protocol 2>&1 | tee ci-out/build.log
+          cargo build --release -p ajar --features custom-protocol,drive 2>&1 | tee ci-out/build.log
       - name: Test
         shell: bash
         run: |

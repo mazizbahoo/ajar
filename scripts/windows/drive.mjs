@@ -47,11 +47,12 @@ async function until(what, check, limit = 8000) {
 const start = (...args) =>
   spawn(resolve('target/release/ajar.exe'), args, {
     stdio: ['ignore', 'inherit', 'inherit'],
-    env: { ...process.env, AJAR_DATA: data, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' },
+    env: { ...process.env, AJAR_DATA: data },
   });
 
 const app = start('--background');
 let browser;
+let why;
 let page;
 const visible = () => page.evaluate(() => !!document.querySelector('.panel[data-visible]'));
 const call = (command, args = {}) => page.evaluate(([command, args]) => window.__TAURI_INTERNALS__.invoke('call', { command, args }), [command, args]);
@@ -61,10 +62,13 @@ const titles = () => page.evaluate(() => [...document.querySelectorAll('.row-tit
 try {
   await step('starts hidden', async () => {
     await until('the palette page', async () => {
-      browser ??= await chromium.connectOverCDP('http://127.0.0.1:9222').catch(() => undefined);
+      browser ??= await chromium.connectOverCDP('http://127.0.0.1:9222').catch((e) => void (why = e.message));
       page = browser?.contexts()[0]?.pages().find((p) => p.url().includes('view=palette'));
       return page && (await page.$('.panel'));
-    }, 40000);
+    }, 40000).catch(async (e) => {
+      const pages = await fetch('http://127.0.0.1:9222/json/list').then((r) => r.text(), String);
+      throw new Error(`${e.message}; ${why}; ${pages}`.replaceAll('\n', ' '));
+    });
     page.on('pageerror', (e) => failures.push(`page error: ${e}`));
     await wait(2500);
     if (await visible()) throw new Error('it showed itself');
