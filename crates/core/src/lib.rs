@@ -15,6 +15,7 @@ pub mod files;
 pub mod grid;
 pub mod launcher;
 pub mod palette;
+pub mod quicklinks;
 pub mod settings;
 pub mod snippets;
 pub mod text;

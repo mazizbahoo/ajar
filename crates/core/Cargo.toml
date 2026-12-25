@@ -16,7 +16,7 @@ any_ascii = "0.3"
 jiff = { version = "1.1", default-features = false, features = ["std", "tz-fat", "tzdb-bundle-always"] }
 icu_calendar = "2.4.0"
 unicode-segmentation = "1.14.0"
-uuid = { version = "1", features = ["v4"] }
+uuid = { version = "1", features = ["v4", "serde"] }
 rusqlite = { version = "0.37", features = ["bundled", "hooks"] }
 
 [dev-dependencies]
