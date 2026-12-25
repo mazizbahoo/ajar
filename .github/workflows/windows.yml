@@ -1,0 +1,72 @@
+name: Windows
+
+on:
+  push:
+    branches: [main, port, 'claude/**']
+    paths-ignore: ['**.md', 'website/**']
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: Swatinem/rust-cache@v2
+      - name: Prepare
+        shell: bash
+        run: |
+          mkdir -p ci-out
+          npm ci 2>&1 | tail -5
+      - name: Build the interface
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run build:ui 2>&1 | tee ci-out/ui.log
+      - name: Build the app
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo build --release -p ajar --features custom-protocol 2>&1 | tee ci-out/build.log
+      - name: Test
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --workspace --exclude ajar 2>&1 | tee ci-out/test.log
+      - name: Drive the real app
+        if: always()
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1 2>&1 | Select-Object -Last 2
+          node scripts/windows/drive.mjs 2>&1 | Tee-Object -FilePath ci-out/drive.log
+          exit $LASTEXITCODE
+      # Logs can't be read from everywhere, so what happened is also kept on a branch of its own.
+      - name: Keep the results
+        if: always()
+        shell: bash
+        run: |
+          echo "commit ${GITHUB_SHA} run ${GITHUB_RUN_ID} status ${{ job.status }}" > ci-out/status.txt
+          results="$(mktemp -d)"
+          url="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 --branch ci-results "$url" "$results" || git init -q -b ci-results "$results"
+          # Each run replaces the files and keeps the history.
+          find "$results" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r ci-out/. "$results"
+          cd "$results"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Results for ${GITHUB_SHA}"
+          git push -q "$url" ci-results

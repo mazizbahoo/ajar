@@ -1,0 +1,186 @@
+//! The windows Ajar owns: where they stand and how they come and go. Everything here runs on the main thread.
+
+use crate::backdrop::{Backdrop, Shape};
+use ajar_app::PaletteFrame;
+use ajar_core::palette::placement::{self, Point, Rect};
+use ajar_core::palette::Presentation;
+use tauri::{AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use windows::Win32::Foundation::{HWND, POINT};
+use windows::Win32::Graphics::Gdi::*;
+use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
+use windows::Win32::UI::WindowsAndMessaging::*;
+
+/// Room around the panel for its shadow, which `palette.css` draws. Both sides must agree.
+pub const MARGIN: f64 = 48.0;
+const TOP_FRACTION: f64 = 0.18;
+const MINIMUM_VISIBLE: f64 = 44.0;
+const COMPACT_HEIGHT: f64 = 56.0;
+
+/// A display, in its own logical units.
+pub struct Display {
+    pub name: String,
+    pub scale: f64,
+    pub work: Rect,
+}
+impl Display {
+    fn of(monitor: HMONITOR) -> Option<Self> {
+        let mut info = MONITORINFOEXW::default();
+        info.monitorInfo.cbSize = size_of::<MONITORINFOEXW>() as u32;
+        let (mut x, mut y) = (96, 96);
+        unsafe {
+            GetMonitorInfoW(monitor, &mut info.monitorInfo).ok().ok()?;
+            let _ = GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut x, &mut y);
+        }
+        let scale = x as f64 / 96.0;
+        let r = info.monitorInfo.rcWork;
+        let l = |v: i32| v as f64 / scale;
+        let end = info.szDevice.iter().position(|c| *c == 0).unwrap_or(info.szDevice.len());
+        Some(Self {
+            name: String::from_utf16_lossy(&info.szDevice[..end]),
+            scale,
+            work: Rect::new(l(r.left), l(r.top), l(r.right - r.left), l(r.bottom - r.top)),
+        })
+    }
+    pub fn under_cursor() -> Option<Self> {
+        let mut at = POINT::default();
+        unsafe { GetCursorPos(&mut at) }.ok()?;
+        Self::at(at)
+    }
+    pub fn at(at: POINT) -> Option<Self> {
+        Self::of(unsafe { MonitorFromPoint(at, MONITOR_DEFAULTTONEAREST) })
+    }
+    /// The one the user is working on.
+    fn focused() -> Option<Self> {
+        Self::of(unsafe { MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTOPRIMARY) })
+    }
+    pub fn home(&self, width: f64) -> Point {
+        placement::home(self.work, width, TOP_FRACTION)
+    }
+}
+
+pub fn create(app: &AppHandle, label: &str, view: &str) -> tauri::Result<WebviewWindow> {
+    let window = WebviewWindowBuilder::new(app, label, WebviewUrl::App(format!("index.html?view={view}").into()))
+        .title("Ajar")
+        .visible(false)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .resizable(false)
+        .skip_taskbar(true)
+        .always_on_top(true)
+        .focused(false)
+        // Pages load only from the app itself.
+        .on_navigation(|url| url.host_str() == Some("tauri.localhost") || url.scheme() == "tauri")
+        .build()?;
+    Ok(window)
+}
+
+pub struct Palette {
+    pub window: WebviewWindow,
+    backdrop: Option<Backdrop>,
+    /// What had the focus before, to hand it back.
+    previous: Option<HWND>,
+    pub frame: Option<PaletteFrame>,
+    pub scale: f64,
+    shown: bool,
+}
+impl Palette {
+    pub fn new(app: &AppHandle) -> tauri::Result<Self> {
+        let window = create(app, "palette", "palette")?;
+        let backdrop = window.hwnd().ok().and_then(|h| Backdrop::new(h).ok());
+        Ok(Self { window, backdrop, previous: None, frame: None, scale: 1.0, shown: false })
+    }
+    /// Whether this computer can draw acrylic at all.
+    pub fn has_backdrop(&self) -> bool {
+        self.backdrop.is_some()
+    }
+
+    pub fn show(&mut self, frame: PaletteFrame, translucent: bool, animated: bool) {
+        let Ok(hwnd) = self.window.hwnd() else { return };
+        if !self.shown {
+            let front = unsafe { GetForegroundWindow() };
+            self.previous = (front != hwnd && !front.is_invalid()).then_some(front);
+            let display = if frame.on_cursor_screen { Display::under_cursor() } else { Display::focused() };
+            if let Some(d) = display.or_else(Display::under_cursor) {
+                let bar = (frame.width, COMPACT_HEIGHT * frame.scale);
+                let kept = frame.dropped_at(&d.name).map(|o| placement::at_offset(o, d.work));
+                let at = kept.and_then(|p| placement::restored(p, bar, d.work, MINIMUM_VISIBLE));
+                self.stand(hwnd, at.unwrap_or_else(|| d.home(frame.width)), &frame, d.scale);
+            }
+        }
+        self.draw(&frame, translucent, animated && !self.shown);
+        self.frame = Some(frame);
+        self.shown = true;
+        let _ = self.window.show();
+        let _ = self.window.set_focus();
+        self.fade(translucent as u8 as f32, if animated { 0.18 } else { 0.0 });
+    }
+    fn stand(&mut self, hwnd: HWND, at: Point, frame: &PaletteFrame, scale: f64) {
+        self.scale = scale;
+        let px = |v: f64| (v * scale).round() as i32;
+        let (w, h) = (px(frame.width + 2.0 * MARGIN), px(frame.expanded_height + 2.0 * MARGIN));
+        let flags = SWP_NOZORDER | SWP_NOACTIVATE;
+        // Twice: the first move may cross to a display of another scale, which resizes the window.
+        for _ in 0..2 {
+            let _ = unsafe { SetWindowPos(hwnd, None, px(at.x - MARGIN), px(at.y - MARGIN), w, h, flags) };
+        }
+    }
+    pub fn resize(&mut self, frame: PaletteFrame, translucent: bool) {
+        self.draw(&frame, translucent, false);
+        self.frame = Some(frame);
+    }
+    fn fade(&self, opacity: f32, seconds: f64) {
+        if let Some(b) = &self.backdrop {
+            let _ = b.fade(opacity, seconds);
+        }
+    }
+    pub fn set_translucent(&mut self, on: bool) {
+        self.fade((on && self.shown) as u8 as f32, 0.0);
+    }
+
+    fn draw(&mut self, frame: &PaletteFrame, translucent: bool, entering: bool) {
+        let Some(backdrop) = &mut self.backdrop else { return };
+        if !translucent {
+            return;
+        }
+        let (s, scale) = (self.scale as f32, frame.scale as f32);
+        let m = MARGIN as f32;
+        let shape = |x: f32, y: f32, w: f32, h: f32, r: f32| Shape { x: (m + x) * s, y: (m + y) * s, w: w * s, h: h * s, radius: r * s };
+        let (w, h) = (frame.width as f32, frame.height as f32);
+        let _ = if frame.presentation == Presentation::CompactBar {
+            let diameter = h - 2.0;
+            let pitch = diameter + (10.0 * scale).round();
+            let count = frame.beads;
+            let capsule = w - count as f32 * pitch;
+            let mut shapes = vec![shape(0.0, 0.0, capsule, h, h / 2.0)];
+            shapes.extend((0..count).map(|i| shape(w - (count - 1 - i) as f32 * pitch - diameter, 1.0, diameter, diameter, diameter / 2.0)));
+            if entering && count > 0 {
+                backdrop.reveal_beads(shape(0.0, 0.0, w, h, h / 2.0), &shapes)
+            } else {
+                backdrop.shapes(&shapes)
+            }
+        } else {
+            backdrop.shapes(&[shape(0.0, 0.0, w, h, (26.0 * scale).round())])
+        };
+    }
+
+    /// Starts the exit. The caller hides the window once it has faded.
+    pub fn leave(&mut self, restore_focus: bool, animated: bool) {
+        self.shown = false;
+        self.fade(0.0, if animated { 0.12 } else { 0.0 });
+        let previous = self.previous.take().filter(|_| restore_focus);
+        if let Some(p) = previous {
+            unsafe {
+                if IsWindow(Some(p)).as_bool() {
+                    let _ = SetForegroundWindow(p);
+                }
+            }
+        }
+    }
+    /// The panel's own corner on the screen, in logical units.
+    pub fn corner(&self) -> Option<Point> {
+        let mut r = windows::Win32::Foundation::RECT::default();
+        unsafe { GetWindowRect(self.window.hwnd().ok()?, &mut r) }.ok()?;
+        Some(Point { x: r.left as f64 / self.scale + MARGIN, y: r.top as f64 / self.scale + MARGIN })
+    }
+}

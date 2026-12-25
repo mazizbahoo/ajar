@@ -33,7 +33,7 @@ pub trait Host: Send + Sync + 'static {
     fn quit(&self);
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct PaletteFrame {
     pub width: f64,
     pub height: f64,
@@ -41,6 +41,18 @@ pub struct PaletteFrame {
     pub expanded_height: f64,
     pub on_cursor_screen: bool,
     pub presentation: ajar_core::palette::Presentation,
+    /// Buttons beside the compact bar.
+    pub beads: usize,
+    pub scale: f64,
+    /// Where it was dropped, by display name.
+    pub positions: Value,
+}
+impl PaletteFrame {
+    /// Kept against its display: right of its left edge, down from its top.
+    pub fn dropped_at(&self, display: &str) -> Option<Point> {
+        let p = self.positions.get(display)?;
+        Some(Point { x: p.get(0)?.as_f64()?, y: p.get(1)?.as_f64()? })
+    }
 }
 
 #[derive(Clone)]
@@ -144,6 +156,9 @@ impl App {
 
     pub fn toggle_palette(&self) {
         self.with(|c| c.toggle_palette(None));
+    }
+    pub fn show_launcher(&self) {
+        self.with(|c| c.show_palette(PaletteMode::Launcher, true, None));
     }
     pub fn appearance_changed(&self) {
         self.with(|c| {
@@ -377,6 +392,16 @@ impl Core {
         })
     }
 
+    /// The palette was dropped at `at` on a display, or back on its home, which forgets the place.
+    pub fn palette_dropped(&mut self, display: &str, at: Option<Point>) {
+        let mut all = self.defaults.get(Key::PalettePosition).as_object().cloned().unwrap_or_default();
+        match at {
+            Some(p) => all.insert(display.into(), json!([p.x, p.y])),
+            None => all.remove(display),
+        };
+        self.defaults.set(Key::PalettePosition, Value::Object(all));
+    }
+
     pub fn set_setting(&mut self, key: Key, value: Value) {
         self.defaults.set(key, value);
         self.publish_builtin();
@@ -418,10 +443,4 @@ fn settings_entry(a: AppInfo) -> AppEntry {
     e.alternate_titles = a.alternate_titles;
     e.keywords = a.keywords;
     e
-}
-
-/// Where a dragged palette was dropped, per display.
-pub(crate) fn stored_position(d: &Defaults, display: &str) -> Option<Point> {
-    let p = d.get(Key::PalettePosition).get(display)?;
-    Some(Point { x: p.get(0)?.as_f64()?, y: p.get(1)?.as_f64()? })
 }

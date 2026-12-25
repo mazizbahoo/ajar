@@ -36,6 +36,9 @@ export function Palette({ look }: { look: Look }) {
   if (!view) return null;
   const compact = view.presentation !== 'expanded';
   return (
+    <>
+    {/* The shadow's margin belongs to the window but not to the panel: a click there is a click outside. */}
+    <div className="outside" onPointerDown={() => send('palette.blur')} />
     <main className="panel" data-presentation={view.presentation} data-visible={view.visible || undefined} data-mode={view.mode}>
       {view.presentation === 'compactBar' ? <CompactBar view={view} /> : <div className="panel-ground" />}
       {!compact && view.body?.kind === 'list' && (
@@ -45,6 +48,7 @@ export function Palette({ look }: { look: Look }) {
       {!compact && <BottomBar view={view} />}
       <MenuLayer menu={view.menu} scale={look.scale} />
     </main>
+    </>
   );
 }
 

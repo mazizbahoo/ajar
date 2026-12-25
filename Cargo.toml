@@ -17,7 +17,6 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 lto = "thin"
 codegen-units = 1
 strip = true
-panic = "abort"
 
 [profile.dev.package."*"]
 opt-level = 1

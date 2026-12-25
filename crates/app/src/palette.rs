@@ -124,7 +124,7 @@ impl Core {
             self.palette.tokens.focus += 1;
         }
         let frame = self.frame();
-        self.ui.frame = Some(frame);
+        self.ui.frame = Some(frame.clone());
         // Drawn before it is shown, so no old row flashes past.
         self.sync_palette();
         self.cx.host.show_palette(frame);
@@ -169,6 +169,9 @@ impl Core {
             expanded_height: (PANEL.1 * s).round(),
             on_cursor_screen: self.defaults.bool(Key::OpenOnCursorScreen),
             presentation,
+            beads: if presentation == Presentation::CompactBar { self.bar_commands().len() } else { 0 },
+            scale: s,
+            positions: self.defaults.get(Key::PalettePosition).clone(),
         }
     }
     pub(crate) fn palette_layout_changed(&mut self) {
@@ -304,8 +307,8 @@ impl Core {
         self.publish_palette(false);
         if self.palette.is_visible() {
             let frame = self.frame();
-            if self.ui.frame != Some(frame) {
-                self.ui.frame = Some(frame);
+            if self.ui.frame.as_ref() != Some(&frame) {
+                self.ui.frame = Some(frame.clone());
                 self.cx.host.resize_palette(frame);
             }
         }

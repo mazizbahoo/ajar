@@ -1,0 +1,213 @@
+// Runs the real app on Windows the way a person would: real key presses, real screen captures.
+// Writes screenshots and measurements to ci-out and fails when a step does not happen.
+import { spawn } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { createInterface } from 'node:readline';
+import { chromium } from 'playwright-core';
+
+const out = resolve('ci-out');
+const data = resolve('ci-out-data');
+mkdirSync(out, { recursive: true });
+rmSync(data, { recursive: true, force: true });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = {};
+const failures = [];
+
+const helper = spawn('pwsh', ['-NoProfile', '-File', 'scripts/windows/helper.ps1'], { stdio: ['pipe', 'pipe', 'inherit'] });
+const lines = createInterface({ input: helper.stdout })[Symbol.asyncIterator]();
+async function ask(command) {
+  helper.stdin.write(`${command}\n`);
+  const { value } = await lines.next();
+  if (value?.startsWith('error ')) throw new Error(`${command}: ${value}`);
+  return value;
+}
+const shot = async (name) => {
+  await wait(450);
+  return ask(`shot ${out}\\${name}.png`);
+};
+async function step(name, run) {
+  try {
+    await run();
+    console.log(`ok    ${name}`);
+  } catch (e) {
+    failures.push(name);
+    console.log(`FAIL  ${name}: ${e.message.split('\n')[0]}`);
+    await shot(`fail-${failures.length}`).catch(() => {});
+  }
+}
+async function until(what, check, limit = 8000) {
+  const start = Date.now();
+  for (;;) {
+    if (await check()) return Date.now() - start;
+    if (Date.now() - start > limit) throw new Error(`${what} never happened`);
+    await wait(20);
+  }
+}
+const start = (...args) =>
+  spawn(resolve('target/release/ajar.exe'), args, {
+    stdio: ['ignore', 'inherit', 'inherit'],
+    env: { ...process.env, AJAR_DATA: data, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' },
+  });
+
+const app = start('--background');
+let browser;
+let page;
+const visible = () => page.evaluate(() => !!document.querySelector('.panel[data-visible]'));
+const call = (command, args = {}) => page.evaluate(([command, args]) => window.__TAURI_INTERNALS__.invoke('call', { command, args }), [command, args]);
+const set = (key, value) => call('settings.set', { key, value });
+const titles = () => page.evaluate(() => [...document.querySelectorAll('.row-title')].map((e) => e.textContent));
+
+try {
+  await step('starts hidden', async () => {
+    await until('the palette page', async () => {
+      browser ??= await chromium.connectOverCDP('http://127.0.0.1:9222').catch(() => undefined);
+      page = browser?.contexts()[0]?.pages().find((p) => p.url().includes('view=palette'));
+      return page && (await page.$('.panel'));
+    }, 40000);
+    page.on('pageerror', (e) => failures.push(`page error: ${e}`));
+    await wait(2500);
+    if (await visible()) throw new Error('it showed itself');
+    await shot('00-desktop');
+  });
+  await step('Alt+Space shows the compact bar with the focus', async () => {
+    await ask('press alt+space');
+    await until('the palette', visible);
+    await shot('01-compact');
+    if ((await ask('front')) !== 'ajar') throw new Error(`${await ask('front')} has the focus`);
+  });
+  await step('Alt+Space again hides it', async () => {
+    await ask('press alt+space');
+    await until('hiding', async () => !(await visible()));
+    await wait(300);
+    if ((await ask('front')) === 'ajar') throw new Error('it kept the focus');
+  });
+  await step('warm show is measured', async () => {
+    const times = [];
+    for (let i = 0; i < 10; i++) {
+      // From the key press to the first frame painted with the palette in it.
+      const painted = page.evaluate(
+        () =>
+          new Promise((done) => {
+            const look = () => (document.querySelector('.panel[data-visible]') ? requestAnimationFrame(() => done(Date.now())) : requestAnimationFrame(look));
+            look();
+          }),
+      );
+      await wait(100);
+      const from = Date.now();
+      await ask('press alt+space');
+      times.push((await painted) - from);
+      await wait(350);
+      await ask('press alt+space');
+      await until('hiding', async () => !(await visible()));
+      await wait(250);
+    }
+    times.sort((a, b) => a - b);
+    results.warmShowMs = { median: times[5], worst: times[9], all: times };
+  });
+  await step('lists real apps with icons', async () => {
+    await set('compactMode', false);
+    await ask('press alt+space');
+    await until('apps', async () => (await titles()).length > 5);
+    results.apps = await page.evaluate(() => document.querySelectorAll('.file-icon[data-state=ready]').length);
+    await shot('02-root-dark');
+    if (!results.apps) throw new Error('no icon loaded');
+  });
+  await step('finds, opens and learns an app', async () => {
+    await page.keyboard.type('notepad');
+    await until('Notepad on top', async () => (await titles())[0]?.toLowerCase().includes('notepad'));
+    await shot('03-search');
+    await page.keyboard.press('Enter');
+    await until('Notepad in front', async () => (await ask('front')).toLowerCase() === 'notepad', 15000);
+    await shot('04-opened');
+  });
+  await step('actions menu quits it', async () => {
+    await ask('press alt+space');
+    await until('the palette', visible);
+    await page.keyboard.type('notepad');
+    await until('Notepad on top', async () => (await titles())[0]?.toLowerCase().includes('notepad'));
+    await page.keyboard.press('Control+K');
+    await until('the menu', () => page.$('.menu'));
+    await shot('05-actions');
+    await page.keyboard.type('quit');
+    await wait(150);
+    await page.keyboard.press('Enter');
+    await until('Notepad gone', async () => (await ask('front')).toLowerCase() !== 'notepad', 6000);
+  });
+  await step('a click elsewhere dismisses it', async () => {
+    await ask('press alt+space');
+    await until('the palette', visible);
+    await wait(300);
+    await ask('click 5 300');
+    await until('hiding', async () => !(await visible()));
+  });
+  await step('keystrokes are measured', async () => {
+    await ask('press alt+space');
+    await until('the palette', visible);
+    const times = await page.evaluate(async () => {
+      const field = document.querySelector('.search');
+      const out = [];
+      for (const text of ['s', 'se', 'set', 'sett', 'setti', 'settin', 'setting', 'settings', 'setting', 'settin', 'setti', 'sett', 'set', 'se', 's']) {
+        const from = performance.now();
+        const changed = new Promise((done) => {
+          const o = new MutationObserver(() => (o.disconnect(), done()));
+          o.observe(document.querySelector('.panel'), { subtree: true, childList: true, characterData: true, attributes: true });
+          setTimeout(done, 200);
+        });
+        field.value = text;
+        field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+        await changed;
+        out.push(+(performance.now() - from).toFixed(1));
+        await new Promise((r) => setTimeout(r, 60));
+      }
+      return out.sort((a, b) => a - b);
+    });
+    results.keystrokeMs = { median: times[7], worst: times.at(-1) };
+    await page.keyboard.press('Escape');
+  });
+  const looks = [
+    ['followWindows', 1, 'translucent'],
+    ['followWindows', 0, 'solid'],
+    ['translucent', 1, 'translucent'],
+    ['translucent', 0, 'solid'],
+    ['solid', 1, 'solid'],
+    ['solid', 0, 'solid'],
+  ];
+  for (const appearance of ['dark', 'light']) {
+    for (const [background, transparency, expected] of looks) {
+      await step(`${appearance}, background ${background}, transparency ${transparency ? 'on' : 'off'}`, async () => {
+        await set('appearance', appearance);
+        await set('background', background);
+        await ask(`transparency ${transparency}`);
+        // Nothing restarts: the open palette follows Windows by itself.
+        await until(`the ${expected} look`, () => page.evaluate((e) => document.documentElement.dataset.background === e, expected), 5000);
+        if (!(await visible())) await ask('press alt+space');
+        await until('the palette', visible);
+        await shot(`10-${appearance}-${background}-${transparency ? 'on' : 'off'}`);
+      });
+    }
+  }
+  await step('a second start shows the running one', async () => {
+    await ask('transparency 1');
+    if (await visible()) await ask('press alt+space');
+    await until('hiding', async () => !(await visible()));
+    const second = start();
+    await until('the palette', visible, 10000);
+    await until('the second to leave', () => second.exitCode !== null, 5000);
+  });
+  await step('memory is measured warm', async () => {
+    await ask('press alt+space');
+    await wait(3000);
+    const parts = (await ask(`memory ${app.pid}`)).split(',');
+    results.memoryWarmMB = { total: +parts.reduce((n, p) => n + Number(p.split(':')[1]), 0).toFixed(1), parts };
+  });
+} finally {
+  results.failures = failures;
+  writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
+  console.log(JSON.stringify(results, null, 2));
+  await browser?.close().catch(() => {});
+  app.kill();
+  helper.stdin.end();
+  rmSync(data, { recursive: true, force: true });
+}
+process.exit(failures.length ? 1 : 0);

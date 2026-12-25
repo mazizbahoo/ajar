@@ -1,0 +1,51 @@
+use crate::shell::Shell;
+use ajar_core::launcher::CommandId;
+use std::sync::Arc;
+use tauri::image::Image;
+use tauri::menu::{MenuBuilder, MenuItemBuilder};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
+use tauri::AppHandle;
+
+/// The glyph's own shade is in the file's name: light ink for a dark taskbar.
+fn icon(taskbar_dark: bool) -> Image<'static> {
+    let bytes: &[u8] =
+        if taskbar_dark { include_bytes!("../../brand/tray-light.ico") } else { include_bytes!("../../brand/tray-dark.ico") };
+    Image::from_bytes(bytes).expect("the tray icon is part of the program")
+}
+
+pub fn create(app: &AppHandle, shell: &Arc<Shell>, taskbar_dark: bool) -> tauri::Result<TrayIcon> {
+    let item = |id: &str, title: &str| MenuItemBuilder::with_id(id, title).build(app);
+    let menu = MenuBuilder::new(app)
+        .items(&[&item("open", "Open Ajar")?, &item("settings", "Settings…")?])
+        .separator()
+        .item(&item("about", "About Ajar")?)
+        .separator()
+        .item(&item("quit", "Quit Ajar")?)
+        .build()?;
+    let (on_menu, on_click) = (shell.clone(), shell.clone());
+    TrayIconBuilder::with_id("ajar")
+        .icon(icon(taskbar_dark))
+        .tooltip("Ajar")
+        .menu(&menu)
+        // Windows habit: a click opens, a right click offers the menu.
+        .show_menu_on_left_click(false)
+        .on_menu_event(move |_, event| {
+            let command = match event.id().as_ref() {
+                "settings" => CommandId::Settings,
+                "about" => CommandId::About,
+                "quit" => CommandId::Quit,
+                _ => return on_menu.later(|app| app.show_launcher()),
+            };
+            on_menu.later(move |app| app.with(|c| c.run_command(command)));
+        })
+        .on_tray_icon_event(move |_, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                on_click.later(|app| app.show_launcher());
+            }
+        })
+        .build(app)
+}
+
+pub fn follow_taskbar(tray: &TrayIcon, taskbar_dark: bool) {
+    let _ = tray.set_icon(Some(icon(taskbar_dark)));
+}
