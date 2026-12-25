@@ -2,7 +2,7 @@ ok    starts hidden
 ok    Alt+Space shows the compact bar with the focus
 ok    Alt+Space again hides it
 ok    warm show is measured
-FAIL  lists real apps with icons: no icon loaded
+ok    lists real apps with icons
 ok    finds, opens and learns an app
 ok    actions menu quits it
 ok    a click elsewhere dismisses it
@@ -12,14 +12,16 @@ ok    money converts with live rates
 ok    the clock follows this PC
 ok    clearing the history asks first
 ok    copies reach the history and secrets do not
-ok    an entry is pasted into the app behind
-FAIL  Alt Enter pastes and keeps the palette: Notepad holds "first copy", not "#7c3aed"
+FAIL  an entry is pasted into the app behind: Notepad holds ""
+ok    Alt Enter pastes and keeps the palette
 FAIL  a picture is kept, drawn, pasted and read: clipboardkinds: error Exception calling "GetDataObject" with "0" argument(s): "Requested Clipboard operation did not succeed."
 FAIL  a file shows what it is and can be dragged out: LICENSE on top never happened
 ok    sequential paste walks back through the copies
 ok    emoji are drawn, found and pasted
+ok    typed keywords become snippets
+ok    a snippet is chosen and reads the selection
 ok    the home folder is indexed
-FAIL  files are found, looked at and opened: the new index never happened
+ok    files are found, looked at and opened
 ok    the disk is followed and the Recycle Bin used
 ok    dark, background followWindows, transparency on
 ok    dark, background followWindows, transparency off
@@ -37,56 +39,85 @@ ok    a second start shows the running one
 ok    memory is measured warm
 {
   "warmShowMs": {
-    "median": 24,
-    "worst": 33,
+    "median": 31,
+    "worst": 32,
     "all": [
-      18,
-      20,
-      20,
       21,
-      24,
-      24,
-      27,
+      22,
+      28,
       28,
       29,
-      33
+      31,
+      31,
+      31,
+      31,
+      32
     ]
   },
-  "apps": 0,
+  "apps": 3,
   "keystrokeMs": {
-    "median": 11.4,
-    "worst": 18
+    "median": 9.7,
+    "worst": 21
   },
-  "currencyCard": "100 USDUS Dollar93.42 EUREuroUpdated today at 8:10 PM",
-  "timeCard": "8:10 PMUTC5:10 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.42 EUREuroUpdated today at 8:28 PM",
+  "timeCard": "8:28 PMUTC5:28 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 8:10:43 PM"
+    "Copied": "Today at 8:28:51 PM"
   },
   "fileIndex": {
-    "ms": 76,
+    "ms": 72,
     "items": 62
   },
+  "fileDetails": {
+    "Name": "tide notes.txt",
+    "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
+    "Type": "Text Document",
+    "Size": "20 bytes",
+    "Created": "Today at 8:29 PM",
+    "Modified": "Today at 8:29 PM"
+  },
   "memoryWarmMB": {
-    "total": 176.4,
+    "total": 194,
     "parts": [
-      "ajar:18",
-      "msedgewebview2:32.2",
+      "ajar:31.1",
+      "msedgewebview2:32.7",
+      "notepad:2.7",
       "msedgewebview2:1.9",
-      "msedgewebview2:6.7",
-      "msedgewebview2:9.4",
-      "msedgewebview2:3",
-      "msedgewebview2:70.6",
-      "msedgewebview2:17.7",
-      "msedgewebview2:16.9"
+      "msedgewebview2:6.4",
+      "msedgewebview2:9.3",
+      "msedgewebview2:2.8",
+      "msedgewebview2:65.6",
+      "msedgewebview2:18.3",
+      "msedgewebview2:23.2"
     ]
   },
   "failures": [
-    "lists real apps with icons",
-    "Alt Enter pastes and keeps the palette",
+    "an entry is pasted into the app behind",
     "a picture is kept, drawn, pasted and read",
-    "a file shows what it is and can be dragged out",
-    "files are found, looked at and opened"
+    "a file shows what it is and can be dragged out"
   ]
 }
+node:fs:1193
+  binding.rmdir(path);
+          ^
+
+Error: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'
+    at rmdirSync (node:fs:1193:11)
+    at _rmdirSync (node:internal/fs/rimraf:236:5)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at rmSync (node:fs:1239:10)
+    at file:///D:/a/ajar/ajar/scripts/windows/drive.mjs:555:55
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  errno: -4082,
+  code: 'EBUSY',
+  syscall: 'rmdir',
+  path: 'D:\\a\\ajar\\ajar\\ci-out-files\\harbour'
+}
+
+Node.js v22.24.0

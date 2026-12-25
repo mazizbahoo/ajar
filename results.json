@@ -1,55 +1,62 @@
 {
   "warmShowMs": {
-    "median": 24,
-    "worst": 33,
+    "median": 31,
+    "worst": 32,
     "all": [
-      18,
-      20,
-      20,
       21,
-      24,
-      24,
-      27,
+      22,
+      28,
       28,
       29,
-      33
+      31,
+      31,
+      31,
+      31,
+      32
     ]
   },
-  "apps": 0,
+  "apps": 3,
   "keystrokeMs": {
-    "median": 11.4,
-    "worst": 18
+    "median": 9.7,
+    "worst": 21
   },
-  "currencyCard": "100 USDUS Dollar93.42 EUREuroUpdated today at 8:10 PM",
-  "timeCard": "8:10 PMUTC5:10 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.42 EUREuroUpdated today at 8:28 PM",
+  "timeCard": "8:28 PMUTC5:28 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 8:10:43 PM"
+    "Copied": "Today at 8:28:51 PM"
   },
   "fileIndex": {
-    "ms": 76,
+    "ms": 72,
     "items": 62
   },
+  "fileDetails": {
+    "Name": "tide notes.txt",
+    "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
+    "Type": "Text Document",
+    "Size": "20 bytes",
+    "Created": "Today at 8:29 PM",
+    "Modified": "Today at 8:29 PM"
+  },
   "memoryWarmMB": {
-    "total": 176.4,
+    "total": 194,
     "parts": [
-      "ajar:18",
-      "msedgewebview2:32.2",
+      "ajar:31.1",
+      "msedgewebview2:32.7",
+      "notepad:2.7",
       "msedgewebview2:1.9",
-      "msedgewebview2:6.7",
-      "msedgewebview2:9.4",
-      "msedgewebview2:3",
-      "msedgewebview2:70.6",
-      "msedgewebview2:17.7",
-      "msedgewebview2:16.9"
+      "msedgewebview2:6.4",
+      "msedgewebview2:9.3",
+      "msedgewebview2:2.8",
+      "msedgewebview2:65.6",
+      "msedgewebview2:18.3",
+      "msedgewebview2:23.2"
     ]
   },
   "failures": [
-    "lists real apps with icons",
-    "Alt Enter pastes and keeps the palette",
+    "an entry is pasted into the app behind",
     "a picture is kept, drawn, pasted and read",
-    "a file shows what it is and can be dragged out",
-    "files are found, looked at and opened"
+    "a file shows what it is and can be dragged out"
   ]
 }

@@ -1,73 +1,73 @@
  Downloading crates ...
   Downloaded tempfile v3.27.0
    Compiling proc-macro2 v1.0.107
-   Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
    Compiling windows-link v0.2.1
-   Compiling cfg-if v1.0.5
    Compiling stable_deref_trait v1.2.1
-   Compiling find-msvc-tools v0.1.18
-   Compiling writeable v0.6.4
-   Compiling libm v0.2.16
+   Compiling cfg-if v1.0.5
    Compiling shlex v2.0.1
-   Compiling syn v3.0.10
+   Compiling writeable v0.6.4
+   Compiling find-msvc-tools v0.1.18
+   Compiling libm v0.2.16
    Compiling cc v1.16.0
-   Compiling synstructure v0.14.0
-   Compiling getrandom v0.4.4
-   Compiling icu_locale_fallback_data v2.4.0
-   Compiling serde_core v1.0.230
    Compiling vcpkg v0.2.15
+   Compiling syn v3.0.10
+   Compiling getrandom v0.4.4
+   Compiling serde_core v1.0.230
    Compiling itoa v1.0.19
-   Compiling litemap v0.8.3
    Compiling pkg-config v0.3.34
+   Compiling litemap v0.8.3
+   Compiling icu_locale_fallback_data v2.4.0
+   Compiling synstructure v0.14.0
+   Compiling zmij v1.0.23
    Compiling icu_calendar_data v2.4.0
    Compiling bitflags v2.13.2
-   Compiling zmij v1.0.23
    Compiling foldhash v0.1.5
    Compiling libsqlite3-sys v0.35.0
    Compiling hashbrown v0.15.5
    Compiling core_maths v0.1.1
-   Compiling equivalent v1.0.3
    Compiling serde v1.0.230
-   Compiling pinyin v0.10.0
-   Compiling hashbrown v0.17.2
-   Compiling serde_json v1.0.157
    Compiling unicode-general-category v1.1.0
+   Compiling pinyin v0.10.0
+   Compiling serde_json v1.0.157
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
    Compiling indexmap v2.15.0
    Compiling hashlink v0.10.0
-   Compiling memchr v2.8.4
-   Compiling smallvec v1.16.7
    Compiling jiff-core v1.1.1
-   Compiling fallible-streaming-iterator v0.1.9
-   Compiling jiff-tzdb v1.0.0
-   Compiling fallible-iterator v0.3.0
    Compiling tinyvec v1.13.3
+   Compiling fallible-iterator v0.3.0
+   Compiling foldhash v0.2.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling smallvec v1.16.7
+   Compiling memchr v2.8.4
+   Compiling jiff-tzdb v1.0.0
    Compiling ixdtf v0.6.7
+   Compiling jiff v1.1.1
    Compiling zerofrom-derive v0.1.8
    Compiling yoke-derive v0.8.4
-   Compiling zerovec-derive v0.11.7
-   Compiling displaydoc v0.2.7
-   Compiling serde_derive v1.0.230
    Compiling zerofrom v0.1.8
+   Compiling zerovec-derive v0.11.7
    Compiling yoke v0.8.4
+   Compiling displaydoc v0.2.7
    Compiling zerovec v0.11.9
    Compiling potential_utf v0.1.6
-   Compiling foldhash v0.2.0
+   Compiling serde_derive v1.0.230
+   Compiling unicode-normalization v0.1.26
    Compiling tinystr v0.8.5
    Compiling icu_locale_core v2.4.0
    Compiling zerotrie v0.2.5
    Compiling icu_provider v2.4.0
    Compiling icu_locale_fallback v2.4.0
    Compiling calendrical_calculations v0.2.4
-   Compiling icu_calendar v2.4.0
-   Compiling unicode-normalization v0.1.26
-   Compiling jiff v1.1.1
-   Compiling uuid v1.30.0
    Compiling rusqlite v0.37.0
-   Compiling unicode-segmentation v1.14.0
+   Compiling icu_calendar v2.4.0
+   Compiling uuid v1.30.0
    Compiling any_ascii v0.3.3
-   Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
+   Compiling unicode-segmentation v1.14.0
    Compiling windows-sys v0.61.2
+   Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
    Compiling once_cell v1.21.4
    Compiling fastrand v2.5.0
    Compiling tempfile v3.27.0
@@ -75,24 +75,24 @@
    Compiling simd-adler32 v0.3.10
    Compiling adler2 v2.0.1
    Compiling crc32fast v1.5.6
-   Compiling windows-strings v0.5.1
    Compiling windows-result v0.4.1
+   Compiling windows-strings v0.5.1
    Compiling miniz_oxide v0.9.1
-   Compiling zeroize v1.9.2
    Compiling httparse v1.10.1
+   Compiling zeroize v1.9.2
    Compiling flate2 v1.1.11
+   Compiling native-tls v0.2.18
    Compiling bytes v1.12.2
    Compiling base64ct v1.8.3
-   Compiling native-tls v0.2.18
    Compiling pem-rfc7468 v1.0.0
    Compiling http v1.6.0
    Compiling rustls-pki-types v1.16.0
    Compiling miniz_oxide v0.8.9
    Compiling fdeflate v0.3.7
    Compiling windows-threading v0.2.1
+   Compiling log v0.4.35
    Compiling base64 v0.23.1
    Compiling schannel v0.1.31
-   Compiling log v0.4.35
    Compiling ureq-proto v0.7.2
    Compiling png v0.18.1
    Compiling webpki-root-certs v1.0.12
@@ -100,52 +100,52 @@
    Compiling percent-encoding v2.3.2
    Compiling utf8-zero v0.8.1
    Compiling autocfg v1.5.2
-   Compiling ureq v3.6.0
    Compiling memmap2 v0.9.12
    Compiling pxfm v0.2.4
    Compiling num-traits v0.2.19
+   Compiling ureq v3.6.0
    Compiling moxcms v0.8.2
-   Compiling windows-implement v0.60.2
    Compiling windows-interface v0.59.3
-   Compiling byteorder-lite v0.1.0
+   Compiling windows-implement v0.60.2
    Compiling bytemuck v1.25.2
-   Compiling image v0.25.10
+   Compiling byteorder-lite v0.1.0
    Compiling ajar-extension v0.1.0 (D:\a\ajar\ajar\crates\extension)
+   Compiling image v0.25.10
    Compiling windows-core v0.62.2
-   Compiling windows-collections v0.3.2
-   Compiling windows-future v0.3.2
    Compiling windows-numerics v0.3.1
+   Compiling windows-future v0.3.2
+   Compiling windows-collections v0.3.2
    Compiling windows v0.62.2
    Compiling ajar-platform v0.1.0 (D:\a\ajar\ajar\crates\platform)
    Compiling ajar-app v0.1.0 (D:\a\ajar\ajar\crates\app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 32s
-     Running unittests src\lib.rs (target\debug\build\ajar-app/67df6e10749af256\out\ajar_app-67df6e10749af256.exe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 38s
+     Running unittests src\lib.rs (target\debug\build\ajar-app/0d819f48d512eec2\out\ajar_app-0d819f48d512eec2.exe)
 
 running 6 tests
-test calculator::tests::a_list_groups_by_day_then_week_then_month ... ok
 test calculator::tests::connectors_step_back_and_units_do_not ... ok
-test media::tests::a_player_gets_the_part_it_asks_for ... ok
+test calculator::tests::a_list_groups_by_day_then_week_then_month ... ok
 test pictures::tests::repeated_masks_and_an_empty_alpha_are_seen_through ... ok
 test pictures::tests::a_picture_survives_the_way_to_a_dib_and_back ... ok
+test media::tests::a_player_gets_the_part_it_asks_for ... ok
 test pictures::tests::a_large_picture_gets_a_copy_and_a_small_one_does_not ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running unittests src\bin\dev.rs (target\debug\build\ajar-app/fc6b0f066cdc90a2\out\ajar_dev-fc6b0f066cdc90a2.exe)
+     Running unittests src\bin\dev.rs (target\debug\build\ajar-app/7294d9da44c389b9\out\ajar_dev-7294d9da44c389b9.exe)
 
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\clipboard.rs (target\debug\build\ajar-app/6868d5280c884e78\out\clipboard-6868d5280c884e78.exe)
+     Running tests\clipboard.rs (target\debug\build\ajar-app/ed54a0e589b3b62a\out\clipboard-ed54a0e589b3b62a.exe)
 
 running 17 tests
 test a_copy_made_while_it_is_open_takes_the_highlight ... ok
-test a_file_that_has_gone_is_reported_and_not_pasted ... ok
 test a_row_is_dragged_out_as_what_it_is ... ok
+test a_file_that_has_gone_is_reported_and_not_pasted ... ok
 test a_picture_is_stored_described_and_read ... ok
-test an_edit_of_an_entry_deleted_meanwhile_becomes_a_copy_of_its_own ... ok
 test an_edit_finished_on_another_screen_leaves_that_screen_alone ... ok
+test an_edit_of_an_entry_deleted_meanwhile_becomes_a_copy_of_its_own ... ok
 test an_edit_past_the_limit_is_refused_with_the_reason ... ok
 test copies_are_kept_shown_and_pasted_into_the_app_behind ... ok
 test an_edit_that_says_nothing_changes_nothing ... ok
@@ -153,49 +153,49 @@ test pins_lead_answer_digits_and_survive_delete_all ... ok
 test secrets_and_kept_out_apps_leave_no_trace ... ok
 test the_filter_menu_narrows_the_list_and_says_when_nothing_is_left ... ok
 test switched_off_nothing_listens_and_the_commands_leave ... ok
-test pasting_in_sequence_walks_back_and_stops ... ok
 test the_menu_offers_what_the_entry_can_do ... ok
+test pasting_in_sequence_walks_back_and_stops ... ok
 test the_other_chords_copy_or_keep_the_window ... ok
 test an_edited_row_stays_highlighted_and_in_view ... ok
 
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.53s
 
-     Running tests\emoji.rs (target\debug\build\ajar-app/5f7415ded331a51d\out\emoji-5f7415ded331a51d.exe)
+     Running tests\emoji.rs (target\debug\build\ajar-app/97c3e0bdbdf8bfa2\out\emoji-97c3e0bdbdf8bfa2.exe)
 
 running 6 tests
-test an_emoji_is_found_toned_pasted_and_remembered ... ok
 test off_means_no_command_no_screen_and_no_catalog ... ok
 test arrows_move_by_the_rows_that_are_seen ... ok
+test an_emoji_is_found_toned_pasted_and_remembered ... ok
 test several_go_over_with_the_window_open ... ok
 test the_filter_narrows_the_grid_and_the_results ... ok
 test pins_lead_the_grid_and_keep_the_highlight ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
 
-     Running tests\files.rs (target\debug\build\ajar-app/e67eabf952fe32ad\out\files-e67eabf952fe32ad.exe)
+     Running tests\files.rs (target\debug\build\ajar-app/5efe21c91cee5708\out\files-5efe21c91cee5708.exe)
 
 running 15 tests
-test a_favorite_file_stands_among_the_favorite_apps ... FAILED
-test a_file_in_the_recycle_bin_leaves_the_list_and_a_failure_is_told ... ok
 test a_folder_is_named_by_where_it_sits ... ok
-test an_index_that_cannot_be_made_says_so ... ok
+test a_file_in_the_recycle_bin_leaves_the_list_and_a_failure_is_told ... ok
+test a_favorite_file_stands_among_the_favorite_apps ... FAILED
 test a_picture_is_served_only_while_it_is_shown ... ok
+test an_index_that_cannot_be_made_says_so ... ok
 test every_action_does_its_own_thing ... FAILED
-test it_is_off_until_it_is_wanted_and_leaves_nothing_behind ... FAILED
-test quick_look_opens_over_the_palette_and_closes_with_it ... ok
-test the_filter_narrows_and_explains_itself ... ok
-test the_launcher_lists_files_only_when_asked_to ... FAILED
-test the_stored_index_answers_at_the_next_start ... ok
-test a_folder_no_longer_searched_is_not_found_a_moment_longer ... ok
+test it_is_off_until_it_is_wanted_and_leaves_nothing_behind ... ok
 test files_are_found_shown_and_opened ... FAILED
-test sharing_lends_the_focus_once ... FAILED
+test sharing_lends_the_focus_once ... ok
+test the_filter_narrows_and_explains_itself ... ok
+test quick_look_opens_over_the_palette_and_closes_with_it ... ok
+test a_folder_no_longer_searched_is_not_found_a_moment_longer ... ok
+test the_stored_index_answers_at_the_next_start ... ok
+test the_launcher_lists_files_only_when_asked_to ... FAILED
 test what_changes_on_disk_is_found_without_a_new_index ... FAILED
 
 failures:
 
 ---- a_favorite_file_stands_among_the_favorite_apps stdout ----
 
-thread 'a_favorite_file_stands_among_the_favorite_apps' (4732) panicked at crates\app\tests\files.rs:306:5:
+thread 'a_favorite_file_stands_among_the_favorite_apps' (2792) panicked at crates\app\tests\files.rs:312:5:
 assertion `left == right` failed
   left: ["Paint", "Calculator"]
  right: ["photo.png", "Paint"]
@@ -203,38 +203,26 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 ---- every_action_does_its_own_thing stdout ----
 
-thread 'every_action_does_its_own_thing' (5168) panicked at crates\app\tests\files.rs:197:9:
-assertion `left == right` failed
-  left: ["copy the file C:\\Users\\runneradmin\\AppData\\Local\\Temp\\.tmpDTnJEL\\projects\\boat\\budget.txt"]
- right: ["copy the file C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\.tmpDTnJEL\\projects/boat/budget.txt"]
-
----- it_is_off_until_it_is_wanted_and_leaves_nothing_behind stdout ----
-
-thread 'it_is_off_until_it_is_wanted_and_leaves_nothing_behind' (8024) panicked at crates\app\tests\files.rs:106:5:
-assertion `left == right` failed
-  left: ["C:/Users/RUNNER~1/AppData/Local/Temp/.tmplXXI53"]
- right: ["C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\.tmplXXI53"]
-
----- the_launcher_lists_files_only_when_asked_to stdout ----
-
-thread 'the_launcher_lists_files_only_when_asked_to' (5040) panicked at crates\app\tests\files.rs:293:5:
-assertion `left == right` failed
-  left: (String("File"), String("C:\\Users\\runneradmin\\AppData\\Local\\Temp\\.tmpayS8hV\\projects\\boat"))
- right: (String("File"), String("~/projects/boat"))
+thread 'every_action_does_its_own_thing' (1676) panicked at crates\app\tests\files.rs:212:5:
+assertion failed: d.app.with(|c| Favorites::contains(&c.defaults, &key))
 
 ---- files_are_found_shown_and_opened stdout ----
 
-thread 'files_are_found_shown_and_opened' (8116) panicked at crates\app\tests\common\mod.rs:77:13:
-waited too long
+thread 'files_are_found_shown_and_opened' (8980) panicked at crates\app\tests\files.rs:137:5:
+assertion `left == right` failed
+  left: String("~\\projects\\boat")
+ right: "~/projects/boat"
 
----- sharing_lends_the_focus_once stdout ----
+---- the_launcher_lists_files_only_when_asked_to stdout ----
 
-thread 'sharing_lends_the_focus_once' (6184) panicked at crates\app\tests\common\mod.rs:77:13:
-waited too long
+thread 'the_launcher_lists_files_only_when_asked_to' (9012) panicked at crates\app\tests\files.rs:299:5:
+assertion `left == right` failed
+  left: (String("File"), String("~\\projects\\boat"))
+ right: (String("File"), String("~/projects/boat"))
 
 ---- what_changes_on_disk_is_found_without_a_new_index stdout ----
 
-thread 'what_changes_on_disk_is_found_without_a_new_index' (3328) panicked at crates\app\tests\common\mod.rs:77:13:
+thread 'what_changes_on_disk_is_found_without_a_new_index' (820) panicked at crates\app\tests\common\mod.rs:77:13:
 waited too long
 
 
@@ -242,11 +230,9 @@ failures:
     a_favorite_file_stands_among_the_favorite_apps
     every_action_does_its_own_thing
     files_are_found_shown_and_opened
-    it_is_off_until_it_is_wanted_and_leaves_nothing_behind
-    sharing_lends_the_focus_once
     the_launcher_lists_files_only_when_asked_to
     what_changes_on_disk_is_found_without_a_new_index
 
-test result: FAILED. 8 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.28s
+test result: FAILED. 10 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.75s
 
 error: test failed, to rerun pass `-p ajar-app --test files`
