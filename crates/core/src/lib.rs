@@ -22,3 +22,4 @@ pub mod settings;
 pub mod snippets;
 pub mod text;
 pub mod volume;
+pub mod window_management;
