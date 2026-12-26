@@ -23,7 +23,7 @@ function layout(sections: Section[], scale: number): { lines: Line[]; height: nu
       top += height;
     }
     for (const row of section.rows) {
-      const height = row.card ? cardHeight(row.card, px) : px(row.style === 'quicklink' ? 46 : 38);
+      const height = row.card ? cardHeight(row.card, px) : px(row.style === 'quicklink' || row.style === 'room' ? 46 : 38);
       rowLine.push(lines.length);
       lines.push({ top, height, row, index: rowLine.length - 1 });
       top += height;
@@ -113,6 +113,11 @@ const ResultRow = memo(
           send('palette.actionsAt', { i: index });
         }}
       >
+        {row.place !== undefined && (
+          <span className="row-place" data-picked={row.place > 0 || undefined}>
+            {row.place || ''}
+          </span>
+        )}
         <span className="row-icon">
           {row.icon && <IconView icon={row.icon} />}
           {row.running && <i className="running-dot" />}

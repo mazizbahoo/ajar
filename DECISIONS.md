@@ -191,3 +191,12 @@ Ctrl Win and an arrow belong to Windows' desktops, so those could never be regis
 
 **Displays in a layout.** The original knows a display by the id macOS gives it. Ours goes by the monitor's device path,
 which stays the same over restarts; the same monitor in another socket counts as another display.
+
+**Putting a room's other windows away.** The original hides whole apps and parks spare windows in a corner of the screen.
+Windows can do neither to another app's windows, so they are minimized, and those rooms put away come back when it ends.
+
+**Windows on other desktops.** For a room they count as not open: Windows offers no documented way to bring one over.
+Entering then opens nothing new for that app and names it as not open.
+
+**The room preview.** One window that spans every display, where the original has one for each.
+Cards can glide between displays, and only one page has to be kept.

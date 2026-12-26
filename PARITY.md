@@ -145,7 +145,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-system-actions | System actions | launcher | partial | app tests in system_actions.rs; the Windows calls await a run |
 | F-launcher-window-commands | Window commands | launcher | partial | app/tests/window_management.rs; awaits a Windows run |
 | F-launcher-window-layouts | Window layouts | launcher | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
-| F-launcher-rooms | Rooms | launcher | to do | – |
+| F-launcher-rooms | Rooms | launcher | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | F-launcher-quicklinks | Quicklinks | launcher | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-launcher-apple-shortcuts | Apple Shortcuts | launcher | to do | – |
 | F-launcher-extension-commands | Extension commands | launcher | to do | – |
@@ -272,11 +272,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-window-management-leaving-fullscreen | Leaving fullscreen | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
 | F-window-management-switching-space | Switching Space | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
 | F-window-management-shortcut-presets | Shortcut presets | window-management | partial | core/tests/window_presets.rs, app/tests/window_management.rs; its menu comes with Settings |
-| F-window-rooms-layouts | Layouts | window-rooms | to do | – |
-| F-window-rooms-the-rooms-screen | The Rooms screen | window-rooms | to do | – |
-| F-window-rooms-the-preview | The preview | window-rooms | to do | – |
-| F-window-rooms-entering-a-room | Entering a room | window-rooms | to do | – |
-| F-window-rooms-the-current-room | The current room | window-rooms | to do | – |
+| F-window-rooms-layouts | Layouts | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
+| F-window-rooms-the-rooms-screen | The Rooms screen | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
+| F-window-rooms-the-preview | The preview | window-rooms | partial | crates/app/tests/window_rooms.rs on the made-up desktop; Windows run pending |
+| F-window-rooms-entering-a-room | Entering a room | window-rooms | partial | crates/app/tests/window_rooms.rs on the made-up desktop; Windows run pending |
+| F-window-rooms-the-current-room | The current room | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 
 ## Settings
 
@@ -345,7 +345,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-windowWrapsDisplays | windowManagementWrapDisplays | – | to do | – |
 | S-windowKeepsProportions | windowManagementKeepProportions | – | to do | – |
 | S-windowLayoutsShowInLauncher | windowLayoutsShowInLauncher | – | to do | – |
-| S-windowRoomsShowInLauncher | windowRoomsShowInLauncher | – | to do | – |
+| S-windowRoomsShowInLauncher | windowRoomsShowInLauncher | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | S-quicklinksEnabled | quicklinksEnabled | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-quicklinksShowInLauncher | quicklinksShowInLauncher | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-quicklinkOpensNewWindow | quicklinkOpensNewWindow | – | done | Windows run 51844656623 (apps, files, folders); app/tests/quicklinks.rs |
@@ -447,10 +447,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-search-notes | Search Notes | – | to do | – |
 | C-create-window-layout | Create Window Layout | – | partial | app/tests/window_layouts.rs; the editor comes with Settings |
 | C-capture-window-layout | Create Layout from Current Windows | – | partial | app/tests/window_layouts.rs; the editor comes with Settings |
-| C-switch-room | Switch Room | – | to do | – |
-| C-create-room | Create Room | – | to do | – |
-| C-switch-to-previous-room | Switch to Previous Room | – | to do | – |
-| C-tidy-current-room | Tidy Current Room | – | to do | – |
+| C-switch-room | Switch Room | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
+| C-create-room | Create Room | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
+| C-switch-to-previous-room | Switch to Previous Room | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
+| C-tidy-current-room | Tidy Current Room | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | C-create-quicklink | Create Quicklink | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | C-search-quicklinks | Search Quicklinks | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | C-import-quicklinks | Import Quicklinks | – | done | Windows run 51844656623 (export); app/tests/quicklinks.rs |
@@ -647,11 +647,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-093 | Notes window: Hide the window | ⌘W | to do | – |
 | K-094 | Notes window: Close the switcher, then hide | esc | to do | – |
 | K-095 | Notes window: Move the selected note to Trash | ⌘delete | to do | – |
-| K-096 | Switch Room: Enter the room | return | to do | – |
-| K-097 | Switch Room: Next or previous layout that fits | tab / ⇧tab | to do | – |
-| K-098 | Switch Room: Room actions | ⌘K | to do | – |
-| K-099 | Switch Room: Create a room | ⌘N | to do | – |
-| K-100 | Switch Room: Delete the room; its windows stay open | ⌃X | to do | – |
+| K-096 | Switch Room: Enter the room | return | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
+| K-097 | Switch Room: Next or previous layout that fits | tab / ⇧tab | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
+| K-098 | Switch Room: Room actions | ⌘K | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
+| K-099 | Switch Room: Create a room | ⌘N | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
+| K-100 | Switch Room: Delete the room; its windows stay open | ⌃X | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | K-101 | Custom commands: Run Command | return | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |
 | K-102 | Custom commands: Create Custom Command | ⌘N | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |
 | K-103 | Custom commands: Edit Custom Command | ⌘E | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |

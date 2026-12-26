@@ -163,6 +163,8 @@ mod tests {
         crate::windows::com();
         let app = describe_file(Path::new("C:\\Windows\\System32\\notepad.exe")).unwrap();
         assert_eq!((app.name.as_str(), app.identity.as_deref()), ("notepad", Some("c:\\windows\\system32\\notepad.exe")));
-        assert!(app.version.as_ref().is_some_and(|v| v.starts_with("10.")), "{:?}: {}", app.version, windows::core::Error::from_thread());
+        // To a program without a manifest, as this test is, Windows calls itself 6.2. The build is the same in both.
+        let build = app.version.as_ref().and_then(|v| v.split('.').nth(2)?.parse::<u32>().ok());
+        assert!(build.is_some_and(|b| b >= 10_240), "{:?}", app.version);
     }
 }

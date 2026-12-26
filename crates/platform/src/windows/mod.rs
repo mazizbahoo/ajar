@@ -157,6 +157,15 @@ impl Platform for Windows {
     fn minimize_window(&self, window: isize) -> Result<()> {
         placing::minimize(window)
     }
+    fn restore_window(&self, window: isize) -> Result<()> {
+        placing::restore(window)
+    }
+    fn stack_windows(&self, windows: &[isize]) -> Result<()> {
+        placing::stack(windows)
+    }
+    fn display_in_use(&self, under_pointer: bool) -> Option<i64> {
+        placing::display_in_use(under_pointer)
+    }
     fn front_window(&self) -> Option<isize> {
         placing::front()
     }
@@ -361,7 +370,8 @@ mod tests {
         w.open(&exe).unwrap();
         let id = exe.to_lowercase();
         let wait = |on: bool| {
-            (0..100).any(|_| {
+            // The first start on a fresh machine has taken more than ten seconds.
+            (0..300).any(|_| {
                 std::thread::sleep(std::time::Duration::from_millis(100));
                 w.running().contains(&id) == on
             })

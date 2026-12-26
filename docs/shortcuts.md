@@ -54,3 +54,15 @@ it over while it runs. If another app already holds it, Ajar says so.
 
 Tab and Shift Tab walk the fields and the search field, and so do → and ← at a field's edge. Space opens a field with
 choices, Enter runs the row or moves to the first required field still empty, and Escape, ↑ and ↓ go back to the search field.
+
+## Window shortcut presets
+
+Nothing is bound until a preset is chosen or a shortcut is recorded.
+
+| Original | Ajar | Preset and command |
+|---|---|---|
+| ⌃⌥ with a key | Ctrl Alt with the same key | Rectangle: halves, quarters, thirds, sizes |
+| ⌃⌥⌘ ← / → | Ctrl Alt Win ← / → | Rectangle: previous and next display |
+| ⌥⌘ with a key | Ctrl Alt with the same key | Spectacle: halves, center, maximize |
+| ⌃⌘ ← / → and ⌃⇧⌘ ← / → | Alt Win ← / → and Alt Shift Win ← / → | Spectacle: corners (Ctrl Win and an arrow switches desktops) |
+| ⇥ / ⇧⇥ in Switch Room | Tab / Shift Tab | Next or previous layout that fits |

@@ -350,6 +350,7 @@ impl Core {
         self.sync_arguments();
         self.sync_clipboard();
         self.sync_preview();
+        self.sync_rooms();
         let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
         self.sync_rates(card.as_ref());
         self.publish_palette(false);
@@ -487,7 +488,8 @@ impl Core {
             }
             "Escape" => self.escape(),
             "Tab" if !menu => {
-                if !self.step_argument(k.shift) {
+                let (s, i) = (self.screen(), self.selection());
+                if !self.step_argument(k.shift) && !s.tab(self, k.shift, i) {
                     self.cycle_mode();
                 }
             }

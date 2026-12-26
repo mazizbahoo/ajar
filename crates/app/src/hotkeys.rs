@@ -114,6 +114,11 @@ impl Core {
                     && self.defaults.bool(Key::WindowManagementEnabled)
                     && self.windows.layouts.get(*id).is_some()
             }
+            HotKeyAction::WindowRoom(id) => {
+                visible.is_kind_enabled(Kind::WindowRoom)
+                    && self.defaults.bool(Key::WindowManagementEnabled)
+                    && self.rooms.store.get(*id).is_some()
+            }
             HotKeyAction::WindowCommand(_) | HotKeyAction::CustomWindowSize(_) => {
                 visible.is_kind_enabled(Kind::WindowCommand) && self.defaults.bool(Key::WindowManagementEnabled)
             }
@@ -169,6 +174,7 @@ impl Core {
             HotKeyAction::WindowCommand(id) => self.run_window_command(id),
             HotKeyAction::CustomWindowSize(id) => self.run_window_size(id),
             HotKeyAction::WindowLayout(id) => self.run_window_layout(id),
+            HotKeyAction::WindowRoom(id) => self.enter_room(id),
         }
     }
     /// Brings the app forward, puts it away when it is in front already, or starts it.
@@ -239,6 +245,7 @@ impl Core {
             HotKeyAction::WindowCommand(id) => ajar_core::l10n::tr(id.name()),
             HotKeyAction::CustomWindowSize(id) => self.windows.sizes.get(*id).map_or_else(|| tr!("Custom Size"), |s| s.name.clone()),
             HotKeyAction::WindowLayout(id) => self.window_layout_name(*id),
+            HotKeyAction::WindowRoom(id) => self.room_name(*id),
             HotKeyAction::CustomCommand(id) => self.custom_command(*id).map_or_else(|| tr!("Custom Command"), |c| c.name.clone()),
             HotKeyAction::Quicklink(id) => self.quicklink(*id).map_or_else(|| tr!("Quicklink"), |q| q.name.clone()),
             HotKeyAction::Snippet(id) => self.snippet(id).map_or_else(|| tr!("Snippet"), |s| s.snippet.name.clone()),

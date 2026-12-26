@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { bridge, send } from '../bridge';
+import { IconView } from '../IconView';
 import { Symbol } from '../Symbol';
+import type { Icon } from '../types';
 import './hud.css';
 
 interface Message {
@@ -12,10 +14,12 @@ interface Message {
   cancels?: boolean;
 }
 type Audio = { audio: 'output'; level: number; muted: boolean; symbol: string; text: string } | { audio: 'microphone'; muted: boolean; symbol: string; text: string };
-type Shown = Message | Audio | { gone: true };
+/** Names the room one has just walked into. */
+type Room = { tone: 'room'; message: string; symbol: string; icons: Icon[] };
+type Shown = Message | Room | Audio | { gone: true };
 
 const symbols = { success: 'checkmark', danger: 'exclamationmark', neutral: 'info', progress: 'progress.indicator' };
-const dwell = (s: Shown) => ('audio' in s ? 1600 : 'tone' in s ? (s.tone === 'progress' ? Infinity : s.action ? 6000 : 2400) : 0);
+const dwell = (s: Shown) => ('audio' in s ? 1600 : 'tone' in s ? (s.tone === 'progress' ? Infinity : s.tone !== 'room' && s.action ? 6000 : 2400) : 0);
 
 /** One readout at a time: a new one replaces the last and starts its stay again. */
 export function Hud() {
@@ -62,6 +66,24 @@ export function Hud() {
   if (!shown) return null;
   if ('audio' in shown) return <VolumeBox state={shown} box={box} leaving={leaving} />;
   if (!('tone' in shown)) return null;
+  if (shown.tone === 'room')
+    return (
+      <div className="hud" ref={box} data-tone="room" data-leaving={leaving || undefined} role="status">
+        <span className="hud-mark">
+          <Symbol name={shown.symbol} />
+        </span>
+        <span className="hud-text">{shown.message}</span>
+        {shown.icons.length > 0 && (
+          <span className="hud-icons" aria-hidden>
+            {shown.icons.map((icon, i) => (
+              <span key={i}>
+                <IconView icon={icon} points={16} />
+              </span>
+            ))}
+          </span>
+        )}
+      </div>
+    );
   const cancel = shown.cancels ? () => void send('hud.cancel') : undefined;
   return (
     <div className="hud" ref={box} data-tone={shown.tone} data-cancels={shown.cancels || undefined} data-leaving={leaving || undefined} role="status" onClick={cancel}>

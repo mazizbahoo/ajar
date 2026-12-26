@@ -7,6 +7,8 @@ export interface Overlay {
   raised?: boolean;
   /** Takes clicks, which overlays otherwise let through. */
   interactive?: boolean;
+  /** How long its exit takes, where that differs. */
+  seconds?: number;
 }
 
 /** The one door to the core. The app, the browser preview and the website each stand behind it. */

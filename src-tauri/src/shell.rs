@@ -1,7 +1,7 @@
 //! Joins the core to Windows. The core's lock is never taken on the main thread: windows report to a
 //! worker, and the core answers by posting back, so neither can wait for the other.
 
-use crate::windows_::{Dialog, Hud, Overlay, Palette};
+use crate::windows_::{Dialog, Hud, Overlay, Palette, Preview};
 use crate::{drag, drop, framed, tray};
 use ajar_app::view::Look;
 use ajar_app::{App, DataDir, Drag, Host, PaletteFrame, Window};
@@ -20,7 +20,7 @@ use tauri::tray::TrayIcon;
 use tauri::{AppHandle, Manager, State, WebviewWindow, WindowEvent};
 
 type Job = Box<dyn FnOnce(&Arc<App>) + Send>;
-/// How long the readout's window waits for another.
+/// How long a readout's window, or the preview's, waits for the next one.
 const KEEP_HUD: Duration = Duration::from_secs(10);
 /// A palette nobody opened for this long gives its memory back.
 const SLEEP_AFTER: Duration = Duration::from_secs(600);
@@ -39,12 +39,15 @@ pub struct Shell {
     visit: AtomicU64,
     /// Moves with every readout, so a window that was about to go stays for the next one.
     readouts: AtomicU64,
+    /// The same for the previews of rooms.
+    previews: AtomicU64,
 }
 
 thread_local! {
     /// The main thread's own: windows and the glass behind them.
     static PALETTE: RefCell<Option<Palette>> = const { RefCell::new(None) };
     static HUD: RefCell<Option<Hud>> = const { RefCell::new(None) };
+    static PREVIEW: RefCell<Option<Preview>> = const { RefCell::new(None) };
     static DIALOG: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static QUICK_LOOK: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
@@ -89,6 +92,9 @@ impl Host for Bridge {
         let message = json!({ "event": event, "payload": payload });
         if window == "hud" {
             return overlay_window(&self.0, "hud", message);
+        }
+        if window == "preview" {
+            return preview(&self.0, message);
         }
         if window == "dialog" {
             return overlay_window(&self.0, "dialog", message);
@@ -206,6 +212,7 @@ impl Host for Bridge {
                     app.with(|c| c.window_moved(window.label(), frame));
                 }
             }
+            app.bring_back_parked_windows();
             app.flush();
             app.platform().leave_fullscreens();
             handle.exit(0);
@@ -231,12 +238,37 @@ fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
                 let made = Hud::new(&s.handle).map_err(|e| not_made(s, label, e)).ok();
                 HUD.with(|h| *h.borrow_mut() = made);
             }
+            "preview" => {
+                let made = Preview::new(&s.handle).map_err(|e| not_made(s, label, e)).ok();
+                PREVIEW.with(|p| *p.borrow_mut() = made);
+            }
             _ => {
                 let made = Dialog::new(&s.handle, label).map_err(|e| not_made(s, label, e)).ok();
                 cell(label).with(|d| *d.borrow_mut() = made);
             }
         });
     }
+}
+/// The core doesn't know where the palette is, so that is added on the way. Everything takes that same way,
+/// or a farewell could overtake what it ends.
+fn preview(shell: &Arc<Shell>, mut message: Value) {
+    shell.previews.fetch_add(1, Ordering::SeqCst);
+    shell.on_main(move |s| {
+        let leaves = !message["payload"]["leaves"].is_null();
+        with_palette(&s.handle, false, |p| {
+            if let Some((at, f)) = p.corner().zip(p.frame.clone()).filter(|_| !leaves) {
+                let px = |v: f64| v * p.scale;
+                message["payload"]["avoid"] = json!([[px(at.x), px(at.y)], [px(f.width), px(f.height)]]);
+            }
+        });
+        let shell = s.clone();
+        s.later(move |_| {
+            let is_there = shell.channels.lock().unwrap().contains_key("preview") || shell.waiting.lock().unwrap().contains_key("preview");
+            if !leaves || is_there {
+                overlay_window(&shell, "preview", message);
+            }
+        });
+    });
 }
 /// Without this the next message would wait for a window that never comes.
 fn not_made(s: &Arc<Shell>, label: &str, e: tauri::Error) {
@@ -293,7 +325,7 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
     let shell = shell.inner().clone();
     let label = window.label().to_owned();
     let is_dialog = label == "dialog" || label == "quicklook";
-    if !is_dialog && label != "hud" {
+    if !is_dialog && label != "hud" && label != "preview" {
         return;
     }
     shell.clone().on_main(move |s| {
@@ -304,27 +336,45 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
                 // The palette under it goes on where it was.
                 with_palette(&s.handle, false, |p| p.refocus());
             }
+        } else if label == "preview" {
+            preview_says(s, size, translucent, animated);
         } else if size.width > 0.0 {
             HUD.with(|h| h.borrow_mut().as_mut().map(|h| h.show(size, translucent)));
         } else if size.width < 0.0 {
             HUD.with(|h| h.borrow().as_ref().map(Hud::leave));
         } else {
             HUD.with(|h| h.borrow().as_ref().map(|h| h.window.hide()));
-            let (s, seen) = (s.clone(), s.readouts.load(Ordering::SeqCst));
-            std::thread::spawn(move || {
-                std::thread::sleep(KEEP_HUD);
-                s.on_main(move |s| {
-                    let mut channels = s.channels.lock().unwrap();
-                    if s.readouts.load(Ordering::SeqCst) != seen {
-                        return;
-                    }
-                    channels.remove("hud");
-                    drop(channels);
-                    if let Some(h) = HUD.with(|h| h.borrow_mut().take()) {
-                        let _ = h.window.destroy();
-                    }
-                });
-            });
+            forget_later(s, "hud", |s| &s.readouts, || HUD.with(|h| h.borrow_mut().take()).map(|h| h.window));
+        }
+    });
+}
+fn preview_says(s: &Arc<Shell>, size: Overlay, translucent: bool, animated: bool) {
+    // Out of its cell while it is used, as the others are.
+    let Some(mut p) = PREVIEW.with(|p| p.borrow_mut().take()) else { return };
+    if size.width > 0.0 {
+        let mut under = None;
+        with_palette(&s.handle, false, |p| under = p.window.hwnd().ok());
+        p.show(under, translucent, animated);
+    } else if size.width < 0.0 {
+        p.fade(0.0, size.seconds);
+    } else {
+        let _ = p.window.hide();
+        forget_later(s, "preview", |s| &s.previews, || PREVIEW.with(|p| p.borrow_mut().take()).map(|p| p.window));
+    }
+    PREVIEW.with(|cell| *cell.borrow_mut() = Some(p));
+}
+/// Closes a window that nothing was sent to for a while.
+fn forget_later(s: &Arc<Shell>, label: &'static str, count: fn(&Shell) -> &AtomicU64, take: fn() -> Option<WebviewWindow>) {
+    let seen = count(s).load(Ordering::SeqCst);
+    s.after(KEEP_HUD, move |s| {
+        let mut channels = s.channels.lock().unwrap();
+        if count(s).load(Ordering::SeqCst) != seen {
+            return;
+        }
+        channels.remove(label);
+        drop(channels);
+        if let Some(window) = take() {
+            let _ = window.destroy();
         }
     });
 }
@@ -474,6 +524,7 @@ pub fn run() {
                 dark: AtomicBool::new(true),
                 visit: AtomicU64::new(0),
                 readouts: AtomicU64::new(0),
+                previews: AtomicU64::new(0),
             });
             tauri.manage(shell.clone());
             let version = tauri.package_info().version.to_string();

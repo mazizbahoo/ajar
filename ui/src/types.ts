@@ -24,6 +24,8 @@ export interface Row {
   badge?: string;
   /** Dimmed, right before the title. */
   prefix?: string;
+  /** Its place among what was picked, from 1. Nothing picked is 0. */
+  place?: number;
   /** It can be carried into another app. */
   drags?: boolean;
 }

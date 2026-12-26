@@ -7,6 +7,7 @@ pub mod emoji;
 pub mod files;
 pub mod launcher;
 pub mod quicklinks;
+pub mod rooms;
 pub mod snippets;
 
 use crate::menu::Menu;
@@ -82,6 +83,10 @@ pub trait Screen: Sync {
     fn reorder(&self, _: &mut Core, _delta: isize, _: usize) -> Option<bool> {
         None
     }
+    /// Tab. False leaves it to the palette, which goes to its next screen.
+    fn tab(&self, _: &mut Core, _backwards: bool, _: usize) -> bool {
+        false
+    }
     /// The restored highlight's place, for a list that may have reordered meanwhile.
     fn restored(&self, c: &Core) -> Option<usize> {
         c.palette.restored_selection()
@@ -138,6 +143,8 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::FileSearch => &files::Files,
         PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
         PaletteMode::Snippets => &snippets::Browser,
+        PaletteMode::Rooms => &rooms::Browser,
+        PaletteMode::RoomWindows => &rooms::Picker,
         PaletteMode::Quicklinks => &quicklinks::Browser,
         PaletteMode::CustomCommands => &custom_commands::Browser,
         PaletteMode::CustomCommandEditor => &custom_commands::Editor,

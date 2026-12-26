@@ -16,7 +16,11 @@ struct Browser {
     listeners: Mutex<Vec<(String, Sender<String>)>>,
 }
 impl Host for Browser {
-    fn emit(&self, window: &str, event: &str, payload: Value) {
+    fn emit(&self, window: &str, event: &str, mut payload: Value) {
+        if window == "preview" && payload["leaves"].is_null() {
+            // Where the palette would stand on the first display.
+            payload["avoid"] = json!([[425, 173], [750, 475]]);
+        }
         let line = format!("data: {}\n\n", json!({ "event": event, "payload": payload }));
         self.listeners.lock().unwrap().retain(|(w, tx)| (window != "*" && w != window) || tx.send(line.clone()).is_ok());
     }
@@ -86,6 +90,17 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
         let answer = match command {
             "dev.show" => {
                 app.with(|c| c.show_palette(Default::default(), true, None));
+                json!({ "ok": null })
+            }
+            // Windows on the made-up desktop: app, title and frame, from front to back.
+            "dev.windows" => {
+                let all: Vec<(String, String, [f64; 4])> = serde_json::from_value(args).unwrap_or_default();
+                let mut desk = fake.desk.lock().unwrap();
+                desk.windows.clear();
+                desk.open.clear();
+                for (i, (app, title, [x, y, w, h])) in all.into_iter().enumerate() {
+                    desk.add(i as isize + 1, &app, &title, ajar_core::window_management::Rect::new(x, y, w, h));
+                }
                 json!({ "ok": null })
             }
             "dev.quicklinks" => {

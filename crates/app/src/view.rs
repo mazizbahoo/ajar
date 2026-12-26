@@ -36,6 +36,9 @@ pub struct Row {
     /// A small dimmed glyph before the shortcut.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub badge: Option<&'static str>,
+    /// Its place among what was picked, from 1. Nothing picked is 0.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub place: Option<usize>,
     /// Dimmed, right before the title.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prefix: Option<String>,

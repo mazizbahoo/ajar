@@ -192,6 +192,7 @@ fn opened(w: AppWindow) -> Option<OpenWindow> {
         is_minimized,
         is_fullscreen: !is_minimized && (covered || covers_by_itself(window)),
         can_move: resizes || style & (WS_CAPTION.0 | WS_SYSMENU.0) != 0,
+        can_resize: resizes,
         can_minimize: style & WS_MINIMIZEBOX.0 != 0,
         is_elsewhere: is_elsewhere(window),
         blocked: reachable(window.0 as isize).err().map(|e| e.0),
@@ -221,6 +222,49 @@ pub fn minimize(window: isize) -> Result<()> {
     let _ = unsafe { ShowWindowAsync(w, SW_SHOWMINNOACTIVE) };
     // Windows drops this without a word for one that runs as administrator.
     if out_of_reach(w) { Err(Error(tr!("%@ runs as administrator, so its window can’t be minimized.", app_name(w)))) } else { Ok(()) }
+}
+
+/// Back out of the taskbar, maximized again if it was, and never in front of what is in use.
+pub fn restore(window: isize) -> Result<()> {
+    let w = reachable(window)?;
+    unsafe {
+        if !IsIconic(w).as_bool() {
+            return Ok(());
+        }
+        let mut p = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+        let _ = GetWindowPlacement(w, &mut p);
+        let was_maximized = p.flags.contains(WPF_RESTORETOMAXIMIZED);
+        let front = GetForegroundWindow();
+        let _ = ShowWindow(w, SW_SHOWNOACTIVATE);
+        if was_maximized && !IsZoomed(w).as_bool() {
+            // Windows has no way to maximize that leaves the focus alone, so it is handed back.
+            let _ = ShowWindow(w, SW_MAXIMIZE);
+            let _ = SetForegroundWindow(front);
+        }
+    }
+    Ok(())
+}
+pub fn stack(windows: &[isize]) -> Result<()> {
+    let Some((first, others)) = windows.split_first() else { return Ok(()) };
+    let done = focus(*first);
+    let mut above = hwnd(*first);
+    for other in others {
+        let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS;
+        if unsafe { SetWindowPos(hwnd(*other), Some(above), 0, 0, 0, 0, flags) }.is_ok() {
+            above = hwnd(*other);
+        }
+    }
+    done
+}
+pub fn display_in_use(under_pointer: bool) -> Option<i64> {
+    let monitor = unsafe {
+        let mut at = POINT::default();
+        match under_pointer && GetCursorPos(&mut at).is_ok() {
+            true => MonitorFromPoint(at, MONITOR_DEFAULTTONEAREST),
+            false => MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTOPRIMARY),
+        }
+    };
+    (!monitor.is_invalid()).then_some(monitor.0 as i64)
 }
 
 // ---- Fullscreen
@@ -403,12 +447,16 @@ mod tests {
     use super::*;
     use ajar_core::window_management::placement::{Align, Anchor};
     use std::sync::mpsc::channel;
-    use windows::core::w;
+    use windows::core::{w, PCWSTR};
     use windows::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows::Win32::System::Threading::GetCurrentThreadId;
 
     /// A plain window on a thread that answers for it, at least 300 by 200 pixels large.
     fn with_window(extra: WINDOW_STYLE, test: impl FnOnce(isize)) {
+        with_window_of(w!("PlacingTest"), extra, test)
+    }
+    fn with_window_of(class_name: PCWSTR, extra: WINDOW_STYLE, test: impl FnOnce(isize)) {
+        let name = class_name.as_ptr() as usize;
         unsafe extern "system" fn proc(w: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESULT {
             if m == WM_GETMINMAXINFO {
                 (*(b.0 as *mut MINMAXINFO)).ptMinTrackSize = POINT { x: 300, y: 200 };
@@ -418,11 +466,12 @@ mod tests {
         }
         let (tell, told) = channel();
         let thread = std::thread::spawn(move || unsafe {
+            let name = PCWSTR(name as *const u16);
             let instance = GetModuleHandleW(None).unwrap().into();
-            let class = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: instance, lpszClassName: w!("PlacingTest"), ..Default::default() };
+            let class = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: instance, lpszClassName: name, ..Default::default() };
             RegisterClassW(&class);
             let style = WS_CAPTION | WS_SYSMENU | WS_VISIBLE | extra;
-            let window = CreateWindowExW(Default::default(), w!("PlacingTest"), w!("Placing"), style, 100, 100, 500, 400, None, None, Some(instance), None);
+            let window = CreateWindowExW(Default::default(), name, w!("Placing"), style, 100, 100, 500, 400, None, None, Some(instance), None);
             tell.send((window.unwrap().0 as isize, GetCurrentThreadId())).unwrap();
             let mut m = MSG::default();
             while GetMessageW(&mut m, None, 0, 0).as_bool() {
@@ -482,6 +531,45 @@ mod tests {
             assert!(down.is_minimized && down.frame.width >= 400.0, "{down:?}");
             focus(w).unwrap();
             assert!(!now().is_minimized && front() == Some(w));
+        });
+    }
+    #[test]
+    fn a_maximized_window_comes_out_of_the_taskbar_maximized() {
+        with_window(WS_THICKFRAME | WS_MAXIMIZEBOX | WS_MINIMIZEBOX, |w| {
+            let h = hwnd(w);
+            let settled = |f: &dyn Fn() -> bool| {
+                let end = std::time::Instant::now() + std::time::Duration::from_secs(5);
+                while !f() && std::time::Instant::now() < end {
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                }
+                f()
+            };
+            for maximized in [false, true] {
+                if maximized {
+                    let _ = unsafe { ShowWindow(h, SW_MAXIMIZE) };
+                }
+                minimize(w).unwrap();
+                assert!(settled(&|| unsafe { IsIconic(h) }.as_bool()));
+                restore(w).unwrap();
+                assert!(settled(&|| unsafe { !IsIconic(h).as_bool() && IsZoomed(h).as_bool() == maximized }), "{maximized}");
+            }
+        });
+    }
+    #[test]
+    fn windows_stand_behind_the_first_in_the_order_given() {
+        with_window(WS_THICKFRAME, |a| {
+            with_window_of(w!("PlacingTestB"), WS_THICKFRAME, |b| {
+                let order = || {
+                    let all: Vec<isize> = all().iter().map(|w| w.window.0 as isize).filter(|w| *w == a || *w == b).collect();
+                    all
+                };
+                for wanted in [[a, b], [b, a]] {
+                    let _ = stack(&wanted);
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                    assert_eq!(order(), wanted);
+                }
+                assert!(display_in_use(true).is_some_and(|d| screens().iter().any(|s| s.id == d)));
+            });
         });
     }
     #[test]

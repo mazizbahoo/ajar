@@ -63,6 +63,8 @@ pub struct Desk {
     pub open: Vec<OpenWindow>,
     /// The window an app shows once it is started.
     pub starts: BTreeMap<String, isize>,
+    /// The display with the pointer.
+    pub pointer_on: Option<i64>,
 }
 impl Desk {
     /// Puts an app's window behind the others.
@@ -95,6 +97,7 @@ impl Default for Desk {
             locked: BTreeSet::new(),
             open: vec![],
             starts: BTreeMap::new(),
+            pointer_on: Some(1),
         }
     }
 }
@@ -399,6 +402,7 @@ impl Platform for Fake {
                 frame: seen.frame,
                 is_fullscreen: seen.is_fullscreen,
                 can_move: seen.can_move,
+                can_resize: seen.can_resize,
                 can_minimize: true,
                 blocked: locked(&w.window),
                 ..w.clone()
@@ -421,6 +425,23 @@ impl Platform for Fake {
         let mut d = self.desk.lock().unwrap();
         d.open.iter_mut().filter(|w| w.window == window).for_each(|w| w.is_minimized = true);
         Ok(())
+    }
+    fn restore_window(&self, window: isize) -> Result<()> {
+        self.log(format!("restore {window}"));
+        let mut d = self.desk.lock().unwrap();
+        d.open.iter_mut().filter(|w| w.window == window).for_each(|w| w.is_minimized = false);
+        Ok(())
+    }
+    fn stack_windows(&self, windows: &[isize]) -> Result<()> {
+        self.log(format!("stack {windows:?}"));
+        let mut d = self.desk.lock().unwrap();
+        d.front = windows.first().copied();
+        d.open.sort_by_key(|w| windows.iter().position(|s| *s == w.window).unwrap_or(windows.len()));
+        Ok(())
+    }
+    fn display_in_use(&self, under_pointer: bool) -> Option<i64> {
+        let d = self.desk.lock().unwrap();
+        if under_pointer { d.pointer_on } else { d.screens.first().map(|s| s.id) }
     }
     fn front_window(&self) -> Option<isize> {
         self.desk.lock().unwrap().front

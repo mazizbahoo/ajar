@@ -23,6 +23,22 @@
 .hud[data-tone='success'] { --tint: var(--color-success); }
 .hud[data-tone='danger'] { --tint: var(--color-destructive); }
 .hud[data-tone='progress'] { --tint: var(--color-progress); }
+.hud[data-tone='room'] {
+  --tint: var(--color-text-primary);
+  background: var(--panel-ground);
+}
+[data-background='solid'] .hud[data-tone='room'] {
+  background: var(--solid-panel);
+}
+.hud-icons {
+  display: flex;
+  flex: none;
+  gap: var(--space-xs);
+}
+.hud-icons > span {
+  width: var(--size-menu-icon);
+  height: var(--size-menu-icon);
+}
 .hud[data-leaving] {
   opacity: 0;
   transition: opacity var(--duration-exit) ease-in;

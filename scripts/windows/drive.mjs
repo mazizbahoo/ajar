@@ -759,8 +759,7 @@ try {
     await gone();
     await bound('hotkey.command:search-emoji', 'double-tap right ctrl');
     await wait(200);
-    await ask('press rctrl');
-    await ask('press rctrl');
+    await ask('press rctrl rctrl');
     await until('the emoji by two taps', visible);
     await wait(300);
     if ((await ask('front')) !== 'ajar') throw new Error('after two taps it has no focus');
@@ -816,7 +815,7 @@ try {
     await ask('press alt+space');
     await until('the palette', visible);
     await ask('type Bottom Half');
-    await until('the row', () => page.evaluate(() => /Bottom Half/.test(document.querySelector('.row[data-selected]')?.textContent ?? '')));
+    await until('the row', () => page.evaluate(() => /Bottom Half/.test(document.querySelector('.row[aria-selected="true"]')?.textContent ?? '')));
     await shot('72-window-commands');
     await ask('press enter');
     await until('the bottom half', async () => {
@@ -824,6 +823,42 @@ try {
       return /notepad/i.test(await ask('front')) && near(w.frame, [ax, ay + Math.round(ah / 2), aw, ah - Math.round(ah / 2)]);
     });
     await call('hotkeys.set', { action: 'hotkey.windowCommand.restore' });
+  });
+  await step('a room is picked, seen before it is entered, and left again', async () => {
+    await leave();
+    await ask('press alt+space');
+    await until('the palette', visible);
+    await ask('type Switch Room');
+    await first('Switch Room');
+    await ask('press enter');
+    await until('the rooms', () => page.$('.panel[data-mode=rooms]'));
+    await ask('type Harbour');
+    await first('Create Room “Harbour”');
+    await ask('press enter');
+    await until('the open windows', async () => (await page.$$('.row-place')).length > 1);
+    results.roomWindows = await titles();
+    await ask('press enter');
+    await until('the preview', async () => (await other('preview')?.$$('.room-card'))?.length === 1);
+    await page.keyboard.press('ArrowDown');
+    await ask('press enter');
+    await until('two cards', async () => (await other('preview').$$('.room-card')).length === 2);
+    await wait(500);
+    if ((await ask('front')) !== 'ajar') throw new Error('the preview took the focus');
+    await shot('73-room-preview');
+    await ask('press ctrl+enter');
+    await gone();
+    await until('the preview to go', async () => !(await other('preview')?.$('.room-card')), 15000);
+    await wait(500);
+    const main = JSON.parse(await ask('frame'));
+    results.room = main;
+    await shot('74-room');
+    const [x, y, , h] = main.area;
+    if (Math.abs(main.frame[0] - x) > 1 || Math.abs(main.frame[1] - y) > 1 || Math.abs(main.frame[3] - h) > 1) {
+      throw new Error(`the main window stands at ${main.frame} in ${main.area}`);
+    }
+    await set('windowManagementEnabled', false);
+    await wait(1500);
+    await shot('75-room-left');
   });
   await step('memory is measured warm', async () => {
     await ask('press alt+space');

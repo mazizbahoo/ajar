@@ -21,6 +21,7 @@ pub mod system_actions;
 pub mod view;
 pub mod window_layouts;
 pub mod window_management;
+pub mod window_rooms;
 
 pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
 pub use store::DataDir;
@@ -36,6 +37,7 @@ use ajar_core::settings::{Defaults, Key};
 use ajar_core::snippets::Stored;
 use ajar_core::tr;
 use ajar_core::window_management::layouts::{LayoutStore, WindowLayout};
+use ajar_core::window_management::rooms::{Room, RoomStore};
 use ajar_core::window_management::sizes::{CustomWindowSize, SizeStore};
 use ajar_platform::{AppInfo, Appearance, Error, FrontApp, Platform, QuitMode};
 use serde_json::{json, Value};
@@ -141,6 +143,7 @@ pub struct Core {
     pub quicklinks: quicklinks::Quicklinks,
     pub commands: custom_commands::CustomCommands,
     pub windows: window_management::Windows,
+    pub rooms: window_rooms::Rooms,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -217,6 +220,7 @@ impl App {
                 quicklinks: Default::default(),
                 commands: Default::default(),
                 windows: Default::default(),
+                rooms: window_rooms::Rooms::new(data.path()),
                 target: None,
                 holding: false,
                 lent: false,
@@ -249,6 +253,9 @@ impl App {
             c.windows.layouts = LayoutStore::load(&mut c.defaults);
             c.publish_window_commands();
             c.publish_window_layouts();
+            c.rooms.store = RoomStore::load(&mut c.defaults);
+            c.publish_rooms();
+            c.recover_parked_windows();
             c.refresh_apps();
             c.activate_hotkeys();
         });
@@ -449,6 +456,9 @@ impl Core {
             CommandId::CreateWindowLayout | CommandId::CaptureWindowLayout => {
                 self.defaults.bool(Key::WindowManagementEnabled)
             }
+            CommandId::SwitchRoom | CommandId::CreateRoom | CommandId::SwitchToPreviousRoom | CommandId::TidyCurrentRoom => {
+                self.defaults.bool(Key::WindowManagementEnabled)
+            }
             // Needs no library: it runs what is typed.
             CommandId::RunShellCommand => true,
             _ => false,
@@ -468,6 +478,9 @@ impl Core {
             }
             CommandId::CreateWindowLayout | CommandId::CaptureWindowLayout => {
                 self.defaults.bool(Key::WindowLayoutsShowInLauncher)
+            }
+            CommandId::SwitchRoom | CommandId::CreateRoom | CommandId::SwitchToPreviousRoom | CommandId::TidyCurrentRoom => {
+                self.defaults.bool(Key::WindowRoomsShowInLauncher)
             }
             _ => true,
         }
@@ -564,6 +577,8 @@ impl Core {
             self.run_window_size(id);
         } else if let Some(id) = WindowLayout::id_of(&e.id) {
             self.run_window_layout(id);
+        } else if let Some(id) = Room::id_of(&e.id) {
+            self.enter_room(id);
         } else if let Some(id) = Stored::from_entry_id(&e.id) {
             self.expand_from_palette(id);
         } else if let Some(id) = Quicklink::id_of(&e.id) {
@@ -617,6 +632,10 @@ impl Core {
             CommandId::CreateCustomCommand => self.edit_custom_command(None),
             CommandId::CreateWindowLayout => self.edit_window_layout(None),
             CommandId::CaptureWindowLayout => self.capture_window_layout(),
+            CommandId::SwitchRoom => self.show_rooms(),
+            CommandId::CreateRoom => self.create_room(""),
+            CommandId::SwitchToPreviousRoom => self.enter_previous_room(),
+            CommandId::TidyCurrentRoom => self.tidy_current_room(),
             _ => {}
         }
     }
@@ -831,6 +850,9 @@ impl Core {
         }
         if matches!(key, Key::WindowManagementEnabled | Key::WindowLayoutsShowInLauncher) {
             self.publish_window_layouts();
+        }
+        if matches!(key, Key::WindowManagementEnabled | Key::WindowRoomsShowInLauncher) {
+            self.rooms_setting_changed();
         }
         if key == Key::SearchScopes {
             self.scan_again = true;

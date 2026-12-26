@@ -165,9 +165,9 @@ impl Core {
 }
 
 /// The name the launcher knows a window's app by, or else its most telling one.
-pub(crate) fn app_of(w: &OpenWindow, known: &HashSet<String>) -> String {
+pub(crate) fn app_of(w: &OpenWindow, is_known: impl Fn(&String) -> bool) -> String {
     let mut names = w.identities.iter();
-    names.find(|i| known.contains(*i)).or(w.identities.first()).cloned().unwrap_or_default()
+    names.find(|i| is_known(i)).or(w.identities.first()).cloned().unwrap_or_default()
 }
 /// One a layout can name: up, here, and not covering the display.
 fn is_eligible(w: &OpenWindow) -> bool {
@@ -181,7 +181,7 @@ fn capture(p: &dyn Platform, front: Option<isize>, known: &HashSet<String>) -> (
     for w in p.open_windows().iter().filter(|w| is_eligible(w) && w.can_move && w.blocked.is_none()) {
         let host = placement::screen_of(&w.frame, &screens);
         let Some(on) = displays.iter().find(|d| host.is_some_and(|h| h.id == d.screen.id)) else { continue };
-        let entry = Entry::captured(&app_of(w, known), on, &w.frame);
+        let entry = Entry::captured(&app_of(w, |i| known.contains(i)), on, &w.frame);
         if Some(w.window) == front {
             frontmost = Some(entry.id);
         }

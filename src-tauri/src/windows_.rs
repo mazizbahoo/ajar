@@ -207,10 +207,12 @@ pub struct Overlay {
     pub radius: f64,
     pub raised: bool,
     pub interactive: bool,
+    /// How long its exit takes.
+    pub seconds: f64,
 }
 impl Default for Overlay {
     fn default() -> Self {
-        Self { width: 0.0, height: 0.0, radius: 0.0, raised: false, interactive: false }
+        Self { width: 0.0, height: 0.0, radius: 0.0, raised: false, interactive: false, seconds: 0.0 }
     }
 }
 
@@ -318,6 +320,54 @@ impl Hud {
     pub fn leave(&self) {
         if let Some(b) = &self.backdrop {
             let _ = b.fade(0.0, 0.12);
+        }
+    }
+}
+
+/// Cards for the windows of a room to be, over the desktop of every display and under the palette.
+/// Clicks go through it and it never takes the focus.
+pub struct Preview {
+    pub window: WebviewWindow,
+    backdrop: Option<Backdrop>,
+}
+impl Preview {
+    pub fn new(app: &AppHandle) -> tauri::Result<Self> {
+        let window = create(app, "preview", "preview")?;
+        window.set_ignore_cursor_events(true)?;
+        let backdrop = Backdrop::new(window.hwnd()?).ok();
+        let preview = Self { window, backdrop };
+        preview.cover();
+        Ok(preview)
+    }
+    /// One window for all displays, so that a card can glide from one to another.
+    fn cover(&self) -> [i32; 4] {
+        let of = |m| unsafe { GetSystemMetrics(m) };
+        let all = [of(SM_XVIRTUALSCREEN), of(SM_YVIRTUALSCREEN), of(SM_CXVIRTUALSCREEN), of(SM_CYVIRTUALSCREEN)];
+        if let Ok(hwnd) = self.window.hwnd() {
+            for _ in 0..2 {
+                let _ = unsafe { SetWindowPos(hwnd, None, all[0], all[1], all[2], all[3], SWP_NOZORDER | SWP_NOACTIVATE) };
+            }
+        }
+        all
+    }
+    pub fn show(&mut self, under: Option<HWND>, translucent: bool, animated: bool) {
+        let Ok(hwnd) = self.window.hwnd() else { return };
+        if self.window.is_visible().unwrap_or(false) {
+            return self.fade(translucent as u8 as f32, 0.0);
+        }
+        let all = self.cover();
+        if let Some(b) = self.backdrop.as_mut().filter(|_| translucent) {
+            let _ = b.shapes(&[Shape { x: 0.0, y: 0.0, w: all[2] as f32, h: all[3] as f32, radius: 0.0 }]);
+        }
+        unsafe {
+            let _ = SetWindowPos(hwnd, Some(under.unwrap_or(HWND_TOPMOST)), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+        }
+        self.fade(translucent as u8 as f32, if animated { 0.2 } else { 0.0 });
+    }
+    pub fn fade(&self, opacity: f32, seconds: f64) {
+        if let Some(b) = &self.backdrop {
+            let _ = b.fade(opacity, seconds);
         }
     }
 }

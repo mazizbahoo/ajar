@@ -18,15 +18,14 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Memory asleep is not measured.
 
 ## Next step
-- Read the Windows run of the last push: shortcuts (step "shortcuts of one's own…"), PDF words in the clipboard, long lines in the output
-  window, system actions (PNGs 60–65; `volume`, `bluetooth`, `eject`, `quitAll`, `notifications` in `results.json`); mark PARITY.
-- Window management has its arithmetic (`crates/core/src/window_management`): next the platform calls that read and place windows,
-  the app side with its memory, then layouts and rooms.
+- Read the Windows run of the last push: taps test and step "shortcuts of one's own…", window step, room step (PNGs 70–75);
+  then mark the PARITY rows for hotkeys, window management, entering a room and its preview.
+- Stage 3 has window commands, layouts and rooms. Next: the window switcher, menu search, Hyper Key, app uninstaller.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY, and the stage-2 review.
 - A quicklink with our own scheme is still handed to Windows; route it inside the app with the deeplinks of stage 4.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

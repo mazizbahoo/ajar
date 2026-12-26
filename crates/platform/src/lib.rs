@@ -170,6 +170,7 @@ pub struct OpenWindow {
     pub is_minimized: bool,
     pub is_fullscreen: bool,
     pub can_move: bool,
+    pub can_resize: bool,
     pub can_minimize: bool,
     /// On another virtual desktop.
     pub is_elsewhere: bool,
@@ -394,6 +395,12 @@ pub trait Platform: Send + Sync + 'static {
     /// Gives it the focus, out of the taskbar and on its own desktop if it has to.
     fn focus_window(&self, window: isize) -> Result<()>;
     fn minimize_window(&self, window: isize) -> Result<()>;
+    /// Out of the taskbar to where it was, without giving it the focus.
+    fn restore_window(&self, window: isize) -> Result<()>;
+    /// Focuses the first and lines the others up right behind it.
+    fn stack_windows(&self, windows: &[isize]) -> Result<()>;
+    /// The display the pointer is on, or else the one with the window in use, by `Screen::id`.
+    fn display_in_use(&self, under_pointer: bool) -> Option<i64>;
     /// The window the user is in, ours included, but never the palette.
     fn front_window(&self) -> Option<isize>;
     /// None when it has gone. Fails when it can be seen but not touched.

@@ -115,7 +115,13 @@ pub fn press_nothing() {
 #[cfg(test)]
 pub fn press_all(codes: &[VIRTUAL_KEY]) {
     let by_hand = |mut i: INPUT| {
-        i.Anonymous.ki.dwExtraInfo = 0;
+        unsafe {
+            i.Anonymous.ki.dwExtraInfo = 0;
+            // A keyboard marks the right ones. Without that Windows takes them for the left.
+            if matches!(i.Anonymous.ki.wVk, VK_RCONTROL | VK_RMENU) {
+                i.Anonymous.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY;
+            }
+        }
         i
     };
     let downs = codes.iter().map(|k| by_hand(key(*k, false)));

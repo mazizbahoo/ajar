@@ -282,8 +282,8 @@
   margin: 6%;
 }
 
-/* A quicklink's row: its link stands under its name. */
-.row[data-style='quicklink'] {
+/* A quicklink's row and a room's: more about it stands under its name. */
+.row:is([data-style='quicklink'], [data-style='room']) {
   height: round(calc(46px * var(--scale)), 1px);
   display: grid;
   grid-template: 1fr 1fr / auto minmax(0, 1fr) auto auto auto;
@@ -291,26 +291,66 @@
   column-gap: var(--space-lg);
   row-gap: 0;
 }
-.row[data-style='quicklink'] > * {
+.row:is([data-style='quicklink'], [data-style='room']) > * {
   grid-row: 1 / -1;
 }
-.row[data-style='quicklink'] :is(.spacer, .row-trailing) {
+.row[data-style='quicklink'] :is(.spacer, .row-trailing),
+.row[data-style='room'] .spacer {
   display: none;
 }
-.row[data-style='quicklink'] :is(.row-title, .row-subtitle) {
+.row:is([data-style='quicklink'], [data-style='room']) :is(.row-title, .row-subtitle) {
   grid-column: 2;
   line-height: 1.2;
 }
-.row[data-style='quicklink'] .row-title {
+.row:is([data-style='quicklink'], [data-style='room']) .row-title {
   grid-row: 1;
   align-self: end;
   padding-bottom: 1px;
 }
-.row[data-style='quicklink'] .row-subtitle {
+.row:is([data-style='quicklink'], [data-style='room']) .row-subtitle {
   grid-row: 2;
   align-self: start;
   padding-top: 1px;
   color: var(--color-text-tertiary);
+}
+/* Only the highlighted row says that Tab changes its layout. */
+.row[data-style='room'] .row-subtitle {
+  color: var(--color-text-secondary);
+}
+.row[data-style='room'] {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.row[data-style='room'] .row-trailing {
+  grid-column: 3 / -1;
+}
+.row[data-style='room'][aria-selected='true'] .row-trailing {
+  grid-column: 3;
+}
+.row[data-style='room'] .keycaps {
+  grid-column: 4;
+  margin-left: calc(var(--space-sm) - var(--space-lg));
+}
+.row[data-style='room']:not([aria-selected='true']) .keycaps {
+  display: none;
+}
+/* The picker's: its place in the room, and a title that gives way in favour of the app's name. */
+.row-place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--size-result-row-icon);
+  height: var(--size-result-row-icon);
+  border: 1px solid var(--color-card-stroke);
+  border-radius: 50%;
+  color: #fff;
+  font-size: var(--type-row-trailing-size);
+  font-weight: 600;
+}
+.row-place[data-picked] {
+  border-color: transparent;
+  background: var(--color-room-card-stroke) border-box;
 }
 .row-badge {
   display: flex;

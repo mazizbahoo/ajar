@@ -280,14 +280,21 @@ pub fn minimums(d: &Defaults) -> Minimums {
 /// True when this is more than was known. Only then is it worth laying the room out again.
 pub fn learn_minimum(d: &mut Defaults, app: &str, size: Size) -> bool {
     let mut all = minimums(d);
+    let is_more = raise_minimum(&mut all, app, size);
+    if is_more {
+        d.set_raw(MINIMUMS, json!(all));
+    }
+    is_more
+}
+/// The same on a copy, for a room that is being laid out right now.
+pub fn raise_minimum(all: &mut Minimums, app: &str, size: Size) -> bool {
     let known = all.get(app).copied().unwrap_or_default();
     let raised = (known.0.max(size.0), known.1.max(size.1));
-    if !size.0.is_finite() || !size.1.is_finite() || raised == known {
-        return false;
+    let is_more = size.0.is_finite() && size.1.is_finite() && raised != known;
+    if is_more {
+        all.insert(app.into(), raised);
     }
-    all.insert(app.into(), raised);
-    d.set_raw(MINIMUMS, json!(all));
-    true
+    is_more
 }
 
 /// A window that was put away for a room.

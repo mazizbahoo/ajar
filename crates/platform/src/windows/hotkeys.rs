@@ -279,6 +279,27 @@ mod tests {
         assert!(center.hold(&BTreeMap::new()).is_empty());
         assert!(other.is_free(one));
     }
+    /// The words that would come of the events: which modifiers are down after each.
+    #[test]
+    fn a_modifier_alone_is_heard_going_down_and_up() {
+        let (out, events) = channel();
+        let center = Center::start(std::sync::Arc::new(move |e| drop(out.send(e))));
+        center.listen(BTreeSet::from([HotKeyBinding::DoubleModifier(ModifierKey::RightControl)]));
+        // An answer means that the order before it was carried out too.
+        center.is_free(odd(vk::F1 + 21));
+        input::press_all(&[VK_RCONTROL]);
+        input::press_all(&[VK_RCONTROL]);
+        let mut heard = vec![];
+        while let Ok(e) = events.recv_timeout(Duration::from_secs(1)) {
+            // Other tests press keys of their own meanwhile.
+            match e {
+                HotKeyEvent::Modifiers(held) => heard.push(held.contains(&ModifierKey::RightControl)),
+                other => eprintln!("{other:?}"),
+            }
+        }
+        heard.dedup();
+        assert_eq!(heard, [true, false, true, false]);
+    }
     #[test]
     fn keys_are_called_by_their_layout() {
         let all = characters();

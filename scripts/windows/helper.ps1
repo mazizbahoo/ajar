@@ -32,11 +32,16 @@ while ($true) {
     $answer = 'ok'
     switch ($c) {
       'press' {
-        $codes = $rest -split '\+' | ForEach-Object { [byte]$keys[$_] }
         # A keyboard marks these as extended keys. Without that, Windows takes a right Ctrl for the left one.
         $extended = { param($k) [int](($k -ge 0x21 -and $k -le 0x28) -or $k -in 0x2D, 0x2E, 0x5B, 0x5C, 0xA3, 0xA5) }
-        foreach ($k in $codes) { [Native]::keybd_event($k, 0, (& $extended $k), [UIntPtr]::Zero) }
-        for ($i = $codes.Count - 1; $i -ge 0; $i--) { [Native]::keybd_event($codes[$i], 0, 2 + (& $extended $codes[$i]), [UIntPtr]::Zero) }
+        # Several, with a space between, come as quickly as fingers do.
+        foreach ($chord in $rest -split ' ') {
+          $codes = @($chord -split '\+' | ForEach-Object { [byte]$keys[$_] })
+          foreach ($k in $codes) { [Native]::keybd_event($k, 0, (& $extended $k), [UIntPtr]::Zero) }
+          Start-Sleep -Milliseconds 20
+          for ($i = $codes.Count - 1; $i -ge 0; $i--) { [Native]::keybd_event($codes[$i], 0, 2 + (& $extended $codes[$i]), [UIntPtr]::Zero) }
+          Start-Sleep -Milliseconds 20
+        }
       }
       'type' {
         # As fast as a quick typist, on the keys this layout has for each letter.
