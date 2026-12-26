@@ -91,7 +91,7 @@ fn an_app_and_its_leftovers_are_listed_weighed_and_filtered() {
     assert_eq!((d.mode(), d.r.titles()), (PaletteMode::Uninstall, ["Harbour", "Harbour", "Harbour", "Boats.lnk"].map(String::from).to_vec()));
     let rows = d.body()["sections"][0]["rows"].clone();
     assert_eq!((&rows[0]["trailing"], &rows[0]["note"], &rows[0]["check"]), (&json!("15 bytes"), &json!(null), &json!({ "on": true })));
-    assert_eq!(rows[0]["subtitle"], "~/Program Files");
+    assert_eq!(rows[0]["subtitle"].as_str().unwrap().replace('\\', "/"), "~/Program Files");
     assert_eq!((&rows[1]["note"], &rows[1]["trailing"]), (&json!("matched by name"), &json!("4 bytes")));
     assert_eq!(rows[3]["note"], "shortcut");
     assert!(d.header().starts_with("4 of 4 files selected · "), "{}", d.header());

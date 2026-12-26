@@ -41,7 +41,7 @@ interface Page {
 }
 
 /** Alone, a key does what it always does: the shortcut is made of more. */
-const isPlain = (e: KeyboardEvent) => !e.ctrlKey && !e.altKey && !e.metaKey && !/^(Control|Alt|Meta|Shift)/.test(e.code) && !/^F\d+$/.test(e.key);
+const isPlain = (e: KeyboardEvent) => !e.ctrlKey && !e.altKey && !e.metaKey && !/^(Control|Alt|Meta|Shift)/.test(e.key) && !/^F\d+$/.test(e.key);
 
 /** The guide of the first run. */
 export function Onboarding(_: { look: Look }) {

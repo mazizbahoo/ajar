@@ -15,6 +15,9 @@ const SIDES: Record<string, string> = {
   MetaLeft: 'leftWin',
   MetaRight: 'rightWin',
 };
+/** A remote desktop or a key remapper may press a modifier without saying where on the keyboard it is. */
+const sideOf = (e: KeyboardEvent) =>
+  SIDES[e.code || `${e.key === 'AltGraph' ? 'Alt' : e.key}${e.location === KeyboardEvent.DOM_KEY_LOCATION_RIGHT ? 'Right' : 'Left'}`];
 
 /** Tells the core of every key, and nobody else unless `passes` lets it through. */
 export function useKeys(active: boolean, to: string, passes?: (e: KeyboardEvent) => boolean) {
@@ -27,7 +30,7 @@ export function useKeys(active: boolean, to: string, passes?: (e: KeyboardEvent)
       e.preventDefault();
       e.stopPropagation();
       if (e.repeat) return;
-      const side = SIDES[e.code];
+      const side = sideOf(e);
       if (side) {
         held.add(side);
         return tell();
@@ -38,7 +41,7 @@ export function useKeys(active: boolean, to: string, passes?: (e: KeyboardEvent)
       if (passes?.(e)) return;
       e.preventDefault();
       e.stopPropagation();
-      const side = SIDES[e.code];
+      const side = sideOf(e);
       if (side && held.delete(side)) tell();
     };
     window.addEventListener('keydown', down, true);

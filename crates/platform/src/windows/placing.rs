@@ -577,7 +577,11 @@ mod tests {
             let down = now();
             assert!(down.is_minimized && down.frame.width >= 400.0, "{down:?}");
             focus(w).unwrap();
-            assert!(!now().is_minimized && front() == Some(w));
+            let end = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            while (now().is_minimized || front() != Some(w)) && std::time::Instant::now() < end {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            assert!(!now().is_minimized && front() == Some(w), "{:?} in front of {w}, {:?}", front(), now());
         });
     }
     #[test]
