@@ -497,3 +497,46 @@ fn a_layout_is_put_together_in_its_editor() {
     w.tell("select", json!({ "tab": "general" }));
     assert!(w.last("editor").is_null());
 }
+
+#[test]
+fn permissions_say_what_windows_allows() {
+    let w = Window::at("general");
+    w.fake.refused_devices.lock().unwrap().push("webcam".into());
+    w.tell("select", json!({ "tab": "permissions" }));
+    w.until(|_| w.control("Microphone", "status")["text"] == "Granted");
+    assert_eq!((w.control("App Control", "status")["text"].as_str(), w.control("Camera", "status")["text"].as_str()), (Some("Limited"), Some("Not granted")));
+    w.act("Camera", "button", Value::Null);
+    w.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c.contains("ms-settings:privacy-webcam")));
+    // Changed in Windows meanwhile.
+    w.fake.refused_devices.lock().unwrap().clear();
+    w.tell("focused", Value::Null);
+    w.until(|_| w.control("Camera", "status")["text"] == "Granted");
+}
+
+#[test]
+fn about_names_the_licence_the_source_and_the_original() {
+    let w = Window::at("about");
+    let page = w.last("page").to_string();
+    for told in ["AGPL-3.0-or-later", "github.com/mazizbahoo/ajar", "github.com/abue-ammar/tinycast", "unofficial port", "Abue Ammar", "Version"] {
+        assert!(page.contains(told), "{told}");
+    }
+    w.act("Based on Tinycast", "link", Value::Null);
+    w.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c.contains("https://github.com/abue-ammar/tinycast")));
+}
+
+#[test]
+fn the_hyper_key_tells_what_stands_in_its_way() {
+    let w = Window::at("general");
+    w.app.with(|c| c.set_setting(Key::HyperKey, "capsLock".into()));
+    *w.fake.conflicts.lock().unwrap() = ajar_platform::HyperConflicts { apps: vec!["AutoHotkey".into()], remapped_by: vec!["Scancode Map".into()] };
+    w.act("Status", "button", Value::Null);
+    w.until(|_| w.lines().iter().any(|l| l["title"] == "Conflicting Apps"));
+    assert_eq!(w.control("Conflicting Apps", "status")["text"], "AutoHotkey");
+    assert_eq!(w.control("Remapped by Another App", "status")["text"], "Scancode Map");
+    *w.fake.conflicts.lock().unwrap() = Default::default();
+    w.tell("focused", Value::Null);
+    w.until(|_| w.control("Conflicting Apps", "status")["text"] == "None");
+    assert_eq!(w.control("Status", "button")["title"], "Hide Diagnostics");
+    w.act("Status", "button", Value::Null);
+    assert!(!w.lines().iter().any(|l| l["title"] == "Conflicting Apps"));
+}

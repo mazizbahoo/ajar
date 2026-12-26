@@ -1,6 +1,7 @@
 //! Windows 11, through documented APIs only.
 
 mod appearance;
+mod access;
 mod apps;
 mod caret;
 mod clipboard;
@@ -71,6 +72,15 @@ impl Platform for Windows {
     fn apps(&self, scopes: &[String]) -> Vec<AppInfo> {
         com();
         crate::scopes::gather(scopes, &self.home_folder(), apps::installed, &apps::version, apps::describe_file)
+    }
+    fn is_administrator(&self) -> bool {
+        access::is_administrator()
+    }
+    fn allows_device(&self, name: &str) -> bool {
+        access::device(name)
+    }
+    fn hyper_conflicts(&self, vk: u16) -> crate::HyperConflicts {
+        access::hyper_conflicts(vk)
     }
     fn starts_at_login(&self) -> bool {
         login::is_on()

@@ -73,6 +73,13 @@ function One({ control: c, line }: { control: Control; line: Line }) {
           <Symbol name="xmark.circle.fill" size={15} />
         </button>
       );
+    case 'link':
+      return (
+        <button className="settings-link" aria-label={line.title} onClick={() => act(c)}>
+          {c.text}
+          <Symbol name="arrow.up.right" size={12} />
+        </button>
+      );
     case 'text':
       return <span className="settings-text">{c.text}</span>;
     case 'mark':

@@ -1,6 +1,7 @@
 //! The Settings window. Each page is described here as data, a list of groups with lines in them, and drawn by one page
 //! that knows nothing of what a line does. What it does is kept beside the line and found again by the line's name.
 
+mod advanced;
 mod editor;
 mod features;
 mod general;
@@ -34,6 +35,9 @@ pub struct Settings {
     /// What the window was told last: the page, the way there, the recorder and the editor.
     told: [Value; 4],
     pub(crate) editor: Option<editor::Editor>,
+    access: Option<advanced::Access>,
+    /// What stands in the Hyper Key's way, while that is shown.
+    diagnostics: Option<ajar_platform::HyperConflicts>,
     /// Folders in the lists of places that are not there.
     missing: HashSet<String>,
     /// Counts the looks at those, for only the last one's answer to be taken.
@@ -53,6 +57,8 @@ impl Default for Settings {
             recording: None,
             told: Default::default(),
             editor: None,
+            access: None,
+            diagnostics: None,
             missing: HashSet::new(),
             looked: 0,
             layouts: vec![],
@@ -289,7 +295,7 @@ impl Core {
         matches!(
             tab,
             General | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
-                | FileSearch | WindowManagement | Navigation | Emoji
+                | FileSearch | WindowManagement | Navigation | Emoji | Permissions | About
         )
     }
     /// What the sidebar's search finds, without what a page can't show on this PC.
@@ -336,6 +342,8 @@ impl Core {
             WindowManagement => p.window_management(),
             Navigation => p.navigation(),
             Emoji => p.emoji(),
+            Permissions => p.permissions(),
+            About => p.about(),
             _ => {}
         }
         p.finish()
@@ -505,7 +513,13 @@ impl Core {
     fn look_for_places(&mut self) {
         if self.settings.history.current() == SettingsTab::General {
             self.read_login();
+            if self.settings.diagnostics.is_some() {
+                self.look_for_conflicts();
+            }
             return self.background(|p| p.input_layouts(), |c, all| c.settings.layouts = all);
+        }
+        if self.settings.history.current() == SettingsTab::Permissions {
+            return self.look_at_access();
         }
         self.settings.looked += 1;
         let turn = self.settings.looked;

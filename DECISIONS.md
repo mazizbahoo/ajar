@@ -258,3 +258,9 @@ off too. The original asks macOS the same way.
 
 **Editors inside the Settings window.** The original opens a panel of its own over Settings; here it is drawn over the page, dimmed the
 same way, and shrinks with the window, so it can never lose its buttons off the screen.
+
+**Hyper Key diagnostics.** Windows keeps no list of who listens to the keyboard, so "Apps Changing Keys" is left out. Known remappers
+that run are named, and the `Scancode Map` and PowerToys' own list are read for the key itself. Secure Input and Karabiner are macOS's.
+
+**Permissions.** Windows asks for no permission to paste or move windows; the only limit is apps that run as administrator, so that is
+what App Control tells. Calendars and Full Disk Access have no equivalent. Running as administrator is not offered.

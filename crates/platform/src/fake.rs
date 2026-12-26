@@ -29,6 +29,8 @@ pub struct Fake {
     pub words: Mutex<std::collections::HashMap<String, String>>,
     pub idle: Mutex<f64>,
     pub at_login: Mutex<bool>,
+    pub refused_devices: Mutex<Vec<String>>,
+    pub conflicts: Mutex<crate::HyperConflicts>,
     pub login_is_locked: std::sync::atomic::AtomicBool,
     /// The keyboard layout in use.
     pub layout: Mutex<String>,
@@ -703,6 +705,16 @@ impl Platform for Fake {
     }
     fn appearance(&self) -> Appearance {
         self.appearance.lock().unwrap().clone()
+    }
+    fn is_administrator(&self) -> bool {
+        false
+    }
+    fn allows_device(&self, name: &str) -> bool {
+        !self.refused_devices.lock().unwrap().iter().any(|d| d == name)
+    }
+    fn hyper_conflicts(&self, _: u16) -> crate::HyperConflicts {
+        self.log("look for conflicts");
+        self.conflicts.lock().unwrap().clone()
     }
     fn starts_at_login(&self) -> bool {
         *self.at_login.lock().unwrap()

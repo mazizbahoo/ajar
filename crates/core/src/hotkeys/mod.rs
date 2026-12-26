@@ -2,6 +2,7 @@
 
 mod action;
 mod capture;
+pub mod conflicts;
 mod hyper;
 mod monitor;
 mod spelling;

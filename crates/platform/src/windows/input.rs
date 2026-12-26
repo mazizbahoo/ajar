@@ -57,7 +57,7 @@ fn name_of(identities: &[String]) -> String {
 }
 
 /// A process Windows won't even describe is one we can't reach either.
-fn is_elevated(process: HANDLE) -> bool {
+pub fn is_elevated(process: HANDLE) -> bool {
     unsafe {
         let mut token = HANDLE::default();
         if OpenProcessToken(process, TOKEN_QUERY, &mut token).is_err() {

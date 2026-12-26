@@ -52,6 +52,13 @@ impl Shortcuts {
         }
         Self { keys, names, ..Self::default() }
     }
+    /// The next look at what is wanted turns it on again.
+    pub(crate) fn restart_hyper(&mut self) {
+        if let Some(center) = &self.center {
+            center.hyper(None);
+        }
+        self.hyper = None;
+    }
     pub fn caps(&self, action: &HotKeyAction) -> Option<Vec<String>> {
         self.keys.get(action).map(|b| b.caps(&self.names))
     }

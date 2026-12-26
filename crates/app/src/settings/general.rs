@@ -265,8 +265,11 @@ impl Page<'_> {
                     (tr!("Unavailable"), "danger", Some(tr!("Windows did not let the Hyper Key be turned on.")))
                 }
             };
-            let line = Line::new("Status").status(title, tone);
-            self.line(detail.into_iter().fold(line, Line::sub));
+            let line = detail.into_iter().fold(Line::new("Status").status(title, tone), Line::sub);
+            let shown = c.settings.diagnostics.is_some();
+            self.line(line.button(if shown { tr!("Hide Diagnostics") } else { tr!("Diagnostics…") }, move |c| {
+                if shown { c.settings.diagnostics = None } else { c.look_for_conflicts() }
+            }));
         }
         if let Some(key) = key.filter(|k| k.has_original_function()) {
             let title = hyper_title(key);
@@ -282,10 +285,39 @@ impl Page<'_> {
         }
         // Another choice moves the shortcuts recorded with it, so there has to be a key first.
         self.line(Line::new("Include Shift").dim(key.is_none()).switch(c, Key::HyperKeyIncludesShift));
+        if let (Some(key), Some(found)) = (key, &c.settings.diagnostics) {
+            self.diagnostics(key, found);
+        }
+    }
+    fn diagnostics(&mut self, key: HyperKey, found: &ajar_platform::HyperConflicts) {
+        let active = self.c.shortcuts.hyper_status == HyperStatus::Active;
+        let (yes, no) = ((tr!("Yes"), "success"), (tr!("No"), "danger"));
+        let list = |line: Line, all: &[String], tone: &'static str| {
+            if all.is_empty() { line.status(tr!("None"), "success") } else { all.iter().fold(line, |l, a| l.status(a.clone(), tone)) }
+        };
+        let (told, tone) = if active { yes } else { no };
+        self.group("Hyper Key Diagnostics")
+            .line(Line::item("active", tr!("Active")).status(told, tone))
+            .line(Line::item("key", tr!("Active Key")).status(if active { hyper_title(key) } else { tr!("None") }, if active { "success" } else { "danger" }))
+            .line(list(Line::item("apps", tr!("Conflicting Apps")).sub(tr!("Apps running now that also remap keys.")), &found.apps, "warning"));
+        if !found.remapped_by.is_empty() {
+            let line = Line::item("remapped", tr!("Remapped by Another App"));
+            self.line(list(line.sub(tr!("%@ is turned into another key before the Hyper Key sees it.", hyper_title(key))).with("wrap", true), &found.remapped_by, "danger"));
+        }
+        self.line(Line::bar("again").button(tr!("Restart Hyper Key"), Core::restart_hyper).button(tr!("Refresh"), Core::look_for_conflicts));
     }
 }
 
 impl Core {
+    pub(super) fn look_for_conflicts(&mut self) {
+        let Some(key) = HyperKey::from_raw(self.defaults.str(Key::HyperKey)) else { return };
+        self.background(move |p| p.hyper_conflicts(key.vk()), |c, found| c.settings.diagnostics = Some(found));
+    }
+    /// Lets the key go and takes it again.
+    fn restart_hyper(&mut self) {
+        self.shortcuts.restart_hyper();
+        self.look_for_conflicts();
+    }
     /// What the compact bar was given, whether it is switched on or not.
     pub(crate) fn chosen_bar_commands(&self) -> Vec<CommandId> {
         let stored = self.defaults.list(Key::CompactBarCommands);

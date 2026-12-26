@@ -561,6 +561,46 @@
   background: var(--color-control-surface);
 }
 
+.settings .settings-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--color-text-tertiary);
+}
+.settings-line:hover > .settings-controls > .settings-link {
+  color: var(--color-text-secondary);
+}
+.settings-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+}
+.settings-hero img {
+  margin-bottom: 8px;
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.35));
+}
+.settings-hero strong {
+  font: 700 22px / 28px var(--font);
+}
+.settings-hero span {
+  padding: 4px 10px;
+  border-radius: 13px;
+  background: var(--color-card-fill);
+  box-shadow: inset 0 0 0 1px var(--color-card-stroke);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+.settings-hero p {
+  margin-top: 6px;
+  color: var(--color-text-secondary);
+}
+
 /* ---- Pictures to choose from */
 .settings-modes {
   display: flex;

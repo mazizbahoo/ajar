@@ -41,7 +41,7 @@ await shots(4882, async ({ page, call, open, out, home }) => {
   await shot('nothing-found');
   await w.keyboard.press('Escape');
   for (const key of ['clipboardEnabled', 'fileSearchEnabled', 'quicklinksEnabled', 'windowManagementEnabled', 'snippetsEnabled', 'customCommandsEnabled']) await call('settings.set', { key, value: true });
-  const pages = { applications: 'Applications', commands: 'Commands', fallbacks: 'Fallbacks', quicklinks: 'Quicklinks', snippets: 'Snippets', clipboard: 'Clipboard', 'file-search': 'File Search', 'window-management': 'Window Management', navigation: 'Navigation', emoji: 'Emoji & Symbols' };
+  const pages = { applications: 'Applications', commands: 'Commands', fallbacks: 'Fallbacks', quicklinks: 'Quicklinks', snippets: 'Snippets', clipboard: 'Clipboard', 'file-search': 'File Search', 'window-management': 'Window Management', navigation: 'Navigation', emoji: 'Emoji & Symbols', permissions: 'Permissions', about: 'About' };
   for (const [tab, title] of Object.entries(pages)) {
     await go(tab, title);
     await shot(tab);
@@ -98,11 +98,16 @@ await shots(4882, async ({ page, call, open, out, home }) => {
   await w.getByText('Office').first().waitFor();
   await go('clipboard', 'Clipboard');
   await shot('clipboard-light');
+  await go('about', 'About');
+  await shot('about-light');
   await go('general', 'General');
   await shot('general-light');
+  await w.getByRole('button', { name: 'Diagnostics…' }).click();
+  await w.getByText('Conflicting Apps').scrollIntoViewIfNeeded();
+  await shot('diagnostics');
   // Nothing may be cut off or stand over something else at the smallest size.
   await w.setViewportSize({ width: 652, height: 480 });
-  for (const tab of ['general', 'commands', 'window-management', 'file-search', 'emoji', 'snippets']) {
+  for (const tab of ['general', 'commands', 'window-management', 'file-search', 'emoji', 'snippets', 'permissions', 'about']) {
     await call('settings.select', { tab });
     await shot(`small-${tab}`);
     const wide = await w.evaluate(() => {

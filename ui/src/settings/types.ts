@@ -23,6 +23,7 @@ export type Control = { id: string; off?: boolean } & (
   | { k: 'button'; title?: string; symbol?: string; label?: string; danger?: boolean }
   | { k: 'glyph'; symbol: string; label: string; danger?: boolean }
   | { k: 'remove'; label: string }
+  | { k: 'link'; text: string }
   | { k: 'text'; text: string }
   | { k: 'mark'; symbol: string; hint: string; tone: string }
   | { k: 'status'; text: string; tone: string }
@@ -37,7 +38,8 @@ export interface Line {
   title: string;
   /** Its English title, where a search result can point at it. */
   name?: string;
-  kind?: 'note' | 'bar' | 'filter';
+  kind?: 'note' | 'bar' | 'filter' | 'hero';
+  hero?: { name: string; version: string; text: string };
   subtitle?: string;
   icon?: Icon;
   lead?: boolean;

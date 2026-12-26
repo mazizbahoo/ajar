@@ -109,11 +109,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-hotkeys-persistence | Persistence | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs |
 | F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs; seen in Windows run 51918635879 |
 | F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs; seen in Windows run 51918635879 |
-| F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | partial | core/tests/hyper_key.rs, app/tests/hotkeys.rs; status and diagnostics come with Settings, and the hook is still to be seen on Windows |
+| F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | partial | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; the diagnostics' Windows run is pending |
 | F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | done | core/tests/hyper_key.rs; platform test caps_lock_holds_the_chord… in Windows run 51991718953 |
 | F-hotkeys-per-keyboard-remapping | Per-keyboard remapping | hotkeys | to do | – |
 | F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | done | core/tests/hyper_key.rs; platform test caps_lock_holds_the_chord… in Windows run 51991718953 |
-| F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | to do | – |
+| F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | partial | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; the diagnostics' Windows run is pending |
 | F-hotkeys-secure-input | Secure Input | hotkeys | impossible | Windows has no Secure Input: its secure desktop takes the keyboard away from every program |
 | F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
 | F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
@@ -289,7 +289,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-clipboardDisabledApps | clipboardDisabledApps | – | done | app/tests/clipboard.rs, clipboard_store.rs |
 | S-hyperKey | hyperKeyPhysicalKey | – | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
 | S-hyperKeyIncludesShift | hyperKeyIncludesShift | – | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
-| S-hyperKeyQuickPress | hyperKeyQuickPress | – | partial | core/tests/hyper_key.rs, app/tests/hotkeys.rs; status and diagnostics come with Settings, and the hook is still to be seen on Windows |
+| S-hyperKeyQuickPress | hyperKeyQuickPress | – | partial | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; the diagnostics' Windows run is pending |
 | S-hyperKeySecureInputCompatibility | hyperKeySecureInputCompatibility | – | impossible | Windows has no Secure Input; see DECISIONS.md |
 | S-emojiEnabled | emojiEnabled | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-emojiSkinTone | emojiSkinTone | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
@@ -463,7 +463,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-check-for-updates | Check for Updates | – | to do | – |
 | C-manage-widgets | Manage Widgets | – | to do | – |
 | C-settings | Ajar Settings | – | to do | – |
-| C-about | About Ajar | – | to do | – |
+| C-about | About Ajar | – | done | app/tests/settings.rs; shots-settings.mjs |
 | C-support | Support Ajar | – | to do | – |
 | C-quit | Quit Ajar | – | to do | – |
 

@@ -354,6 +354,15 @@ impl Choose {
     }
 }
 
+/// What else may take the Hyper Key first.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct HyperConflicts {
+    /// Programs that run and are known to remap keys.
+    pub apps: Vec<String>,
+    /// What turns this very key into another one.
+    pub remapped_by: Vec<String>,
+}
+
 pub trait Platform: Send + Sync + 'static {
     /// The apps the user's search scopes hold, see `ajar_core::launcher::scopes`.
     fn apps(&self, scopes: &[String]) -> Vec<AppInfo>;
@@ -506,6 +515,12 @@ pub trait Platform: Send + Sync + 'static {
     fn idle_seconds(&self) -> f64;
     fn appearance(&self) -> Appearance;
     fn region(&self) -> Region;
+    /// Whether we run as administrator, without which such apps are out of reach.
+    fn is_administrator(&self) -> bool;
+    /// Whether Windows lets desktop apps use it: `microphone` or `webcam`.
+    fn allows_device(&self, name: &str) -> bool;
+    /// For the key by its virtual code.
+    fn hyper_conflicts(&self, vk: u16) -> HyperConflicts;
     /// Whether we start with Windows. The user can change that outside the app too.
     fn starts_at_login(&self) -> bool;
     fn set_starts_at_login(&self, on: bool) -> Result<()>;

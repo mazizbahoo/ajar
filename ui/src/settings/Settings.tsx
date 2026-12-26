@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import logo from '../../../brand/png/logo-512.png';
 import { bridge, send } from '../bridge';
 import { IconView } from '../IconView';
 import { Middle } from '../Middle';
@@ -262,9 +263,19 @@ function LineView({ line: l }: { line: Line }) {
       </div>
     );
   }
+  if (l.hero) {
+    return (
+      <div className="settings-hero">
+        <img src={logo} alt="" width={88} height={88} />
+        <strong>{l.hero.name}</strong>
+        <span>{l.hero.version}</span>
+        <p>{l.hero.text}</p>
+      </div>
+    );
+  }
   const only = l.controls.length === 1 ? l.controls[0] : undefined;
   // A press on the words of a switch turns it, as a press on the switch does.
-  const flip = only?.k === 'toggle' && !only.off && !l.off ? () => act(only, !only.on) : undefined;
+  const flip = only?.k === 'toggle' && !only.off && !l.off ? () => act(only, !only.on) : only?.k === 'link' ? () => act(only) : undefined;
   return (
     <div
       className="settings-line"
