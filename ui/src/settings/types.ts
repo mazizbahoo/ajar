@@ -11,6 +11,9 @@ export interface Option {
   text?: string;
   points?: number;
   label?: string;
+  /** Set off from those before it by a line. */
+  rule?: boolean;
+  danger?: boolean;
 }
 export type Control = { id: string; off?: boolean } & (
   | { k: 'toggle'; on: boolean; small?: boolean; hint?: string }

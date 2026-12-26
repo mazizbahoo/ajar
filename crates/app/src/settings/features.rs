@@ -525,7 +525,7 @@ impl Page<'_> {
 }
 
 /// `C:\Program Files\App\app.exe` as people know it.
-fn short_name(identity: &str) -> String {
+pub(super) fn short_name(identity: &str) -> String {
     let file = identity.rsplit(['\\', '/']).next().unwrap_or(identity);
     file.strip_suffix(".exe").unwrap_or(file).to_owned()
 }

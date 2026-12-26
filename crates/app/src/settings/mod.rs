@@ -1,6 +1,7 @@
 //! The Settings window. Each page is described here as data, a list of groups with lines in them, and drawn by one page
 //! that knows nothing of what a line does. What it does is kept beside the line and found again by the line's name.
 
+mod editor;
 mod features;
 mod general;
 mod launcher;
@@ -30,8 +31,9 @@ pub struct Settings {
     /// Counted, so the same result chosen twice lights up twice.
     reveal: Option<(u64, settings_search::Entry)>,
     recording: Option<(HotKeyAction, Capture)>,
-    /// What the window was told last: the page, the way there and the recorder.
-    told: [Value; 3],
+    /// What the window was told last: the page, the way there, the recorder and the editor.
+    told: [Value; 4],
+    pub(crate) editor: Option<editor::Editor>,
     /// Folders in the lists of places that are not there.
     missing: HashSet<String>,
     /// Counts the looks at those, for only the last one's answer to be taken.
@@ -50,6 +52,7 @@ impl Default for Settings {
             reveal: None,
             recording: None,
             told: Default::default(),
+            editor: None,
             missing: HashSet::new(),
             looked: 0,
             layouts: vec![],
@@ -309,6 +312,7 @@ impl Core {
     fn page_changed(&mut self) {
         self.settings.filter.clear();
         self.settings.reveal = None;
+        self.settings.editor = None;
         self.stop_recording();
         self.look_for_places();
     }
@@ -374,7 +378,7 @@ impl Core {
                     "example": s.is_example, "conflict": s.is_conflict })
         });
         // The page first, so a line is there before it is pointed out.
-        for (n, (event, now)) in [("page", page), ("way", self.settings_way()), ("recorder", recorder)].into_iter().enumerate() {
+        for (n, (event, now)) in [("page", page), ("way", self.settings_way()), ("recorder", recorder), ("editor", self.editor_view())].into_iter().enumerate() {
             if self.settings.told[n] != now {
                 self.cx.host.emit("settings", event, now.clone());
                 self.settings.told[n] = now;
@@ -396,7 +400,10 @@ impl Core {
                 self.settings = Settings { history, looked: self.settings.looked + 1, ..Settings::default() };
             }
             // Someone may have been in another window to add a folder or remove one.
-            "focused" => self.look_for_places(),
+            "focused" => {
+                self.look_for_places();
+                self.look_for_displays();
+            }
             "blurred" => self.stop_recording(),
             "select" => self.show_page(SettingsTab::from_slug(args["tab"].as_str()?).filter(|t| self.has_page(*t))?),
             "back" | "forward" => {
@@ -419,6 +426,8 @@ impl Core {
                     act(self, &args["value"]);
                 }
             }
+            "edit" => return self.edit(args),
+            "apps" => return Some(self.app_options().into()),
             "record" => match args["action"].as_str() {
                 Some(action) => self.start_recording(HotKeyAction::from_key(action)?),
                 None => self.stop_recording(),

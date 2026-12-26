@@ -21,14 +21,6 @@ use uuid::Uuid;
 const LAUNCH: Duration = Duration::from_secs(10);
 const POLL: Duration = Duration::from_millis(200);
 
-/// A layout on its way to the editor.
-#[derive(Debug, Clone, PartialEq)]
-pub struct LayoutEdit {
-    pub layout: Option<WindowLayout>,
-    /// Taken from the windows there are, and not saved yet.
-    pub is_capture: bool,
-}
-
 fn layout_entry(l: &WindowLayout) -> AppEntry {
     let mut e = AppEntry::new(l.entry_id(), l.name.clone(), Kind::WindowLayout, Icon::tile(l.symbol(), IconTint::Mint));
     e.subtitle = Some(l.summary());
@@ -126,14 +118,6 @@ impl Core {
 
     // ---- Editing
 
-    /// Opens the editor in Settings. None starts a new one.
-    pub fn edit_window_layout(&mut self, layout: Option<WindowLayout>) {
-        self.open_layout_editor(LayoutEdit { layout, is_capture: false });
-    }
-    fn open_layout_editor(&mut self, edit: LayoutEdit) {
-        self.windows.layout_edit = Some(edit);
-        self.open_settings(Some("window-management"));
-    }
     /// What there is on the desktop, for the editor and never saved by itself: it wants to be seen and named first.
     pub fn capture_window_layout(&mut self) {
         // The palette is no window to remember, but the one behind it is.
@@ -150,7 +134,7 @@ impl Core {
                 }
                 let name = c.windows.layouts.free_name(&tr!("Captured Layout"));
                 let layout = WindowLayout { uses_preferred_gap: false, frontmost, ..WindowLayout::new(&name, entries) };
-                c.open_layout_editor(LayoutEdit { layout: Some(layout), is_capture: true });
+                c.open_layout_editor(Some(layout), true);
             },
         );
     }

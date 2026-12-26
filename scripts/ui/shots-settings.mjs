@@ -52,7 +52,51 @@ await shots(4882, async ({ page, call, open, out, home }) => {
   await w.keyboard.type('n');
   await shot('app-picker');
   await w.keyboard.press('Escape');
+  // The two editors that open over the page.
+  await go('window-management', 'Window Management');
+  const press = (name) => w.getByRole('button', { name, exact: true }).click();
+  const line = (title) => w.locator(`[data-row="${title}"], .settings-line`, { hasText: title }).first();
+  await line('New Custom Size').getByRole('button').first().click();
+  await w.waitForSelector('.editor');
+  await w.keyboard.type('Reading');
+  await w.locator('.editor-units button').nth(1).click();
+  await shot('size-editor');
+  await w.keyboard.press('Escape');
+  await w.waitForSelector('.editor', { state: 'detached' });
+  await line('New Layout').getByRole('button').first().click();
+  await w.waitForSelector('.editor');
+  await shot('layout-editor-new');
+  await w.keyboard.type('Office');
+  for (const [app, at] of [['c', 'left'], ['n', 'right']]) {
+    await press('Add an app to this layout');
+    await w.waitForSelector('.settings-popup input:focus');
+    await w.keyboard.type(app);
+    if (at === 'left') await shot('layout-editor-apps');
+    await w.keyboard.press('Enter');
+    await w.waitForFunction((n) => document.querySelectorAll('.editor-ground > span').length === n, at === 'left' ? 1 : 2);
+    await w.locator('.editor [aria-label=Width]').fill('50');
+    await w.locator(`.editor-positions [data-at=${at}]`).click();
+  }
+  await w.getByRole('switch', { name: 'Bring to front' }).click();
+  await shot('layout-editor');
+  await press('Choose an icon');
+  await shot('layout-editor-icons');
+  await w.locator('.editor-symbols button').nth(11).click();
+  await press('Entry being edited');
+  await shot('layout-editor-entries');
+  await w.keyboard.press('Escape');
+  await press('Argument');
+  await shot('layout-editor-argument');
+  await w.keyboard.press('Escape');
   await call('settings.set', { key: 'appearance', value: 'light' });
+  await shot('layout-editor-light');
+  await w.setViewportSize({ width: 652, height: 480 });
+  await shot('small-layout-editor');
+  await w.setViewportSize({ width: 900, height: 700 });
+  await w.keyboard.press('Control+Enter');
+  await w.waitForSelector('.editor', { state: 'detached' });
+  await w.getByText('Office').first().waitFor();
+  await go('clipboard', 'Clipboard');
   await shot('clipboard-light');
   await go('general', 'General');
   await shot('general-light');
@@ -65,6 +109,10 @@ await shots(4882, async ({ page, call, open, out, home }) => {
       const edge = document.querySelector('.settings-card').getBoundingClientRect().right - 8;
       return Math.max(...[...document.querySelectorAll('.settings-controls > *')].map((c) => c.getBoundingClientRect().right - edge));
     });
+    if (wide > 0) {
+      await w.evaluate(() => [...document.querySelectorAll('.settings-line')].find((l) => l.textContent.startsWith('Office'))?.scrollIntoView());
+      await shot('too-wide');
+    }
     if (wide > 0) throw new Error(`${tab} is ${wide} px too wide`);
   }
   await page.bringToFront();

@@ -391,3 +391,109 @@ fn the_tray_icon_comes_and_goes() {
     let said: Vec<String> = w.shell.0.lock().unwrap().iter().filter(|e| e.starts_with("tray ")).cloned().collect();
     assert_eq!(said, ["tray false", "tray true"]);
 }
+
+impl Window {
+    /// Something typed or chosen in the editor, and what it answers.
+    fn edit(&self, what: &str, value: impl Into<Value>, finished: bool) -> Value {
+        let args = json!({ "what": what, "value": value.into(), "finished": finished });
+        self.app.handle("settings", "settings.edit", args).unwrap()
+    }
+    fn editor(&self, title: &str) -> Value {
+        self.until(|_| self.last("editor")["title"] == title);
+        self.last("editor")
+    }
+}
+
+#[test]
+fn a_custom_size_is_made_and_changed_in_its_editor() {
+    let w = Window::at("general");
+    w.app.with(|c| c.edit_window_size(None));
+    let e = w.editor("New Custom Size");
+    assert_eq!((&w.last("way")["tab"], &e["canSave"]), (&json!("window-management"), &json!(false)));
+    assert_eq!(e["positions"].as_array().unwrap().len(), 9);
+    w.edit("save", Value::Null, false);
+    assert!(!w.last("editor").is_null(), "nothing to save yet");
+    w.edit("name", "Reading", false);
+    // Half typed it waits; finished it is held to what a size can be.
+    w.edit("widthUnit", "percent", false);
+    let was = w.last("editor")["width"]["text"].clone();
+    assert_eq!(w.edit("width", "400", false), was);
+    assert_eq!(w.edit("width", "400", true), "100");
+    assert_eq!(w.edit("width", "wide", true), "100");
+    assert_eq!(w.edit("width", " 62,5 ", false), "62.5");
+    assert_eq!(w.edit("x", "-9999", true), "-4000");
+    w.edit("position", "top-left", false);
+    w.edit("save", Value::Null, false);
+    assert!(w.last("editor").is_null());
+    let size = w.app.with(|c| c.windows.sizes.all()[0].clone());
+    assert_eq!((&*size.name, size.width.label(), size.offset.x), ("Reading", "62.5%".into(), -4000));
+    // A name that is taken keeps the editor open and says so.
+    w.app.with(|c| c.edit_window_size(None));
+    w.editor("New Custom Size");
+    w.edit("name", "reading", false);
+    w.edit("save", Value::Null, false);
+    assert_eq!(w.last("editor")["error"], "A custom size with this name already exists.");
+    w.edit("cancel", Value::Null, false);
+    assert!(w.last("editor").is_null());
+    // An edit keeps the size it was.
+    w.app.with(|c| c.edit_window_size(Some(size.clone())));
+    w.editor("Edit Custom Size");
+    w.edit("name", "Reader", false);
+    w.edit("save", Value::Null, false);
+    assert_eq!(w.app.with(|c| c.windows.sizes.all().iter().map(|s| (s.id, s.name.clone())).collect::<Vec<_>>()), [(size.id, "Reader".into())]);
+}
+
+#[test]
+fn a_unit_is_changed_for_the_same_length() {
+    let w = Window::at("window-management");
+    let screen = w.fake.desk.lock().unwrap().screens[0];
+    w.app.with(|c| c.edit_window_size(None));
+    w.editor("New Custom Size");
+    w.edit("widthUnit", "percent", false);
+    w.edit("width", "50", true);
+    w.edit("widthUnit", "points", false);
+    assert_eq!(w.last("editor")["width"], json!({ "text": (screen.visible.width / screen.scale / 2.0).round().to_string(), "unit": "points" }));
+}
+
+#[test]
+fn a_layout_is_put_together_in_its_editor() {
+    let w = Window::at("window-management");
+    w.app.with(|c| c.edit_window_layout(None));
+    let e = w.editor("New Window Layout");
+    assert_eq!((e["display"].as_str(), e["entry"].is_null(), e["canSave"] == false), (Some("UUID-1"), true, true));
+    assert_eq!(e["caption"].as_str().unwrap().split(" · ").next(), Some("Display 1"));
+    let apps = w.app.handle("settings", "settings.apps", Value::Null).unwrap();
+    let app = apps[0].clone();
+    w.edit("name", "Desk", false);
+    w.edit("gap", false, false);
+    w.edit("add", app["value"].clone(), false);
+    w.edit("width", "50", true);
+    w.edit("position", "right", false);
+    let e = w.last("editor");
+    assert_eq!((&e["entry"]["name"], &e["entries"][0]["section"], &e["canSave"]), (&app["title"], &json!("Display 1"), &json!(true)));
+    let shown = &e["canvas"]["windows"][0];
+    assert_eq!((shown["x"].as_f64(), shown["w"].as_f64(), shown["h"].as_f64()), (Some(0.5), Some(0.5), Some(1.0)));
+    // Something for the app to open: an address, or a file from the disk.
+    w.edit("argument", "https://example.com", false);
+    assert_eq!(w.last("editor")["entry"]["shown"]["symbol"], "globe");
+    *w.fake.chosen.lock().unwrap() = Some(format!("{}/plan.txt", w.app.with(|c| c.cx.platform.home_folder())));
+    w.edit("file", Value::Null, false);
+    w.until(|_| w.last("editor")["entry"]["argument"].as_str().is_some_and(|a| a.starts_with('~') && a.ends_with("plan.txt")));
+    // Another one on the second display, which is then unplugged.
+    w.edit("display", "UUID-2", false);
+    assert!(w.last("editor")["entry"].is_null());
+    w.edit("add", app["value"].clone(), false);
+    w.edit("front", true, false);
+    w.fake.desk.lock().unwrap().screens.truncate(1);
+    w.tell("focused", Value::Null);
+    w.until(|_| w.last("editor")["caption"] == "Display 2 · not connected");
+    assert!(w.last("editor")["canvas"].is_null());
+    w.edit("save", Value::Null, false);
+    let l = w.app.with(|c| c.windows.layouts.all()[0].clone());
+    assert_eq!((&*l.name, l.entries.len(), l.frontmost), ("Desk", 2, Some(l.entries[1].id)));
+    // Another page takes the editor with it.
+    w.app.with(|c| c.edit_window_layout(Some(l)));
+    w.editor("Edit Window Layout");
+    w.tell("select", json!({ "tab": "general" }));
+    assert!(w.last("editor").is_null());
+}

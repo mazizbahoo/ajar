@@ -56,6 +56,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `book.closed.fill` | BookText |
 | `bookmark` | Bookmark |
 | `brain` | Brain |
+| `briefcase` | Briefcase |
 | `briefcase.fill` | BriefcaseBusiness |
 | `bubble.left.and.bubble.right` | MessagesSquare |
 | `bubble.left.and.bubble.right.fill` | MessagesSquare |
@@ -102,7 +103,9 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `cube` | Box |
 | `curlybraces` | Braces |
 | `cylinder.fill` | Cylinder |
+| `desktopcomputer` | PcCase |
 | `display` | Monitor |
+| `display.2` | MonitorSmartphone |
 | `doc` | File |
 | `doc.badge.exclamationmark` | FileWarning |
 | `doc.on.clipboard` | Clipboard |
@@ -172,6 +175,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `keyboard` | Keyboard |
 | `keyboard.fill` | Keyboard |
 | `ladybug` | Bug |
+| `laptopcomputer` | Laptop |
 | `leaf` | Leaf |
 | `lightbulb` | Lightbulb |
 | `link` | Link |
@@ -254,6 +258,9 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `rectangle.on.rectangle.angled` | Layers |
 | `rectangle.portrait.and.arrow.right` | LogOut |
 | `rectangle.portrait.and.arrow.right.fill` | LogOut |
+| `rectangle.split.1x2` | Rows2 |
+| `rectangle.split.2x1` | Columns2 |
+| `rectangle.split.3x1` | Columns3 |
 | `rectangle.stack.fill.badge.plus` | Layers |
 | `repeat` | Repeat |
 | `return` | CornerDownLeft |
@@ -315,6 +322,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `trash.slash.fill` | ArchiveRestore |
 | `tray.and.arrow.down` | Inbox |
 | `triangle` | Triangle |
+| `video` | Video |
 | `video.fill` | Video |
 | `video.slash` | VideoOff |
 | `wand.and.sparkles` | WandSparkles |

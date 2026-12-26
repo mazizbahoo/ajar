@@ -255,3 +255,6 @@ asked to change it. With only one layout installed the setting is not shown, as 
 
 **Launch at login.** The user's `Run` list, read again whenever Settings comes to the front, because the Task Manager can switch it
 off too. The original asks macOS the same way.
+
+**Editors inside the Settings window.** The original opens a panel of its own over Settings; here it is drawn over the page, dimmed the
+same way, and shrinks with the window, so it can never lose its buttons off the screen.

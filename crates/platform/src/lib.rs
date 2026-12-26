@@ -344,6 +344,11 @@ impl Choose {
     pub fn json() -> Self {
         Self { save_as: None, kind: "JSON".into(), extension: "json", folder: None, at: None }
     }
+    /// Whatever file there is.
+    pub fn any() -> Self {
+        Self { extension: "", ..Self::json() }
+    }
+    /// With no words, Windows uses its own.
     pub fn folder(message: String, button: String) -> Self {
         Self { folder: Some((message, button)), ..Self::json() }
     }

@@ -1,7 +1,6 @@
 //! Moving and sizing the window the user is in.
 
 use crate::dialog::{Dialog, Role, Tone};
-use crate::window_layouts::LayoutEdit;
 use crate::Core;
 use ajar_core::hotkeys::{HotKeyAction, HotKeyBinding};
 use ajar_core::launcher::{AppEntry, Icon, IconTint, Kind, WindowCommand};
@@ -25,8 +24,6 @@ type Memory = WindowActionMemory<isize>;
 pub struct Windows {
     pub sizes: SizeStore,
     pub layouts: LayoutStore,
-    /// What the layout editor opens on, until it has.
-    pub layout_edit: Option<LayoutEdit>,
     /// Counts the runs, so a new one ends the last.
     pub(crate) layout_run: Arc<AtomicU64>,
     /// The window behind the palette, noted as it came up.
@@ -178,11 +175,6 @@ impl Core {
         let saved = self.windows.sizes.save(&mut self.defaults, draft)?;
         self.publish_window_commands();
         Ok(saved)
-    }
-    /// Opens the editor in Settings. None starts a new one.
-    pub fn edit_window_size(&mut self, size: Option<CustomWindowSize>) {
-        let _ = size;
-        self.open_settings(Some("window-management"));
     }
     pub fn delete_window_size(&mut self, id: Uuid) {
         let Some(size) = self.windows.sizes.get(id) else { return };

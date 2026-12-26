@@ -6,6 +6,7 @@ import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { Look } from '../types';
 import { act, Controls, Words } from './Controls';
+import { Editor, type Editing } from './Editor';
 import { Recorder, useRecording } from './Recorder';
 import type { Group, Line, Page, Recording, Tab, Way } from './types';
 import './settings.css';
@@ -14,21 +15,27 @@ export function Settings(_: { look: Look }) {
   const [page, setPage] = useState<Page | null>(null);
   const [way, setWay] = useState<Way | null>(null);
   const [recording, setRecording] = useState<Recording | null>(null);
+  const [editing, setEditing] = useState<Editing | null>(null);
   useEffect(() => {
     const stop = bridge.listen((event, payload) => {
       if (event === 'page') setPage(payload as Page);
       else if (event === 'way') setWay(payload as Way);
       else if (event === 'recorder') setRecording(payload as Recording | null);
+      else if (event === 'editor') setEditing(payload as Editing | null);
     });
     const focus = () => void send('settings.focused');
     const blur = () => void send('settings.blurred');
     window.addEventListener('focus', focus);
     window.addEventListener('blur', blur);
+    // A display came or went, or changed its size.
+    const display = window.screen as unknown as Partial<EventTarget>;
+    display.addEventListener?.('change', focus);
     void send('settings.ready');
     return () => {
       stop();
       window.removeEventListener('focus', focus);
       window.removeEventListener('blur', blur);
+      display.removeEventListener?.('change', focus);
     };
   }, []);
   useRecording(recording?.action ?? null);
@@ -40,8 +47,11 @@ export function Settings(_: { look: Look }) {
   return (
     <Words value={{ words: way.words, recording }}>
       <div className="settings">
-        <Sidebar way={way} />
-        <Detail key={page.tab} page={page} way={way} />
+        <div className="settings-behind" inert={editing !== null}>
+          <Sidebar way={way} />
+          <Detail key={page.tab} page={page} way={way} />
+        </div>
+        {editing && <Editor key={editing.id} editing={editing} />}
         {recording && <Recorder recording={recording} />}
       </div>
     </Words>

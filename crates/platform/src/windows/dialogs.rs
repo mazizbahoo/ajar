@@ -23,8 +23,10 @@ pub fn choose(how: &Choose) -> Option<String> {
         } else {
             CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?
         };
-        dialog.SetFileTypes(&kinds).ok()?;
-        dialog.SetDefaultExtension(PCWSTR(extension.as_ptr())).ok()?;
+        if !how.extension.is_empty() {
+            dialog.SetFileTypes(&kinds).ok()?;
+            dialog.SetDefaultExtension(PCWSTR(extension.as_ptr())).ok()?;
+        }
         if let Some(name) = &how.save_as {
             dialog.SetFileName(PCWSTR(wide(name).as_ptr())).ok()?;
         }
@@ -43,12 +45,13 @@ fn ours_in_front() -> Option<HWND> {
 }
 
 fn choose_folder(message: &str, button: &str, at: Option<&str>) -> Option<String> {
-    let (message, button) = (wide(message), wide(button));
     unsafe {
         let dialog: IFileDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
         dialog.SetOptions(dialog.GetOptions().ok()? | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_NOCHANGEDIR).ok()?;
-        dialog.SetTitle(PCWSTR(message.as_ptr())).ok()?;
-        dialog.SetOkButtonLabel(PCWSTR(button.as_ptr())).ok()?;
+        if !message.is_empty() {
+            dialog.SetTitle(PCWSTR(wide(message).as_ptr())).ok()?;
+            dialog.SetOkButtonLabel(PCWSTR(wide(button).as_ptr())).ok()?;
+        }
         if let Some(at) = at.map(wide) {
             // One that has gone just opens where it would have.
             if let Ok(folder) = SHCreateItemFromParsingName::<_, _, IShellItem>(PCWSTR(at.as_ptr()), None) {

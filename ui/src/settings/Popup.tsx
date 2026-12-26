@@ -51,6 +51,7 @@ export function Popup({ anchor, options, value, prompt, onPick, onClose }: Props
     window.addEventListener('resize', gone);
     return () => {
       window.removeEventListener('pointerdown', outside, true);
+      if (!document.activeElement || document.activeElement === document.body) anchor.current?.focus();
       window.removeEventListener('blur', gone);
       window.removeEventListener('resize', gone);
     };
@@ -97,7 +98,7 @@ export function Popup({ anchor, options, value, prompt, onPick, onClose }: Props
         {shown.map((o, i) => (
           <div key={String(o.value)}>
             {o.section && o.section !== shown[i - 1]?.section && <h3>{o.section}</h3>}
-            <div className="settings-option" role="option" aria-selected={o.value === value} data-lit={i === lit || undefined} onPointerMove={() => setLit(i)} onClick={() => onPick(o.value)}>
+            <div className="settings-option" role="option" data-rule={o.rule} data-danger={o.danger} aria-selected={o.value === value} data-lit={i === lit || undefined} onPointerMove={() => setLit(i)} onClick={() => onPick(o.value)}>
               {value !== undefined && <span className="settings-tick">{o.value === value && <Symbol name="checkmark" size={13} weight={2.6} />}</span>}
               {o.icon && (
                 <span className="settings-icon">

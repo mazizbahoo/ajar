@@ -261,11 +261,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-window-layouts-geometry | Geometry | window-layouts | done | core/tests/window_layouts.rs |
 | F-window-layouts-running | Running | window-layouts | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
 | F-window-layouts-the-launch-wait | The launch wait | window-layouts | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
-| F-window-layouts-capture | Capture | window-layouts | partial | app/tests/window_layouts.rs; the editor comes with Settings |
+| F-window-layouts-capture | Capture | window-layouts | done | app/tests/window_layouts.rs, settings.rs; core/tests/window_layout_draft.rs; shots-settings.mjs |
 | F-window-layouts-the-editor | The editor | window-layouts | to do | – |
 | F-window-management-coordinate-space | Coordinate space | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-window-management-geometry | Geometry | window-management | done | core/tests/window_commands.rs, app/tests/window_management.rs |
-| F-window-management-custom-sizes | Custom sizes | window-management | partial | core/tests/window_sizes.rs, app/tests/window_management.rs; its editor comes with Settings |
+| F-window-management-custom-sizes | Custom sizes | window-management | done | core/tests/window_sizes.rs, app/tests/window_management.rs, settings.rs; shots-settings.mjs |
 | F-window-management-cycling-and-restore | Cycling and Restore | window-management | done | core/tests/window_commands.rs, app/tests/window_management.rs |
 | F-window-management-choosing-a-target | Choosing a target | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-window-management-applying-a-placement | Applying a placement | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
@@ -445,8 +445,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-show-notes | Show Notes | – | to do | – |
 | C-create-note | Create Note | – | to do | – |
 | C-search-notes | Search Notes | – | to do | – |
-| C-create-window-layout | Create Window Layout | – | partial | app/tests/window_layouts.rs; the editor comes with Settings |
-| C-capture-window-layout | Create Layout from Current Windows | – | partial | app/tests/window_layouts.rs; the editor comes with Settings |
+| C-create-window-layout | Create Window Layout | – | done | app/tests/window_layouts.rs, settings.rs; core/tests/window_layout_draft.rs; shots-settings.mjs |
+| C-capture-window-layout | Create Layout from Current Windows | – | done | app/tests/window_layouts.rs, settings.rs; core/tests/window_layout_draft.rs; shots-settings.mjs |
 | C-switch-room | Switch Room | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | C-create-room | Create Room | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | C-switch-to-previous-room | Switch to Previous Room | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |

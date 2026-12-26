@@ -110,10 +110,9 @@ fn a_capture_goes_to_the_editor_and_describes_the_desktop() {
     r.app.with(|c| c.set_setting(Key::WindowGap, 20.into()));
     r.send("palette.query", json!({ "text": "Create Layout from Current" }));
     r.app.with(|c| c.capture_window_layout());
-    r.until(|r| r.app.with(|c| c.windows.layout_edit.is_some()));
-    let edit = r.app.with(|c| c.windows.layout_edit.take()).unwrap();
-    let l = edit.layout.unwrap();
-    assert!(edit.is_capture && !l.uses_preferred_gap && r.app.with(|c| c.windows.layouts.all().is_empty()));
+    r.until(|r| r.app.with(|c| c.edited_layout().is_some()));
+    let (l, is_capture) = r.app.with(|c| c.edited_layout()).unwrap();
+    assert!(is_capture && !l.uses_preferred_gap && r.app.with(|c| c.windows.layouts.all().is_empty()));
     assert_eq!((&*l.name, l.entries.len(), &*l.entries[0].app), ("Captured Layout", 1, "paint"), "a minimized one is left out");
     // Run again it changes nothing, whatever the gap.
     r.app.with(|c| c.add_window_layout(&l)).unwrap();
