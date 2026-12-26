@@ -32,6 +32,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `arrow.turn.down.right` | CornerDownRight |
 | `arrow.up` | ArrowUp |
 | `arrow.up.and.down` | MoveVertical |
+| `arrow.up.and.down.text.horizontal` | FoldVertical |
 | `arrow.up.arrow.down.circle.fill` | ArrowUpDown |
 | `arrow.up.circle` | CircleArrowUp |
 | `arrow.up.forward.app` | SquareArrowOutUpRight |
@@ -261,6 +262,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `rectangle.split.1x2` | Rows2 |
 | `rectangle.split.2x1` | Columns2 |
 | `rectangle.split.3x1` | Columns3 |
+| `rectangle.stack` | GalleryVerticalEnd |
 | `rectangle.stack.fill.badge.plus` | Layers |
 | `repeat` | Repeat |
 | `return` | CornerDownLeft |
@@ -313,6 +315,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `text.page.fill` | NotebookText |
 | `text.quote` | TextQuote |
 | `textformat` | ALargeSmall |
+| `textformat.size` | ALargeSmall |
 | `ticket.fill` | Ticket |
 | `timer` | Timer |
 | `translate` | Languages |

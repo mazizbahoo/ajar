@@ -95,6 +95,8 @@ pub struct Palette {
     backdrop: Option<Backdrop>,
     /// What had the focus before, to hand it back.
     previous: Option<HWND>,
+    /// The same after it left, for a window that opens in its place.
+    pub behind: Option<HWND>,
     pub frame: Option<PaletteFrame>,
     pub scale: f64,
     shown: bool,
@@ -103,7 +105,7 @@ impl Palette {
     pub fn new(app: &AppHandle) -> tauri::Result<Self> {
         let window = create(app, "palette", "palette")?;
         let backdrop = window.hwnd().ok().and_then(|h| Backdrop::new(h).ok());
-        Ok(Self { window, backdrop, previous: None, frame: None, scale: 1.0, shown: false })
+        Ok(Self { window, backdrop, previous: None, behind: None, frame: None, scale: 1.0, shown: false })
     }
     /// Whether this computer can draw acrylic at all.
     pub fn has_backdrop(&self) -> bool {
@@ -186,7 +188,8 @@ impl Palette {
     pub fn leave(&mut self, restore_focus: bool, animated: bool) {
         self.shown = false;
         self.fade(0.0, if animated { 0.12 } else { 0.0 });
-        let previous = self.previous.take().filter(|_| restore_focus);
+        self.behind = self.previous.take();
+        let previous = self.behind.filter(|_| restore_focus);
         if let Some(p) = previous {
             unsafe {
                 if IsWindow(Some(p)).as_bool() {

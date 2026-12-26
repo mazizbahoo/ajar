@@ -1,7 +1,7 @@
 // Runs the real app on Windows the way a person would: real key presses, real screen captures.
 // Writes screenshots and measurements to ci-out and fails when a step does not happen.
 import { execFileSync, spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { chromium } from 'playwright-core';
@@ -969,6 +969,61 @@ try {
     if ((await ask('title')) !== 'Settings') throw new Error('Settings is not in front again');
     await ask('press alt+f4');
     await until('the window to go', async () => !settings());
+  });
+  await step('a note is made, typed, saved, found and put away', async () => {
+    await set('notesEnabled', true);
+    await leave();
+    const before = await ask('title');
+    await type('create note');
+    await first('Create Note');
+    await page.keyboard.press('Enter');
+    const notes = () => other('notes');
+    await until('the window', async () => (await ask('front')) === 'ajar' && !!(await notes()?.$('.note-text')), 15000);
+    await wait(800);
+    const frame = async () => JSON.parse(await ask('frame')).frame;
+    const low = await frame();
+    await shot('94-note-new');
+    await ask('type Harbour list');
+    await ask('press enter');
+    await ask('type - ropes');
+    for (let i = 0; i < 6; i++) await ask('press enter');
+    await ask('type - paint');
+    const read = (name) => (existsSync(`${data}/Notes/${name}`) ? readFileSync(`${data}/Notes/${name}`, 'utf8') : '');
+    await until('the file', async () => read('Untitled.md').startsWith('Harbour list\n- ropes\n') && read('Untitled.md').endsWith('- paint'));
+    await wait(500);
+    const high = await frame();
+    if (high[3] <= low[3]) throw new Error(`the window didn't grow: ${low} ${high}`);
+    await shot('95-note-typed');
+    const w = notes();
+    await ask('press ctrl+p');
+    await until('the list', () => w.$('.note-row'));
+    await wait(500);
+    await shot('96-note-switcher');
+    const inside = await w.evaluate(() => document.querySelector('.note-switcher').getBoundingClientRect().bottom <= innerHeight);
+    if (!inside) throw new Error('the list is cut off');
+    await ask('press escape');
+    await until('the list to go', async () => !(await w.$('.note-switcher')));
+    await wait(400);
+    const back = await frame();
+    if (Math.abs(back[3] - high[3]) > 2) throw new Error(`it kept the room of the list: ${high} ${back}`);
+    // The corner, by a double click beside the title.
+    await ask(`click ${back[0] + 60} ${back[1] + 20}`);
+    await ask(`click ${back[0] + 60} ${back[1] + 20}`);
+    await until('the corner', async () => (await frame())[0] > back[0] + 50);
+    results.noteFrames = { low, high, corner: await frame() };
+    await ask('press escape');
+    await until('the window to go', async () => !notes());
+    await until('the focus to go back', async () => (await ask('title')) === before);
+    // It opens again with its text, where it was left.
+    await type('show notes');
+    await first('Show Notes');
+    await page.keyboard.press('Enter');
+    await until('the note', async () => (await notes()?.evaluate(() => document.querySelector('.note-text')?.textContent))?.includes('paint'), 15000);
+    await wait(500);
+    const again = await frame();
+    if (Math.abs(again[0] - results.noteFrames.corner[0]) > 2) throw new Error(`it forgot its place: ${again}`);
+    await ask('press ctrl+w');
+    await until('the window to go', async () => !notes());
   });
   await step('an app is uninstalled with what it leaves behind', async () => {
     await leave();

@@ -33,6 +33,11 @@ impl Host for Browser {
     fn close_window(&self, _: &str) {}
     fn look_changed(&self, _: &Look, _: &Appearance) {}
     fn show_tray(&self, _: bool) {}
+    fn show_notes_tray(&self, _: bool) {}
+    fn fit_notes(&self, height: Option<f64>, room: f64) {
+        self.emit("notes", "fit", json!({ "height": height, "room": room }));
+    }
+    fn corner_notes(&self) {}
     fn drag(&self, _: Drag) {}
     fn share(&self, _: String) {}
     fn quit(&self) {}

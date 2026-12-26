@@ -15,8 +15,12 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Stage 4, so far: the Settings window with the General, launcher and everyday-tool pages, its search and history, the shortcut
   recorder, launch at login, the tray switch and the input source.
 
+- Notes: the store, titles, search, autosave, Markdown editor, formatting bar, switcher, find, tray icon and Settings page. Tested here and
+  in Chrome; its Windows step (shots 94–96) has not run yet.
+
 ## Half done
-- Settings: no Widgets, Notes, sync, AI or extension
+- Notes: Copy Deeplink in the switcher waits for deeplinks; texts use `t()` of `ui/src/t.ts`, whose catalogue waits for the languages.
+- Settings: no Widgets, sync, AI or extension
   pages yet. The welcome guide lacks its Raycast import and its opening animation.
 - Stage 1: Check for Updates and Support in the tray; compact widgets;
   launcher tests for launcher files and the settings file; `tr!` around every UI string.
@@ -25,7 +29,8 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 ## Next step
 - Read the Windows run of the Settings push: drive step "settings opens…" (shots 90–93), "can be dragged out", platform tests
   `layouts`, `login` and all of `uninstall` (short paths). Then mark S-showInMenuBar and S-autoSwitchInputSource.
-- Then notes, widgets, deeplinks,
+- Read the notes step of the Windows run and mark C-show-notes, C-create-note, C-search-notes, K-090…K-095, F-notes-commands…
+- Then widgets, deeplinks,
   settings.json, backup, rayconfig import and the interface languages.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.
@@ -33,5 +38,5 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

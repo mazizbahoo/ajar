@@ -295,7 +295,7 @@ impl Core {
         matches!(
             tab,
             General | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
-                | FileSearch | WindowManagement | Navigation | Emoji | Permissions | About
+                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Permissions | About
         )
     }
     /// What the sidebar's search finds, without what a page can't show on this PC.
@@ -339,6 +339,7 @@ impl Core {
             FileSearch => p.file_search(),
             WindowManagement => p.window_management(),
             Navigation => p.navigation(),
+            Notes => p.notes(),
             Emoji => p.emoji(),
             Permissions => p.permissions(),
             About => p.about(),

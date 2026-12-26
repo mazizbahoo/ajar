@@ -43,6 +43,15 @@ impl Host for Shell {
     fn show_tray(&self, on: bool) {
         self.0.lock().unwrap().push(format!("tray {on}"));
     }
+    fn show_notes_tray(&self, on: bool) {
+        self.0.lock().unwrap().push(format!("notes tray {on}"));
+    }
+    fn fit_notes(&self, height: Option<f64>, room: f64) {
+        self.0.lock().unwrap().push(format!("fit {height:?} {room}"));
+    }
+    fn corner_notes(&self) {
+        self.0.lock().unwrap().push("corner".into());
+    }
     fn look_changed(&self, _: &Look, _: &Appearance) {}
     fn drag(&self, what: Drag) {
         self.0.lock().unwrap().push(format!("drag {what:?}"));

@@ -76,3 +76,18 @@ Nothing is bound until a preset is chosen or a shortcut is recorded.
 | ⌥⌘C | Ctrl Alt C | Copy Path |
 | ⇧⌘O | Ctrl Shift O | Show in Explorer |
 | ⇧⌘I | Ctrl Shift I | Show Properties |
+
+## Notes
+
+| Original | Ajar | Action |
+|---|---|---|
+| ⌘N / ⌘P / ⌘O | Ctrl N / Ctrl P / Ctrl O | Create a note, open the switcher, open the notes folder |
+| ⌘W / Esc | Ctrl W / Esc | Hide the window (Esc closes a menu, find or the switcher first) |
+| ⌘⌫ in the switcher | Ctrl Backspace | Move the selected note to the Recycle Bin |
+| ⌘F | Ctrl F | Find in the note |
+| ⌘Z / ⇧⌘Z | Ctrl Z / Ctrl Y or Ctrl Shift Z | Undo, redo |
+| ⌘B, ⌘I, ⌘E, ⌘K | Ctrl B, Ctrl I, Ctrl E, Ctrl K | Bold, italic, inline code, link |
+| ⇧⌘X, ⇧⌘B | Ctrl Shift X, Ctrl Shift B | Strikethrough, quote |
+| ⇧⌘7 / 8 / 9 | Ctrl Shift 7 / 8 / 9 | Numbered, bullet and task list |
+| ⌥⌘1 / 2 / 3 / 0 | Ctrl Alt 1 / 2 / 3 / 0 | Headings, plain text |
+| ⌥⌘C, formatting bar | Ctrl Alt C, Ctrl Alt T | Code block, show or hide the formatting bar |

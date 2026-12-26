@@ -2,6 +2,7 @@
 //! worker, and the core answers by posting back, so neither can wait for the other.
 
 use crate::windows_::{Dialog, Hud, Overlay, Palette, Preview};
+use crate::notes::NotesWindow;
 use crate::{drag, drop, framed, tray};
 use ajar_app::view::Look;
 use ajar_app::{App, DataDir, Drag, Host, PaletteFrame, Window};
@@ -35,12 +36,15 @@ pub struct Shell {
     translucent: AtomicBool,
     animated: AtomicBool,
     dark: AtomicBool,
+    taskbar_dark: AtomicBool,
     /// Moves on every show and hide, so a delayed step can tell it is out of date.
     visit: AtomicU64,
     /// Moves with every readout, so a window that was about to go stays for the next one.
     readouts: AtomicU64,
     /// The same for the previews of rooms.
     previews: AtomicU64,
+    /// And with every height the note's window is to take.
+    fits: AtomicU64,
 }
 
 thread_local! {
@@ -51,6 +55,8 @@ thread_local! {
     static DIALOG: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static QUICK_LOOK: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
+    static NOTES: RefCell<Option<NotesWindow>> = const { RefCell::new(None) };
+    static NOTES_TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
 }
 
 /// Hands the main thread's palette to `f`, waking it first if it slept.
@@ -63,6 +69,39 @@ fn with_palette(handle: &AppHandle, wake: bool, f: impl FnOnce(&mut Palette)) {
     if let Some(mut palette) = taken {
         f(&mut palette);
         PALETTE.with(|p| *p.borrow_mut() = Some(palette));
+    }
+}
+
+/// Out of its cell while it is used: moving a window re-enters this thread with its events.
+fn with_notes(f: impl FnOnce(&mut NotesWindow)) {
+    if let Some(mut notes) = NOTES.with(|n| n.borrow_mut().take()) {
+        f(&mut notes);
+        NOTES.with(|n| *n.borrow_mut() = Some(notes));
+    }
+}
+fn open_notes(s: &Arc<Shell>, w: Window) {
+    let mut behind = None;
+    with_palette(&s.handle, false, |p| behind = p.window.hwnd().ok().zip(p.behind));
+    if s.handle.get_webview_window("notes").is_none() {
+        match NotesWindow::new(&s.handle, &w) {
+            Ok(made) => NOTES.with(|n| *n.borrow_mut() = Some(made)),
+            Err(e) => return eprintln!("notes: {e}"),
+        }
+    }
+    let translucent = s.translucent.load(Ordering::SeqCst);
+    with_notes(|n| n.show(behind, translucent));
+}
+/// While the user pulls at an edge, the height waits.
+fn fit_notes(s: &Arc<Shell>, height: Option<f64>, room: f64) {
+    let turn = s.fits.fetch_add(1, Ordering::SeqCst) + 1;
+    let mut waits = false;
+    with_notes(|n| waits = !n.fit(height, room));
+    if waits {
+        s.after(Duration::from_millis(80), move |s| {
+            if s.fits.load(Ordering::SeqCst) == turn {
+                fit_notes(s, height, room);
+            }
+        });
     }
 }
 
@@ -148,6 +187,9 @@ impl Host for Bridge {
     }
     fn open_window(&self, window: Window) {
         self.0.on_main(move |s| {
+            if window.name == "notes" {
+                return open_notes(s, window);
+            }
             if let Err(e) = framed::open(&s.handle, window, s.dark.load(Ordering::SeqCst)) {
                 eprintln!("window: {e}");
             }
@@ -174,6 +216,7 @@ impl Host for Bridge {
                     p.resize(frame, translucent);
                 }
             });
+            with_notes(|n| n.set_translucent(translucent));
             for window in framed::LABELS.iter().filter_map(|l| s.handle.get_webview_window(l)) {
                 framed::dress(&window, dark);
             }
@@ -182,11 +225,40 @@ impl Host for Bridge {
                     tray::follow_taskbar(t, taskbar_dark);
                 }
             });
+            NOTES_TRAY.with(|t| t.borrow().as_ref().map(|t| t.set_icon(Some(tray::notes_icon(taskbar_dark)))));
+            s.taskbar_dark.store(taskbar_dark, Ordering::SeqCst);
         });
     }
     fn show_tray(&self, on: bool) {
         self.0.on_main(move |_| {
             TRAY.with(|t| t.borrow().as_ref().map(|t| t.set_visible(on)));
+        });
+    }
+    fn show_notes_tray(&self, on: bool) {
+        self.0.on_main(move |s| {
+            let is_there = NOTES_TRAY.with(|t| t.borrow().is_some());
+            if on && !is_there {
+                match tray::create_notes(&s.handle, s, s.taskbar_dark.load(Ordering::SeqCst)) {
+                    Ok(icon) => NOTES_TRAY.with(|t| *t.borrow_mut() = Some(icon)),
+                    Err(e) => eprintln!("notes tray: {e}"),
+                }
+            } else if !on && is_there {
+                s.handle.remove_tray_by_id("notes");
+                NOTES_TRAY.with(|t| t.borrow_mut().take());
+            }
+        });
+    }
+    fn fit_notes(&self, height: Option<f64>, room: f64) {
+        self.0.on_main(move |s| fit_notes(s, height, room));
+    }
+    fn corner_notes(&self) {
+        self.0.on_main(|s| {
+            let steps = if s.animated.load(Ordering::SeqCst) { 11 } else { 1 };
+            let mut way = vec![];
+            with_notes(|n| way = n.way_to_corner(steps));
+            for (i, at) in way.into_iter().enumerate() {
+                s.after(Duration::from_millis(16 * i as u64), move |_| with_notes(|n| n.stand(at)));
+            }
         });
     }
     fn drag(&self, what: Drag) {
@@ -219,6 +291,15 @@ impl Host for Bridge {
                 if let Some(frame) = framed::frame(&window) {
                     app.with(|c| c.window_moved(window.label(), frame));
                 }
+            }
+            let (tx, rx) = channel();
+            let _ = handle.run_on_main_thread(move || {
+                let mut frame = None;
+                with_notes(|n| frame = n.frame());
+                let _ = tx.send(frame);
+            });
+            if let Ok(Some(frame)) = rx.recv_timeout(Duration::from_secs(1)) {
+                app.with(|c| c.window_moved("notes", frame));
             }
             app.bring_back_parked_windows();
             app.flush();
@@ -390,8 +471,10 @@ fn forget_later(s: &Arc<Shell>, label: &'static str, count: fn(&Shell) -> &Atomi
 
 #[tauri::command]
 fn start_drag(window: WebviewWindow, shell: State<'_, Arc<Shell>>) {
-    if window.label() != "palette" {
-        return;
+    match window.label() {
+        "palette" => {}
+        "notes" => return drop(window.start_dragging()),
+        _ => return,
     }
     let shell = shell.inner().clone();
     shell.clone().on_main(move |s| {
@@ -513,6 +596,31 @@ pub fn run() {
                 }
                 return;
             }
+            if window.label() == "notes" {
+                match event {
+                    WindowEvent::CloseRequested { .. } => with_notes(|n| {
+                        if let Some(frame) = n.frame() {
+                            shell.later(move |app| app.with(|c| c.window_moved("notes", frame)));
+                        }
+                        n.hand_back();
+                    }),
+                    WindowEvent::Resized(size) => {
+                        let mut is_theirs = false;
+                        with_notes(|n| is_theirs = n.resized(size.height));
+                        if is_theirs {
+                            shell.later(|app| app.with(|c| c.notes_resized()));
+                        }
+                    }
+                    WindowEvent::ScaleFactorChanged { new_inner_size, .. } => with_notes(|n| n.rescaled(new_inner_size.height)),
+                    WindowEvent::Destroyed => {
+                        NOTES.with(|n| n.borrow_mut().take());
+                        shell.channels.lock().unwrap().remove("notes");
+                        shell.later(|app| drop(app.handle("notes", "notes.closed", Value::Null)));
+                    }
+                    _ => {}
+                }
+                return;
+            }
             // Clicking anywhere else dismisses the palette.
             if let WindowEvent::Focused(false) = event {
                 match window.label() {
@@ -538,9 +646,11 @@ pub fn run() {
                 translucent: AtomicBool::new(false),
                 animated: AtomicBool::new(true),
                 dark: AtomicBool::new(true),
+                taskbar_dark: AtomicBool::new(true),
                 visit: AtomicU64::new(0),
                 readouts: AtomicU64::new(0),
                 previews: AtomicU64::new(0),
+                fits: AtomicU64::new(0),
             });
             tauri.manage(shell.clone());
             let version = tauri.package_info().version.to_string();

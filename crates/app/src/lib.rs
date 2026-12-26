@@ -11,6 +11,7 @@ pub mod media;
 pub mod menu;
 pub mod menu_search;
 pub mod onboarding;
+pub mod notes;
 mod palette;
 pub mod pictures;
 pub mod preview;
@@ -63,6 +64,12 @@ pub trait Host: Send + Sync + 'static {
     fn look_changed(&self, look: &view::Look, appearance: &Appearance);
     /// Shows our icon in the notification area, or takes it away.
     fn show_tray(&self, on: bool);
+    /// The same for the icon of the notes.
+    fn show_notes_tray(&self, on: bool);
+    /// Gives the note's window the height of its text, or its own where there is none, but never less than `room`.
+    fn fit_notes(&self, height: Option<f64>, room: f64);
+    /// Moves it to the top right corner of its display.
+    fn corner_notes(&self);
     /// Hands `what` to the pointer, whose button is down on the palette. Afterwards `Core::drag_ended` hears.
     fn drag(&self, what: Drag);
     /// Windows' own window for sending a file to someone.
@@ -161,6 +168,7 @@ pub struct Core {
     pub uninstall: uninstall::Uninstall,
     settings: settings::Settings,
     onboarding: onboarding::Onboarding,
+    notes: notes::Notes,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -247,6 +255,7 @@ impl App {
                 uninstall: Default::default(),
                 settings: Default::default(),
                 onboarding: Default::default(),
+                notes: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -306,6 +315,7 @@ impl App {
         c.sync_palette();
         c.sync_settings();
         c.sync_onboarding();
+        c.sync_notes();
         for (now, was) in c.files().into_iter().zip(before) {
             if now != was {
                 self.saver.put(now.0, c.file(now.0));
@@ -325,6 +335,7 @@ impl App {
 
     /// Writes everything still waiting, before the process goes.
     pub fn flush(&self) {
+        self.save_last_note();
         self.saver.flush();
     }
     pub fn data(&self) -> &DataDir {
@@ -502,6 +513,7 @@ impl Core {
             CommandId::SwitchRoom | CommandId::CreateRoom | CommandId::SwitchToPreviousRoom | CommandId::TidyCurrentRoom => {
                 self.defaults.bool(Key::WindowManagementEnabled)
             }
+            CommandId::ShowNotes | CommandId::CreateNote | CommandId::SearchNotes => self.defaults.bool(Key::NotesEnabled),
             // Needs no library: it runs what is typed.
             CommandId::RunShellCommand => true,
             _ => false,
@@ -651,6 +663,9 @@ impl Core {
             CommandId::SearchFiles => self.toggle_palette(Some(PaletteMode::FileSearch)),
             CommandId::SearchSnippets => self.toggle_palette(Some(PaletteMode::Snippets)),
             CommandId::CreateSnippet => self.create_snippet_from_selection(),
+            CommandId::ShowNotes => self.toggle_notes(),
+            CommandId::CreateNote => self.create_note(""),
+            CommandId::SearchNotes => self.search_notes(),
             CommandId::SearchQuicklinks => self.toggle_palette(Some(PaletteMode::Quicklinks)),
             CommandId::CreateQuicklink => self.edit_quicklink(None),
             CommandId::ImportQuicklinks => self.import_quicklinks(),
@@ -788,6 +803,7 @@ impl Core {
     }
     pub fn publish_tray(&self) {
         self.cx.host.show_tray(self.defaults.bool(Key::ShowInMenuBar));
+        self.cx.host.show_notes_tray(self.defaults.bool(Key::NotesEnabled) && self.defaults.bool(Key::NotesShowsInMenuBar));
     }
     /// Windows decides whether we start with it, and its own settings can change that behind our back.
     pub(crate) fn read_login(&self) {
@@ -821,6 +837,9 @@ impl Core {
         }
         if let Some(rest) = command.strip_prefix("onboarding.") {
             return self.onboarding_intent(rest, &args).ok_or_else(bad);
+        }
+        if let Some(rest) = command.strip_prefix("notes.") {
+            return self.notes_intent(rest, &args).ok_or_else(bad);
         }
         if let Some(rest) = command.strip_prefix("output.") {
             return self.output_intent(rest).ok_or_else(bad);
@@ -899,6 +918,7 @@ impl Core {
         self.snippets_setting_changed(key);
         self.quicklinks_setting_changed(key);
         self.custom_commands_setting_changed(key);
+        self.notes_setting_changed(key);
         if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
             self.publish_window_commands();
         }

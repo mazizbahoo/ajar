@@ -173,18 +173,18 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-navigation-stepping-with-the-shortcut | Stepping with the shortcut | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-navigation-raising | Raising | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-navigation-the-k-menu | The ⌘K menu | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
-| F-notes-storage-and-identity | Storage and identity | notes | to do | – |
-| F-notes-derived-titles | Derived titles | notes | to do | – |
-| F-notes-ownership-and-enablement | Ownership and enablement | notes | to do | – |
+| F-notes-storage-and-identity | Storage and identity | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
+| F-notes-derived-titles | Derived titles | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
+| F-notes-ownership-and-enablement | Ownership and enablement | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
 | F-notes-commands-switcher-and-window | Commands, switcher, and window | notes | to do | – |
-| F-notes-editor | Editor | notes | to do | – |
-| F-notes-parsing | Parsing | notes | to do | – |
-| F-notes-rendering | Rendering | notes | to do | – |
-| F-notes-block-drawing | Block drawing | notes | to do | – |
-| F-notes-editing | Editing | notes | to do | – |
-| F-notes-the-formatting-bar | The formatting bar | notes | to do | – |
-| F-notes-the-setting | The setting | notes | to do | – |
-| F-notes-autosave | Autosave | notes | to do | – |
+| F-notes-editor | Editor | notes | partial | scripts/ui/shots-notes.mjs types, undoes, composes and saves in Chrome; undo is lost when the window closes |
+| F-notes-parsing | Parsing | notes | done | The original's cases in ui/tests/notes.test.ts |
+| F-notes-rendering | Rendering | notes | done | scripts/ui/shots-notes.mjs: tour, bar, headings; ui/tests/notes.test.ts |
+| F-notes-block-drawing | Block drawing | notes | done | scripts/ui/shots-notes.mjs: tour, bar, headings; ui/tests/notes.test.ts |
+| F-notes-editing | Editing | notes | done | The original's cases in ui/tests/notes.test.ts |
+| F-notes-the-formatting-bar | The formatting bar | notes | done | scripts/ui/shots-notes.mjs: tour, bar, headings; ui/tests/notes.test.ts |
+| F-notes-the-setting | The setting | notes | done | crates/app/tests/notes.rs, crates/app/tests/settings.rs |
+| F-notes-autosave | Autosave | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
 | F-onboarding-guide | Welcome guide and its shortcut step | onboarding | partial | app/tests/onboarding.rs; shots-onboarding.mjs; the Windows run is pending |
 | F-onboarding-import | Raycast import in the guide | onboarding | to do | – |
 | F-onboarding-intro | Opening animation | onboarding | to do | – |
@@ -327,11 +327,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-fileSearchRemovedDefaultPatterns | fileSearchRemovedDefaultPatterns | – | done | app/tests/files.rs |
 | S-fileSearchShowInLauncher | fileSearchShowInLauncher | – | done | app/tests/files.rs; core/tests/files.rs |
 | S-fileSearchIncludesHiddenFiles | fileSearchIncludesHiddenFiles | – | done | app/tests/files.rs; core/tests/files.rs |
-| S-notesEnabled | notesEnabled | – | to do | – |
-| S-notesRendersMarkdown | notesRendersMarkdown | – | to do | – |
-| S-notesShowsFormattingBar | notesShowsFormattingBar | – | to do | – |
+| S-notesEnabled | notesEnabled | – | done | crates/app/tests/notes.rs, crates/app/tests/settings.rs |
+| S-notesRendersMarkdown | notesRendersMarkdown | – | done | crates/app/tests/notes.rs (the_window_follows_the_settings_of_its_text), scripts/ui/shots-notes.mjs: plain, bar |
+| S-notesShowsFormattingBar | notesShowsFormattingBar | – | done | crates/app/tests/notes.rs (the_window_follows_the_settings_of_its_text), scripts/ui/shots-notes.mjs: plain, bar |
 | S-notesShowsInMenuBar | notesShowsInMenuBar | – | to do | – |
-| S-notesFolder | notesFolder | – | to do | – |
+| S-notesFolder | notesFolder | – | done | crates/app/tests/notes.rs, crates/app/tests/settings.rs |
 | S-customCommandsEnabled | customCommandsEnabled | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | S-customCommandsShowInLauncher | customCommandsShowInLauncher | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | S-snippetsEnabled | snippetsEnabled | – | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |

@@ -54,7 +54,7 @@ fn raise(window: &WebviewWindow) -> tauri::Result<()> {
     window.set_focus()
 }
 /// Whether its title bar can still be reached: a display may be gone since.
-fn is_on_a_display([x, y, width, _]: &[f64; 4]) -> bool {
+pub fn is_on_a_display([x, y, width, _]: &[f64; 4]) -> bool {
     let at = POINT { x: (x + width / 2.0) as i32, y: *y as i32 + 16 };
     !unsafe { MonitorFromPoint(at, MONITOR_DEFAULTTONULL) }.is_invalid()
 }

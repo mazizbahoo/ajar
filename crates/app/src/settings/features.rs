@@ -152,6 +152,28 @@ impl Page<'_> {
         self.excluded_apps(Key::MenuSearchDisabledApps);
     }
 
+    pub(super) fn notes(&mut self) {
+        let c = self.c;
+        let on = self.feature("Enable Notes", tr!("Plain Markdown in a floating editor."), Key::NotesEnabled, None);
+        let renders = c.defaults.bool(Key::NotesRendersMarkdown);
+        let (folder, home) = (c.notes_folder(), c.cx.platform.home_folder());
+        let mut place = Line::new("Notes Folder").sub(files::abbreviate(&folder.to_string_lossy(), &home));
+        if !c.defaults.get(Key::NotesFolder).is_null() {
+            place = place.button(tr!("Use Default"), |c| c.set_setting(Key::NotesFolder, Value::Null));
+        }
+        self.group("Options")
+            .enabled(on)
+            .line(Line::new("Render Markdown").sub(tr!("Formats as you type.")).switch(c, Key::NotesRendersMarkdown))
+            .line(Line::new("Show Formatting Bar").off(!renders).switch(c, Key::NotesShowsFormattingBar))
+            .line(
+                Line::new("Show in System Tray")
+                    .sub(tr!("Right-click the icon to create or search notes."))
+                    .switch(c, Key::NotesShowsInMenuBar),
+            )
+            .line(place.button(tr!("Choose…"), Core::choose_notes_folder));
+        self.feature_commands("Commands", on, &[]);
+    }
+
     pub(super) fn quicklinks(&mut self) {
         let c = self.c;
         let shows = Some(("Show in launcher", Key::QuicklinksShowInLauncher));

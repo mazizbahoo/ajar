@@ -270,3 +270,15 @@ last step tries it instead of offering it; Spotlight's notices have no equivalen
 
 **Onboarding's opening.** The original dims the display and zooms through its mark for three seconds. Ours opens at once, as the original
 does with animations off, until that piece is built.
+
+**The note's window.** It stays open beside other work, so Windows draws its corners (8 px) and shadow and resizes it at its edges:
+a margin for the original's larger shadow would swallow clicks beside it.
+
+**Menus over a note.** The switcher and the heading menu are drawn inside the note's window, which grows for them and shrinks back,
+where the original opens popovers of their own.
+
+**Undo in a note.** The history lasts while the window is open, because its web view is destroyed when it closes. The text is always saved.
+
+**Titles of notes.** Characters Windows forbids in file names are replaced, and a removed note goes to the Recycle Bin.
+
+**Note shortcuts.** The keys with ⌘⌥ keep their letter or digit with Ctrl Alt, and AltGr never triggers them, so it still types its own characters.
