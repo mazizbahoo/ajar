@@ -1,31 +1,31 @@
 {
   "warmShowMs": {
-    "median": 44,
-    "worst": 48,
+    "median": 46,
+    "worst": 47,
     "all": [
-      20,
       21,
-      21,
-      43,
-      43,
-      44,
+      22,
+      23,
+      45,
       45,
       46,
-      47,
-      48
+      46,
+      46,
+      46,
+      47
     ]
   },
   "apps": 5,
   "keystrokeMs": {
-    "median": 9.9,
-    "worst": 13.8
+    "median": 8.8,
+    "worst": 12.8
   },
-  "currencyCard": "100 USDUS Dollar93.36 EUREuroUpdated today at 8:36 AM",
-  "timeCard": "8:36 AMUTC5:36 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.44 EUREuroUpdated today at 6:54 PM",
+  "timeCard": "6:54 PMUTC3:54 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 8:36:52 AM"
+    "Copied": "Today at 6:54:47 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -33,11 +33,11 @@
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 8:37:01 AM"
+    "Copied": "Today at 6:54:56 PM"
   },
   "dropTitle": "Ajar",
   "fileIndex": {
-    "ms": 72,
+    "ms": 73,
     "items": 62
   },
   "fileDetails": {
@@ -45,8 +45,8 @@
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 8:37 AM",
-    "Modified": "Today at 8:37 AM"
+    "Created": "Today at 6:55 PM",
+    "Modified": "Today at 6:55 PM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
@@ -64,76 +64,82 @@
     "Print...",
     "Exit",
     "Undo",
-    "Cut",
-    "Copy",
-    "Paste",
-    "Delete",
-    "Search with Bing...",
     "Find...",
     "Find Next",
     "Find Previous",
-    "Replace..."
+    "Replace...",
+    "Go To...",
+    "Select All",
+    "Time/Date",
+    "Word Wrap"
   ],
   "windows": [
     "Untitled  | - Notepad | Notepad",
+    "*Untitled  | - Notepad | Notepad",
     "LICENSE - |  Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
     "tide notes.t | xt - Notepad | Notepad",
-    "*Untitled  | - Notepad | Notepad",
     "low tide.tx | t - Notepad | Notepad",
     "pier - Fil | e Explorer | Windows Software Development Kit",
     "Defa | ult | Terminal"
   ],
-  "switchedTo": "LICENSE - Notepad",
+  "switchedTo": "*Untitled - Notepad",
+  "uninstall": [
+    "4 of 4 files selected · 298 KB",
+    "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
+    "Tidewater | ~\\AppDat | a\\Local | matched by name | 4.88 KB",
+    "Tidewater.lnk | ~\\AppData\\Roaming\\Microsoft\\Windows\\Start |  Menu\\Programs | shortcut | 1.18 KB",
+    "Tidewater | ~\\AppData | \\Roaming | matched by name | 4.88 KB"
+  ],
+  "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
   "roomWindows": [
-    "LICENSE - Notepad",
+    "*Untitled - Notepad",
     "Untitled - Notepad",
     "pier - File Explorer",
-    "*Untitled - Notepad",
     "Default",
-    "tide notes.txt - Notepad",
+    "LICENSE - Notepad",
     "*Untitled - Notepad",
+    "tide notes.txt - Notepad",
     "low tide.txt - Notepad"
   ],
   "room": {
-    "frame": [
-      0,
-      0,
-      512,
-      720
-    ],
     "display": [
       0,
       0,
       1024,
       768
     ],
+    "zoomed": false,
+    "frame": [
+      0,
+      0,
+      512,
+      720
+    ],
     "area": [
       0,
       0,
       1024,
       720
-    ],
-    "zoomed": false
+    ]
   },
   "memoryWarmMB": {
-    "total": 260.3,
+    "total": 254.5,
     "parts": [
-      "ajar:50.6",
-      "msedgewebview2:35.4",
+      "ajar:52.5",
+      "msedgewebview2:37.4",
       "notepad:2.6",
       "notepad:2.6",
       "msedgewebview2:1.9",
-      "msedgewebview2:10.4",
-      "msedgewebview2:8",
+      "msedgewebview2:7.8",
+      "msedgewebview2:10.5",
       "msedgewebview2:2.8",
-      "msedgewebview2:105.3",
-      "msedgewebview2:20.6",
-      "msedgewebview2:20.1"
+      "msedgewebview2:96.1",
+      "msedgewebview2:20.8",
+      "msedgewebview2:19.5"
     ]
   },
   "failures": [
-    "a file shows what it is and can be dragged out",
-    "an app is uninstalled with what it leaves behind"
+    "a file shows what it is and can be dragged out"
   ]
 }
