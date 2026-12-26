@@ -79,3 +79,38 @@ fn tab_goes_from_the_launcher_to_the_clipboard_and_back() {
     r.key("Tab");
     assert_eq!(mode(&r), "launcher");
 }
+
+#[test]
+fn a_drop_is_kept_for_its_display_and_another_size_keeps_its_middle() {
+    let r = Rig::new();
+    let kept = |r: &Rig| r.app.with(|c| (c.defaults.get(Key::PalettePosition).clone(), c.defaults.get(Key::PaletteExpandedCenterDisplays).clone()));
+    let at = |x: f64, y: f64| Some(ajar_core::palette::placement::Point { x, y });
+    r.app.with(|c| c.palette_dropped("one", at(300.0, 200.0), false));
+    r.app.with(|c| c.palette_dropped("two", at(500.0, 100.0), true));
+    assert_eq!(kept(&r), (json!({ "one": [300.0, 200.0], "two": [500.0, 100.0] }), json!(["two"])));
+    let width = |r: &Rig| r.app.with(|c| c.palette_width());
+    let before = width(&r);
+    r.app.with(|c| c.set_setting(Key::InterfaceSize, json!("large")));
+    let shift = (before - width(&r)) / 2.0;
+    assert!(shift < 0.0);
+    assert_eq!(kept(&r).0, json!({ "one": [300.0 + shift, 200.0], "two": [500.0 + shift, 100.0] }));
+    // Home forgets the place, and a drop elsewhere forgets the middle.
+    r.app.with(|c| c.palette_dropped("one", None, false));
+    r.app.with(|c| c.palette_dropped("two", at(1.0, 2.0), false));
+    assert_eq!(kept(&r), (json!({ "two": [1.0, 2.0] }), json!([])));
+}
+
+#[test]
+fn a_search_is_kept_as_long_as_it_was_told_to_and_comes_back_selected() {
+    let r = Rig::expanded();
+    let hide_and_show = |r: &Rig| {
+        r.send("palette.query", json!({ "text": "edge" }));
+        let before = r.view()["tokens"]["select"].as_u64().unwrap();
+        r.key("ctrl+w");
+        r.app.toggle_palette();
+        (r.view()["query"].as_str().unwrap().to_string(), r.view()["tokens"]["select"].as_u64().unwrap() - before)
+    };
+    assert_eq!(hide_and_show(&r), (String::new(), 0));
+    r.app.with(|c| c.set_setting(Key::PopToRootTimeout, 30.into()));
+    assert_eq!(hide_and_show(&r), ("edge".into(), 1));
+}

@@ -185,27 +185,27 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-notes-the-formatting-bar | The formatting bar | notes | to do | – |
 | F-notes-the-setting | The setting | notes | to do | – |
 | F-notes-autosave | Autosave | notes | to do | – |
-| F-palette-summoning | Summoning | palette | to do | – |
-| F-palette-screens | Screens | palette | to do | – |
-| F-palette-navigation | Navigation | palette | to do | – |
+| F-palette-summoning | Summoning | palette | partial | app/tests/keys.rs, launcher.rs, core/tests/palette.rs; seen in the Windows runs; which display is used needs a check on real hardware with two |
+| F-palette-screens | Screens | palette | done | core/tests/palette.rs, app/tests/keys.rs, scripts/ui/check-palette.mjs |
+| F-palette-navigation | Navigation | palette | done | core/tests/palette.rs, app/tests/keys.rs, scripts/ui/check-palette.mjs |
 | F-palette-inline-row-arguments | Inline row arguments | palette | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
-| F-palette-the-compact-bar | The compact bar | palette | to do | – |
-| F-palette-window-placement | Window placement | palette | to do | – |
-| F-palette-drag-to-reposition | Drag to reposition | palette | to do | – |
-| F-palette-drop-guides-and-snapping | Drop guides and snapping | palette | to do | – |
-| F-palette-remembering-where-it-was-left | Remembering where it was left | palette | to do | – |
+| F-palette-the-compact-bar | The compact bar | palette | done | core/tests/palette.rs, app/tests/launcher.rs, scripts/ui/shots.mjs; seen in Windows run 51918635879. Its list in Settings has its own rows |
+| F-palette-window-placement | Window placement | palette | partial | app/tests/keys.rs, launcher.rs, core/tests/palette.rs; seen in the Windows runs; which display is used needs a check on real hardware with two |
+| F-palette-drag-to-reposition | Drag to reposition | palette | partial | core/tests/palette.rs, app/tests/keys.rs; the Windows run is pending |
+| F-palette-drop-guides-and-snapping | Drop guides and snapping | palette | partial | core/tests/palette.rs, app/tests/keys.rs; the Windows run is pending |
+| F-palette-remembering-where-it-was-left | Remembering where it was left | palette | partial | core/tests/palette.rs, app/tests/keys.rs; the Windows run is pending |
 | F-palette-search-field-layout | Search field layout | palette | to do | – |
-| F-palette-ime-composition | IME composition | palette | to do | – |
-| F-palette-text-cursor | Text cursor | palette | to do | – |
-| F-palette-one-menu-at-a-time | One menu at a time | palette | to do | – |
+| F-palette-ime-composition | IME composition | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
+| F-palette-text-cursor | Text cursor | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
+| F-palette-one-menu-at-a-time | One menu at a time | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
 | F-palette-the-menu-s-own-window | The menu's own window | palette | to do | – |
-| F-palette-menu-open-input-freeze | Menu-open input freeze | palette | to do | – |
-| F-palette-never-commits-the-search-field | ↵ never commits the search field | palette | to do | – |
-| F-palette-the-query-is-one-line | The query is one line | palette | to do | – |
-| F-palette-chords-onkeypress-never-sees | Chords onKeyPress never sees | palette | to do | – |
-| F-palette-emacs-navigation-chords | Emacs navigation chords | palette | to do | – |
-| F-palette-the-keyboard-belongs-to-the-search-field | The keyboard belongs to the search field | palette | to do | – |
-| F-palette-focus-restoration-load-bearing | Focus restoration (load-bearing) | palette | to do | – |
+| F-palette-menu-open-input-freeze | Menu-open input freeze | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
+| F-palette-never-commits-the-search-field | ↵ never commits the search field | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
+| F-palette-the-query-is-one-line | The query is one line | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
+| F-palette-chords-onkeypress-never-sees | Chords onKeyPress never sees | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
+| F-palette-emacs-navigation-chords | Emacs navigation chords | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
+| F-palette-the-keyboard-belongs-to-the-search-field | The keyboard belongs to the search field | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
+| F-palette-focus-restoration-load-bearing | Focus restoration (load-bearing) | palette | partial | app/tests/keys.rs, launcher.rs, core/tests/palette.rs; seen in the Windows runs; which display is used needs a check on real hardware with two |
 | F-quick-actions-the-actions | The actions | quick-actions | to do | – |
 | F-quick-actions-custom-actions | Custom actions | quick-actions | to do | – |
 | F-quick-actions-translation | Translation | quick-actions | to do | – |
@@ -296,13 +296,13 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-emojiGridColumns | emojiGridColumns | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-showInMenuBar | showInMenuBar | – | to do | – |
 | S-automaticallyCheckForUpdates | automaticallyCheckForUpdates | – | to do | – |
-| S-popToRootTimeout | popToRootTimeout | – | to do | – |
-| S-escapeKeyBehavior | escapeKeyBehavior | – | to do | – |
-| S-appearance | appearance | – | to do | – |
+| S-popToRootTimeout | popToRootTimeout | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
+| S-escapeKeyBehavior | escapeKeyBehavior | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
+| S-appearance | appearance | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
 | S-language | AppleLanguages | – | to do | – |
 | S-calcNumberStyle | calculatorNumberStyle | – | to do | – |
-| S-interfaceSize | interfaceSize | – | to do | – |
-| S-compactMode | compactMode | – | to do | – |
+| S-interfaceSize | interfaceSize | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
+| S-compactMode | compactMode | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
 | S-showWidgetsInCompactMode | showWidgetsInCompactMode | – | to do | – |
 | S-compactBarCommands | compactBarCommands | – | to do | – |
 | S-widgetLayout | widgetLayout | – | to do | – |
@@ -311,13 +311,13 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-searchScopes | launcherSearchScopes | – | to do | – |
 | S-launcherShowsSuggestions | launcherShowsSuggestions | – | to do | – |
 | S-rootSearchSensitivity | rootSearchSensitivity | – | to do | – |
-| S-openOnCursorScreen | openOnCursorScreen | – | to do | – |
+| S-openOnCursorScreen | openOnCursorScreen | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
 | S-autoSwitchInputSource | autoSwitchInputSource | – | to do | – |
-| S-paletteDraggable | paletteDraggable | – | to do | – |
+| S-paletteDraggable | paletteDraggable | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
 | S-animationsEnabled | animationsEnabled | – | to do | – |
 | S-iconStyle | iconStyle | – | to do | – |
-| S-palettePosition | palettePosition | – | to do | – |
-| S-paletteExpandedCenterDisplays | paletteExpandedCenterDisplays | – | to do | – |
+| S-palettePosition | palettePosition | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
+| S-paletteExpandedCenterDisplays | paletteExpandedCenterDisplays | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
 | S-fileSearchEnabled | fileSearchEnabled | – | done | Windows run 51842500301; app/tests/files.rs |
 | S-fileSearchScopes | fileSearchScopes | – | done | Windows run 51842500301; app/tests/files.rs |
 | S-fileSearchIgnorePatterns | fileSearchIgnorePatterns | – | done | app/tests/files.rs |

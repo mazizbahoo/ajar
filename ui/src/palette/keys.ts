@@ -6,10 +6,16 @@ const EDITING = new Set(['a', 'c', 'v', 'x', 'z']);
 const CARET = new Set(['ArrowLeft', 'ArrowRight', 'Backspace', 'Delete', 'Home', 'End']);
 const MODIFIERS = new Set(['Control', 'Alt', 'Shift', 'Meta']);
 
+/** A layout without Latin letters, or an input method, still strikes the chord by the key's place. */
+function latin(e: KeyboardEvent): string {
+  if (!e.ctrlKey || e.key === ' ' || (e.key.length === 1 ? e.key < '\x7f' : e.key !== 'Process')) return e.key;
+  const place = /^(?:Key|Digit|Numpad)(.)$/.exec(e.code)?.[1]?.toLowerCase();
+  return place ?? { Period: '.', Comma: ',', Equal: '=', Minus: '-' }[e.code] ?? e.key;
+}
 /** The original's ⌃N, ⌃P, ⌃F and ⌃B stand for the arrows. */
 const ARROWS: Record<string, string> = { n: 'ArrowDown', p: 'ArrowUp', f: 'ArrowRight', b: 'ArrowLeft' };
 function arrowFor(e: KeyboardEvent): KeyboardEvent | null {
-  const key = e.ctrlKey && e.altKey && !e.shiftKey && !e.getModifierState('AltGraph') && ARROWS[e.key.toLowerCase()];
+  const key = e.ctrlKey && e.altKey && !e.shiftKey && !e.getModifierState('AltGraph') && ARROWS[latin(e).toLowerCase()];
   if (!key) return null;
   const arrow = new KeyboardEvent('keydown', { key, repeat: e.repeat, isComposing: e.isComposing });
   Object.defineProperty(arrow, 'target', { value: e.target });
@@ -27,7 +33,7 @@ function moveCaret(target: EventTarget | null, key: string) {
 function belongsToField(e: KeyboardEvent, view: PaletteView): boolean {
   if (e.isComposing || e.getModifierState('AltGraph')) return true;
   // A form's fields are fields like any other: it only leaves, saves and opens Settings by key.
-  if (view.hidesField && !view.menu) return !(e.key === 'Escape' || (e.ctrlKey && (e.key === 'Enter' || e.key === ',')));
+  if (view.hidesField && !view.menu) return !(e.key === 'Escape' || (e.ctrlKey && (e.key === 'Enter' || latin(e) === ',')));
   const target = e.target as HTMLElement;
   const choice = view.strip && !view.menu && target instanceof HTMLButtonElement && target.dataset.argument;
   if (choice && e.key === ' ') return false;
@@ -49,7 +55,7 @@ function belongsToField(e: KeyboardEvent, view: PaletteView): boolean {
       if (view.presentation === 'compactBar') return view.query !== '' || view.bar.length === 0;
       return view.body?.kind !== 'grid';
   }
-  if (e.ctrlKey && !e.altKey) return CARET.has(e.key) || (!e.shiftKey && EDITING.has(e.key.toLowerCase()));
+  if (e.ctrlKey && !e.altKey) return CARET.has(e.key) || (!e.shiftKey && EDITING.has(latin(e).toLowerCase()));
   return !e.ctrlKey && !e.altKey;
 }
 
@@ -102,7 +108,7 @@ export function installKeys(current: () => PaletteView | null) {
     pressed.preventDefault();
     // A held key repeats for moving, never for acting.
     if (e.repeat && !e.key.startsWith('Arrow') && e.key !== 'Backspace') return;
-    void send('palette.key', { key: e.key, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, repeat: e.repeat });
+    void send('palette.key', { key: latin(e), ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, repeat: e.repeat });
   };
   const up = (e: KeyboardEvent) => {
     if (e.key === 'Control') release();

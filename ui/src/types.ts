@@ -142,7 +142,7 @@ export interface PaletteView {
   symbol: string;
   placeholder: string;
   query: string;
-  tokens: { focus: number; reset: number; follow: number; rewrite: number };
+  tokens: { focus: number; reset: number; follow: number; rewrite: number; select: number };
   visible: boolean;
   presentation: 'compactBar' | 'compactWidgets' | 'expanded';
   selection: number;

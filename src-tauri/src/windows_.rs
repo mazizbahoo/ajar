@@ -21,6 +21,7 @@ pub struct Display {
     pub name: String,
     pub scale: f64,
     pub work: Rect,
+    pub bounds: Rect,
 }
 impl Display {
     fn of(monitor: HMONITOR) -> Option<Self> {
@@ -32,13 +33,16 @@ impl Display {
             let _ = GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut x, &mut y);
         }
         let scale = x as f64 / 96.0;
-        let r = info.monitorInfo.rcWork;
-        let l = |v: i32| v as f64 / scale;
+        let logical = |r: windows::Win32::Foundation::RECT| {
+            let l = |v: i32| v as f64 / scale;
+            Rect::new(l(r.left), l(r.top), l(r.right - r.left), l(r.bottom - r.top))
+        };
         let end = info.szDevice.iter().position(|c| *c == 0).unwrap_or(info.szDevice.len());
         Some(Self {
             name: String::from_utf16_lossy(&info.szDevice[..end]),
             scale,
-            work: Rect::new(l(r.left), l(r.top), l(r.right - r.left), l(r.bottom - r.top)),
+            work: logical(info.monitorInfo.rcWork),
+            bounds: logical(info.monitorInfo.rcMonitor),
         })
     }
     pub fn under_cursor() -> Option<Self> {
@@ -48,6 +52,9 @@ impl Display {
     }
     pub fn at(at: POINT) -> Option<Self> {
         Self::of(unsafe { MonitorFromPoint(at, MONITOR_DEFAULTTONEAREST) })
+    }
+    fn primary() -> Option<Self> {
+        Self::of(unsafe { MonitorFromPoint(POINT::default(), MONITOR_DEFAULTTOPRIMARY) })
     }
     /// The one the user is working on.
     fn focused() -> Option<Self> {
@@ -108,10 +115,13 @@ impl Palette {
         if !self.shown {
             let front = unsafe { GetForegroundWindow() };
             self.previous = (front != hwnd && !front.is_invalid()).then_some(front);
-            let display = if frame.on_cursor_screen { Display::under_cursor() } else { Display::focused() };
+            let display = if frame.on_cursor_screen { Display::under_cursor() } else { Display::primary() };
             if let Some(d) = display.or_else(Display::under_cursor) {
                 let bar = (frame.width, COMPACT_HEIGHT * frame.scale);
-                let kept = frame.dropped_at(&d.name).map(|o| placement::at_offset(o, d.work));
+                let kept = frame.dropped_at(&d.name).map(|o| match frame.is_centered_on(&d.name) {
+                    true => Point { x: d.home(frame.width).x, y: placement::expanded_center_y(d.work, frame.expanded_height) },
+                    false => placement::at_offset(o, d.work),
+                });
                 let at = kept.and_then(|p| placement::restored(p, bar, d.work, MINIMUM_VISIBLE));
                 self.stand(hwnd, at.unwrap_or_else(|| d.home(frame.width)), &frame, d.scale);
             }
@@ -183,6 +193,13 @@ impl Palette {
                     let _ = SetForegroundWindow(p);
                 }
             }
+        }
+    }
+    /// Dragged onto a display of another scale, where Windows gives the window its new size.
+    pub fn rescale(&mut self, scale: f64, translucent: bool) {
+        self.scale = scale;
+        if let Some(frame) = self.frame.clone() {
+            self.draw(&frame, translucent, false);
         }
     }
     pub fn refocus(&self) {

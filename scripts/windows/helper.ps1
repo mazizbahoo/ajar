@@ -111,6 +111,20 @@ while ($true) {
         Add-Type -Namespace U -Name W -ErrorAction SilentlyContinue -MemberDefinition '[DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int t, bool r);'
         [void][U.W]::MoveWindow([Native]::GetForegroundWindow(), 0, 420, 900, 330, $true)
       }
+      'hold' {
+        $x, $y = $rest -split ' '
+        [void][Native]::SetCursorPos([int]$x, [int]$y); Start-Sleep -Milliseconds 100
+        [Native]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 100
+      }
+      'move' {
+        # Slowly, by so much, as a hand would.
+        $dx, $dy = $rest -split ' ' | ForEach-Object { [int]$_ }
+        $p = [System.Windows.Forms.Cursor]::Position
+        for ($i = 1; $i -le 25; $i++) {
+          [void][Native]::SetCursorPos([int]($p.X + $dx * $i / 25), [int]($p.Y + $dy * $i / 25)); Start-Sleep -Milliseconds 25
+        }
+      }
+      'letgo' { [Native]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero) }
       'drag' {
         $x, $y, $tx, $ty = $rest -split ' ' | ForEach-Object { [int]$_ }
         [void][Native]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 120

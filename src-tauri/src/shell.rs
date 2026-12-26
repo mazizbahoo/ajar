@@ -71,6 +71,9 @@ impl Shell {
     pub fn later(&self, job: impl FnOnce(&Arc<App>) + Send + 'static) {
         let _ = self.jobs.send(Box::new(job));
     }
+    pub fn palette_crossed(self: &Arc<Self>, scale: f64) {
+        self.on_main(move |s| with_palette(&s.handle, false, |p| p.rescale(scale, s.translucent.load(Ordering::SeqCst))));
+    }
     fn on_main(self: &Arc<Self>, f: impl FnOnce(&Arc<Shell>) + Send + 'static) {
         let shell = self.clone();
         let _ = self.handle.run_on_main_thread(move || f(&shell));
@@ -394,6 +397,8 @@ fn start_drag(window: WebviewWindow, shell: State<'_, Arc<Shell>>) {
                 scale: p.scale,
                 width: f.width,
                 expanded_height: f.expanded_height,
+                dark: s.dark.load(Ordering::SeqCst),
+                animated: s.animated.load(Ordering::SeqCst),
             });
         });
         if let Some(start) = start {

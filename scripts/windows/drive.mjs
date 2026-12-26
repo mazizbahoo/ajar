@@ -859,6 +859,45 @@ try {
     results.switchedTo = await ask('title');
     await call('hotkeys.set', { action: 'hotkey.command:switch-windows' });
   });
+  await step('the palette is dragged, remembered and put back home', async () => {
+    await leave();
+    await set('paletteDraggable', true);
+    const open = async () => {
+      await ask('press alt+space');
+      await until('the palette', visible);
+      await wait(400);
+      return JSON.parse(await ask('frame')).frame;
+    };
+    const near = (a, b) => Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1;
+    const [x, y, w] = await open();
+    const grip = await page.evaluate(() => {
+      const b = document.querySelector('.header-icon').getBoundingClientRect();
+      return [(b.x + b.width / 2) * devicePixelRatio, (b.y + b.height / 2) * devicePixelRatio];
+    });
+    const hold = () => ask(`hold ${Math.round(x + grip[0])} ${Math.round(y + grip[1])}`);
+    await hold();
+    await ask('move -30 90');
+    await wait(400);
+    await shot('81-guides');
+    await ask('move -100 40');
+    await ask('letgo');
+    await wait(400);
+    const dropped = JSON.parse(await ask('frame')).frame;
+    if (!near(dropped, [x - 130, y + 130])) throw new Error(`dropped at ${dropped} from ${[x, y, w]}`);
+    await leave();
+    const again = await open();
+    if (!near(again, dropped)) throw new Error(`it came back at ${again}, not ${dropped}`);
+    await ask(`hold ${Math.round(again[0] + grip[0])} ${Math.round(again[1] + grip[1])}`);
+    await ask('move 126 -126');
+    await shot('82-guides-home');
+    await ask('letgo');
+    await wait(400);
+    await leave();
+    const home = await open();
+    if (!near(home, [x, y])) throw new Error(`home is ${home}, not ${[x, y]}`);
+    await leave();
+    await set('paletteDraggable', false);
+  });
   await step('an app is uninstalled with what it leaves behind', async () => {
     await leave();
     // An app that was only copied here: a folder among the programs, a shortcut, and settings of its own.

@@ -77,6 +77,8 @@ pub struct Tokens {
     pub follow: u64,
     /// The core rewrote the query, so the field takes it with the caret at the end.
     pub rewrite: u64,
+    /// The field takes its whole text, so typing starts over what was kept.
+    pub select: u64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -589,6 +591,122 @@ pub mod placement {
             None => at.y,
         };
         Snap { at: Point { x: home.x, y }, centered: true, height }
+    }
+
+    pub const SNAP_DISTANCE: f64 = 8.0;
+    /// Both guides light up when both alignments happen within this much vertical travel.
+    const COMBINED_FLASH: f64 = 6.0;
+
+    /// Which guides light up for a moment.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum Flash {
+        Vertical,
+        Horizontal,
+        Both,
+    }
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    pub struct Move {
+        pub snap: Snap,
+        pub flash: Option<Flash>,
+    }
+
+    /// One drag of the panel, from the press that became one to its drop.
+    pub struct Drag {
+        pub home: Point,
+        work: Rect,
+        expanded_height: f64,
+        snap: Snap,
+        vertical_entry: Option<f64>,
+        last: Point,
+    }
+    impl Drag {
+        /// Resting on an alignment counts as being there; being near one does not hold a fast drag.
+        pub fn begin(at: Point, home: Point, work: Rect, expanded_height: f64, pixel: f64) -> Self {
+            let near = snapped(at, home, expanded_center_y(work, expanded_height), SNAP_DISTANCE, None, 0.0);
+            let snap = Snap {
+                at,
+                centered: near.centered && (near.at.x - at.x).abs() <= pixel,
+                height: near.height.filter(|_| (near.at.y - at.y).abs() <= pixel),
+            };
+            Self { home, work, expanded_height, snap, vertical_entry: None, last: at }
+        }
+        /// The panel came onto another display, which has its own alignments.
+        pub fn cross(&mut self, home: Point, work: Rect) {
+            (self.home, self.work, self.vertical_entry) = (home, work, None);
+            self.snap = Snap { at: self.snap.at, centered: false, height: None };
+        }
+        pub fn track(&mut self, to: Point, seconds: f64) -> Move {
+            let speed = (to.x - self.last.x).hypot(to.y - self.last.y) / seconds.max(0.001);
+            self.last = to;
+            let center = expanded_center_y(self.work, self.expanded_height);
+            let snap = snapped(to, self.home, center, SNAP_DISTANCE, Some(self.snap), speed);
+            let on_line = snap.centered && !self.snap.centered;
+            let at_home = snap.height == Some(HeightSnap::Home) && self.snap.height != snap.height;
+            if on_line {
+                self.vertical_entry = Some(to.y);
+            }
+            self.vertical_entry = self.vertical_entry.filter(|y| snap.centered && (to.y - y).abs() <= COMBINED_FLASH);
+            let flash = match (at_home, on_line) {
+                (true, _) if self.vertical_entry.take().is_some() => Some(Flash::Both),
+                (true, _) => Some(Flash::Horizontal),
+                (_, true) => Some(Flash::Vertical),
+                _ => None,
+            };
+            self.snap = snap;
+            Move { snap, flash }
+        }
+    }
+
+    /// The dotted lines around the panel's home. They stand just outside its frame.
+    pub mod guides {
+        use super::{Point, Rect};
+        pub const DASH: f64 = 8.0;
+        pub const GAP: f64 = 12.0;
+        pub const WIDTH: f64 = 2.0;
+        const FADE_AFTER: f64 = 36.0;
+        const FADE_OVER: f64 = 180.0;
+
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct Line {
+            /// The strip it fills, across the whole display.
+            pub strip: Rect,
+            pub vertical: bool,
+            pub dash: f64,
+            /// Where its first dash starts, before the strip's own start.
+            pub start: f64,
+        }
+        impl Line {
+            /// The filled runs along the strip, from its start.
+            pub fn dashes(&self) -> impl Iterator<Item = (f64, f64)> {
+                let (length, dash, start) = (if self.vertical { self.strip.h } else { self.strip.w }, self.dash, self.start);
+                (0..)
+                    .map(move |i| start + i as f64 * (dash + GAP))
+                    .take_while(move |a| *a < length)
+                    .map(move |a| (a.max(0.0), (a + dash).min(length)))
+                    .filter(|(a, b)| b > a)
+            }
+        }
+
+        /// Left, right and top. A gap is centred on every crossing.
+        pub fn lines(home: Point, width: f64, display: Rect) -> [Line; 3] {
+            let corner = Point { x: home.x - WIDTH, y: home.y - WIDTH / 2.0 };
+            let outer = width + 2.0 * WIDTH;
+            let line = |strip: Rect, vertical: bool, dash: f64, crossing: f64| {
+                let start = (crossing + GAP / 2.0).rem_euclid(dash + GAP) - (dash + GAP);
+                Line { strip, vertical, dash, start }
+            };
+            let upright = |x: f64| line(Rect::new(x - WIDTH / 2.0, display.y, WIDTH, display.h), true, DASH, corner.y - display.y);
+            let cycles = (outer / (DASH + GAP)).round().max(1.0);
+            let level = Rect::new(display.x, corner.y - WIDTH / 2.0, display.w, WIDTH);
+            [upright(corner.x), upright(corner.x + outer), line(level, false, outer / cycles - GAP, corner.x - display.x)]
+        }
+
+        /// How clearly the vertical and the horizontal guides show while the panel is at `at`.
+        pub fn opacity(at: Point, home: Point) -> (f64, f64) {
+            let seen = |d: f64| (1.0 - (d.abs() - FADE_AFTER).max(0.0) / FADE_OVER).max(0.0);
+            let (x, y) = (seen(at.x - home.x), seen(at.y - home.y));
+            (x, x.min(y))
+        }
     }
 }
 

@@ -10,6 +10,8 @@ mod drag;
 mod drop;
 mod framed;
 #[cfg(windows)]
+mod guides;
+#[cfg(windows)]
 mod share;
 #[cfg(windows)]
 mod shell;

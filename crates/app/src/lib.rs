@@ -107,8 +107,13 @@ pub struct PaletteFrame {
     pub scale: f64,
     /// Where it was dropped, by display name.
     pub positions: Value,
+    /// The displays where it was dropped in the middle, which is found again for whatever size it has.
+    pub centered_on: Value,
 }
 impl PaletteFrame {
+    pub fn is_centered_on(&self, display: &str) -> bool {
+        self.centered_on.as_array().is_some_and(|a| a.iter().any(|d| d == display))
+    }
     /// Kept against its display: right of its left edge, down from its top.
     pub fn dropped_at(&self, display: &str) -> Option<Point> {
         let p = self.positions.get(display)?;
@@ -836,7 +841,13 @@ impl Core {
     }
 
     /// The palette was dropped at `at` on a display, or back on its home, which forgets the place.
-    pub fn palette_dropped(&mut self, display: &str, at: Option<Point>) {
+    pub fn palette_dropped(&mut self, display: &str, at: Option<Point>, centered: bool) {
+        let mut middle = self.defaults.get(Key::PaletteExpandedCenterDisplays).as_array().cloned().unwrap_or_default();
+        middle.retain(|d| d != display);
+        if centered && at.is_some() {
+            middle.push(display.into());
+        }
+        self.defaults.set(Key::PaletteExpandedCenterDisplays, Value::Array(middle));
         let mut all = self
             .defaults
             .get(Key::PalettePosition)
@@ -850,8 +861,19 @@ impl Core {
         self.defaults.set(Key::PalettePosition, Value::Object(all));
     }
 
+    /// Another interface size leaves the middle of the palette where it was dropped.
+    fn keep_palette_centers(&mut self, shift: f64) {
+        let Some(mut all) = self.defaults.get(Key::PalettePosition).as_object().cloned().filter(|a| shift != 0.0 && !a.is_empty()) else { return };
+        for x in all.values_mut().filter_map(|p| p.get_mut(0)) {
+            *x = json!(x.as_f64().unwrap_or_default() + shift);
+        }
+        self.defaults.set(Key::PalettePosition, Value::Object(all));
+    }
+
     pub fn set_setting(&mut self, key: Key, value: Value) {
+        let width = self.palette_width();
         self.defaults.set(key, value);
+        self.keep_palette_centers((width - self.palette_width()) / 2.0);
         self.publish_builtin();
         self.hyper_setting_changed(key);
         self.clipboard_setting_changed(key);

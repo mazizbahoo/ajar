@@ -45,7 +45,7 @@ export function Palette({ look }: { look: Look }) {
     <>
     {/* The shadow's margin belongs to the window but not to the panel: a click there is a click outside. */}
     <div className="outside" onPointerDown={() => send('palette.blur')} />
-    <main className="panel" data-presentation={view.presentation} data-visible={view.visible || undefined} data-mode={view.mode}>
+    <main className="panel" data-presentation={view.presentation} data-visible={view.visible || undefined} data-mode={view.mode} onMouseDown={keepFocus}>
       {view.presentation === 'compactBar' ? <CompactBar view={view} /> : <div className="panel-ground" />}
       {!compact && view.body?.kind === 'list' && (
         <div className="content" data-split={view.detail ? true : undefined}>
@@ -72,10 +72,20 @@ export function Palette({ look }: { look: Look }) {
   );
 }
 
+/** The keyboard belongs to the text fields: nothing else that is clicked, a player's buttons included, takes it. */
+function keepFocus(e: React.MouseEvent) {
+  if (!(e.target as Element).closest('input, textarea')) e.preventDefault();
+}
+
 function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
   const field = useRef<HTMLInputElement>(null);
   const typing = useRef(0);
+  const composing = useRef(false);
   const { tokens } = view;
+  const type = (text: string) => {
+    typing.current++;
+    void send('palette.query', { text }).then(() => typing.current--);
+  };
   useLayoutEffect(() => {
     const el = field.current;
     // While a keystroke is on its way, this view is older than what the field shows.
@@ -94,15 +104,25 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
     }
   }, [tokens.focus, view.visible, view.menu === null, strip?.focus]);
 
+  const selected = useRef(tokens.select);
+  useLayoutEffect(() => {
+    // What was typed before is kept, and the next letter replaces it.
+    if (selected.current !== tokens.select) field.current?.select();
+    selected.current = tokens.select;
+  }, [tokens.select]);
+
+  // Whatever no control takes moves the panel, and the field too while there is nothing in it to select.
   const drag = view.draggable
     ? (e: React.PointerEvent) => {
-        if (e.button === 0) bridge.startDrag?.();
+        const on = e.target as Element;
+        const field = on instanceof HTMLInputElement && on.classList.contains('search') && on.value === '' && !composing.current;
+        if (e.button === 0 && (on === e.currentTarget || on.closest('[data-handle]') || field)) bridge.startDrag?.();
       }
     : undefined;
   return (
-    <header className="header" style={{ '--count': view.presentation === 'compactBar' ? view.bar.length : 0 } as React.CSSProperties}>
+    <header className="header" onPointerDown={drag} style={{ '--count': view.presentation === 'compactBar' ? view.bar.length : 0 } as React.CSSProperties}>
       {view.mode === 'launcher' ? (
-        <span className="header-icon" onPointerDown={drag}>
+        <span className="header-icon" data-handle>
           <Symbol name={view.symbol} />
         </span>
       ) : (
@@ -126,9 +146,14 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
         autoComplete="off"
         autoFocus
         hidden={view.hidesField}
+        onCompositionStart={() => (composing.current = true)}
+        onCompositionEnd={(e) => {
+          composing.current = false;
+          type(e.currentTarget.value);
+        }}
         onInput={(e) => {
-          typing.current++;
-          void send('palette.query', { text: e.currentTarget.value }).then(() => typing.current--);
+          // An input method keeps what it is still putting together.
+          if (!(e.nativeEvent as InputEvent).isComposing) type(e.currentTarget.value);
         }}
         onKeyDown={(e) => {
           // Cleared here as well as in the core, so the next letter never joins the old query.
@@ -158,10 +183,8 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
 
 function BottomBar({ view }: { view: PaletteView }) {
   const { primary } = view;
-  // Focus stays in the field: a pressed control never takes the keys with it.
-  const hold = (e: React.PointerEvent) => e.preventDefault();
   return (
-    <footer className="bottom-bar" data-covered={view.menu?.anchor} onPointerDown={hold}>
+    <footer className="bottom-bar" data-covered={view.menu?.anchor}>
       <button className="menu-circle glass" aria-label="Menu" tabIndex={-1} onClick={() => send('palette.appMenu')}>
         <i />
         <i />

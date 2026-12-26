@@ -445,3 +445,59 @@ fn the_centre_line_and_its_detents() {
         assert_eq!(snap(h.x + 1.0, h.y + 1.0, Some(held), fast).height, Some(HeightSnap::Home));
     }
 }
+
+#[test]
+fn a_drag_lights_the_guide_it_reaches() {
+    let l = laptop();
+    let h = home(l, W, TOP);
+    let at = |x: f64, y: f64| Point { x: h.x + x, y: h.y + y };
+    let begin = |x: f64, y: f64| Drag::begin(at(x, y), h, l, H, 1.0);
+    // Resting on both lines is nothing new; leaving and coming back is.
+    let mut d = begin(0.0, 0.0);
+    assert_eq!(d.track(at(1.0, 1.0), 1.0).flash, None);
+    assert_eq!(d.track(at(0.0, 100.0), 1.0).flash, None);
+    assert_eq!(d.track(at(0.0, 4.0), 1.0).flash, Some(Flash::Horizontal));
+    assert_eq!(d.track(at(100.0, 100.0), 1.0).flash, None);
+    assert_eq!(d.track(at(5.0, 100.0), 1.0).flash, Some(Flash::Vertical));
+    // The line and the height within six points light all three.
+    let mut d = begin(100.0, 10.0);
+    assert_eq!(d.track(at(5.0, 10.0), 1.0).flash, Some(Flash::Vertical));
+    assert_eq!(d.track(at(5.0, 6.0), 1.0).flash, Some(Flash::Both));
+    let mut d = begin(100.0, 20.0);
+    assert_eq!(d.track(at(5.0, 20.0), 1.0).flash, Some(Flash::Vertical));
+    assert_eq!(d.track(at(5.0, 6.0), 1.0).flash, Some(Flash::Horizontal));
+    // Being near is not being there, so a quick start is not held.
+    let mut d = begin(5.0, 5.0);
+    assert!(!d.track(at(5.0, 7.0), 0.001).snap.centered);
+    // Another display begins afresh.
+    let e = external();
+    let mut d = begin(0.0, 0.0);
+    d.cross(home(e, W, TOP), e);
+    let there = home(e, W, TOP);
+    assert_eq!(d.track(there, 100.0).flash, Some(Flash::Both));
+}
+
+#[test]
+fn the_guides_leave_a_gap_at_every_crossing() {
+    let l = Rect::new(0.0, 0.0, 2560.0, 1440.0);
+    let h = Point { x: 905.0, y: 250.0 };
+    let [left, right, top] = guides::lines(h, W, l);
+    assert_eq!(left.strip, Rect::new(902.0, 0.0, 2.0, 1440.0));
+    assert_eq!(right.strip, Rect::new(h.x + W + 1.0, 0.0, 2.0, 1440.0));
+    assert_eq!(top.strip, Rect::new(0.0, 248.0, 2560.0, 2.0));
+    let around = |line: &guides::Line, crossing: f64| {
+        let before = line.dashes().map(|d| d.1).filter(|e| *e <= crossing).last().unwrap();
+        let after = line.dashes().map(|d| d.0).find(|a| *a >= crossing).unwrap();
+        (crossing - before, after - crossing)
+    };
+    for (line, crossing) in [(&left, 249.0), (&right, 249.0), (&top, 903.0), (&top, 903.0 + W + 4.0)] {
+        let (before, after) = around(line, crossing);
+        assert!((before - 6.0).abs() < 0.001 && (after - 6.0).abs() < 0.001, "{before} {after}");
+    }
+    assert!(left.dashes().skip(1).next().is_some_and(|(a, b)| (b - a - 8.0).abs() < 0.001));
+    let seen = |x: f64, y: f64| guides::opacity(Point { x: h.x + x, y: h.y + y }, h);
+    assert_eq!(seen(36.0, -36.0), (1.0, 1.0));
+    assert_eq!(seen(0.0, 126.0), (1.0, 0.5));
+    assert_eq!(seen(-126.0, 0.0), (0.5, 0.5));
+    assert_eq!(seen(0.0, 400.0), (1.0, 0.0));
+}

@@ -138,6 +138,9 @@ impl Core {
         if !visible {
             self.palette.tokens.focus += 1;
         }
+        if preserved && seed.is_none() {
+            self.palette.tokens.select += 1;
+        }
         let frame = self.frame();
         self.ui.frame = Some(frame.clone());
         // Drawn before it is shown, so no old row flashes past.
@@ -177,6 +180,9 @@ impl Core {
         }
     }
 
+    pub fn palette_width(&self) -> f64 {
+        (PANEL.0 * self.scale()).round()
+    }
     fn frame(&self) -> PaletteFrame {
         let s = self.scale();
         let presentation = self.presentation();
@@ -186,7 +192,7 @@ impl Core {
             Presentation::CompactWidgets => COMPACT_HEIGHT + WIDGET_ROW + 16.0,
         };
         PaletteFrame {
-            width: (PANEL.0 * s).round(),
+            width: self.palette_width(),
             height: (height * s).round(),
             expanded_height: (PANEL.1 * s).round(),
             on_cursor_screen: self.defaults.bool(Key::OpenOnCursorScreen),
@@ -194,6 +200,7 @@ impl Core {
             beads: if presentation == Presentation::CompactBar { self.bar_commands().len() } else { 0 },
             scale: s,
             positions: self.defaults.get(Key::PalettePosition).clone(),
+            centered_on: self.defaults.get(Key::PaletteExpandedCenterDisplays).clone(),
         }
     }
     pub(crate) fn palette_layout_changed(&mut self) {

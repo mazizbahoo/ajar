@@ -223,3 +223,8 @@ to the app. A name must match in full, and the user's own folder is never search
 
 **Chords in the uninstall menu.** The original prints ⌥⌘C, ⇧⌘O and ⇧⌘I there without answering to them. Ours work:
 Ctrl Alt C, Ctrl Shift O and Ctrl Shift I. Get Info is the Properties window.
+
+**Drop guides.** Three thin native windows draw the dotted lines, so a drag needs no further web page. Windows has no haptics,
+so the ticks of the original are left out; the flash says the same.
+
+**Chords on a keyboard without Latin letters.** They go by the key's place, as the original reads them from its Latin layout.
