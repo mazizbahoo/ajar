@@ -10,7 +10,7 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   file search with previews and the Quick Look window, snippets with keywords, browser and editor,
   quicklinks with argument fields in the header, editor, import and export,
   custom commands with their editor, output window and script import,
-  system actions with their questions, volume box and set-volume dialog (Windows run pending).
+  system actions with their questions, volume box and set-volume dialog (Windows run pending), global shortcuts for any action (their recorder comes with Settings).
 
 ## Half done
 - Stage 1: Settings and About open nothing yet; drag guides; three tray items; compact widgets; onboarding;
@@ -18,8 +18,10 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Memory asleep is not measured.
 
 ## Next step
-- Read the Windows run of the last push: long lines in the output window (test `a_long_line_after_many_others_stays_one` prints what the console sends; `Screen` splits them after the last row), commands (PNGs 50–54), system actions (step "system actions ask, act and tell", PNGs 60–65, and the values
-  `volume`, `bluetooth`, `eject`, `quitAll`, `notifications` in `results.json`) and mark what it proves in PARITY.
+- Read the Windows run of the last push: shortcuts (step "shortcuts of one's own…"), PDF words in the clipboard, long lines in the output
+  window, system actions (PNGs 60–65; `volume`, `bluetooth`, `eject`, `quitAll`, `notifications` in `results.json`); mark PARITY.
+- Window management has its arithmetic (`crates/core/src/window_management`): next the platform calls that read and place windows,
+  the app side with its memory, then layouts and rooms.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY, and the stage-2 review.
 - A quicklink with our own scheme is still handed to Windows; route it inside the app with the deeplinks of stage 4.

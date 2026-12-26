@@ -370,3 +370,19 @@ fn colours_pass_through() {
     let mut s = Screen::new(80, 25);
     assert_eq!(s.feed("\x1b[1;31mred\x1b[0m plain\r\n"), "\x1b[1;31mred\x1b[0m plain\n");
 }
+
+/// At the bottom of its screen the console ends a full row, steps back to its last cell and writes it once more to
+/// say that the line goes on.
+#[test]
+fn a_line_that_wraps_on_the_last_row_stays_one() {
+    use ajar_core::custom_commands::console::Screen;
+    let mut s = Screen::new(5, 3);
+    let raw = "a\r\nb\r\nyyyyy\r\n\x1b[2;5Hyyyyyy\r\n\x1b[2;5Hyyy\r\nzzzzz\x1b[3;1H\nend\r\n";
+    assert_eq!(s.feed(raw), "a\nb\nyyyyyyyyyyyy\nzzzzz\nend\n");
+    // The same in single bytes, as slow output comes.
+    let mut s = Screen::new(5, 3);
+    assert_eq!(raw.chars().map(|c| s.feed(&c.to_string())).collect::<String>(), "a\nb\nyyyyyyyyyyyy\nzzzzz\nend\n");
+    // One that ends with its row is over once something else follows.
+    let mut s = Screen::new(5, 3);
+    assert_eq!(s.feed("zzzzz\r\n\r\nx\r\nwwwww\r\n\x1b[31mred"), "zzzzz\n\nx\nwwwww\x1b[31m\nred");
+}

@@ -20,6 +20,8 @@ use tauri::tray::TrayIcon;
 use tauri::{AppHandle, Manager, State, WebviewWindow, WindowEvent};
 
 type Job = Box<dyn FnOnce(&Arc<App>) + Send>;
+/// How long the readout's window waits for another.
+const KEEP_HUD: Duration = Duration::from_secs(10);
 /// A palette nobody opened for this long gives its memory back.
 const SLEEP_AFTER: Duration = Duration::from_secs(600);
 
@@ -35,6 +37,8 @@ pub struct Shell {
     dark: AtomicBool,
     /// Moves on every show and hide, so a delayed step can tell it is out of date.
     visit: AtomicU64,
+    /// Moves with every readout, so a window that was about to go stays for the next one.
+    readouts: AtomicU64,
 }
 
 thread_local! {
@@ -211,6 +215,9 @@ impl Host for Bridge {
 /// Readouts and questions get their windows when there is something to show, so an idle app keeps none.
 fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
     let channels = shell.channels.lock().unwrap();
+    if label == "hud" {
+        shell.readouts.fetch_add(1, Ordering::SeqCst);
+    }
     if let Some(channel) = channels.get(label) {
         let _ = channel.send(message);
         return;
@@ -220,15 +227,20 @@ fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
     if !making {
         shell.on_main(move |s| match label {
             "hud" => {
-                let made = Hud::new(&s.handle).map_err(|e| eprintln!("hud: {e}")).ok();
+                let made = Hud::new(&s.handle).map_err(|e| not_made(s, label, e)).ok();
                 HUD.with(|h| *h.borrow_mut() = made);
             }
             _ => {
-                let made = Dialog::new(&s.handle, label).map_err(|e| eprintln!("{label}: {e}")).ok();
+                let made = Dialog::new(&s.handle, label).map_err(|e| not_made(s, label, e)).ok();
                 cell(label).with(|d| *d.borrow_mut() = made);
             }
         });
     }
+}
+/// Without this the next message would wait for a window that never comes.
+fn not_made(s: &Arc<Shell>, label: &str, e: tauri::Error) {
+    eprintln!("{label}: {e}");
+    s.waiting.lock().unwrap().remove(label);
 }
 /// Out of its cell while it is used: showing a window re-enters this thread with its events.
 fn with_dialog(label: &str, f: impl FnOnce(&mut Dialog)) {
@@ -296,10 +308,22 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
         } else if size.width < 0.0 {
             HUD.with(|h| h.borrow().as_ref().map(Hud::leave));
         } else {
-            s.channels.lock().unwrap().remove("hud");
-            if let Some(h) = HUD.with(|h| h.borrow_mut().take()) {
-                let _ = h.window.destroy();
-            }
+            HUD.with(|h| h.borrow().as_ref().map(|h| h.window.hide()));
+            let (s, seen) = (s.clone(), s.readouts.load(Ordering::SeqCst));
+            std::thread::spawn(move || {
+                std::thread::sleep(KEEP_HUD);
+                s.on_main(move |s| {
+                    let mut channels = s.channels.lock().unwrap();
+                    if s.readouts.load(Ordering::SeqCst) != seen {
+                        return;
+                    }
+                    channels.remove("hud");
+                    drop(channels);
+                    if let Some(h) = HUD.with(|h| h.borrow_mut().take()) {
+                        let _ = h.window.destroy();
+                    }
+                });
+            });
         }
     });
 }
@@ -448,6 +472,7 @@ pub fn run() {
                 animated: AtomicBool::new(true),
                 dark: AtomicBool::new(true),
                 visit: AtomicU64::new(0),
+                readouts: AtomicU64::new(0),
             });
             tauri.manage(shell.clone());
             let version = tauri.package_info().version.to_string();

@@ -67,6 +67,8 @@ pub struct Screen {
     colours: String,
     /// The line on show no longer matches.
     stale: bool,
+    /// The line filled its row to the end, and may yet turn out to go on in the next one.
+    held: bool,
     /// A sequence that has not all arrived yet.
     partial: String,
 }
@@ -74,7 +76,7 @@ pub struct Screen {
 impl Screen {
     pub fn new(width: usize, height: usize) -> Self {
         let line = vec![];
-        Self { width, height, line, row: 0, col: 0, start: 0, colours: String::new(), stale: false, partial: String::new() }
+        Self { width, height, line, row: 0, col: 0, start: 0, colours: String::new(), stale: false, held: false, partial: String::new() }
     }
 
     pub fn feed(&mut self, text: &str) -> String {
@@ -109,7 +111,15 @@ impl Screen {
         out
     }
 
+    fn release(&mut self, out: &mut String) {
+        if std::mem::take(&mut self.held) {
+            out.push('\n');
+            self.line.clear();
+            self.start = 0;
+        }
+    }
     fn print(&mut self, c: char, out: &mut String) {
+        self.release(out);
         let wide = columns(c);
         if self.col + wide > self.width {
             // The same line goes on in the next row.
@@ -144,10 +154,14 @@ impl Screen {
         self.col += wide;
     }
     fn end_line(&mut self, out: &mut String) {
+        self.release(out);
         self.settle(out);
-        out.push('\n');
-        self.line.clear();
-        self.start = 0;
+        self.held = self.line.len() == self.start + self.width;
+        if !self.held {
+            out.push('\n');
+            self.line.clear();
+            self.start = 0;
+        }
         self.row = (self.row + 1).min(self.height - 1);
     }
     /// Writes the line over where it was changed behind its end.
@@ -169,6 +183,12 @@ impl Screen {
         out.push_str(&self.colours);
     }
     fn go_to(&mut self, row: usize, col: usize, out: &mut String) {
+        if self.held && row + 1 == self.row && col + 1 == self.width {
+            // Back to the end of the full row: the line goes on.
+            (self.held, self.row, self.col) = (false, row, col);
+            return;
+        }
+        self.release(out);
         if row > self.row {
             for _ in self.row..row {
                 self.end_line(out);
@@ -186,6 +206,9 @@ impl Screen {
         let numbers = &body[1..body.len() - 1];
         let n = |i: usize| numbers.split(';').nth(i).and_then(|n| n.parse::<usize>().ok()).filter(|n| *n > 0);
         let one = n(0).unwrap_or(1);
+        if matches!(kind, 'K' | 'X') {
+            self.release(out);
+        }
         let at = self.start + self.col;
         match kind {
             'm' => {

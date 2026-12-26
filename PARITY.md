@@ -42,7 +42,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-calculator-currency | Currency | calculator | done | crates/core/tests/calculator.rs |
 | F-calculator-crypto | Crypto | calculator | done | crates/core/tests/calculator.rs |
 | F-calculator-the-mac-s-own-currency | The Mac's own currency | calculator | done | crates/core/tests/calculator.rs |
-| F-calculator-exchange-rates | Exchange rates | calculator | partial | crates/core/tests/currency_rates.rs; waits for a live rate on the Windows run |
+| F-calculator-exchange-rates | Exchange rates | calculator | done | core/tests/currency_rates.rs; Windows run 51912801241 (live rate, PNG 07) |
 | F-calculator-result-and-rendering | Result and rendering | calculator | done | crates/core/tests/calculator.rs |
 | F-calculator-number-format | Number format | calculator | done | crates/core/tests/calculator.rs |
 | F-calculator-additional-units-and-transfer-rates | Additional units and transfer rates | calculator | done | crates/core/tests/calculator.rs |
@@ -69,18 +69,18 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-clipboard-colours | Colours | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-pinned-entries | Pinned entries | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-referenced-files | Referenced files | clipboard | done | Windows run 51844656623; app/tests/clipboard.rs |
-| F-clipboard-quick-look | Quick Look | clipboard | partial | The window works in Windows run 51844656623 from file search; not yet checked from the clipboard |
+| F-clipboard-quick-look | Quick Look | clipboard | done | Windows run 51912801241 (PNG 28-quick-look-clipboard) |
 | F-clipboard-dragging-out | Dragging out | clipboard | done | Windows run 51844656623; app/tests/clipboard.rs |
 | F-clipboard-paste-sequentially | Paste Sequentially | clipboard | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
 | F-custom-commands-ownership-and-persistence | Ownership and persistence | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-launcher-integration | Launcher integration | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-launcher-editor | Launcher editor | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
-| F-custom-commands-execution-contract | Execution contract | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| F-custom-commands-execution-contract | Execution contract | custom-commands | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
 | F-custom-commands-load-shell-environment | Load shell environment | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
 | F-custom-commands-another-interpreter | Another interpreter | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
 | F-custom-commands-arguments | Arguments | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
-| F-custom-commands-show-output | Show output | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
-| F-custom-commands-run-in | Run In | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| F-custom-commands-show-output | Show output | custom-commands | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
+| F-custom-commands-run-in | Run In | custom-commands | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
 | F-custom-commands-icon | Icon | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-needs-confirmation | Needs confirmation | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-show-confirmation | Show confirmation | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
@@ -433,7 +433,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-switch-windows-backwards | Switch Windows Backwards | – | to do | – |
 | C-open-camera | Open Camera | – | to do | – |
 | C-open-in-browser | Open in Browser | – | to do | – |
-| C-run-shell-command | Run Shell Command | – | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| C-run-shell-command | Run Shell Command | – | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
 | C-create-custom-command | Create Custom Command | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | C-search-custom-commands | Search Custom Commands | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | C-define | Define Word | – | to do | – |
@@ -596,7 +596,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-042 | Clipboard: Pin / Unpin Entry | ⌘. | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-043 | Clipboard: Edit Entry | ⌘E | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-044 | Clipboard: Show in Finder | ⌘F | done | app/tests/clipboard.rs |
-| K-045 | Clipboard: Quick Look | ⌘Y | partial | The window works in Windows run 51844656623 from file search; not yet checked from the clipboard |
+| K-045 | Clipboard: Quick Look | ⌘Y | done | Windows run 51912801241 (PNG 28-quick-look-clipboard) |
 | K-046 | Clipboard: Paste pinned entry 1 to 10 | ⌘1 … ⌘0 | done | app/tests/clipboard.rs |
 | K-047 | Clipboard: Delete Entry | ⌃X | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-048 | Clipboard: Delete All Entries | ⌃⇧X | done | Windows run 51840123624 (drive.log) |
@@ -652,8 +652,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-098 | Switch Room: Room actions | ⌘K | to do | – |
 | K-099 | Switch Room: Create a room | ⌘N | to do | – |
 | K-100 | Switch Room: Delete the room; its windows stay open | ⌃X | to do | – |
-| K-101 | Custom commands: Run Command | return | to do | – |
-| K-102 | Custom commands: Create Custom Command | ⌘N | to do | – |
-| K-103 | Custom commands: Edit Custom Command | ⌘E | to do | – |
-| K-104 | Custom commands: Delete Custom Command | ⌃X | to do | – |
+| K-101 | Custom commands: Run Command | return | done | app/tests/custom_commands.rs |
+| K-102 | Custom commands: Create Custom Command | ⌘N | done | app/tests/custom_commands.rs |
+| K-103 | Custom commands: Edit Custom Command | ⌘E | done | app/tests/custom_commands.rs |
+| K-104 | Custom commands: Delete Custom Command | ⌃X | done | app/tests/custom_commands.rs |
 | K-105 | Window layout editor: Save | ⌘return | to do | – |

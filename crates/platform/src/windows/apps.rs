@@ -2,9 +2,10 @@
 
 use crate::AppInfo;
 use std::path::{Path, PathBuf};
-use windows::core::{Interface, PCWSTR, PWSTR};
+use windows::core::{w, Interface, PCWSTR, PWSTR};
 use windows::Win32::Foundation::PROPERTYKEY;
 use windows::Win32::Storage::EnhancedStorage::*;
+use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW, VS_FIXEDFILEINFO};
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::UI::Shell::*;
 
@@ -74,7 +75,17 @@ fn on_disk(path: &Path) -> Option<IShellItem2> {
     unsafe { SHCreateItemFromParsingName(PCWSTR(name.as_ptr()), None) }.ok()
 }
 pub fn version(path: &Path) -> Option<String> {
-    text(&on_disk(path)?, &PKEY_FileVersion)
+    let name = crate::windows::wide(path.to_str()?);
+    let name = PCWSTR(name.as_ptr());
+    unsafe {
+        let mut data = vec![0u8; GetFileVersionInfoSizeW(name, None) as usize];
+        GetFileVersionInfoW(name, None, data.len() as u32, data.as_mut_ptr().cast()).ok()?;
+        let (mut at, mut length) = (std::ptr::null_mut(), 0);
+        VerQueryValueW(data.as_ptr().cast(), w!("\\"), &mut at, &mut length).ok().ok()?;
+        let v = (length as usize >= size_of::<VS_FIXEDFILEINFO>()).then(|| at.cast::<VS_FIXEDFILEINFO>().read_unaligned())?;
+        let halves = [v.dwFileVersionMS >> 16, v.dwFileVersionMS & 0xFFFF, v.dwFileVersionLS >> 16, v.dwFileVersionLS & 0xFFFF];
+        Some(halves.map(|n| n.to_string()).join("."))
+    }
 }
 /// A program or shortcut in one of the user's own folders.
 pub fn describe_file(path: &Path) -> Option<AppInfo> {

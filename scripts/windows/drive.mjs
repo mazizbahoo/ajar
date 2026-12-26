@@ -51,7 +51,7 @@ async function step(name, run) {
     console.log(`ok    ${name}`);
   } catch (e) {
     failures.push(name);
-    console.log(`FAIL  ${name}: ${e.message.split('\n')[0]}`);
+    console.log(`FAIL  ${name}: ${e.message.split('\n').slice(0, 12).join('\n      ')}`);
     await shot(`fail-${failures.length}`).catch(() => {});
   }
 }
@@ -495,6 +495,7 @@ try {
     await until('the file in Notepad', async () => (await ask('title')).startsWith('tide notes'), 15000);
   });
   await step('a copied PDF is found by its words and opens in Quick Look', async () => {
+    await set('clipboardTextSearchEnabled', true);
     await ask(`copyfile ${files}\\harbour\\tide table.pdf`);
     await wait(500);
     await history();
@@ -510,6 +511,7 @@ try {
     await leave();
   });
   await step('the disk is followed and the Recycle Bin used', async () => {
+    await leave();
     writeFileSync(`${files}/harbour/ebb log.txt`, 'x');
     await wait(1500);
     await searchFiles('ebb');
@@ -664,7 +666,11 @@ try {
       return other('dialog').evaluate(() => document.querySelector('.dialog').textContent);
     };
     await run('Toggle System Appearance');
-    await until('the word', async () => /^(Dark|Light) Appearance$/.test((await said()) ?? ''));
+    await until('the word', async () => /^(Dark|Light) Appearance$/.test((await said()) ?? '')).catch(async (e) => {
+      const pages = browser.contexts()[0].pages();
+      const all = pages.map(async (p) => `${p.url()}: ${await p.evaluate(() => document.body?.innerText).catch((x) => x.message)}`);
+      throw new Error(`${e.message}\n${(await Promise.all(all)).join('\n')}`);
+    });
     await shot('60-appearance');
     await run('Toggle System Appearance');
     await wait(1000);

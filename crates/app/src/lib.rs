@@ -459,6 +459,8 @@ impl Core {
 
     pub fn refresh_apps(&mut self) {
         if std::mem::replace(&mut self.scanning, true) {
+            // The scan under way may have missed what this one was asked for.
+            self.scan_again = true;
             return;
         }
         self.scan_again = false;

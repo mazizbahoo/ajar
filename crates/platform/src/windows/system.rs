@@ -194,8 +194,11 @@ fn toggle_appearance() -> Result<bool, Failure> {
             .ok()
             .map_err(refused(tr!("save the requested setting")))?;
     }
-    let name = w!("ImmersiveColorSet");
-    unsafe { SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, WPARAM(0), LPARAM(name.as_ptr() as isize), SMTO_ABORTIFHUNG, 200, None) };
+    // Apart, for every window on the desktop gets to answer before this returns.
+    std::thread::spawn(|| {
+        let name = w!("ImmersiveColorSet");
+        unsafe { SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, WPARAM(0), LPARAM(name.as_ptr() as isize), SMTO_ABORTIFHUNG, 200, None) };
+    });
     Ok(dark)
 }
 const SHOWS_ALL: i32 = 1;

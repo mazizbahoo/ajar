@@ -290,8 +290,9 @@ impl Platform for Fake {
         Ok(())
     }
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()> {
-        self.log(format!("quit {identity} {mode:?}"));
+        // Told last, for whoever waits for the word goes on from there.
         self.running.lock().unwrap().remove(identity);
+        self.log(format!("quit {identity} {mode:?}"));
         Ok(())
     }
     fn system_action(&self, action: SystemAction, front: Option<&FrontApp>) -> system::Answer {
