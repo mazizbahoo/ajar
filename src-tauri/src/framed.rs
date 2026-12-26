@@ -4,11 +4,26 @@ use crate::windows_::guarded;
 use ajar_app::Window;
 use tauri::window::Color;
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
-use windows::Win32::Foundation::{COLORREF, POINT};
+use std::sync::atomic::{AtomicBool, Ordering};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_CAPTION_COLOR};
 use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTONULL};
+use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
+use windows::Win32::UI::WindowsAndMessaging::{SC_KEYMENU, WM_SYSCOMMAND};
 
 pub const LABELS: [&str; 3] = ["output", "settings", "onboarding"];
+
+/// A recorder in Settings listens.
+pub static RECORDING: AtomicBool = AtomicBool::new(false);
+
+/// Alt+Space opens a window's own menu, and Alt alone goes looking for one. Where a shortcut is being typed neither may:
+/// the menu would swallow the keys, and the first of them is the launcher's usual shortcut.
+unsafe extern "system" fn keep_keys(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM, _: usize, always: usize) -> LRESULT {
+    if message == WM_SYSCOMMAND && (w.0 & 0xFFF0) as u32 == SC_KEYMENU && (always != 0 || RECORDING.load(Ordering::SeqCst)) {
+        return LRESULT(0);
+    }
+    unsafe { DefSubclassProc(hwnd, message, w, l) }
+}
 
 /// Brings the window to the front, making it first if there is none. Runs on the main thread.
 pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
@@ -32,6 +47,9 @@ pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
         .center();
     let window = guarded(builder).build()?;
     dress(&window, dark);
+    if let (Ok(hwnd), "settings" | "onboarding") = (window.hwnd(), w.name) {
+        let _ = unsafe { SetWindowSubclass(hwnd, Some(keep_keys), 1, (w.name == "onboarding") as usize) };
+    }
     if let Some([x, y, width, height]) = w.frame.filter(|f| is_on_a_display(f)) {
         let _ = window.set_position(PhysicalPosition::new(x, y));
         if w.is_resizable {

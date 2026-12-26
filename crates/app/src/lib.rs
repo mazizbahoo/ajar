@@ -19,6 +19,7 @@ pub mod preview;
 pub mod quicklinks;
 pub mod screens;
 pub mod settings;
+mod settings_file;
 pub mod snippets;
 mod store;
 pub mod strip;
@@ -72,6 +73,8 @@ pub trait Host: Send + Sync + 'static {
     fn fit_notes(&self, height: Option<f64>, room: f64);
     /// Moves it to the top right corner of its display.
     fn corner_notes(&self);
+    /// Whether Settings takes every key for itself now, Windows' own of its windows too.
+    fn records_keys(&self, _: bool) {}
     /// Hands `what` to the pointer, whose button is down on the palette. Afterwards `Core::drag_ended` hears.
     fn drag(&self, what: Drag);
     /// Windows' own window for sending a file to someone.
@@ -148,6 +151,7 @@ pub struct Core {
     pub cx: Ctx,
     /// Where everything is kept.
     data: std::path::PathBuf,
+    is_apart: bool,
     pub defaults: Defaults,
     pub ranking: LauncherRankingStore,
     pub index: AppIndex,
@@ -173,6 +177,7 @@ pub struct Core {
     notes: notes::Notes,
     widgets: widgets::Widgets,
     links: deep_links::Links,
+    mirror: settings_file::Mirror,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -237,6 +242,8 @@ impl App {
                     app: weak.clone(),
                 },
                 data: data.path().into(),
+                is_apart: data.is_apart,
+                mirror: settings_file::Mirror::new(&defaults),
                 defaults,
                 ranking,
                 index: AppIndex::default(),
@@ -322,6 +329,7 @@ impl App {
         c.sync_settings();
         c.sync_onboarding();
         c.sync_notes();
+        c.sync_settings_file();
         for (now, was) in c.files().into_iter().zip(before) {
             if now != was {
                 self.saver.put(now.0, c.file(now.0));
@@ -342,6 +350,7 @@ impl App {
     /// Writes everything still waiting, before the process goes.
     pub fn flush(&self) {
         self.save_last_note();
+        self.with(Core::flush_settings_file);
         self.saver.flush();
     }
     pub fn data(&self) -> &DataDir {
@@ -570,6 +579,7 @@ impl Core {
                     pages.into_iter().map(settings_entry).collect(),
                 );
                 c.forget_removed_apps();
+                c.settings_file_scanned();
                 if c.scan_again {
                     c.refresh_apps();
                 }
@@ -1001,6 +1011,7 @@ fn settings_entry(a: AppInfo) -> AppEntry {
         Kind::SystemSettings,
         Icon::tile("gearshape", IconTint::Gray),
     );
+    e.bundle_id = Some(a.target.clone());
     e.target = a.target;
     e.alternate_titles = a.alternate_titles;
     e.keywords = a.keywords;

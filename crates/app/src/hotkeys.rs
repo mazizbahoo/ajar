@@ -99,7 +99,7 @@ impl Core {
     /// Without a Hyper Key its chord means nothing, so what was recorded stays as it is.
     fn sync_hyper(&mut self) {
         let setup = self.hyper_setup();
-        self.shortcuts.names.hyper = setup.map(|s| Modifiers::hyper(s.includes_shift));
+        self.know_hyper();
         if setup == self.shortcuts.hyper {
             return;
         }
@@ -113,6 +113,10 @@ impl Core {
         if setup.is_some() && !works {
             self.report(&tr!("Windows did not let the Hyper Key be turned on."));
         }
+    }
+    /// What a spelled-out Hyper stands for.
+    pub(crate) fn know_hyper(&mut self) {
+        self.shortcuts.names.hyper = self.hyper_setup().map(|s| Modifiers::hyper(s.includes_shift));
     }
     pub(crate) fn hyper_setting_changed(&mut self, key: Key) {
         if key == Key::HyperKeyIncludesShift && self.hyper_setup().is_some() {
@@ -292,6 +296,7 @@ impl Core {
     /// Nothing runs while a recorder listens.
     pub fn pause_hotkeys(&mut self, paused: bool) {
         self.shortcuts.paused = paused;
+        self.cx.host.records_keys(paused);
     }
     /// Who has this shortcut already: something of ours by its name, or another program.
     pub fn hotkey_owner(&self, binding: HotKeyBinding, action: &HotKeyAction) -> Option<String> {

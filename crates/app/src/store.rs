@@ -6,29 +6,41 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
 #[derive(Clone, Debug)]
-pub struct DataDir(PathBuf);
+pub struct DataDir {
+    path: PathBuf,
+    /// A copy that leaves nothing outside its own folder.
+    pub is_apart: bool,
+}
 
 impl DataDir {
     pub fn new(path: impl Into<PathBuf>) -> Self {
         let path = path.into();
         let _ = std::fs::create_dir_all(&path);
-        Self(path)
+        Self { path, is_apart: false }
+    }
+    pub fn apart(path: impl Into<PathBuf>) -> Self {
+        Self { is_apart: true, ..Self::new(path) }
     }
     pub fn path(&self) -> &Path {
-        &self.0
+        &self.path
     }
     pub fn read(&self, name: &str) -> String {
-        std::fs::read_to_string(self.0.join(name)).unwrap_or_default()
+        std::fs::read_to_string(self.path.join(name)).unwrap_or_default()
     }
     pub fn write(&self, name: &str, text: &str) -> std::io::Result<()> {
-        let to = self.0.join(name);
-        if let Some(parent) = to.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        let part = to.with_extension("part");
-        std::fs::write(&part, text)?;
-        std::fs::rename(&part, &to)
+        replace(&self.path.join(name), text.as_bytes())
     }
+}
+/// The whole file or none of it, with its folder if that is missing.
+pub fn replace(to: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some(parent) = to.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let part = to.with_extension("part");
+    std::fs::write(&part, bytes)?;
+    std::fs::rename(&part, to).inspect_err(|_| {
+        let _ = std::fs::remove_file(&part);
+    })
 }
 
 #[derive(Default)]

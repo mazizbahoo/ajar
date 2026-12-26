@@ -90,6 +90,12 @@ pub fn abbreviate(path: &str, home: &str) -> String {
         _ => path.into(),
     }
 }
+/// Absolute, or under the home folder. Anything else would mean another place each time.
+pub fn is_folder_path(path: &str) -> bool {
+    let b = path.as_bytes();
+    let on_drive = b.len() > 2 && b[0].is_ascii_alphabetic() && b[1] == b':' && matches!(b[2], b'/' | b'\\');
+    on_drive || ["~/", "~\\", "\\\\", "/"].iter().any(|start| path.starts_with(start))
+}
 /// Keeps a folder inside another as the person listed it; only `roots` folds it away.
 pub fn normalize_scopes(scopes: &[String], home: &str) -> Vec<String> {
     let mut seen = std::collections::HashSet::new();

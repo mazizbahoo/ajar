@@ -284,6 +284,9 @@ impl Host for Bridge {
             });
         });
     }
+    fn records_keys(&self, on: bool) {
+        framed::RECORDING.store(on, Ordering::SeqCst);
+    }
     fn quit(&self) {
         // The worker writes what is unsaved, then the main loop ends.
         let handle = self.0.handle.clone();
@@ -543,15 +546,15 @@ fn percent_decode(s: &str) -> String {
 }
 
 /// Beside the program when it is the portable copy, else in the user's own app data.
-fn data_dir() -> std::path::PathBuf {
+fn data_dir() -> DataDir {
     if let Some(dir) = std::env::var_os("AJAR_DATA") {
-        return dir.into();
+        return DataDir::apart(dir);
     }
     let beside = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_path_buf()));
     if let Some(dir) = beside.filter(|d| d.join("portable").exists()) {
-        return dir.join("data");
+        return DataDir::apart(dir.join("data"));
     }
-    std::path::PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(ajar_core::brand::NAME)
+    DataDir::new(std::path::PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(ajar_core::brand::NAME))
 }
 
 pub fn run() {
@@ -658,7 +661,7 @@ pub fn run() {
             });
             tauri.manage(shell.clone());
             let version = tauri.package_info().version.to_string();
-            let app = App::new(platform.clone(), Arc::new(Bridge(shell.clone())), DataDir::new(data_dir()), &version);
+            let app = App::new(platform.clone(), Arc::new(Bridge(shell.clone())), data_dir(), &version);
             let _ = shell.app.set(app.clone());
             let watched = shell.clone();
             platform.watch_appearance(move || watched.later(|app| app.appearance_changed()));
