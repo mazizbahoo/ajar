@@ -551,6 +551,8 @@ pub trait Platform: Send + Sync + 'static {
     /// Whether we start with Windows. The user can change that outside the app too.
     fn starts_at_login(&self) -> bool;
     fn set_starts_at_login(&self, on: bool) -> Result<()>;
+    /// Has Windows hand us links that start with `scheme`.
+    fn register_links(&self, scheme: &str, name: &str) -> Result<()>;
     /// The keyboard layouts the user added: what to call each here, and its name.
     fn input_layouts(&self) -> Vec<(String, String)>;
     /// Gives whatever holds the keyboard another layout, if it has `only_from` now. Answers with the one it had,

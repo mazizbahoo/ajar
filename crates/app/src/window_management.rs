@@ -79,6 +79,12 @@ impl Core {
             self.move_window(Job::Size(Box::new(size)));
         }
     }
+    /// One a link spelled out, which nobody saved.
+    pub(crate) fn run_spelled_size(&mut self, size: CustomWindowSize) {
+        if self.defaults.bool(Key::WindowManagementEnabled) {
+            self.move_window(Job::Size(Box::new(size)));
+        }
+    }
     fn move_window(&mut self, job: Job) {
         // Read before the palette goes and hands the focus back.
         let behind = self.palette.is_visible().then_some(self.windows.target);

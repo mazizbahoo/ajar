@@ -190,7 +190,7 @@ impl Line {
         let view = json!({
             "k": "recorder", "action": action.key(),
             "caps": binding.map(|b| b.recorder_caps(&c.shortcuts.names)), "prefix": binding.and_then(HotKeyBinding::recorder_prefix),
-            "refused": c.is_hotkey_refused(&action),
+            "refused": c.is_hotkey_refused(&action), "link": c.link_of_action(&action).is_some(),
         });
         self.controls.push(Control { view: object(view), act: None });
         self
@@ -370,7 +370,7 @@ impl Core {
             "words": {
                 "search": tr!("Search"), "results": tr!("Results"), "back": tr!("Back"), "forward": tr!("Forward"),
                 "none": tr!("No Results for “%@”", s.query.trim()), "hint": tr!("Check the spelling or try a new search."),
-                "record": tr!("Record Hotkey"), "waiting": tr!("Waiting for a shortcut…"), "clear": tr!("Clear shortcut"),
+                "record": tr!("Record Hotkey"), "waiting": tr!("Waiting for a shortcut…"), "clear": tr!("Clear shortcut"), "copyLink": tr!("Copy Deeplink"),
                 "alias": tr!("Add Alias"), "clearAlias": tr!("Clear alias"), "clearSearch": tr!("Clear search"),
                 "refused": tr!("Another app uses this shortcut."),
             },
@@ -445,6 +445,10 @@ impl Core {
                 Some(action) => self.start_recording(HotKeyAction::from_key(action)?),
                 None => self.stop_recording(),
             },
+            "copyLink" => {
+                let link = self.link_of_action(&HotKeyAction::from_key(args["action"].as_str()?)?)?;
+                self.copy_link(link);
+            }
             "clearHotkey" => {
                 self.stop_recording();
                 self.set_hotkey(HotKeyAction::from_key(args["action"].as_str()?)?, None);

@@ -56,6 +56,7 @@ impl Core {
         } else if !in_background {
             self.show_launcher();
         }
+        self.start_links();
     }
     pub(crate) fn show_onboarding(&mut self) {
         if !self.onboarding.is_open {

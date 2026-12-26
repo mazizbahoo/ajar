@@ -17,6 +17,7 @@ mod input;
 mod insert;
 mod keys;
 mod layouts;
+mod links;
 mod login;
 mod media;
 mod menus;
@@ -86,6 +87,9 @@ impl Platform for Windows {
     }
     fn starts_at_login(&self) -> bool {
         login::is_on()
+    }
+    fn register_links(&self, scheme: &str, name: &str) -> Result<()> {
+        links::register(scheme, name)
     }
     fn set_starts_at_login(&self, on: bool) -> Result<()> {
         login::set(on)

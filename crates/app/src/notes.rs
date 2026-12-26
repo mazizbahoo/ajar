@@ -560,6 +560,7 @@ impl Core {
                     self.note_job(Job::Rename(id, title.into()));
                 }
             }
+            "copyLink" => self.copy_link_to_note(&id()?),
             "recycle" => {
                 let id = id().or(self.notes.switcher.as_ref()?.selection.clone())?;
                 self.ask_to_recycle_note(id);

@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { send } from '../bridge';
 import { Symbol } from '../Symbol';
 import { useWords } from './Controls';
+import { Popup } from './Popup';
 import type { Control, Recording } from './types';
 
 const SIDES: Record<string, string> = {
@@ -77,10 +78,19 @@ const Caps = ({ caps, prefix }: { caps: string[]; prefix: string | null }) =>
 export function RecorderField({ control: c }: { control: Extract<Control, { k: 'recorder' }> }) {
   const { words, recording } = useWords();
   const active = recording?.action === c.action;
+  const [menu, setMenu] = useState(false);
+  const field = useRef<HTMLButtonElement>(null);
   const toggle = () => void send('settings.record', { action: active ? null : c.action });
   return (
-    <span className="settings-recorder" data-action={c.action} data-active={active || undefined} data-off={c.off} inert={c.off}>
-      <button className="settings-recorder-field" onClick={toggle} title={c.refused ? words.refused : undefined}>
+    <span
+      className="settings-recorder"
+      data-action={c.action}
+      data-active={active || undefined}
+      data-off={c.off}
+      inert={c.off}
+      onContextMenu={() => c.link && setMenu(true)}
+    >
+      <button ref={field} className="settings-recorder-field" onClick={toggle} title={c.refused ? words.refused : undefined}>
         {c.caps ? (
           <>
             {c.refused && <Symbol name="exclamationmark.triangle.fill" size={12} />}
@@ -94,6 +104,17 @@ export function RecorderField({ control: c }: { control: Extract<Control, { k: '
         <button className="settings-recorder-clear" aria-label={words.clear} onClick={() => send('settings.clearHotkey', { action: c.action })}>
           <Symbol name="xmark.circle.fill" size={12} />
         </button>
+      )}
+      {menu && (
+        <Popup
+          anchor={field}
+          options={[{ value: 'link', title: words.copyLink, icon: { t: 'plain', symbol: 'link' } }]}
+          onClose={() => setMenu(false)}
+          onPick={() => {
+            setMenu(false);
+            void send('settings.copyLink', { action: c.action });
+          }}
+        />
       )}
     </span>
   );

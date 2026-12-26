@@ -86,12 +86,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-custom-commands-show-confirmation | Show confirmation | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-reporting | Reporting | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-importing-raycast-scripts | Importing Raycast scripts | custom-commands | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
-| F-deeplinks-links | Links | deeplinks | to do | – |
-| F-deeplinks-input | Input | deeplinks | to do | – |
-| F-deeplinks-consent | Consent | deeplinks | to do | – |
-| F-deeplinks-copy-deeplink | Copy Deeplink | deeplinks | to do | – |
-| F-deeplinks-focus | Focus | deeplinks | to do | – |
-| F-deeplinks-karabiner-elements | Karabiner-Elements | deeplinks | to do | – |
+| F-deeplinks-links | Links | deeplinks | partial | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs; chats, Quick Actions and extension commands come with stages 5 and 6 |
+| F-deeplinks-input | Input | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
+| F-deeplinks-consent | Consent | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
+| F-deeplinks-copy-deeplink | Copy Deeplink | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
+| F-deeplinks-focus | Focus | deeplinks | partial | The Windows step has not run yet |
+| F-deeplinks-karabiner-elements | Karabiner-Elements | deeplinks | impossible | macOS only; docs/deeplinks.md has one for AutoHotkey |
 | F-dictionary-actions | Actions | dictionary | to do | – |
 | F-emoji-search | Search | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | F-emoji-rendering | Rendering | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
@@ -413,7 +413,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-iCloudSyncEnabled | iCloudSyncEnabled | – | to do | – |
 | S-iCloudSyncDisabledCategories | iCloudSyncDisabledCategories | – | to do | – |
 | S-iCloudSyncOptedInCategories | iCloudSyncOptedInCategories | – | to do | – |
-| S-allowedDeepLinks | allowedDeepLinks | – | to do | – |
+| S-allowedDeepLinks | allowedDeepLinks | – | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
 | S-background | background (added by us) | – | done | Windows run 51840123624: 12 screenshots 10-*.png over theme, setting and transparency |
 
 ## Built-in commands

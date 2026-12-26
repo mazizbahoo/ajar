@@ -4,6 +4,7 @@
 use crate::windows_::{Dialog, Hud, Overlay, Palette, Preview};
 use crate::notes::NotesWindow;
 use crate::{drag, drop, framed, tray};
+use ajar_app::deep_links::link_in;
 use ajar_app::view::Look;
 use ajar_app::{App, DataDir, Drag, Host, PaletteFrame, Window};
 use ajar_platform::windows::Windows;
@@ -556,9 +557,12 @@ fn data_dir() -> std::path::PathBuf {
 pub fn run() {
     let platform = Arc::new(Windows::with_helper(std::env::current_exe().ok()));
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|handle, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|handle, args, _cwd| {
             if let Some(shell) = handle.try_state::<Arc<Shell>>() {
-                shell.later(|app| app.show_launcher());
+                shell.later(move |app| match link_in(&args) {
+                    Some(link) => app.open_link(link),
+                    None => app.show_launcher(),
+                });
             }
         }))
         .register_asynchronous_uri_scheme_protocol("icon", |context, request, responder| {
@@ -672,7 +676,10 @@ pub fn run() {
             shell.later(move |app| {
                 app.appearance_changed();
                 app.with(|c| c.publish_tray());
-                app.start(std::env::args().any(|a| a == "--background"));
+                let args: Vec<String> = std::env::args().collect();
+                let link = link_in(&args);
+                link.into_iter().for_each(|l| app.open_link(l));
+                app.start(link.is_some() || args.iter().any(|a| a == "--background"));
             });
             Ok(())
         })

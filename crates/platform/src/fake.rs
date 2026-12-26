@@ -724,6 +724,9 @@ impl Platform for Fake {
     fn starts_at_login(&self) -> bool {
         *self.at_login.lock().unwrap()
     }
+    fn register_links(&self, _: &str, _: &str) -> Result<()> {
+        Ok(())
+    }
     fn set_starts_at_login(&self, on: bool) -> Result<()> {
         if self.login_is_locked.load(std::sync::atomic::Ordering::SeqCst) {
             return Err(Error("Access is denied.".into()));

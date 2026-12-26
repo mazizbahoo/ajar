@@ -157,7 +157,7 @@ impl Core {
     }
 
     /// Whether its category, its feature and the item itself are switched on. Hiding a row changes nothing.
-    fn allows_hotkey(&self, action: &HotKeyAction, visible: &Visibility) -> bool {
+    pub(crate) fn allows_hotkey(&self, action: &HotKeyAction, visible: &Visibility) -> bool {
         match action {
             HotKeyAction::TogglePalette => true,
             HotKeyAction::App(_) => visible.is_kind_enabled(Kind::Application),

@@ -465,7 +465,8 @@ impl Screen for Launcher {
                 let Some(link) = self.entry(c, i).and_then(|e| c.deep_link(&e)) else {
                     return false;
                 };
-                c.copy(&link);
+                c.hide_palette(false);
+                c.copy_link(link);
                 true
             }
             Shortcut::CopyCalculation => {

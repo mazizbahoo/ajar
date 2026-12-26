@@ -340,9 +340,6 @@ impl Core {
         let all: Vec<&str> = all.into_iter().map(CommandId::raw).collect();
         self.set_setting(Key::CompactBarCommands, all.into());
     }
-    pub(crate) fn name_of_link(&self, link: &str) -> String {
-        CommandId::from_raw(link).map_or_else(|| link.to_owned(), |id| tr(id.name()))
-    }
     /// With one layout there is nothing to change to.
     pub(super) fn can_switch_layouts(&self) -> bool {
         self.settings.layouts.len() > 1 || self.defaults.get(Key::AutoSwitchInputSource).is_string()

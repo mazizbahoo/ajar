@@ -137,7 +137,12 @@ fn the_compact_bar_leads_up_into_the_row() {
 fn clocks_turn_their_pages_and_copy_the_time() {
     let r = rig(false, &[("worldClocks", 3), ("cpu", 9)]);
     let names = |r: &Rig| {
-        content(r, "worldClocks")["rows"].as_array().unwrap().iter().map(|c| c["name"].as_str().unwrap().to_owned()).collect::<Vec<_>>()
+        content(r, "worldClocks")["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["name"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
     };
     assert_eq!(names(&r), ["London", "Tokyo", "New York"]);
     r.key("ArrowUp");
@@ -289,8 +294,10 @@ fn page(r: &Rig) -> Value {
 /// Uses a line's control, the one that says `title` or stands at `n`.
 fn act(r: &Rig, group: &str, line: &str, n: usize, value: Value) {
     let page = page(r);
-    let g = page["groups"].as_array().unwrap().iter().find(|g| g["name"] == group).unwrap_or_else(|| panic!("no {group}")).clone();
-    let l = g["lines"].as_array().unwrap().iter().find(|l| l["id"].as_str().unwrap().ends_with(&format!("/{line}"))).unwrap().clone();
+    let g =
+        page["groups"].as_array().unwrap().iter().find(|g| g["name"] == group).unwrap_or_else(|| panic!("no {group}")).clone();
+    let l =
+        g["lines"].as_array().unwrap().iter().find(|l| l["id"].as_str().unwrap().ends_with(&format!("/{line}"))).unwrap().clone();
     settings(r, "act", json!({ "id": l["controls"][n]["id"], "value": value }));
 }
 #[test]

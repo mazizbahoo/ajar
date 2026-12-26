@@ -1041,6 +1041,30 @@ try {
     await ask('press ctrl+w');
     await until('the window to go', async () => !notes());
   });
+  await step('links open screens, and ask before they do more', async () => {
+    const follow = (link) => spawn('cmd', ['/c', 'start', '', link], { stdio: 'ignore', windowsHide: true });
+    const query = () => page.evaluate(() => document.querySelector('.panel input')?.value);
+    follow('ajar://command/clipboard-history');
+    await until('the clipboard history', visible, 15000);
+    await ask('press escape');
+    await until('hiding', async () => !(await visible()));
+    follow('ajar://search?fallbackText=2%2B2');
+    const dialog = () => other('dialog')?.evaluate(() => document.body.innerText);
+    await until('the question', async () => (await dialog())?.includes('from a link?'), 15000);
+    await wait(500);
+    await shot('100-link-question');
+    // Cancel has the Enter, so nothing runs by accident.
+    await ask('press enter');
+    await wait(800);
+    if (await visible()) throw new Error('Enter let the link run');
+    follow('ajar://search?fallbackText=2%2B2');
+    await until('the question again', async () => (await dialog())?.includes('from a link?'), 15000);
+    await other('dialog').getByText('Run Once').click();
+    await until('the typed text', async () => (await visible()) && (await query()) === '2+2');
+    await shot('101-link-ran');
+    await ask('press escape');
+    await ask('press escape');
+  });
   await step('widgets read this PC, the clock and the weather', async () => {
     const layout = (...slots) => ({ slots: slots.map(([kind, span]) => ({ kind, span })), hidden: false, hideTitles: false, zones: ['Europe/London', 'Asia/Tokyo', 'America/New_York'] });
     await set('weatherPlace', { city: 'London', latitude: 51.507, longitude: -0.128, zone: 'Europe/London' });

@@ -11,6 +11,7 @@ pub mod clipboard;
 pub mod color;
 pub mod custom_commands;
 pub mod date_format;
+pub mod deeplink;
 pub mod emoji;
 pub mod files;
 pub mod grid;

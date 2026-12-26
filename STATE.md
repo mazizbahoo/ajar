@@ -21,8 +21,11 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Widgets: the row in the launcher and in compact search, all cards but the ones that wait for the calendar and AI, their Settings page and
   city search. Tested here and in Chrome; its Windows step (shots 97–99) has not run yet.
 
+- Deeplinks: parsing, questions, input, copying them, quicklinks of our own scheme, the registry entry. The installer must remove
+  `HKCU\Software\Classes\ajar` (stage 7). Its Windows step (shots 100–101) has not run yet.
+
 ## Half done
-- Notes: Copy Deeplink in the switcher waits for deeplinks; texts use `t()` of `ui/src/t.ts`, whose catalogue waits for the languages.
+- Notes: texts use `t()` of `ui/src/t.ts`, whose catalogue waits for the languages.
 - Settings: no sync, AI or extension
   pages yet. The welcome guide lacks its Raycast import and its opening animation.
 - Stage 1: Check for Updates and Support in the tray; launcher tests for launcher files and the settings file; `tr!` around every UI string.
@@ -32,11 +35,10 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Read the Windows run of the Settings push: drive step "settings opens…" (shots 90–93), "can be dragged out", platform tests
   `layouts`, `login` and all of `uninstall` (short paths). Then mark S-showInMenuBar and S-autoSwitchInputSource.
 - Read the notes step of the Windows run and mark C-show-notes, C-create-note, C-search-notes, K-090…K-095, F-notes-commands…
-- Then deeplinks,
+- Then
   settings.json, backup, rayconfig import and the interface languages.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.
-- A quicklink with our own scheme is still handed to Windows; route it inside the app with the deeplinks of stage 4.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,

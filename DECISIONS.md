@@ -299,3 +299,10 @@ With nothing playing the card opens Windows' media player, and a player that can
 **Agenda, AI usage and chat cards.** They join the gallery with the calendar and AI pages they depend on.
 
 **Adding a clock.** One menu with a search field and a heading per region, where the original opens a menu inside a menu.
+
+**Who opens our links.** The app writes `ajar://` into the user's own list in the registry each time it starts from a new place, because a
+portable copy has no installer to do it. The installer takes it out again.
+
+**Names of notes in a link.** A backslash is refused as well as a slash, since both separate folders on Windows.
+
+**Karabiner-Elements.** Its example is one for AutoHotkey here.

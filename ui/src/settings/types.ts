@@ -31,7 +31,7 @@ export type Control = { id: string; off?: boolean } & (
   | { k: 'stepper'; value: number; min: number; max: number; step: number }
   | { k: 'alias'; value: string; label: string }
   | { k: 'draft'; prompt: string; label: string; title: string }
-  | { k: 'recorder'; action: string; caps: string[] | null; prefix: string | null; refused: boolean }
+  | { k: 'recorder'; action: string; caps: string[] | null; prefix: string | null; refused: boolean; link: boolean }
   | { k: 'gap' }
   | { k: 'city' }
   /** A sentence under the line that leads elsewhere. */
@@ -91,7 +91,7 @@ export interface Way {
   sections: { title: string; tabs: Tab[] }[];
   reveal: { id: number; section: string | null; row: string | null } | null;
   words: Record<
-    | 'search' | 'results' | 'back' | 'forward' | 'none' | 'hint' | 'record' | 'waiting' | 'clear' | 'alias' | 'clearAlias'
+    | 'search' | 'results' | 'back' | 'forward' | 'none' | 'hint' | 'record' | 'waiting' | 'clear' | 'copyLink' | 'alias' | 'clearAlias'
     | 'clearSearch' | 'refused',
     string
   >;

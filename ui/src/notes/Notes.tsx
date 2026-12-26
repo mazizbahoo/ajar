@@ -473,6 +473,7 @@ function NoteRow({ row, selected, editing }: { row: Row; selected: boolean; edit
       {!editing && (
         <span className="note-row-actions">
           {action('pencil', t('Rename %@', row.title), () => void send('notes.rename', { id: row.id }))}
+          {action('link', t('Copy Deeplink'), () => void send('notes.copyLink', { id: row.id }))}
           {action('trash', t('Move %@ to Recycle Bin', row.title), () => void send('notes.recycle', { id: row.id }))}
         </span>
       )}

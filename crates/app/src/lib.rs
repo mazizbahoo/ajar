@@ -4,6 +4,7 @@ pub mod calculator;
 pub mod clipboard;
 pub mod custom_commands;
 pub mod emoji;
+pub mod deep_links;
 pub mod dialog;
 pub mod files;
 pub mod hotkeys;
@@ -171,6 +172,7 @@ pub struct Core {
     onboarding: onboarding::Onboarding,
     notes: notes::Notes,
     widgets: widgets::Widgets,
+    links: deep_links::Links,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -259,6 +261,7 @@ impl App {
                 onboarding: Default::default(),
                 notes: Default::default(),
                 widgets: Default::default(),
+                links: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -592,9 +595,6 @@ impl Core {
     }
     pub fn caps_of(&self, entry_id: &str) -> Option<Vec<String>> {
         HotKeyAction::from_entry_id(entry_id).and_then(|a| self.shortcuts.caps(&a))
-    }
-    pub fn deep_link(&self, _: &AppEntry) -> Option<String> {
-        None
     }
     pub fn fallbacks(&self, query: &str) -> Vec<(Fallback, AppEntry)> {
         if query.trim().is_empty() {

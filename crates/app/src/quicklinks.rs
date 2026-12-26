@@ -2,6 +2,7 @@
 
 use crate::dialog::{Button, Dialog, Role, Tone};
 use crate::Core;
+use ajar_core::deeplink::{has_scheme, Source};
 use ajar_core::hotkeys::HotKeyAction;
 use ajar_core::launcher::{Aliases, AppEntry, Favorites, Icon, IconTint, Kind, Visibility};
 use ajar_core::palette::PaletteMode;
@@ -208,6 +209,10 @@ impl Core {
     }
     fn go_to(&mut self, q: Quicklink, link: String, forced: bool) {
         self.hide_palette(false);
+        // Ours stays in here: it was chosen here, so it never asks.
+        if has_scheme(&link, brand::SCHEME) {
+            return self.open_link(&link, Source::Own);
+        }
         let app = q.open_with.clone().filter(|_| !forced);
         let new_window = self.defaults.bool(Key::QuicklinkOpensNewWindow);
         let target = link.clone();
