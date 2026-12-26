@@ -89,6 +89,10 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
         reader.read_exact(&mut body)?;
         let args = serde_json::from_slice(&body).unwrap_or(Value::Null);
         let answer = match command {
+            "dev.start" => {
+                app.start(false);
+                json!({ "ok": null })
+            }
             "dev.show" => {
                 app.with(|c| c.show_palette(Default::default(), true, None));
                 json!({ "ok": null })

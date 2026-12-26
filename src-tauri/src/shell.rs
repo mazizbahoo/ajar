@@ -505,8 +505,8 @@ pub fn run() {
                     }
                     WindowEvent::Destroyed => {
                         shell.channels.lock().unwrap().remove(&label);
-                        if label == "settings" {
-                            shell.later(|app| drop(app.handle("settings", "settings.closed", Value::Null)));
+                        if label != "output" {
+                            shell.later(move |app| drop(app.handle(&label, &format!("{label}.closed"), Value::Null)));
                         }
                     }
                     _ => {}
@@ -562,9 +562,7 @@ pub fn run() {
             shell.later(move |app| {
                 app.appearance_changed();
                 app.with(|c| c.publish_tray());
-                if !std::env::args().any(|a| a == "--background") {
-                    app.show_launcher();
-                }
+                app.start(std::env::args().any(|a| a == "--background"));
             });
             Ok(())
         })

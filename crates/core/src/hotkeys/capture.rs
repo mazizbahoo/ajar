@@ -79,6 +79,17 @@ impl Capture {
     pub fn refuse(&mut self, binding: HotKeyBinding, owner: String, now: f64) {
         self.conflict = Some((binding, owner, now + CONFLICT_DWELL));
     }
+    /// Without a field to click; see `new`.
+    pub fn is_live(&self) -> bool {
+        self.is_live
+    }
+    /// What was refused a moment ago, and who has it.
+    pub fn conflict(&self) -> Option<(HotKeyBinding, &str)> {
+        self.conflict.as_ref().map(|c| (c.0, c.1.as_str()))
+    }
+    pub fn held_caps(&self, names: &KeyNames) -> Vec<String> {
+        self.held.iter().fold(Modifiers::NONE, |all, k| all | k.modifier().into()).caps(names.hyper)
+    }
     pub fn deadline(&self) -> Option<f64> {
         let conflict = self.conflict.as_ref().map(|c| c.2);
         self.awaiting.map(|a| a.1).into_iter().chain(conflict).min_by(f64::total_cmp)
@@ -108,8 +119,7 @@ impl Capture {
             return binding(HotKeyBinding::Modifier(key), tr!("Release or complete the shortcut"));
         }
         if !self.held.is_empty() {
-            let all = self.held.iter().fold(Modifiers::NONE, |all, k| all | k.modifier().into());
-            return Shown { caps: all.caps(names.hyper), label: tr!("Press another key"), ..Shown::default() };
+            return Shown { caps: self.held_caps(names), label: tr!("Press another key"), ..Shown::default() };
         }
         Shown { caps: vec!["Alt".into(), "A".into()], label: tr!("Type a shortcut"), is_example: true, ..Shown::default() }
     }

@@ -264,3 +264,9 @@ that run are named, and the `Scancode Map` and PowerToys' own list are read for 
 
 **Permissions.** Windows asks for no permission to paste or move windows; the only limit is apps that run as administrator, so that is
 what App Control tells. Calendars and Full Disk Access have no equivalent. Running as administrator is not offered.
+
+**Onboarding.** The page that grants Accessibility is gone: Windows needs no permission to paste. Alt+Space is set from the start, so the
+last step tries it instead of offering it; Spotlight's notices have no equivalent. Interface blue stands where the original shows violet.
+
+**Onboarding's opening.** The original dims the display and zooms through its mark for three seconds. Ours opens at once, as the original
+does with animations off, until that piece is built.

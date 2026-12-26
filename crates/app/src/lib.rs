@@ -10,6 +10,7 @@ pub mod hotkeys;
 pub mod media;
 pub mod menu;
 pub mod menu_search;
+pub mod onboarding;
 mod palette;
 pub mod pictures;
 pub mod preview;
@@ -69,7 +70,7 @@ pub trait Host: Send + Sync + 'static {
     fn quit(&self);
 }
 
-/// A window with a frame of its own: `settings`, `output`.
+/// A window with a frame of its own: `settings`, `output`, `onboarding`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Window {
     pub name: &'static str,
@@ -159,6 +160,7 @@ pub struct Core {
     pub menus: menu_search::MenuSearch,
     pub uninstall: uninstall::Uninstall,
     settings: settings::Settings,
+    onboarding: onboarding::Onboarding,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -244,6 +246,7 @@ impl App {
                 menus: Default::default(),
                 uninstall: Default::default(),
                 settings: Default::default(),
+                onboarding: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -302,6 +305,7 @@ impl App {
         c.sync_hotkeys();
         c.sync_palette();
         c.sync_settings();
+        c.sync_onboarding();
         for (now, was) in c.files().into_iter().zip(before) {
             if now != was {
                 self.saver.put(now.0, c.file(now.0));
@@ -366,7 +370,15 @@ impl App {
         self.with(|c| c.toggle_palette(None));
     }
     pub fn show_launcher(&self) {
-        self.with(|c| c.show_palette(PaletteMode::Launcher, true, None));
+        self.with(|c| {
+            if !c.focus_onboarding() {
+                c.show_launcher();
+            }
+        });
+    }
+    /// We were started, by Windows itself or by a person.
+    pub fn start(&self, in_background: bool) {
+        self.with(|c| c.start(in_background));
     }
     pub fn appearance_changed(&self) {
         self.with(|c| {
@@ -377,6 +389,9 @@ impl App {
 }
 
 impl Core {
+    pub(crate) fn show_launcher(&mut self) {
+        self.show_palette(PaletteMode::Launcher, true, None);
+    }
     pub fn now(&self) -> f64 {
         self.cx.platform.now()
     }
@@ -626,7 +641,7 @@ impl Core {
         match command {
             CommandId::Settings => self.open_settings(None),
             CommandId::About => self.open_settings(Some("about")),
-            CommandId::Quit => self.cx.host.quit(),
+            CommandId::Quit => self.quit(),
             CommandId::CalculatorHistory => {
                 self.toggle_palette(Some(PaletteMode::CalculatorHistory))
             }
@@ -803,6 +818,9 @@ impl Core {
         }
         if let Some(rest) = command.strip_prefix("settings.").filter(|r| !matches!(*r, "get" | "set")) {
             return self.settings_intent(rest, &args).ok_or_else(bad);
+        }
+        if let Some(rest) = command.strip_prefix("onboarding.") {
+            return self.onboarding_intent(rest, &args).ok_or_else(bad);
         }
         if let Some(rest) = command.strip_prefix("output.") {
             return self.output_intent(rest).ok_or_else(bad);

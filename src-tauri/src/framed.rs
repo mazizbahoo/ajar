@@ -8,7 +8,7 @@ use windows::Win32::Foundation::{COLORREF, POINT};
 use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_CAPTION_COLOR};
 use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTONULL};
 
-pub const LABELS: [&str; 2] = ["output", "settings"];
+pub const LABELS: [&str; 3] = ["output", "settings", "onboarding"];
 
 /// Brings the window to the front, making it first if there is none. Runs on the main thread.
 pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
@@ -36,6 +36,15 @@ pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
         let _ = window.set_position(PhysicalPosition::new(x, y));
         if w.is_resizable {
             let _ = window.set_size(PhysicalSize::new(width, height));
+        }
+    }
+    if w.name == "onboarding" {
+        // Where the launcher itself comes up.
+        if let (Ok(Some(screen)), Ok(size)) = (window.current_monitor(), window.outer_size()) {
+            let (at, all) = (screen.work_area().position, screen.work_area().size);
+            let (x, y) = (all.width.saturating_sub(size.width) / 2, (all.height as f64 * 0.18) as u32);
+            let y = y.min(all.height.saturating_sub(size.height));
+            let _ = window.set_position(PhysicalPosition::new(at.x + x as i32, at.y + y as i32));
         }
     }
     raise(&window)

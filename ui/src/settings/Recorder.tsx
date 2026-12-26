@@ -16,13 +16,14 @@ const SIDES: Record<string, string> = {
   MetaRight: 'rightWin',
 };
 
-/** While a recorder listens, every key goes to the core and nowhere else. */
-export function useRecording(action: string | null) {
+/** Tells the core of every key, and nobody else unless `passes` lets it through. */
+export function useKeys(active: boolean, to: string, passes?: (e: KeyboardEvent) => boolean) {
   useEffect(() => {
-    if (!action) return;
+    if (!active) return;
     const held = new Set<string>();
-    const tell = () => void send('settings.held', { keys: [...held] });
+    const tell = () => void send(`${to}.held`, { keys: [...held] });
     const down = (e: KeyboardEvent) => {
+      if (passes?.(e)) return;
       e.preventDefault();
       e.stopPropagation();
       if (e.repeat) return;
@@ -31,26 +32,34 @@ export function useRecording(action: string | null) {
         held.add(side);
         return tell();
       }
-      void send('settings.key', { key: e.keyCode, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, win: e.metaKey });
+      void send(`${to}.key`, { key: e.keyCode, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, win: e.metaKey });
     };
     const up = (e: KeyboardEvent) => {
+      if (passes?.(e)) return;
       e.preventDefault();
       e.stopPropagation();
       const side = SIDES[e.code];
       if (side && held.delete(side)) tell();
     };
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
+    return () => {
+      window.removeEventListener('keydown', down, true);
+      window.removeEventListener('keyup', up, true);
+    };
+  }, [active, to, passes]);
+}
+/** While a recorder listens, every key is its own; a click elsewhere ends it. */
+export function useRecording(action: string | null) {
+  useKeys(!!action, 'settings');
+  useEffect(() => {
+    if (!action) return;
     const outside = (e: PointerEvent) => {
       const field = (e.target as Element).closest<HTMLElement>('.settings-recorder');
       if (field?.dataset.action !== action) void send('settings.record', { action: null });
     };
-    window.addEventListener('keydown', down, true);
-    window.addEventListener('keyup', up, true);
     window.addEventListener('pointerdown', outside, true);
-    return () => {
-      window.removeEventListener('keydown', down, true);
-      window.removeEventListener('keyup', up, true);
-      window.removeEventListener('pointerdown', outside, true);
-    };
+    return () => window.removeEventListener('pointerdown', outside, true);
   }, [action]);
 }
 

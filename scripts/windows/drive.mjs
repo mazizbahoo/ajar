@@ -79,7 +79,7 @@ const set = (key, value) => call('settings.set', { key, value });
 const titles = () => page.evaluate(() => [...document.querySelectorAll('.row-title')].map((e) => e.textContent));
 
 try {
-  await step('starts hidden', async () => {
+  await step('starts', async () => {
     await until('the palette page', async () => {
       browser ??= await chromium.connectOverCDP('http://127.0.0.1:9222').catch((e) => void (why = e.message));
       page = browser?.contexts()[0]?.pages().find((p) => p.url().includes('view=palette'));
@@ -89,6 +89,30 @@ try {
       throw new Error(`${e.message}; ${why}; ${pages}`.replaceAll('\n', ' '));
     });
     page.on('pageerror', (e) => failures.push(`page error: ${e}`));
+  });
+  await step('the first start shows the guide, whose shortcut opens the launcher', async () => {
+    let guide;
+    await until('the guide', async () => {
+      guide = browser.contexts()[0].pages().find((p) => p.url().includes('view=onboarding'));
+      return guide && (await guide.$('h1'));
+    }, 20000);
+    if (await visible()) throw new Error('the launcher came too');
+    await shot('00-guide');
+    await ask('press enter');
+    await until('the shortcut', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 2));
+    await shot('00-guide-shortcut');
+    // Another one, then the usual one again, then a try.
+    await ask('press ctrl+shift+f8');
+    await until('the new shortcut', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 3));
+    await ask('press alt+space');
+    await until('the old one', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 2));
+    await ask('press alt+space');
+    await until('the launcher', visible);
+    await until('the guide to go', () => !browser.contexts()[0].pages().some((p) => p.url().includes('view=onboarding')));
+    await ask('press alt+space');
+    await until('hiding', async () => !(await visible()));
+  });
+  await step('rests hidden', async () => {
     await wait(2500);
     if (await visible()) throw new Error('it showed itself');
     await shot('00-desktop');

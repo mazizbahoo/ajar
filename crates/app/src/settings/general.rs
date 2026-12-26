@@ -46,6 +46,11 @@ impl Page<'_> {
         let languages = LANGUAGES.iter().map(|(raw, title)| json!({ "value": raw, "title": title })).collect();
         self.group("General")
             .line(Line::new("Language").pick(c.look().language.into(), languages, |c, v| c.set_setting(Key::Language, v.clone())))
+            .line(
+                Line::new("Welcome guide")
+                    .sub(tr!("The steps %@ showed on first launch.", ajar_core::brand::NAME))
+                    .button(tr!("Show Again"), Core::show_onboarding),
+            )
             .line(Line::new("Launch at login").switch(c, Key::LaunchAtLogin))
             .line(Line::new("Show in system tray").sub(tr!("Shortcuts still work when the tray icon is hidden.")).switch(c, Key::ShowInMenuBar))
             .line(

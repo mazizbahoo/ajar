@@ -17,15 +17,15 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 
 ## Half done
 - Settings: no Widgets, Notes, sync, AI or extension
-  pages yet; "Welcome guide" waits for onboarding.
-- Stage 1: Check for Updates and Support in the tray; compact widgets; onboarding;
+  pages yet. The welcome guide lacks its Raycast import and its opening animation.
+- Stage 1: Check for Updates and Support in the tray; compact widgets;
   launcher tests for launcher files and the settings file; `tr!` around every UI string.
 - Memory asleep is not measured.
 
 ## Next step
 - Read the Windows run of the Settings push: drive step "settings opens…" (shots 90–93), "can be dragged out", platform tests
   `layouts`, `login` and all of `uninstall` (short paths). Then mark S-showInMenuBar and S-autoSwitchInputSource.
-- Then onboarding, notes, widgets, deeplinks,
+- Then notes, widgets, deeplinks,
   settings.json, backup, rayconfig import and the interface languages.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.

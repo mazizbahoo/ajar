@@ -70,8 +70,7 @@ fn every_page_has_what_the_search_leads_to() {
         let page = w.last("page");
         assert_eq!(page["tab"], tab.slug());
         let groups = page["groups"].as_array().unwrap();
-        // The guide comes with onboarding; until then no search leads to it.
-        for e in settings_search::entries().filter(|e| e.tab == tab && e.title != "Welcome guide") {
+        for e in settings_search::entries().filter(|e| e.tab == tab) {
             let mut mine = groups.iter().filter(|g| Some(g["name"].as_str().unwrap()) == e.section());
             let found = match e.target {
                 Target::Page => true,

@@ -303,8 +303,6 @@ impl Core {
         let mut all = settings_search::results(&self.settings.query, |t| self.has_page(t));
         all.retain(|e| match e.title {
             "Auto-switch input source" => self.can_switch_layouts(),
-            // Until there is a guide to show.
-            "Welcome guide" => false,
             _ => true,
         });
         all
@@ -380,7 +378,7 @@ impl Core {
             return;
         }
         let page = self.settings_page(self.settings.history.current()).0;
-        let recorder = self.settings.recording.as_ref().map_or(Value::Null, |(action, capture)| {
+        let recorder = self.settings.recording.as_ref().filter(|r| !r.1.is_live()).map_or(Value::Null, |(action, capture)| {
             let s = capture.shown(&self.shortcuts.names);
             json!({ "action": action.key(), "caps": s.caps, "prefix": s.prefix, "label": s.label,
                     "example": s.is_example, "conflict": s.is_conflict })
@@ -405,7 +403,8 @@ impl Core {
             "closed" => {
                 self.stop_recording();
                 let history = History::new(self.settings.history.current());
-                self.settings = Settings { history, looked: self.settings.looked + 1, ..Settings::default() };
+                let recording = self.settings.recording.take();
+                self.settings = Settings { recording, history, looked: self.settings.looked + 1, ..Settings::default() };
             }
             // Someone may have been in another window to add a folder or remove one.
             "focused" => {
@@ -469,8 +468,24 @@ impl Core {
         self.settings.recording = Some((action, Capture::new(false)));
         self.pause_hotkeys(true);
     }
+    /// The guide's: it goes on after each shortcut until it is stopped.
+    pub(crate) fn listen_for(&mut self, action: HotKeyAction) {
+        if self.listening().is_none() {
+            self.settings.recording = Some((action, Capture::new(true)));
+            self.pause_hotkeys(true);
+        }
+    }
+    pub(crate) fn listening(&self) -> Option<&Capture> {
+        self.settings.recording.as_ref().map(|r| &r.1).filter(|c| c.is_live())
+    }
+    pub(crate) fn stop_listening(&mut self) {
+        if self.listening().is_some() {
+            self.settings.recording = None;
+            self.pause_hotkeys(false);
+        }
+    }
     fn stop_recording(&mut self) {
-        if self.settings.recording.take().is_some() {
+        if self.settings.recording.take_if(|r| !r.1.is_live()).is_some() {
             self.pause_hotkeys(false);
         }
     }
@@ -486,6 +501,10 @@ impl Core {
                 self.stop_recording();
                 self.set_hotkey(action, None);
             }
+            // Pressed once more, it is a try.
+            Captured::Binding(binding) if self.listening().is_some() && self.shortcuts.keys.get(&action) == Some(binding) => {
+                self.confirm_shortcut();
+            }
             Captured::Binding(binding) => match self.hotkey_owner(binding, &action) {
                 Some(owner) => {
                     if let Some((_, capture)) = self.settings.recording.as_mut() {
@@ -495,6 +514,9 @@ impl Core {
                 None => {
                     self.stop_recording();
                     self.set_hotkey(action, Some(binding));
+                    if self.listening().is_some() {
+                        self.look_for_owner();
+                    }
                 }
             },
         }

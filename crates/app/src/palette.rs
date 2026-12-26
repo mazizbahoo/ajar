@@ -281,7 +281,7 @@ impl Core {
         );
         items.push(MenuItem::new("Settings", "gearshape", |c| c.open_settings(None)).caps(&["Ctrl", ","]));
         items.push(
-            MenuItem::new(concat!("Quit ", ajar_core::brand!()), "rectangle.portrait.and.arrow.right", |c| c.cx.host.quit())
+            MenuItem::new(concat!("Quit ", ajar_core::brand!()), "rectangle.portrait.and.arrow.right", Core::quit)
                 .section()
                 .destructive(),
         );
