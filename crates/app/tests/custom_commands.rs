@@ -333,3 +333,32 @@ fn the_library_survives_a_restart() {
     let app = ajar_app::App::new(r.fake.clone(), r.shell.clone(), ajar_app::DataDir::new(r._dir.path()), "0.1.0");
     app.with(|c| assert_eq!(c.commands.store.all()[0].name, "Search Site"));
 }
+
+#[test]
+fn the_screens_keys_run_edit_create_and_delete() {
+    let r = rig();
+    let id = add(&r, CustomCommand::new("Tidy Desk", "x"));
+    let open = || r.app.with(|c| c.show_palette(ajar_core::palette::PaletteMode::CustomCommands, false, None));
+    let name = |r: &Rig| {
+        r.send("palette.ready", Value::Null);
+        assert_eq!(r.view()["mode"], "customCommandEditor");
+        r.shell.2.lock().unwrap()["data"]["columns"][0][0]["value"].clone()
+    };
+    open();
+    r.key("ctrl+e");
+    assert_eq!(name(&r), "Tidy Desk");
+    r.key("Escape");
+    open();
+    r.key("ctrl+n");
+    assert_eq!(name(&r), "");
+    r.key("Escape");
+    open();
+    r.key("ctrl+alt+x");
+    choose(&r, &dialog(&r), 0);
+    r.until(|r| r.app.with(|c| c.custom_command(id).is_none()));
+    add(&r, CustomCommand::new("Tidy Desk", "x"));
+    ends(&r, exits(0));
+    open();
+    r.key("Enter");
+    r.until(|r| r.fake.outcomes.lock().unwrap().is_empty());
+}
