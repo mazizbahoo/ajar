@@ -57,6 +57,8 @@ async function tauriBridge(): Promise<Bridge> {
   const { invoke, convertFileSrc, Channel } = await import('@tauri-apps/api/core');
   // The core knows one channel per window, so every listener here shares it.
   const handlers = new Set<(event: string, payload: unknown) => void>();
+  // What a window is opened for arrives before its view has loaded, when only the look is listened for.
+  const early: { event: string; payload: unknown }[] = [];
   let channel: InstanceType<typeof Channel<{ event: string; payload: unknown }>> | undefined;
   return {
     invoke: (command, args = {}) => invoke('call', { command, args }),
@@ -64,9 +66,13 @@ async function tauriBridge(): Promise<Bridge> {
       handlers.add(handler);
       if (!channel) {
         channel = new Channel();
-        channel.onmessage = ({ event, payload }) => handlers.forEach((h) => h(event, payload));
+        channel.onmessage = (message) => {
+          if (handlers.size < 2 && message.event !== 'look') early.push(message);
+          else handlers.forEach((h) => h(message.event, message.payload));
+        };
         void invoke('subscribe', { channel });
       }
+      if (handlers.size > 1) early.splice(0).forEach(({ event, payload }) => handler(event, payload));
       return () => void handlers.delete(handler);
     },
     // Encoded whole by Tauri, so the key goes in as it is.

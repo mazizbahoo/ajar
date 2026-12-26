@@ -155,7 +155,10 @@ try {
     await page.keyboard.type('quit');
     await wait(150);
     await page.keyboard.press('Enter');
+    // The palette is in front itself until it has gone.
+    await until('hiding', async () => !(await visible()));
     await until('Notepad gone', async () => (await ask('front')).toLowerCase() !== 'notepad', 6000);
+    await wait(300);
   });
   await step('a click elsewhere dismisses it', async () => {
     await ask('press alt+space');
