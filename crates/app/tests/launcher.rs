@@ -422,3 +422,47 @@ fn only_apps_are_carried_out_and_only_places_are_revealed() {
     press(&r, "Enter", true, false);
     assert!(r.calls(1)[0].starts_with("reveal "));
 }
+
+#[test]
+fn a_typed_address_leads_and_opens_in_the_browser() {
+    let r = Rig::expanded();
+    r.send("palette.query", json!({ "text": "github.com" }));
+    let row = r.shell.2.lock().unwrap()["sections"][0]["rows"][0].clone();
+    assert_eq!((r.selected().as_str(), &row["subtitle"]), ("Open in Browser", &json!("URL")));
+    // It belongs to what was typed, so it is neither pinned nor hidden nor learned.
+    r.key("ctrl+shift+f");
+    r.key("ctrl+shift+h");
+    r.key("Enter");
+    assert_eq!(r.calls(1), ["open https://github.com"]);
+    r.app.with(|c| {
+        assert!(c.ranking.visits.is_empty(), "nothing is learned from an address");
+        assert_eq!(ajar_core::launcher::stores::Favorites::keys(&c.defaults), Vec::<String>::new());
+    });
+    r.app.toggle_palette();
+    r.send("palette.query", json!({ "text": "github dot com" }));
+    assert!(!r.titles().contains(&"Open in Browser".into()));
+}
+
+#[test]
+fn the_empty_list_offers_what_is_used_and_not_twice() {
+    let r = Rig::expanded();
+    r.app.with(|c| c.set_setting(Key::LauncherShowsSuggestions, true.into()));
+    let section = |r: &Rig, name: &str| -> Vec<String> {
+        let body = r.shell.2.lock().unwrap().clone();
+        let all = body["sections"].as_array().unwrap().clone();
+        let rows = all.iter().find(|s| s["title"] == name).map(|s| s["rows"].as_array().unwrap().clone());
+        rows.unwrap_or_default().iter().map(|r| r["title"].as_str().unwrap().to_string()).collect()
+    };
+    let before = section(&r, "Suggestions");
+    assert!(before.contains(&"Clipboard History".into()), "{before:?}");
+    for _ in 0..2 {
+        find(&r, "photos", "Photos");
+        r.key("Enter");
+        r.app.toggle_palette();
+    }
+    assert_eq!(section(&r, "Suggestions")[0], "Photos");
+    assert!(!section(&r, "Applications").contains(&"Photos".into()));
+    r.app.with(|c| c.set_setting(Key::LauncherShowsSuggestions, false.into()));
+    assert_eq!(section(&r, "Suggestions"), Vec::<String>::new());
+    assert!(section(&r, "Applications").contains(&"Photos".into()));
+}

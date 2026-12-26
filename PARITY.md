@@ -130,18 +130,18 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-the-comparator | The comparator | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-kind-priority-and-boosts | Kind priority and boosts | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-one-fold-everywhere | One fold, everywhere | launcher | done | core launcher_fuzz.rs, the original's cases |
-| F-launcher-names-in-the-user-s-language | Names in the user's language | launcher | to do | – |
+| F-launcher-names-in-the-user-s-language | Names in the user's language | launcher | partial | platform/windows/apps.rs: Windows shows its own names and the English ones find the app too; needs a check on a Windows in another language |
 | F-launcher-non-latin-names | Non-Latin names | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-subtitles | Subtitles | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-category-search | Category search | launcher | done | core launcher_fuzz.rs, the original's cases |
-| F-launcher-contextual-commands | Contextual commands | launcher | to do | – |
-| F-launcher-files | Files | launcher | to do | – |
+| F-launcher-contextual-commands | Contextual commands | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
+| F-launcher-files | Files | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
 | F-launcher-fallbacks | Fallbacks | launcher | partial | launcher tests (order, switches, passing the query on), quicklinks test; Quick AI and Define Word come with their features, the pane with Settings |
 | F-launcher-user-aliases | User aliases | launcher | partial | core launcher_index.rs; the field to edit one comes with Settings |
-| F-launcher-alternate-names | Alternate names | launcher | to do | – |
+| F-launcher-alternate-names | Alternate names | launcher | done | platform/windows/apps.rs: the program's file name, and a package's own name |
 | F-launcher-learned-ranking | Learned ranking | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
-| F-launcher-the-empty-list | The empty list | launcher | to do | – |
-| F-launcher-suggestions | Suggestions | launcher | to do | – |
+| F-launcher-the-empty-list | The empty list | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
+| F-launcher-suggestions | Suggestions | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
 | F-launcher-system-actions | System actions | launcher | partial | app tests in system_actions.rs; the Windows calls await a run |
 | F-launcher-window-commands | Window commands | launcher | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-launcher-window-layouts | Window layouts | launcher | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
@@ -308,8 +308,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-widgetLayout | widgetLayout | – | to do | – |
 | S-weatherPlace | weatherPlace | – | to do | – |
 | S-widgetFlight | widgetFlight | – | to do | – |
-| S-searchScopes | launcherSearchScopes | – | to do | – |
-| S-launcherShowsSuggestions | launcherShowsSuggestions | – | to do | – |
+| S-searchScopes | launcherSearchScopes | – | partial | app/tests/launcher.rs; its control comes with Settings |
+| S-launcherShowsSuggestions | launcherShowsSuggestions | – | partial | app/tests/launcher.rs; its control comes with Settings |
 | S-rootSearchSensitivity | rootSearchSensitivity | – | to do | – |
 | S-openOnCursorScreen | openOnCursorScreen | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
 | S-autoSwitchInputSource | autoSwitchInputSource | – | to do | – |

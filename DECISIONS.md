@@ -228,3 +228,6 @@ Ctrl Alt C, Ctrl Shift O and Ctrl Shift I. Get Info is the Properties window.
 so the ticks of the original are left out; the flash says the same.
 
 **Chords on a keyboard without Latin letters.** They go by the key's place, as the original reads them from its Latin layout.
+
+**Apps by their English name.** On a Windows in another language the Start menu's shortcut files and a package's own name
+still carry the English one, so typing it finds the app, as the original does with an app's other languages.

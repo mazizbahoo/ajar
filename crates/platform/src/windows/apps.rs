@@ -1,9 +1,11 @@
 //! The Start menu's own list: Store apps and classic ones alike live in the shell's Apps folder.
 
 use crate::AppInfo;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use windows::core::{w, Interface, PCWSTR, PWSTR};
 use windows::Win32::Foundation::PROPERTYKEY;
+use windows::Win32::Globalization::GetUserDefaultUILanguage;
 use windows::Win32::Storage::EnhancedStorage::*;
 use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW, VS_FIXEDFILEINFO};
 use windows::Win32::System::Com::CoTaskMemFree;
@@ -45,8 +47,54 @@ fn is_app(name: &str, id: &str, target: Option<&Path>) -> bool {
     )
 }
 
+/// What a package calls itself, whatever Windows' language: `Microsoft.WindowsCalculator_8wekyb3d8bbwe!App`.
+fn spoken(id: &str) -> Option<String> {
+    let name = id.split_once('_')?.0.rsplit('.').next()?;
+    if name.len() < 3 || !name.chars().all(|c| c.is_ascii_alphabetic()) {
+        return None;
+    }
+    let mut out = String::new();
+    for c in name.chars() {
+        if c.is_uppercase() && out.chars().last().is_some_and(char::is_lowercase) {
+            out.push(' ');
+        }
+        out.push(c);
+    }
+    Some(out)
+}
+
+/// Shortcuts that Windows shows under a name in its own language, with the English one of their files.
+fn translated() -> HashMap<String, String> {
+    const ENGLISH: u16 = 9;
+    let mut found = HashMap::new();
+    if unsafe { GetUserDefaultUILanguage() } & 0x3FF == ENGLISH {
+        return found;
+    }
+    for menu in [&FOLDERID_CommonPrograms, &FOLDERID_Programs] {
+        let folder = unsafe { SHGetKnownFolderPath(menu, KF_FLAG_DEFAULT, None) }.ok().and_then(owned);
+        translated_in(folder.map(PathBuf::from).as_deref(), 0, &mut found);
+    }
+    found
+}
+fn translated_in(folder: Option<&Path>, depth: usize, found: &mut HashMap<String, String>) {
+    let Some(files) = folder.filter(|_| depth < 4).and_then(|f| std::fs::read_dir(f).ok()) else { return };
+    for file in files.flatten() {
+        let path = file.path();
+        if file.file_type().is_ok_and(|t| t.is_dir()) {
+            translated_in(Some(&path), depth + 1, found);
+        } else if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk")) {
+            let shown = on_disk(&path).and_then(|i| unsafe { i.GetDisplayName(SIGDN_NORMALDISPLAY) }.ok()).and_then(owned);
+            let own = path.file_stem().map(|s| s.to_string_lossy().into_owned());
+            if let Some((shown, own)) = shown.zip(own).filter(|(a, b)| !a.eq_ignore_ascii_case(b)) {
+                found.insert(shown, own);
+            }
+        }
+    }
+}
+
 pub fn installed() -> Vec<AppInfo> {
     let mut out = Vec::new();
+    let translated = translated();
     unsafe {
         let Ok(folder) = SHGetKnownFolderItem::<IShellItem>(&FOLDERID_AppsFolder, KF_FLAG_DEFAULT, None) else {
             return out;
@@ -58,7 +106,8 @@ pub fn installed() -> Vec<AppInfo> {
             if items.Next(&mut next, Some(&mut fetched)).is_err() || fetched == 0 {
                 break;
             }
-            if let Some(app) = next[0].take().and_then(|i| describe(&i)) {
+            if let Some(mut app) = next[0].take().and_then(|i| describe(&i)) {
+                app.alternate_titles.extend(translated.get(&app.name).cloned());
                 out.push(app);
             }
         }
@@ -135,6 +184,7 @@ unsafe fn describe(item: &IShellItem) -> Option<AppInfo> {
     Some(AppInfo {
         id: target.clone(),
         target,
+        keywords: Some(&identity).filter(|_| packaged).and_then(|i| spoken(i)).filter(|s| *s != name).into_iter().collect(),
         identity: Some(identity.to_lowercase()),
         // People type `code` or `winword`, whatever the shortcut is called.
         alternate_titles: stem.filter(|s| !s.eq_ignore_ascii_case(&name)).into_iter().collect(),
@@ -142,7 +192,6 @@ unsafe fn describe(item: &IShellItem) -> Option<AppInfo> {
         executable,
         version: None,
         folder,
-        keywords: vec![],
         installed_at,
     })
 }
@@ -157,6 +206,14 @@ mod tests {
         assert!(!is_app("Uninstall Foo", "x", Some(Path::new("C:\\a\\u.exe"))));
         assert!(!is_app("Foo Manual", "x", Some(Path::new("C:\\a\\m.pdf"))));
         assert!(!is_app("Foo on the web", "https://foo", None));
+    }
+    #[test]
+    fn a_package_is_known_by_its_english_name_too() {
+        let is = |id: &str, name: Option<&str>| assert_eq!(spoken(id).as_deref(), name, "{id}");
+        is("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", Some("Windows Calculator"));
+        is("Microsoft.Paint_8wekyb3d8bbwe!App", Some("Paint"));
+        is("5319275A.51895FA4EA97F_cv1g1gvanyjgm!App", None);
+        is("C:\\Windows\\notepad.exe", None);
     }
     #[test]
     fn a_program_of_ones_own_is_known_by_its_file_and_by_its_words() {

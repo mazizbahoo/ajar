@@ -619,8 +619,7 @@ impl Core {
             return;
         }
         let query = self.palette.query().to_owned();
-        let named =
-            Kind::named_by(&ajar_core::launcher::order::CategoryQuery::new(&query)) == Some(e.kind);
+        let named = Kind::matching(&ajar_core::launcher::order::CategoryQuery::new(&query)).contains(&e.kind);
         let now = self.now();
         self.ranking
             .visit(e.preference_key(), (!named).then_some(query.as_str()), now);
