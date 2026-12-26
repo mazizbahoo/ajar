@@ -109,14 +109,14 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-hotkeys-persistence | Persistence | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs |
 | F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | partial | core/tests/hotkeys.rs; app/tests/hotkeys.rs; the Windows run is pending |
 | F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | partial | core/tests/hotkeys.rs; app/tests/hotkeys.rs; the Windows run is pending |
-| F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | to do | – |
+| F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | partial | core/tests/hyper_key.rs, app/tests/hotkeys.rs; status and diagnostics come with Settings, and the hook is still to be seen on Windows |
 | F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | to do | – |
 | F-hotkeys-per-keyboard-remapping | Per-keyboard remapping | hotkeys | to do | – |
 | F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | to do | – |
 | F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | to do | – |
 | F-hotkeys-secure-input | Secure Input | hotkeys | impossible | Windows has no Secure Input: its secure desktop takes the keyboard away from every program |
-| F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | partial | core/tests/hotkeys.rs; the Hyper Key itself is still to come |
-| F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | partial | core/tests/hotkeys.rs; the Hyper Key itself is still to come |
+| F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
+| F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
 | F-hotkeys-lifecycle | Lifecycle | hotkeys | to do | – |
 | F-hotkeys-recorder | Recorder | hotkeys | to do | – |
 | F-icloud-sync-setup-on-a-new-mac | Setup on a new Mac | icloud-sync | to do | – |
@@ -287,10 +287,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-clipboardRetention | clipboardRetentionDays | – | done | app/tests/clipboard.rs, clipboard_store.rs |
 | S-clipboardDefaultAction | clipboardDefaultAction | – | done | app/tests/clipboard.rs, clipboard_store.rs |
 | S-clipboardDisabledApps | clipboardDisabledApps | – | done | app/tests/clipboard.rs, clipboard_store.rs |
-| S-hyperKey | hyperKeyPhysicalKey | – | to do | – |
-| S-hyperKeyIncludesShift | hyperKeyIncludesShift | – | to do | – |
-| S-hyperKeyQuickPress | hyperKeyQuickPress | – | to do | – |
-| S-hyperKeySecureInputCompatibility | hyperKeySecureInputCompatibility | – | to do | – |
+| S-hyperKey | hyperKeyPhysicalKey | – | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
+| S-hyperKeyIncludesShift | hyperKeyIncludesShift | – | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
+| S-hyperKeyQuickPress | hyperKeyQuickPress | – | partial | core/tests/hyper_key.rs, app/tests/hotkeys.rs; status and diagnostics come with Settings, and the hook is still to be seen on Windows |
+| S-hyperKeySecureInputCompatibility | hyperKeySecureInputCompatibility | – | impossible | Windows has no Secure Input; see DECISIONS.md |
 | S-emojiEnabled | emojiEnabled | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-emojiSkinTone | emojiSkinTone | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-emojiGridColumns | emojiGridColumns | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |

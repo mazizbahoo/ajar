@@ -1,12 +1,14 @@
 //! What a global shortcut is bound to and what it is made of. Which program holds which key is the platform's part.
 
 mod action;
+mod hyper;
 mod monitor;
 mod spelling;
 mod store;
 mod taps;
 
 pub use action::HotKeyAction;
+pub use hyper::{HyperEngine, HyperKey, HyperSetup, HyperStep, QuickPress, QuickPressEffect};
 pub use monitor::TapMonitor;
 pub use spelling::HotKeySpelling;
 pub use store::HotKeys;

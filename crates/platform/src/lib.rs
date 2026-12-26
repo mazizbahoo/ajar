@@ -21,7 +21,7 @@ use ajar_core::window_management::placement::{Anchor, Screen};
 use ajar_core::window_management::layouts::LiveDisplay;
 use ajar_core::window_management::Rect;
 use ajar_core::menu_search::{Item, Node};
-use ajar_core::hotkeys::{HotKeyBinding, KeyShortcut, ModifierKey, Modifiers};
+use ajar_core::hotkeys::{HyperSetup, HotKeyBinding, KeyShortcut, ModifierKey, Modifiers};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::PathBuf;
 
@@ -312,6 +312,8 @@ pub trait HotKeyCenter: Send {
     fn is_free(&self, shortcut: KeyShortcut) -> bool;
     /// Listens for these modifiers pressed alone.
     fn listen(&self, taps: BTreeSet<HotKeyBinding>);
+    /// Turns one key into the Hyper Key, or none. False when Windows doesn't let us.
+    fn hyper(&self, setup: Option<HyperSetup>) -> bool;
 }
 
 /// Text to put where the caret stands in another app.

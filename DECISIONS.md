@@ -208,3 +208,9 @@ An app that fills its menus only as they open, such as the new Notepad, lists th
 every app. It is off by default as there.
 
 **Leaving the window list up to date.** The original is told when an app ends. Ours looks twice a second, and only while the list is open.
+
+**The Hyper Key.** Windows lets a hook swallow Caps Lock itself, so nothing is remapped and nothing has to be put back.
+In its place Ctrl, Alt, Win and Shift go down for real, with a key that means nothing after them, so Start and Office stay shut.
+
+**Secure Input Compatibility.** There is no Secure Input on Windows, so the setting has no meaning and is not shown. While a
+window that runs as administrator is in front, Windows keeps its keys from us, and the Hyper Key is an ordinary key there.

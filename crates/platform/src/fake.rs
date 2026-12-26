@@ -111,6 +111,8 @@ pub struct Keyboard {
     pub held: BTreeMap<String, KeyShortcut>,
     pub taps: BTreeSet<HotKeyBinding>,
     pub taken: BTreeSet<KeyShortcut>,
+    pub hyper: Option<HyperSetup>,
+    pub refuses_hyper: bool,
     heard: Option<HotKeyWatcher>,
 }
 struct Center(Arc<Mutex<Keyboard>>);
@@ -127,6 +129,11 @@ impl HotKeyCenter for Center {
     }
     fn listen(&self, taps: BTreeSet<HotKeyBinding>) {
         self.0.lock().unwrap().taps = taps;
+    }
+    fn hyper(&self, setup: Option<HyperSetup>) -> bool {
+        let mut k = self.0.lock().unwrap();
+        k.hyper = setup.filter(|_| !k.refuses_hyper);
+        k.hyper == setup
     }
 }
 

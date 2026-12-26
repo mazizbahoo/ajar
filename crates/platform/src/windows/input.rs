@@ -2,6 +2,7 @@
 
 use super::windows_of::identities_of;
 use crate::{Error, FrontApp, Result};
+use ajar_core::hotkeys::ModifierKey;
 use ajar_core::tr;
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -111,9 +112,26 @@ pub fn press(code: VIRTUAL_KEY) -> bool {
 pub fn press_nothing() {
     press(VIRTUAL_KEY(0xE8));
 }
+/// Presses and lets go of modifiers for the Hyper Key. Win and Alt open nothing when they come up again.
+pub fn hold_chord(presses: &[ModifierKey], releases: &[ModifierKey]) -> bool {
+    let nothing = VIRTUAL_KEY(0xE8);
+    let mut keys: Vec<INPUT> = presses.iter().map(|k| key(VIRTUAL_KEY(k.vk()), false)).collect();
+    keys.extend([key(nothing, false), key(nothing, true)]);
+    keys.extend(releases.iter().map(|k| key(VIRTUAL_KEY(k.vk()), true)));
+    send(&keys)
+}
+pub fn is_caps_lock_on() -> bool {
+    unsafe { GetKeyState(VK_CAPITAL.0 as i32) & 1 != 0 }
+}
 /// Untagged, as if by hand.
 #[cfg(test)]
 pub fn press_all(codes: &[VIRTUAL_KEY]) {
+    let downs = codes.iter().map(|k| (*k, false));
+    by_hand(&downs.chain(codes.iter().rev().map(|k| (*k, true))).collect::<Vec<_>>());
+}
+/// Each key and whether it goes up.
+#[cfg(test)]
+pub fn by_hand(events: &[(VIRTUAL_KEY, bool)]) {
     let by_hand = |mut i: INPUT| {
         unsafe {
             i.Anonymous.ki.dwExtraInfo = 0;
@@ -124,9 +142,7 @@ pub fn press_all(codes: &[VIRTUAL_KEY]) {
         }
         i
     };
-    let downs = codes.iter().map(|k| by_hand(key(*k, false)));
-    let ups = codes.iter().rev().map(|k| by_hand(key(*k, true)));
-    assert!(send(&downs.chain(ups).collect::<Vec<_>>()));
+    assert!(send(&events.iter().map(|(k, up)| by_hand(key(*k, *up))).collect::<Vec<_>>()));
 }
 /// Types characters no matter which keys the layout has.
 pub fn write(units: &[u16]) -> bool {

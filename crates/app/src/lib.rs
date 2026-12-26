@@ -850,6 +850,7 @@ impl Core {
     pub fn set_setting(&mut self, key: Key, value: Value) {
         self.defaults.set(key, value);
         self.publish_builtin();
+        self.hyper_setting_changed(key);
         self.clipboard_setting_changed(key);
         self.files_setting_changed(key);
         self.snippets_setting_changed(key);

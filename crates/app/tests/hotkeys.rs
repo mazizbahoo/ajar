@@ -198,3 +198,29 @@ fn many_shortcuts_cost_a_keystroke_next_to_nothing() {
     assert!(each < 1000, "{each} µs");
     println!("{each} µs for {} shortcuts", SystemAction::ALL.len());
 }
+
+#[test]
+fn the_hyper_key_is_turned_on_shown_and_moved_with_its_shift() {
+    use ajar_app::hotkeys::HyperStatus;
+    let r = Rig::new();
+    let action = HotKeyAction::Command(CommandId::SearchEmoji);
+    let star = |shift| KeyShortcut::new(b'E' as u16, Modifiers::hyper(shift));
+    bind(&r, action.clone(), star(true));
+    let caps = |r: &Rig| r.app.with(|c| c.shortcuts.caps(&action).unwrap());
+    let running = |r: &Rig| r.fake.keyboard.lock().unwrap().hyper;
+    assert_eq!((caps(&r).len(), running(&r)), (5, None));
+    r.app.with(|c| c.set_setting(Key::HyperKey, "capsLock".into()));
+    r.app.with(|c| c.set_setting(Key::HyperKeyQuickPress, "escape".into()));
+    assert_eq!(caps(&r), ["✦", "E"]);
+    assert_eq!(running(&r), Some(HyperSetup { key: HyperKey::CapsLock, includes_shift: true, quick_press: QuickPress::Escape }));
+    r.app.with(|c| c.set_setting(Key::HyperKeyIncludesShift, false.into()));
+    assert_eq!(caps(&r), ["✦", "E"]);
+    assert!(!r.fake.presses(star(true)) && r.fake.presses(star(false)));
+    r.app.with(|c| c.set_setting(Key::HyperKey, "none".into()));
+    assert_eq!((caps(&r).len(), running(&r)), (4, None));
+    r.app.with(|c| c.set_setting(Key::HyperKeyIncludesShift, true.into()));
+    assert_eq!(caps(&r).len(), 4, "without a Hyper Key the chord means nothing");
+    r.fake.keyboard.lock().unwrap().refuses_hyper = true;
+    r.app.with(|c| c.set_setting(Key::HyperKey, "rightAlt".into()));
+    assert_eq!(r.app.with(|c| c.shortcuts.hyper_status), HyperStatus::Unavailable);
+}

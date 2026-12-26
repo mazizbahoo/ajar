@@ -1,7 +1,7 @@
 //! Global shortcuts at work: which ones Windows holds for us right now, and what each one does.
 
 use crate::Core;
-use ajar_core::hotkeys::{vk, HotKeyAction, HotKeyBinding, HotKeySpelling, HotKeys, KeyNames, KeyShortcut, Modifiers, TapMonitor};
+use ajar_core::hotkeys::{vk, HotKeyAction, HotKeyBinding, HotKeySpelling, HotKeys, HyperKey, HyperSetup, KeyNames, KeyShortcut, Modifiers, QuickPress, TapMonitor};
 use ajar_core::launcher::{Kind, SystemAction, Visibility};
 use ajar_core::settings::{Defaults, Key};
 use ajar_core::tr;
@@ -14,6 +14,15 @@ use std::time::Duration;
 /// Set once the first shortcut was handed out, so one that was cleared stays so.
 const SEEDED: &str = "hotkeysSeeded";
 
+/// How the Hyper Key is doing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum HyperStatus {
+    #[default]
+    Off,
+    Active,
+    Unavailable,
+}
+
 #[derive(Default)]
 pub struct Shortcuts {
     pub keys: HotKeys,
@@ -23,6 +32,8 @@ pub struct Shortcuts {
     held: BTreeMap<String, KeyShortcut>,
     refused: BTreeSet<String>,
     taps: TapMonitor,
+    hyper: Option<HyperSetup>,
+    pub hyper_status: HyperStatus,
     /// A recorder listens, so nothing may run.
     paused: bool,
 }
@@ -57,7 +68,41 @@ impl Core {
     }
 
     /// Brings what Windows holds in line with what is bound and switched on. Cheap when nothing moved.
+    fn hyper_setup(&self) -> Option<HyperSetup> {
+        Some(HyperSetup {
+            key: HyperKey::from_raw(self.defaults.str(Key::HyperKey))?,
+            includes_shift: self.defaults.bool(Key::HyperKeyIncludesShift),
+            quick_press: QuickPress::from_raw(self.defaults.str(Key::HyperKeyQuickPress)),
+        })
+    }
+    /// Without a Hyper Key its chord means nothing, so what was recorded stays as it is.
+    fn sync_hyper(&mut self) {
+        let setup = self.hyper_setup();
+        self.shortcuts.names.hyper = setup.map(|s| Modifiers::hyper(s.includes_shift));
+        if setup == self.shortcuts.hyper {
+            return;
+        }
+        self.shortcuts.hyper = setup;
+        let works = self.shortcuts.center.as_ref().is_some_and(|c| c.hyper(setup));
+        self.shortcuts.hyper_status = match setup {
+            None => HyperStatus::Off,
+            Some(_) if works => HyperStatus::Active,
+            Some(_) => HyperStatus::Unavailable,
+        };
+        if setup.is_some() && !works {
+            self.report(&tr!("Windows did not let the Hyper Key be turned on."));
+        }
+    }
+    pub(crate) fn hyper_setting_changed(&mut self, key: Key) {
+        if key == Key::HyperKeyIncludesShift && self.hyper_setup().is_some() {
+            let includes_shift = self.defaults.bool(key);
+            self.shortcuts.keys.retarget_hyper(&mut self.defaults, includes_shift);
+        }
+    }
     pub(crate) fn sync_hotkeys(&mut self) {
+        if self.shortcuts.center.is_some() {
+            self.sync_hyper();
+        }
         let Some(center) = &self.shortcuts.center else { return };
         let (combos, taps) = if self.shortcuts.paused {
             Default::default()

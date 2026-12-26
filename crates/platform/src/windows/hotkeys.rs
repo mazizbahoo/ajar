@@ -3,13 +3,14 @@
 
 use super::input::{self, TAG};
 use crate::{HotKeyCenter, HotKeyEvent, HotKeyWatcher};
-use ajar_core::hotkeys::{HotKeyBinding, KeyShortcut, ModifierKey, Modifiers, MAX_GAP};
-use std::cell::RefCell;
+use ajar_core::hotkeys::{HotKeyBinding, HyperEngine, HyperKey, HyperSetup, KeyShortcut, ModifierKey, Modifiers, QuickPressEffect, MAX_GAP};
+use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::Instant;
 use windows::Win32::Foundation::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::SystemInformation::GetTickCount64;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
@@ -19,6 +20,7 @@ enum Order {
     Hold(BTreeMap<String, KeyShortcut>, Sender<BTreeSet<String>>),
     IsFree(KeyShortcut, Sender<bool>),
     Listen(BTreeSet<HotKeyBinding>),
+    Hyper(Option<HyperSetup>, Sender<bool>),
 }
 pub struct Center {
     thread: u32,
@@ -63,6 +65,11 @@ impl HotKeyCenter for Center {
     }
     fn listen(&self, taps: BTreeSet<HotKeyBinding>) {
         self.order(Order::Listen(taps));
+    }
+    fn hyper(&self, setup: Option<HyperSetup>) -> bool {
+        let (answer, works) = channel();
+        self.order(Order::Hyper(setup, answer));
+        works.recv().unwrap_or(false)
     }
 }
 
@@ -128,13 +135,50 @@ fn serve(orders: Receiver<Order>, out: Sender<HotKeyEvent>) {
                     let _ = answer.send(free);
                 }
                 Order::Listen(taps) => {
-                    drop(listening.take());
-                    if !taps.is_empty() {
-                        listening = Some(Listening::start(taps, out.clone()));
+                    let is_heard = !taps.is_empty();
+                    TAPS.with(|t| *t.borrow_mut() = is_heard.then(|| Taps::new(taps, out.clone())));
+                    listen(&mut listening);
+                }
+                Order::Hyper(setup, answer) => {
+                    interrupt_hyper();
+                    HYPER.with(|h| *h.borrow_mut() = setup.map(HyperEngine::new));
+                    listen(&mut listening);
+                    let works = setup.is_none() || listening.as_ref().is_some_and(|l| l.keys.is_some());
+                    if works && setup.is_some_and(|s| s.key == HyperKey::CapsLock) {
+                        // Nobody could turn it off any more.
+                        set_caps_lock(false);
                     }
+                    let _ = answer.send(works);
                 }
             }
         }
+        if INTERRUPTED.take() {
+            interrupt_hyper();
+            // Windows drops a hook that once took too long, without a word. This is a good time to have a new one.
+            drop(listening.take());
+            listen(&mut listening);
+        }
+    }
+    interrupt_hyper();
+}
+/// The hook is there no longer than someone wants to know about keys.
+fn listen(listening: &mut Option<Listening>) {
+    let is_wanted = TAPS.with(|t| t.borrow().is_some()) || HYPER.with(|h| h.borrow().is_some());
+    if !is_wanted {
+        *listening = None;
+    } else if listening.as_ref().is_none_or(|l| l.keys.is_none()) {
+        *listening = Some(Listening::start());
+    }
+}
+fn interrupt_hyper() {
+    let releases = HYPER.with(|h| h.borrow_mut().as_mut().map(HyperEngine::reset)).unwrap_or_default();
+    if !releases.is_empty() {
+        input::hold_chord(&[], &releases);
+    }
+}
+fn set_caps_lock(on: bool) {
+    if input::is_caps_lock_on() != on {
+        input::press(VK_CAPITAL);
     }
 }
 
@@ -145,15 +189,20 @@ struct Taps {
     let_go: Option<(ModifierKey, Instant)>,
     out: Sender<HotKeyEvent>,
 }
-thread_local!(static TAPS: RefCell<Option<Taps>> = const { RefCell::new(None) });
+thread_local! {
+    static TAPS: RefCell<Option<Taps>> = const { RefCell::new(None) };
+    static HYPER: RefCell<Option<HyperEngine>> = const { RefCell::new(None) };
+    /// Another desktop had the keyboard, such as the lock screen, and may have taken a release.
+    static INTERRUPTED: Cell<bool> = const { Cell::new(false) };
+}
 
 struct Listening {
     keys: Option<HHOOK>,
     clicks: HWINEVENTHOOK,
+    desktops: HWINEVENTHOOK,
 }
 impl Listening {
-    fn start(bound: BTreeSet<HotKeyBinding>, out: Sender<HotKeyEvent>) -> Self {
-        TAPS.with(|t| *t.borrow_mut() = Some(Taps { bound, held: BTreeSet::new(), let_go: None, out }));
+    fn start() -> Self {
         unsafe {
             let module = GetModuleHandleW(None).unwrap_or_default();
             let keys = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), Some(module.into()), 0).ok();
@@ -162,8 +211,10 @@ impl Listening {
             }
             let click = EVENT_SYSTEM_CAPTURESTART;
             let clicks = SetWinEventHook(click, click, None, Some(clicked), 0, 0, WINEVENT_OUTOFCONTEXT);
+            let switch = EVENT_SYSTEM_DESKTOPSWITCH;
+            let desktops = SetWinEventHook(switch, switch, None, Some(switched), 0, 0, WINEVENT_OUTOFCONTEXT);
             was_clicked();
-            Self { keys, clicks }
+            Self { keys, clicks, desktops }
         }
     }
 }
@@ -173,8 +224,11 @@ impl Drop for Listening {
             let _ = unsafe { UnhookWindowsHookEx(keys) };
         }
         let _ = unsafe { UnhookWinEvent(self.clicks) };
-        TAPS.with(|t| *t.borrow_mut() = None);
+        let _ = unsafe { UnhookWinEvent(self.desktops) };
     }
+}
+unsafe extern "system" fn switched(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
+    INTERRUPTED.set(true);
 }
 unsafe extern "system" fn clicked(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
     TAPS.with(|t| t.borrow().as_ref().map(|t| t.out.send(HotKeyEvent::OtherInput)));
@@ -190,8 +244,12 @@ unsafe extern "system" fn hook(code: i32, message: WPARAM, data: LPARAM) -> LRES
         let k = unsafe { &*(data.0 as *const KBDLLHOOKSTRUCT) };
         // The Ctrl that Windows itself adds to AltGr was never pressed by anyone.
         let made_up = k.vkCode == VK_LCONTROL.0 as u32 && k.scanCode == 0x21D;
+        let is_down = !k.flags.contains(LLKHF_UP);
+        if k.dwExtraInfo != TAG && hyper(k.vkCode as u16, is_down, made_up) {
+            return LRESULT(1);
+        }
         if k.dwExtraInfo != TAG && !made_up {
-            let masks = TAPS.with(|t| t.borrow_mut().as_mut().is_some_and(|t| t.key(k.vkCode as u16, !k.flags.contains(LLKHF_UP))));
+            let masks = TAPS.with(|t| t.borrow_mut().as_mut().is_some_and(|t| t.key(k.vkCode as u16, is_down)));
             if masks {
                 input::press_nothing();
             }
@@ -199,7 +257,39 @@ unsafe extern "system" fn hook(code: i32, message: WPARAM, data: LPARAM) -> LRES
     }
     unsafe { CallNextHookEx(None, code, message, data) }
 }
+/// Answers whether nobody else may hear of the key.
+fn hyper(code: u16, is_down: bool, made_up: bool) -> bool {
+    let at = unsafe { GetTickCount64() } as f64 / 1000.0;
+    let told = HYPER.with(|h| {
+        let mut h = h.borrow_mut();
+        let engine = h.as_mut()?;
+        let setup = engine.setup();
+        if made_up {
+            // The other half of an AltGr that is the Hyper Key itself.
+            let swallows = setup.key == HyperKey::Modifier(ModifierKey::RightAlt);
+            return Some((setup, ajar_core::hotkeys::HyperStep { swallows, ..Default::default() }));
+        }
+        Some((setup, engine.handle(code, is_down, at)))
+    });
+    let Some((setup, step)) = told else { return false };
+    if !step.presses.is_empty() {
+        // To anything that waits for a modifier alone, this is another key.
+        TAPS.with(|t| t.borrow().as_ref().map(|t| t.out.send(HotKeyEvent::OtherInput)));
+    }
+    if !step.presses.is_empty() || !step.releases.is_empty() {
+        input::hold_chord(&step.presses, &step.releases);
+    }
+    match step.unused.and_then(|held| setup.quick_press.effect(held, input::is_caps_lock_on())) {
+        Some(QuickPressEffect::Escape) => drop(input::press(VK_ESCAPE)),
+        Some(QuickPressEffect::SetCapsLock(on)) => set_caps_lock(on),
+        None => {}
+    }
+    step.swallows
+}
 impl Taps {
+    fn new(bound: BTreeSet<HotKeyBinding>, out: Sender<HotKeyEvent>) -> Self {
+        Self { bound, held: BTreeSet::new(), let_go: None, out }
+    }
     /// Answers whether the menu this key would open on its own has to be kept shut.
     fn key(&mut self, code: u16, is_down: bool) -> bool {
         let Some(key) = ModifierKey::from_vk(code) else {
@@ -299,6 +389,30 @@ mod tests {
         }
         heard.dedup();
         assert_eq!(heard, [true, false, true, false]);
+    }
+    #[test]
+    fn caps_lock_holds_the_chord_and_stops_being_caps_lock() {
+        use ajar_core::hotkeys::QuickPress;
+        let (out, events) = channel();
+        let center = Center::start(std::sync::Arc::new(move |e| drop(out.send(e))));
+        let chord = KeyShortcut::new(vk::F1 + 18, Modifiers::hyper(true));
+        assert!(center.hold(&BTreeMap::from([("h".into(), chord)])).is_empty());
+        let setup = |quick_press| Some(HyperSetup { key: HyperKey::CapsLock, includes_shift: true, quick_press });
+        assert!(center.hyper(setup(QuickPress::Nothing)));
+        let was_on = input::is_caps_lock_on();
+        let key = VIRTUAL_KEY(chord.key);
+        input::by_hand(&[(VK_CAPITAL, false), (key, false), (key, true), (VK_CAPITAL, true)]);
+        let heard = events.recv_timeout(Duration::from_secs(5));
+        assert!(matches!(&heard, Ok(HotKeyEvent::Pressed(id)) if id == "h"), "{heard:?}");
+        std::thread::sleep(Duration::from_millis(200));
+        assert_eq!(input::is_caps_lock_on(), was_on);
+        let up = |k: i32| unsafe { GetAsyncKeyState(k) } >= 0;
+        assert!(up(VK_LWIN.0 as i32) && up(VK_LCONTROL.0 as i32), "the chord is let go of");
+        // Off again, the key alone reaches Windows as before.
+        assert!(center.hyper(None));
+        input::press_all(&[key]);
+        assert!(events.recv_timeout(Duration::from_millis(500)).is_err());
+        center.hold(&BTreeMap::new());
     }
     #[test]
     fn keys_are_called_by_their_layout() {
