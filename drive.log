@@ -1,13 +1,102 @@
 ok    starts
-FAIL  the first start shows the guide, whose shortcut opens the launcher: stuck at: the old one
-      responds: True, threads: 1 Executive, 7 UserRequest, 6 EventPairLow, 6 Unknown
-FAIL  rests hidden: stuck at: shot D:\a\ajar\ajar\ci-out\fail-1.png
-      responds: True, threads: 1 Executive, 7 UserRequest, 5 EventPairLow, 6 Unknown
-FAIL  Alt+Space shows the compact bar with the focus: stuck at: shot D:\a\ajar\ajar\ci-out\00-desktop.png
-      responds: True, threads: 1 Executive, 6 UserRequest, 9 EventPairLow, 6 Unknown
-FAIL  Alt+Space again hides it: stuck at: hiding
+FAIL  the first start shows the guide, whose shortcut opens the launcher: the old one never happened
+      responds: True, threads: 1 Executive, 8 UserRequest, 9 EventPairLow, 6 Unknown
+ok    rests hidden
+FAIL  Alt+Space shows the compact bar with the focus: the palette never happened
+      responds: True, threads: 1 Executive, 7 UserRequest, 9 EventPairLow, 6 Unknown
+FAIL  Alt+Space again hides it: it kept the focus
+      responds: True, threads: 1 Executive, 7 UserRequest, 9 EventPairLow, 6 Unknown
+FAIL  warm show is measured: stuck at: press alt+space
       responds: True, threads: 1 Executive, 6 UserRequest, 6 EventPairLow, 6 Unknown
-FAIL  warm show is measured: stuck at: front
-      responds: True, threads: 1 Executive, 6 UserRequest, 3 EventPairLow, 6 Unknown
-FAIL  lists real apps with icons: stuck at: shot D:\a\ajar\ajar\ci-out\fail-5.png
-      responds: True, threads: 1 Executive, 6 UserRequest, 6 EventPairLow, 6 Unknown
+ok    lists real apps with icons
+ok    finds, opens and learns an app
+FAIL  actions menu quits it: the palette never happened
+      responds: True, threads: 1 Executive, 11 UserRequest, 9 EventPairLow, 24 Unknown
+FAIL  a click elsewhere dismisses it: the palette never happened
+      responds: True, threads: 1 Executive, 11 UserRequest, 9 EventPairLow, 6 Unknown
+FAIL  keystrokes are measured: the palette never happened
+      responds: True, threads: 1 Executive, 11 UserRequest, 9 EventPairLow, 6 Unknown
+FAIL  a sum is answered, copied and kept: the palette never happened
+      responds: True, threads: 1 Executive, 7 UserRequest, 12 EventPairLow, 6 Unknown
+FAIL  money converts with live rates: the palette never happened
+      responds: True, threads: 1 Executive, 7 UserRequest, 12 EventPairLow, 6 Unknown
+FAIL  the clock follows this PC: the palette never happened
+      responds: True, threads: 1 Executive, 7 UserRequest, 9 EventPairLow, 6 Unknown
+FAIL  clearing the history asks first: the palette never happened
+      responds: True, threads: 1 Executive, 7 UserRequest, 9 EventPairLow, 6 Unknown
+FAIL  copies reach the history and secrets do not: the palette never happened
+      responds: True, threads: 1 Executive, 7 UserRequest, 8 EventPairLow, 6 Unknown
+FAIL  an entry is pasted into the app behind: Notepad holds "hunter2"
+      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
+FAIL  Alt Enter pastes and keeps the palette: the palette never happened
+      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
+FAIL  a picture is kept, drawn, pasted and read: the palette never happened
+      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
+FAIL  a file shows what it is and can be dragged out: the palette never happened
+      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
+FAIL  sequential paste walks back through the copies: the palette never happened
+      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
+FAIL  emoji are drawn, found and pasted: the palette never happened
+      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
+FAIL  typed keywords become snippets: Notepad holds "newer"
+      responds: True, threads: 1 Executive, 12 UserRequest, 9 EventPairLow, 7 Unknown
+FAIL  a snippet is chosen and reads the selection: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 9 EventPairLow, 7 Unknown
+ok    the home folder is indexed
+FAIL  files are found, looked at and opened: the palette never happened
+      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  a copied PDF is found by its words and opens in Quick Look: the palette never happened
+      responds: True, threads: 1 Executive, 18 UserRequest, 15 EventPairLow, 7 Unknown
+FAIL  the disk is followed and the Recycle Bin used: the palette never happened
+      responds: True, threads: 1 Executive, 18 UserRequest, 15 EventPairLow, 7 Unknown
+FAIL  quicklinks open apps, pages and files: the palette never happened
+      responds: True, threads: 1 Executive, 18 UserRequest, 16 EventPairLow, 7 Unknown
+FAIL  quicklinks are saved to a file Windows asks about: the palette never happened
+      responds: True, threads: 1 Executive, 16 UserRequest, 17 EventPairLow, 7 Unknown
+FAIL  commands run, ask first and show what they print: the palette never happened
+      responds: True, threads: 1 Executive, 16 UserRequest, 17 EventPairLow, 7 Unknown
+FAIL  system actions ask, act and tell: the palette never happened
+      responds: True, threads: 1 Executive, 16 UserRequest, 17 EventPairLow, 7 Unknown
+FAIL  dark, background followWindows, transparency on: the palette never happened
+      responds: True, threads: 1 Executive, 16 UserRequest, 14 EventPairLow, 7 Unknown
+FAIL  dark, background followWindows, transparency off: the palette never happened
+      responds: True, threads: 1 Executive, 16 UserRequest, 14 EventPairLow, 7 Unknown
+FAIL  dark, background translucent, transparency on: the palette never happened
+      responds: True, threads: 1 Executive, 16 UserRequest, 14 EventPairLow, 7 Unknown
+FAIL  dark, background translucent, transparency off: the palette never happened
+      responds: True, threads: 1 Executive, 16 UserRequest, 14 EventPairLow, 7 Unknown
+FAIL  dark, background solid, transparency on: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 14 EventPairLow, 7 Unknown
+FAIL  dark, background solid, transparency off: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 14 EventPairLow, 7 Unknown
+FAIL  light, background followWindows, transparency on: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 14 EventPairLow, 7 Unknown
+FAIL  light, background followWindows, transparency off: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 14 EventPairLow, 7 Unknown
+FAIL  light, background translucent, transparency on: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 10 EventPairLow, 7 Unknown
+FAIL  light, background translucent, transparency off: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  light, background solid, transparency on: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  light, background solid, transparency off: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  a second start shows the running one: the palette never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  shortcuts of one's own open screens and apps: the emoji never happened
+      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  windows are halved, maximized, covered and put back: the left half: {"area":[0,0,1024,720],"display":[0,0,1024,768],"frame":[33,26,754,512],"zoomed":false} instead of 0,0,512,720
+      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  a menu item is found and pressed, and windows are switched: the palette never happened
+      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  the palette is dragged, remembered and put back home: the palette never happened
+      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  settings opens, records a shortcut, turns its switches and closes: the palette never happened
+      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
+FAIL  a note is made, typed, saved, found and put away: the palette never happened
+      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
+ok    links open screens, and ask before they do more
+FAIL  widgets read this PC, the clock and the weather: stuck at: the palette
+      responds: True, threads: 1 Executive, 14 UserRequest, 10 EventPairLow, 7 Unknown
+FAIL  an app is uninstalled with what it leaves behind: stuck at: shot D:\a\ajar\ajar\ci-out\fail-47.png
+      responds: True, threads: 1 Executive, 14 UserRequest, 6 EventPairLow, 7 Unknown
