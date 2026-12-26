@@ -1,136 +1,120 @@
-ok    starts hidden
-ok    Alt+Space shows the compact bar with the focus
-ok    Alt+Space again hides it
-ok    warm show is measured
-ok    lists real apps with icons
-ok    finds, opens and learns an app
-ok    actions menu quits it
-FAIL  a click elsewhere dismisses it: the palette never happened
-ok    keystrokes are measured
-ok    a sum is answered, copied and kept
-ok    money converts with live rates
-ok    the clock follows this PC
-ok    clearing the history asks first
-ok    copies reach the history and secrets do not
-ok    an entry is pasted into the app behind
-ok    Alt Enter pastes and keeps the palette
-ok    a picture is kept, drawn, pasted and read
-ok    a file shows what it is and can be dragged out
-ok    sequential paste walks back through the copies
-ok    emoji are drawn, found and pasted
-ok    typed keywords become snippets
-ok    a snippet is chosen and reads the selection
-ok    the home folder is indexed
-ok    files are found, looked at and opened
-ok    a copied PDF is found by its words and opens in Quick Look
-ok    the disk is followed and the Recycle Bin used
-ok    quicklinks open apps, pages and files
-ok    quicklinks are saved to a file Windows asks about
-ok    commands run, ask first and show what they print
-ok    system actions ask, act and tell
-ok    dark, background followWindows, transparency on
-ok    dark, background followWindows, transparency off
-ok    dark, background translucent, transparency on
-ok    dark, background translucent, transparency off
-ok    dark, background solid, transparency on
-ok    dark, background solid, transparency off
-ok    light, background followWindows, transparency on
-ok    light, background followWindows, transparency off
-ok    light, background translucent, transparency on
-ok    light, background translucent, transparency off
-ok    light, background solid, transparency on
-ok    light, background solid, transparency off
-ok    a second start shows the running one
-ok    shortcuts of one's own open screens and apps
-ok    windows are halved, maximized, covered and put back
-FAIL  a room is picked, seen before it is entered, and left again: the preview never happened
+FAIL  starts hidden: the palette page never happened; browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222 Call log: [2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m ; [ {
+    "description": "",
+    "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9222/devtools/page/7FB0EC0C8415D651AA908578803112A0",
+    "id": "7FB0EC0C8415D651AA908578803112A0",
+    "title": "",
+    "type": "page",
+    "url": "about:blank",
+    "webSocketDebuggerUrl": "ws://127.0.0.1:9222/devtools/page/7FB0EC0C8415D651AA908578803112A0"
+ } ]
+ 
+FAIL  Alt+Space shows the compact bar with the focus: Cannot read properties of undefined (reading 'evaluate')
+FAIL  Alt+Space again hides it: Cannot read properties of undefined (reading 'evaluate')
+FAIL  warm show is measured: Cannot read properties of undefined (reading 'evaluate')
+FAIL  lists real apps with icons: Cannot read properties of undefined (reading 'evaluate')
+FAIL  finds, opens and learns an app: Cannot read properties of undefined (reading 'keyboard')
+FAIL  actions menu quits it: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a click elsewhere dismisses it: Cannot read properties of undefined (reading 'evaluate')
+FAIL  keystrokes are measured: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a sum is answered, copied and kept: Cannot read properties of undefined (reading 'evaluate')
+FAIL  money converts with live rates: Cannot read properties of undefined (reading 'evaluate')
+FAIL  the clock follows this PC: Cannot read properties of undefined (reading 'evaluate')
+FAIL  clearing the history asks first: Cannot read properties of undefined (reading 'evaluate')
+FAIL  copies reach the history and secrets do not: Cannot read properties of undefined (reading 'evaluate')
+FAIL  an entry is pasted into the app behind: Cannot read properties of undefined (reading 'keyboard')
+FAIL  Alt Enter pastes and keeps the palette: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a picture is kept, drawn, pasted and read: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a file shows what it is and can be dragged out: Cannot read properties of undefined (reading 'evaluate')
+FAIL  sequential paste walks back through the copies: Cannot read properties of undefined (reading 'evaluate')
+FAIL  emoji are drawn, found and pasted: Cannot read properties of undefined (reading 'evaluate')
+FAIL  typed keywords become snippets: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a snippet is chosen and reads the selection: Cannot read properties of undefined (reading 'evaluate')
+FAIL  the home folder is indexed: Cannot read properties of undefined (reading 'evaluate')
+FAIL  files are found, looked at and opened: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a copied PDF is found by its words and opens in Quick Look: Cannot read properties of undefined (reading 'evaluate')
+FAIL  the disk is followed and the Recycle Bin used: Cannot read properties of undefined (reading 'evaluate')
+FAIL  quicklinks open apps, pages and files: Cannot read properties of undefined (reading 'evaluate')
+FAIL  quicklinks are saved to a file Windows asks about: Cannot read properties of undefined (reading 'evaluate')
+FAIL  commands run, ask first and show what they print: Cannot read properties of undefined (reading 'evaluate')
+FAIL  system actions ask, act and tell: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background followWindows, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background followWindows, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background translucent, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background translucent, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background solid, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  dark, background solid, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background followWindows, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background followWindows, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background translucent, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background translucent, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background solid, transparency on: Cannot read properties of undefined (reading 'evaluate')
+FAIL  light, background solid, transparency off: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a second start shows the running one: Cannot read properties of undefined (reading 'evaluate')
+FAIL  shortcuts of one's own open screens and apps: Cannot read properties of undefined (reading 'evaluate')
+FAIL  windows are halved, maximized, covered and put back: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a menu item is found and pressed, and windows are switched: Cannot read properties of undefined (reading 'evaluate')
+FAIL  a room is picked, seen before it is entered, and left again: Cannot read properties of undefined (reading 'evaluate')
 ok    memory is measured warm
 {
-  "warmShowMs": {
-    "median": 26,
-    "worst": 36,
-    "all": [
-      20,
-      21,
-      21,
-      22,
-      23,
-      26,
-      31,
-      32,
-      33,
-      36
-    ]
-  },
-  "apps": 5,
-  "keystrokeMs": {
-    "median": 10.6,
-    "worst": 18.5
-  },
-  "currencyCard": "100 USDUS Dollar93.36 EUREuroUpdated today at 8:09 AM",
-  "timeCard": "8:09 AMUTC5:09 PMTokyo",
-  "clipFacts": {
-    "Source": "Notepad",
-    "Type": "Color",
-    "Copied": "Today at 8:09:46 AM"
-  },
-  "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
-  "fileFacts": {
-    "Source": "Notepad",
-    "Type": "File",
-    "Path": "D:\\a\\ajar\\ajar\\LICENSE",
-    "Size": "34.1 KB",
-    "Copied": "Today at 8:09:55 AM"
-  },
-  "dropTitle": "LICENSE - Notepad",
-  "fileIndex": {
-    "ms": 79,
-    "items": 62
-  },
-  "fileDetails": {
-    "Name": "tide notes.txt",
-    "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
-    "Type": "Text Document",
-    "Size": "20 bytes",
-    "Created": "Today at 8:10 AM",
-    "Modified": "Today at 8:10 AM"
-  },
-  "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
-  "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
-  "eject": "No Disks to Eject",
-  "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
-  "notifications": "No Notifications",
-  "hotkeyOwner": "Windows or another app",
-  "roomWindows": [
-    "Untitled - Notepad",
-    "pier - File Explorer",
-    "Default",
-    "*Untitled - Notepad",
-    "LICENSE - Notepad",
-    "*Untitled - Notepad",
-    "tide notes.txt - Notepad",
-    "low tide.txt - Notepad"
-  ],
   "memoryWarmMB": {
-    "total": 271.1,
+    "total": 71.5,
     "parts": [
-      "ajar:51.9",
-      "msedgewebview2:36.3",
-      "notepad:2.6",
-      "notepad:2.6",
-      "msedgewebview2:1.9",
+      "ajar:9",
+      "msedgewebview2:25.7",
+      "msedgewebview2:2.1",
       "msedgewebview2:7.4",
-      "msedgewebview2:10.3",
-      "msedgewebview2:2.8",
-      "msedgewebview2:94.5",
-      "msedgewebview2:20.6",
-      "msedgewebview2:22.1",
-      "msedgewebview2:18.1"
+      "msedgewebview2:6",
+      "msedgewebview2:2.7",
+      "msedgewebview2:18.6"
     ]
   },
   "failures": [
+    "starts hidden",
+    "Alt+Space shows the compact bar with the focus",
+    "Alt+Space again hides it",
+    "warm show is measured",
+    "lists real apps with icons",
+    "finds, opens and learns an app",
+    "actions menu quits it",
     "a click elsewhere dismisses it",
+    "keystrokes are measured",
+    "a sum is answered, copied and kept",
+    "money converts with live rates",
+    "the clock follows this PC",
+    "clearing the history asks first",
+    "copies reach the history and secrets do not",
+    "an entry is pasted into the app behind",
+    "Alt Enter pastes and keeps the palette",
+    "a picture is kept, drawn, pasted and read",
+    "a file shows what it is and can be dragged out",
+    "sequential paste walks back through the copies",
+    "emoji are drawn, found and pasted",
+    "typed keywords become snippets",
+    "a snippet is chosen and reads the selection",
+    "the home folder is indexed",
+    "files are found, looked at and opened",
+    "a copied PDF is found by its words and opens in Quick Look",
+    "the disk is followed and the Recycle Bin used",
+    "quicklinks open apps, pages and files",
+    "quicklinks are saved to a file Windows asks about",
+    "commands run, ask first and show what they print",
+    "system actions ask, act and tell",
+    "dark, background followWindows, transparency on",
+    "dark, background followWindows, transparency off",
+    "dark, background translucent, transparency on",
+    "dark, background translucent, transparency off",
+    "dark, background solid, transparency on",
+    "dark, background solid, transparency off",
+    "light, background followWindows, transparency on",
+    "light, background followWindows, transparency off",
+    "light, background translucent, transparency on",
+    "light, background translucent, transparency off",
+    "light, background solid, transparency on",
+    "light, background solid, transparency off",
+    "a second start shows the running one",
+    "shortcuts of one's own open screens and apps",
+    "windows are halved, maximized, covered and put back",
+    "a menu item is found and pressed, and windows are switched",
     "a room is picked, seen before it is entered, and left again"
   ]
 }
-left behind: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'
