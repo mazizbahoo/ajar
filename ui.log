@@ -28,16 +28,16 @@ dist/assets/Dialog-DALM6qQe.css                              5.19 kB │ gzip:  
 dist/assets/Palette-Bl_N_CAV.css                             6.82 kB │ gzip:  1.77 kB
 dist/assets/palette-D8czFBpq.css                            22.16 kB │ gzip:  4.96 kB
 dist/assets/index-uA_1ayRb.css                              33.33 kB │ gzip:  7.39 kB
-dist/assets/Middle-Dbn6ZV5Z.js                               0.28 kB │ gzip:  0.21 kB
-dist/assets/ScrollArea-BGcfogOR.js                           1.89 kB │ gzip:  0.90 kB
+dist/assets/Middle-DU30e3PF.js                               0.28 kB │ gzip:  0.21 kB
+dist/assets/ScrollArea-DnFLre-3.js                           1.89 kB │ gzip:  0.90 kB
 dist/assets/core-D4W7DOpt.js                                 1.90 kB │ gzip:  0.81 kB
-dist/assets/Hud-D_VSPl-y.js                                  1.97 kB │ gzip:  0.91 kB
-dist/assets/QuickLook-qG_HvOTO.js                            2.05 kB │ gzip:  1.05 kB
-dist/assets/palette-BwbiHy6S.js                              3.82 kB │ gzip:  1.36 kB
-dist/assets/Dialog-BMhpQhDB.js                               4.55 kB │ gzip:  1.93 kB
-dist/assets/Output-cWTBK8fs.js                               4.91 kB │ gzip:  2.12 kB
-dist/assets/Palette-DhGxWiHm.js                             26.68 kB │ gzip:  8.41 kB
-dist/assets/Symbol-DBJk-6pv.js                              78.29 kB │ gzip: 23.98 kB
-dist/assets/index-Do8J0iNm.js                              223.81 kB │ gzip: 70.72 kB
+dist/assets/Hud-CBK1JUTn.js                                  1.97 kB │ gzip:  0.91 kB
+dist/assets/QuickLook-akmEZOug.js                            2.05 kB │ gzip:  1.06 kB
+dist/assets/palette-D1RH0Pjz.js                              3.82 kB │ gzip:  1.36 kB
+dist/assets/Dialog-B04BBe1a.js                               4.55 kB │ gzip:  1.93 kB
+dist/assets/Output-CX6DQjaH.js                               4.99 kB │ gzip:  2.14 kB
+dist/assets/Palette-BpMvAB9T.js                             27.47 kB │ gzip:  8.66 kB
+dist/assets/Symbol-BBtuZNEv.js                              78.29 kB │ gzip: 23.98 kB
+dist/assets/index-B61H7RKW.js                              223.81 kB │ gzip: 70.71 kB
 
-[32m✓ built in 387ms[39m
+[32m✓ built in 425ms[39m
