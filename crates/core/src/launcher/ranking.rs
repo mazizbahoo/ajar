@@ -123,6 +123,9 @@ impl LauncherRankingStore {
         self.visits.contains_key(key)
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.visits.is_empty()
+    }
     pub fn reset(&mut self, key: &str) {
         if self.visits.remove(key).is_some() {
             self.revision += 1;

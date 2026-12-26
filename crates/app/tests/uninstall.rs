@@ -12,10 +12,12 @@ use std::path::PathBuf;
 struct Disk {
     r: Rig,
     folder: tempfile::TempDir,
+    /// The same folder as Windows spells it out. The one above may be `C:\Users\RUNNER~1\…`.
+    long: PathBuf,
 }
 impl Disk {
     fn at(&self, path: &str) -> PathBuf {
-        path.split('/').fold(self.folder.path().to_owned(), |all, p| all.join(p))
+        path.split('/').fold(self.long.clone(), |all, p| all.join(p))
     }
     fn write(&self, path: &str, text: &str) {
         let path = self.at(path);
@@ -60,7 +62,9 @@ impl Disk {
 /// Harbour with leftovers of every kind, next to things that are not its own.
 fn disk() -> Disk {
     let r = Rig::expanded();
-    let d = Disk { r, folder: tempfile::Builder::new().prefix("ajar").rand_bytes(6).tempdir().unwrap() };
+    let folder = tempfile::Builder::new().prefix("ajar").rand_bytes(6).tempdir().unwrap();
+    let long = folder.path().canonicalize().unwrap().to_string_lossy().trim_start_matches(r"\\?\").into();
+    let d = Disk { r, folder, long };
     *d.r.fake.home.lock().unwrap() = d.folder.path().to_string_lossy().into_owned();
     d.write("Program Files/Harbour/harbour.exe", "12345");
     d.write("Program Files/Harbour/data/map.bin", "1234567890");

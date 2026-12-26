@@ -1,0 +1,393 @@
+//! The Settings window: what its pages say, and what using them does.
+mod common;
+use ajar_core::hotkeys::{HotKeyAction, HotKeyBinding, KeyShortcut, Modifiers};
+use ajar_core::launcher::stores::{Aliases, Fallback, Visibility};
+use ajar_core::launcher::{CommandId, Kind};
+use ajar_core::settings::Key;
+use ajar_core::settings_search::{self, Target};
+use common::Rig;
+use serde_json::{json, Value};
+use std::time::Duration;
+
+struct Window(Rig);
+impl std::ops::Deref for Window {
+    type Target = Rig;
+    fn deref(&self) -> &Rig {
+        &self.0
+    }
+}
+impl Window {
+    fn at(tab: &str) -> Self {
+        let w = Self(Rig::new());
+        w.tell("ready", Value::Null);
+        w.tell("select", json!({ "tab": tab }));
+        w
+    }
+    fn tell(&self, intent: &str, args: Value) {
+        self.app.handle("settings", &format!("settings.{intent}"), args).unwrap();
+    }
+    /// What the window was sent last of this kind.
+    fn last(&self, event: &str) -> Value {
+        let prefix = format!("{event} ");
+        let all = self.shell.0.lock().unwrap();
+        let found = all.iter().rev().find_map(|e| e.strip_prefix(&prefix).map(|p| serde_json::from_str(p).unwrap()));
+        found.unwrap_or(Value::Null)
+    }
+    fn lines(&self) -> Vec<Value> {
+        let page = self.last("page");
+        page["groups"].as_array().unwrap().iter().flat_map(|g| g["lines"].as_array().unwrap().clone()).collect()
+    }
+    fn line(&self, title: &str) -> Value {
+        self.lines().into_iter().find(|l| l["title"] == title).unwrap_or_else(|| panic!("no “{title}”"))
+    }
+    fn control(&self, title: &str, kind: &str) -> Value {
+        let line = self.line(title);
+        line["controls"].as_array().unwrap().iter().find(|c| c["k"] == kind).unwrap_or_else(|| panic!("no {kind} in {line}")).clone()
+    }
+    fn act(&self, title: &str, kind: &str, value: Value) {
+        self.tell("act", json!({ "id": self.control(title, kind)["id"], "value": value }));
+    }
+    fn setting(&self, key: Key) -> Value {
+        self.app.with(|c| c.defaults.get(key).clone())
+    }
+}
+
+#[test]
+fn every_page_has_what_the_search_leads_to() {
+    let w = Window::at("general");
+    // Two lines stand there only in one of two states.
+    w.app.with(|c| {
+        c.set_setting(Key::CompactMode, true.into());
+        c.set_setting(Key::HyperKey, "capsLock".into());
+    });
+    w.until(|r| r.shell.0.lock().unwrap().iter().any(|e| e.contains("Auto-switch")));
+    let mut missing = vec![];
+    for tab in ajar_core::settings::SETTINGS_SECTIONS.iter().flat_map(|s| s.1.iter().copied()) {
+        if !w.last("way")["sections"].to_string().contains(&format!("\"slug\":\"{}\"", tab.slug())) {
+            continue;
+        }
+        w.tell("select", json!({ "tab": tab.slug() }));
+        let page = w.last("page");
+        assert_eq!(page["tab"], tab.slug());
+        let groups = page["groups"].as_array().unwrap();
+        // The guide comes with onboarding; until then no search leads to it.
+        for e in settings_search::entries().filter(|e| e.tab == tab && e.title != "Welcome guide") {
+            let mut mine = groups.iter().filter(|g| Some(g["name"].as_str().unwrap()) == e.section());
+            let found = match e.target {
+                Target::Page => true,
+                Target::Section(_) => mine.next().is_some(),
+                Target::Row(_) => mine.any(|g| g["lines"].as_array().unwrap().iter().any(|l| l["name"] == e.title)),
+            };
+            if !found {
+                missing.push(format!("{} › {:?} › {}", tab.slug(), e.section(), e.title));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "{missing:#?}");
+}
+
+#[test]
+fn no_two_lines_or_controls_share_a_name() {
+    let w = Window::at("general");
+    for tab in ["general", "applications", "commands", "quicklinks", "fallbacks", "clipboard", "snippets", "file-search", "window-management", "navigation", "emoji"] {
+        w.tell("select", json!({ "tab": tab }));
+        let mut seen = std::collections::HashSet::new();
+        for l in w.lines() {
+            assert!(seen.insert(l["id"].to_string()), "{tab}: {l}");
+            for c in l["controls"].as_array().unwrap() {
+                assert!(seen.insert(c["id"].to_string()), "{tab}: {c}");
+            }
+        }
+    }
+}
+
+#[test]
+fn nothing_is_sent_to_a_window_that_is_not_there() {
+    let r = Rig::new();
+    r.app.with(|c| c.set_setting(Key::AnimationsEnabled, false.into()));
+    assert!(!r.events().iter().any(|e| e.starts_with("page ")));
+}
+
+#[test]
+fn a_switch_is_stored_and_drawn_again() {
+    let w = Window::at("general");
+    assert_eq!(w.control("Show animations", "toggle")["on"], true);
+    w.act("Show animations", "toggle", false.into());
+    assert_eq!((w.control("Show animations", "toggle")["on"].clone(), w.setting(Key::AnimationsEnabled)), (false.into(), false.into()));
+}
+
+#[test]
+fn a_page_that_has_not_changed_is_not_sent_again() {
+    let w = Window::at("general");
+    w.until(|r| r.shell.0.lock().unwrap().iter().any(|e| e.contains("Auto-switch")));
+    w.shell.0.lock().unwrap().clear();
+    w.tell("filter", json!({ "text": "" }));
+    assert!(w.events().is_empty());
+}
+
+#[test]
+fn a_category_switched_off_dims_its_list_but_not_its_switch() {
+    let w = Window::at("applications");
+    w.act("Enable Applications", "toggle", false.into());
+    assert!(!w.app.with(|c| Visibility::load(&c.defaults).is_kind_enabled(Kind::Application)));
+    let page = w.last("page");
+    let off = |name: &str| page["groups"].as_array().unwrap().iter().filter(|g| g["name"] == name).map(|g| g["off"] == true).collect::<Vec<_>>();
+    assert_eq!(off("Applications"), [false, true]);
+}
+
+#[test]
+fn an_app_keeps_its_place_while_it_is_hidden_named_and_searched() {
+    let w = Window::at("applications");
+    let apps = |w: &Window| w.lines().into_iter().filter(|l| l["controls"].to_string().contains("\"check\"")).map(|l| l["title"].as_str().unwrap().to_owned()).collect::<Vec<_>>();
+    let all = apps(&w);
+    assert!(all.len() > 3 && all.is_sorted_by_key(|n| n.to_lowercase()), "{all:?}");
+    let name = &all[2];
+    w.act(name, "check", false.into());
+    w.act(name, "alias", "zz top".into());
+    assert_eq!(apps(&w), all, "hidden from search, not from here");
+    assert_eq!((w.control(name, "alias")["value"].clone(), w.control(name, "alias")["off"].clone()), ("zz top".into(), true.into()));
+    let key = w.app.with(|c| c.index.of(Kind::Application).find(|e| e.name == *name).unwrap().preference_key().to_owned());
+    assert!(w.app.with(|c| !Visibility::load(&c.defaults).is_item_visible(&key) && Aliases::get(&c.defaults, &key).as_deref() == Some("zz top")));
+    w.tell("filter", json!({ "text": "zz top" }));
+    assert_eq!(apps(&w)[..], [name.clone()]);
+    w.tell("filter", json!({ "text": "qqqqqq" }));
+    assert_eq!(w.line("No matches for “qqqqqq”.")["kind"], "note");
+}
+
+#[test]
+fn a_recorder_listens_keeps_what_it_hears_and_gives_the_keys_back() {
+    let w = Window::at("general");
+    let action = HotKeyAction::TogglePalette;
+    w.tell("record", json!({ "action": action.key() }));
+    assert_eq!(w.last("recorder")["action"], action.key());
+    w.tell("key", json!({ "key": 0x4B, "ctrl": true, "shift": true }));
+    assert_eq!(w.last("recorder"), Value::Null);
+    let kept = w.app.with(|c| c.shortcuts.keys.get(&action));
+    assert_eq!(kept, Some(HotKeyBinding::Combo(KeyShortcut::new(0x4B, Modifiers::CTRL | Modifiers::SHIFT))));
+    assert!(w.control("Show Launcher", "recorder")["caps"].as_array().unwrap().len() == 3);
+    w.tell("clearHotkey", json!({ "action": action.key() }));
+    assert_eq!(w.control("Show Launcher", "recorder")["caps"], Value::Null);
+}
+
+#[test]
+fn a_shortcut_in_use_is_refused_and_says_by_whom() {
+    let w = Window::at("commands");
+    let taken = HotKeyBinding::Combo(KeyShortcut::new(0x4B, Modifiers::CTRL | Modifiers::SHIFT));
+    w.app.with(|c| c.set_hotkey(HotKeyAction::Command(CommandId::ClipboardHistory), Some(taken)));
+    w.tell("select", json!({ "tab": "general" }));
+    w.tell("record", json!({ "action": HotKeyAction::TogglePalette.key() }));
+    w.tell("key", json!({ "key": 0x4B, "ctrl": true, "shift": true }));
+    let said = w.last("recorder");
+    assert!(said["conflict"] == true && said["label"].as_str().unwrap().contains("Clipboard History"), "{said}");
+    assert_ne!(w.app.with(|c| c.shortcuts.keys.get(&HotKeyAction::TogglePalette)), Some(taken));
+}
+
+#[test]
+fn a_recorder_left_open_lets_go_with_its_page_and_its_window() {
+    let w = Window::at("general");
+    let start = || w.tell("record", json!({ "action": HotKeyAction::TogglePalette.key() }));
+    start();
+    w.tell("select", json!({ "tab": "emoji" }));
+    assert_eq!(w.last("recorder"), Value::Null);
+    w.tell("back", Value::Null);
+    start();
+    w.tell("blurred", Value::Null);
+    assert_eq!(w.last("recorder"), Value::Null);
+    start();
+    w.tell("closed", Value::Null);
+    assert!(!w.app.with(|c| c.shortcuts.is_paused()));
+}
+
+#[test]
+fn a_result_opens_its_page_and_lights_its_line_each_time() {
+    let w = Window::at("general");
+    w.tell("search", json!({ "text": "column count" }));
+    let first = &w.last("way")["results"][0];
+    assert_eq!((first["title"].clone(), first["tab"]["slug"].clone()), ("Column Count".into(), "emoji".into()));
+    w.tell("result", json!({ "index": 0 }));
+    let way = w.last("way");
+    assert_eq!((way["tab"].clone(), way["reveal"]["row"].clone(), way["back"].clone()), ("emoji".into(), "Column Count".into(), true.into()));
+    let once = way["reveal"]["id"].clone();
+    w.tell("result", json!({ "index": 0 }));
+    assert_ne!(w.last("way")["reveal"]["id"], once);
+}
+
+#[test]
+fn back_and_forward_walk_the_pages() {
+    let w = Window::at("emoji");
+    w.tell("select", json!({ "tab": "clipboard" }));
+    w.tell("back", Value::Null);
+    assert_eq!((w.last("page")["tab"].clone(), w.last("way")["forward"].clone()), ("emoji".into(), true.into()));
+    w.tell("forward", Value::Null);
+    assert_eq!(w.last("page")["tab"], "clipboard");
+}
+
+#[test]
+fn changing_the_hyper_key_forgets_the_quick_press_of_the_other() {
+    let w = Window::at("general");
+    assert!(!w.lines().iter().any(|l| l["title"] == "Quick Press"));
+    assert_eq!(w.line("Include Shift")["off"], true);
+    w.act("Hyper Key", "pick", "capsLock".into());
+    w.act("Quick Press", "pick", "escape".into());
+    w.act("Hyper Key", "pick", "capsLock".into());
+    assert_eq!(w.setting(Key::HyperKeyQuickPress), "escape");
+    w.act("Hyper Key", "pick", "rightControl".into());
+    assert_eq!((w.setting(Key::HyperKey), w.setting(Key::HyperKeyQuickPress)), ("rightControl".into(), "none".into()));
+}
+
+#[test]
+fn the_compact_bar_is_filled_moved_and_emptied() {
+    let w = Window::at("general");
+    let bar = || w.app.with(|c| c.defaults.list(Key::CompactBarCommands));
+    let lines = || w.last("page")["groups"].as_array().unwrap().iter().find(|g| g["name"] == "Compact Shortcuts").unwrap()["lines"].as_array().unwrap().clone();
+    let press = |line: usize, label: &str| {
+        let line = lines()[line].clone();
+        let control = line["controls"].as_array().unwrap().iter().find(|c| c["label"] == label).unwrap().clone();
+        w.tell("act", json!({ "id": control["id"] }));
+    };
+    let first = lines()[0]["controls"][0]["value"].clone();
+    press(0, "Move Down");
+    assert_eq!(bar()[1], first);
+    let had = bar().len();
+    press(0, "Remove");
+    assert_eq!(bar().len(), had - 1);
+    let add = lines().last().unwrap()["controls"][0].clone();
+    let new = add["options"].as_array().unwrap().last().unwrap()["value"].clone();
+    w.tell("act", json!({ "id": add["id"], "value": new }));
+    assert_eq!(*bar().last().unwrap(), new);
+    w.app.with(|c| c.set_setting(Key::CompactMode, false.into()));
+    assert!(!w.last("page").to_string().contains("Compact Shortcuts"));
+}
+
+#[test]
+fn apps_are_left_out_of_the_history_and_let_back_in() {
+    let w = Window::at("clipboard");
+    let add = w.lines().iter().flat_map(|l| l["controls"].as_array().unwrap().clone()).find(|c| c["title"] == "Add Application…").unwrap();
+    let app = add["options"][0].clone();
+    let before = w.app.with(|c| c.defaults.list(Key::ClipboardDisabledApps));
+    w.tell("act", json!({ "id": add["id"], "value": app["value"] }));
+    let after = w.app.with(|c| c.defaults.list(Key::ClipboardDisabledApps));
+    assert_eq!((after.len(), after.last().unwrap().as_str()), (before.len() + 1, app["value"].as_str().unwrap()));
+    w.act(app["title"].as_str().unwrap(), "remove", Value::Null);
+    assert_eq!(w.app.with(|c| c.defaults.list(Key::ClipboardDisabledApps)), before);
+}
+
+#[test]
+fn a_pattern_of_ours_goes_and_comes_back_as_ours() {
+    let w = Window::at("file-search");
+    w.app.with(|c| c.set_setting(Key::FileSearchEnabled, true.into()));
+    let draft = || w.lines().iter().flat_map(|l| l["controls"].as_array().unwrap().clone()).find(|c| c["k"] == "draft").unwrap();
+    let add = |text: &str| w.tell("act", json!({ "id": draft()["id"], "value": text }));
+    w.act("node_modules", "remove", Value::Null);
+    assert_eq!(w.setting(Key::FileSearchRemovedDefaultPatterns), json!(["node_modules"]));
+    add(" node_modules ");
+    assert_eq!((w.setting(Key::FileSearchRemovedDefaultPatterns), w.setting(Key::FileSearchIgnorePatterns)), (json!([]), json!([])));
+    add("*.bak");
+    add("*.bak");
+    add("   ");
+    assert_eq!(w.setting(Key::FileSearchIgnorePatterns), json!(["*.bak"]));
+    w.act("*.bak", "remove", Value::Null);
+    assert_eq!(w.setting(Key::FileSearchIgnorePatterns), json!([]));
+}
+
+#[test]
+fn a_folder_that_is_gone_is_marked_and_can_be_removed() {
+    let w = Window::at("applications");
+    w.app.with(|c| c.set_setting(Key::SearchScopes, json!(["startMenu", "Z:\\not there"])));
+    w.tell("focused", Value::Null);
+    w.until(|r| Window::faint(r));
+    w.act("Z:\\not there", "remove", Value::Null);
+    assert!(!w.lines().iter().any(|l| l["title"] == "Z:\\not there"));
+}
+impl Window {
+    fn faint(r: &Rig) -> bool {
+        std::thread::sleep(Duration::from_millis(5));
+        r.shell.0.lock().unwrap().iter().rev().find(|e| e.starts_with("page ")).is_some_and(|e| e.contains("\"faint\":true"))
+    }
+}
+
+#[test]
+fn a_fallback_moves_and_is_taken_out() {
+    let w = Window::at("fallbacks");
+    w.app.with(|c| [Key::FileSearchEnabled, Key::EmojiEnabled].map(|k| c.set_setting(k, true.into())));
+    let titles = || w.lines().into_iter().map(|l| l["title"].as_str().unwrap().to_owned()).collect::<Vec<_>>();
+    let before = titles();
+    assert!(before.len() > 1, "{before:?}");
+    let down = w.line(&before[0])["controls"][1].clone();
+    w.tell("act", json!({ "id": down["id"] }));
+    assert_eq!((&titles()[0], &titles()[1]), (&before[1], &before[0]));
+    w.act(&before[0], "check", false.into());
+    assert_eq!(w.app.with(|c| Fallback::disabled(&c.defaults).len()), 1);
+}
+
+#[test]
+fn a_preset_is_applied_once_and_of_use_again_after_a_change() {
+    let w = Window::at("window-management");
+    assert_eq!(w.control("Shortcut preset", "button")["off"], true);
+    let first = w.control("Shortcut preset", "pick")["options"][1]["value"].clone();
+    w.act("Shortcut preset", "pick", first.clone());
+    w.act("Shortcut preset", "button", Value::Null);
+    assert_eq!(w.control("Shortcut preset", "button")["off"], true, "it is in use");
+    let action = w.app.with(|c| c.shortcuts.keys.all().find(|(a, _)| matches!(a, HotKeyAction::WindowCommand(_))).unwrap().0.clone());
+    w.tell("clearHotkey", json!({ "action": action.key() }));
+    assert_eq!(w.control("Shortcut preset", "button")["off"], Value::Null);
+}
+
+#[test]
+fn clearing_the_history_and_the_ranking_is_asked_first() {
+    let w = Window::at("clipboard");
+    w.act("Clear history", "button", Value::Null);
+    assert_eq!(w.app.with(|c| c.dialog().unwrap().title.clone()), "Clear clipboard history?");
+    let w = Window::at("general");
+    assert_eq!(w.control("Learned ranking", "button")["off"], true, "nothing is learned yet");
+}
+
+#[test]
+fn the_launcher_borrows_a_layout_and_gives_it_back() {
+    let r = Rig::new();
+    let layout = |r: &Rig| r.fake.layout.lock().unwrap().clone();
+    *r.fake.layout.lock().unwrap() = "04090409".into();
+    r.app.with(|c| {
+        c.hide_palette(false);
+        c.set_setting(Key::AutoSwitchInputSource, "04070407".into());
+        c.show_palette(Default::default(), true, None);
+    });
+    r.until(|r| layout(r) == "04070407");
+    r.app.with(|c| c.hide_palette(false));
+    r.until(|r| layout(r) == "04090409");
+    // A layout picked while it is up stands.
+    r.app.with(|c| c.show_palette(Default::default(), true, None));
+    r.until(|r| layout(r) == "04070407");
+    *r.fake.layout.lock().unwrap() = "04110411".into();
+    r.app.with(|c| c.hide_palette(false));
+    std::thread::sleep(Duration::from_millis(150));
+    assert_eq!(layout(&r), "04110411");
+}
+
+#[test]
+fn starting_with_windows_is_what_windows_says() {
+    let w = Window::at("general");
+    let on = |w: &Window| w.control("Launch at login", "toggle")["on"] == true;
+    w.act("Launch at login", "toggle", true.into());
+    w.until(|r| *r.fake.at_login.lock().unwrap());
+    assert!(on(&w));
+    // Switched off in Windows' own settings meanwhile.
+    *w.fake.at_login.lock().unwrap() = false;
+    w.tell("focused", Value::Null);
+    w.until(|r| r.app.with(|c| !c.defaults.bool(Key::LaunchAtLogin)));
+    assert!(!on(&w));
+    // Refused: said, and the switch goes back.
+    w.fake.login_is_locked.store(true, std::sync::atomic::Ordering::SeqCst);
+    w.act("Launch at login", "toggle", true.into());
+    w.until(|r| r.shell.0.lock().unwrap().iter().any(|e| e.contains("Access is denied.")));
+    w.until(|r| r.app.with(|c| !c.defaults.bool(Key::LaunchAtLogin)));
+}
+
+#[test]
+fn the_tray_icon_comes_and_goes() {
+    let w = Window::at("general");
+    w.act("Show in system tray", "toggle", false.into());
+    w.act("Show in system tray", "toggle", true.into());
+    let said: Vec<String> = w.shell.0.lock().unwrap().iter().filter(|e| e.starts_with("tray ")).cloned().collect();
+    assert_eq!(said, ["tray false", "tray true"]);
+}

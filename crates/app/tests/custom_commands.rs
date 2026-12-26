@@ -116,7 +116,9 @@ fn a_failure_is_always_told_and_an_unknown_name_leads_to_settings() {
     assert!(d["message"].as_str().unwrap().ends_with("turn on Load Shell Environment for this command."));
     assert_eq!((&d["defaultIndex"], &d["cancelIndex"]), (&json!(1), &json!(0)));
     choose(&r, &d, 1);
-    r.until(|r| r.events().contains(&"window settings commands".into()));
+    r.until(|r| r.events().iter().any(|e| e.starts_with("window settings")));
+    r.app.handle("settings", "settings.ready", Value::Null).unwrap();
+    assert!(r.events().iter().any(|e| e.starts_with("page ") && e.contains("\"tab\":\"commands\"")));
 }
 #[test]
 fn a_command_that_wants_a_yes_waits_for_it() {

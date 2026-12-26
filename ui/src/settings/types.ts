@@ -1,0 +1,92 @@
+import type { Icon } from '../types';
+
+/** Mirrors `crates/app/src/settings/mod.rs`. */
+export interface Option {
+  value: string | number | boolean | null;
+  title: string;
+  icon?: Icon;
+  /** The heading it stands under, first in line with those of the same. */
+  section?: string | null;
+  /** Drawn in place of the title, at this size. */
+  text?: string;
+  points?: number;
+  label?: string;
+}
+export type Control = { id: string; off?: boolean } & (
+  | { k: 'toggle'; on: boolean; small?: boolean; hint?: string }
+  | { k: 'check'; on: boolean; label: string; hint: string }
+  | { k: 'pick'; value?: Option['value']; options: Option[]; title?: string; symbol?: string; prompt?: string; plain?: boolean }
+  | { k: 'segments' | 'modes' | 'columns'; value: Option['value']; options: Option[] }
+  | { k: 'button'; title?: string; symbol?: string; label?: string; danger?: boolean }
+  | { k: 'glyph'; symbol: string; label: string; danger?: boolean }
+  | { k: 'remove'; label: string }
+  | { k: 'text'; text: string }
+  | { k: 'mark'; symbol: string; hint: string; tone: string }
+  | { k: 'status'; text: string; tone: string }
+  | { k: 'stepper'; value: number; min: number; max: number; step: number }
+  | { k: 'alias'; value: string; label: string }
+  | { k: 'draft'; prompt: string; label: string; title: string }
+  | { k: 'recorder'; action: string; caps: string[] | null; prefix: string | null; refused: boolean }
+  | { k: 'gap' }
+);
+export interface Line {
+  id: string;
+  title: string;
+  /** Its English title, where a search result can point at it. */
+  name?: string;
+  kind?: 'note' | 'bar' | 'filter';
+  subtitle?: string;
+  icon?: Icon;
+  lead?: boolean;
+  off?: boolean;
+  faint?: boolean;
+  path?: boolean;
+  middle?: boolean;
+  top?: boolean;
+  stacked?: boolean;
+  wrap?: boolean;
+  tone?: string;
+  prompt?: string;
+  value?: string;
+  controls: Control[];
+}
+export interface Group {
+  name: string;
+  title?: string;
+  footer?: string;
+  off?: boolean;
+  lines: Line[];
+}
+export interface Page {
+  tab: string;
+  groups: Group[];
+}
+export interface Tab {
+  slug: string;
+  title: string;
+  symbol: string;
+  tint: string;
+}
+export interface Way {
+  tab: string;
+  title: string;
+  back: boolean;
+  forward: boolean;
+  query: string;
+  results: { title: string; path: string; tab: Tab; section: string | null; name: string }[];
+  sections: { title: string; tabs: Tab[] }[];
+  reveal: { id: number; section: string | null; row: string | null } | null;
+  words: Record<
+    | 'search' | 'results' | 'back' | 'forward' | 'none' | 'hint' | 'record' | 'waiting' | 'clear' | 'alias' | 'clearAlias'
+    | 'clearSearch' | 'refused',
+    string
+  >;
+}
+export interface Recording {
+  action: string;
+  caps: string[];
+  prefix: string | null;
+  label: string;
+  example: boolean;
+  conflict: boolean;
+}

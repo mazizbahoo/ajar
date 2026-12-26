@@ -14,6 +14,8 @@ mod icons;
 mod input;
 mod insert;
 mod keys;
+mod layouts;
+mod login;
 mod menus;
 mod net;
 mod ocr;
@@ -69,6 +71,18 @@ impl Platform for Windows {
     fn apps(&self, scopes: &[String]) -> Vec<AppInfo> {
         com();
         crate::scopes::gather(scopes, &self.home_folder(), apps::installed, &apps::version, apps::describe_file)
+    }
+    fn starts_at_login(&self) -> bool {
+        login::is_on()
+    }
+    fn set_starts_at_login(&self, on: bool) -> Result<()> {
+        login::set(on)
+    }
+    fn input_layouts(&self) -> Vec<(String, String)> {
+        layouts::all()
+    }
+    fn switch_input_layout(&self, to: &str, only_from: Option<&str>) -> Option<String> {
+        layouts::switch(to, only_from)
     }
     fn region(&self) -> Region {
         region::read()

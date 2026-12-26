@@ -8,7 +8,7 @@ use crate::Core;
 use ajar_core::files::crawl::Disk;
 use ajar_core::files::session::{Job, Session};
 use ajar_core::files::snapshot::Snapshot;
-use ajar_core::files::{self, query, FileIndex, FileResult, Filter, IgnoreList, Policy, Request};
+use ajar_core::files::{self, query, FileIndex, FileResult, Filter, Policy, Request};
 use ajar_core::launcher::stores::Favorites;
 use ajar_core::palette::PaletteMode;
 use ajar_core::settings::Key;
@@ -138,17 +138,9 @@ impl Core {
         });
     }
     pub(crate) fn apply_files_policy(&mut self) {
-        let scopes = if self.defaults.get(Key::FileSearchScopes).is_array() {
-            self.defaults.list(Key::FileSearchScopes)
-        } else {
-            files::DEFAULT_SCOPES.map(String::from).to_vec()
-        };
         let policy = Policy::new(Request {
-            scopes,
-            ignore_patterns: IgnoreList::patterns(
-                &self.defaults.list(Key::FileSearchIgnorePatterns),
-                &self.defaults.list(Key::FileSearchRemovedDefaultPatterns),
-            ),
+            scopes: self.file_scopes(),
+            ignore_patterns: self.ignore_patterns(),
             includes_hidden_files: self.defaults.bool(Key::FileSearchIncludesHiddenFiles),
             home_directory: files::standardize(&self.cx.platform.home_folder()),
         });

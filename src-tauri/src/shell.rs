@@ -184,6 +184,11 @@ impl Host for Bridge {
             });
         });
     }
+    fn show_tray(&self, on: bool) {
+        self.0.on_main(move |_| {
+            TRAY.with(|t| t.borrow().as_ref().map(|t| t.set_visible(on)));
+        });
+    }
     fn drag(&self, what: Drag) {
         self.0.on_main(move |s| {
             let owner = s.handle.get_webview_window("palette").and_then(|w| w.hwnd().ok());
@@ -498,7 +503,12 @@ pub fn run() {
                             shell.later(move |app| app.with(|c| c.window_moved(&label, frame)));
                         }
                     }
-                    WindowEvent::Destroyed => drop(shell.channels.lock().unwrap().remove(&label)),
+                    WindowEvent::Destroyed => {
+                        shell.channels.lock().unwrap().remove(&label);
+                        if label == "settings" {
+                            shell.later(|app| drop(app.handle("settings", "settings.closed", Value::Null)));
+                        }
+                    }
                     _ => {}
                 }
                 return;
@@ -551,6 +561,7 @@ pub fn run() {
             std::thread::spawn(move || queue.into_iter().for_each(|job| job(&app)));
             shell.later(move |app| {
                 app.appearance_changed();
+                app.with(|c| c.publish_tray());
                 if !std::env::args().any(|a| a == "--background") {
                     app.show_launcher();
                 }

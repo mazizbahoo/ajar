@@ -8,6 +8,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `accessibility` | Accessibility |
 | `accessibility.fill` | Accessibility |
 | `airplane` | Plane |
+| `app.dashed` | SquareDashed |
 | `apple.intelligence` | Sparkles |
 | `archivebox` | Archive |
 | `archivebox.fill` | Archive |
@@ -278,6 +279,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `square.and.arrow.up` | Share |
 | `square.and.arrow.up.fill` | Upload |
 | `square.and.pencil` | SquarePen |
+| `square.grid.2x2` | LayoutGrid |
 | `square.grid.2x2.fill` | LayoutGrid |
 | `square.grid.3x3.square` | Grid3x3 |
 | `square.on.square` | Copy |

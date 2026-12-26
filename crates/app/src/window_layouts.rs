@@ -132,7 +132,7 @@ impl Core {
     }
     fn open_layout_editor(&mut self, edit: LayoutEdit) {
         self.windows.layout_edit = Some(edit);
-        self.open_settings(Some("windowManagement"));
+        self.open_settings(Some("window-management"));
     }
     /// What there is on the desktop, for the editor and never saved by itself: it wants to be seen and named first.
     pub fn capture_window_layout(&mut self) {

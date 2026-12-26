@@ -15,6 +15,7 @@ pub mod pictures;
 pub mod preview;
 pub mod quicklinks;
 pub mod screens;
+pub mod settings;
 pub mod snippets;
 mod store;
 pub mod strip;
@@ -59,6 +60,8 @@ pub trait Host: Send + Sync + 'static {
     fn close_window(&self, name: &str);
     /// The look moved: backdrops and the tray icon follow it.
     fn look_changed(&self, look: &view::Look, appearance: &Appearance);
+    /// Shows our icon in the notification area, or takes it away.
+    fn show_tray(&self, on: bool);
     /// Hands `what` to the pointer, whose button is down on the palette. Afterwards `Core::drag_ended` hears.
     fn drag(&self, what: Drag);
     /// Windows' own window for sending a file to someone.
@@ -155,6 +158,7 @@ pub struct Core {
     pub switcher: window_switcher::Switcher,
     pub menus: menu_search::MenuSearch,
     pub uninstall: uninstall::Uninstall,
+    settings: settings::Settings,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -239,6 +243,7 @@ impl App {
                 switcher: Default::default(),
                 menus: Default::default(),
                 uninstall: Default::default(),
+                settings: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -296,6 +301,7 @@ impl App {
         let result = f(&mut c);
         c.sync_hotkeys();
         c.sync_palette();
+        c.sync_settings();
         for (now, was) in c.files().into_iter().zip(before) {
             if now != was {
                 self.saver.put(now.0, c.file(now.0));
@@ -560,24 +566,9 @@ impl Core {
         if query.trim().is_empty() {
             return vec![];
         }
-        let available: Vec<Fallback> = BuiltinFallback::ALL
-            .into_iter()
-            .filter(|f| self.offers(f.command()))
-            .map(Fallback::Builtin)
-            .chain(self.fallback_quicklinks().into_iter().map(|q| Fallback::Quicklink(q.id.to_string())))
-            .collect();
         let off = Fallback::disabled(&self.defaults);
-        Fallback::ordered(&available, &Fallback::stored_order(&self.defaults))
-            .into_iter()
-            .filter(|f| !off.contains(&f.id()))
-            .filter_map(|f| {
-                let entry = match &f {
-                    Fallback::Builtin(b) => AppEntry::command(b.command()),
-                    Fallback::Quicklink(_) => quicklinks::quicklink_entry(self.quicklink(Quicklink::id_of(&f.id())?)?),
-                };
-                Some((f, entry))
-            })
-            .collect()
+        let on = self.offered_fallbacks().into_iter().filter(|f| !off.contains(&f.id()));
+        on.filter_map(|f| self.fallback_entry(&f).map(|e| (f, e))).collect()
     }
 
     // ---- Doing things
@@ -705,17 +696,6 @@ impl Core {
             }
         }
     }
-    pub fn open_settings(&mut self, tab: Option<&str>) {
-        self.hide_palette(false);
-        self.open_window(Window {
-            name: "settings",
-            title: tr!("Settings"),
-            arg: tab.map(str::to_owned),
-            size: (820.0, 560.0),
-            is_resizable: false,
-            frame: None,
-        });
-    }
     /// Opens a window where it was left.
     pub(crate) fn open_window(&mut self, window: Window) {
         let kept = self.defaults.raw(FRAMES).and_then(|all| serde_json::from_value(all[window.name].clone()).ok());
@@ -787,9 +767,20 @@ impl Core {
     pub fn scale(&self) -> f64 {
         match self.defaults.str(Key::InterfaceSize) {
             "large" => 1.1,
-            "extraLarge" => 1.2,
+            "larger" => 1.2,
             _ => 1.0,
         }
+    }
+    pub fn publish_tray(&self) {
+        self.cx.host.show_tray(self.defaults.bool(Key::ShowInMenuBar));
+    }
+    /// Windows decides whether we start with it, and its own settings can change that behind our back.
+    pub(crate) fn read_login(&self) {
+        self.background(|p| p.starts_at_login(), |c, on| {
+            if c.defaults.bool(Key::LaunchAtLogin) != on {
+                c.defaults.set(Key::LaunchAtLogin, on);
+            }
+        });
     }
     pub fn publish_look(&self) {
         let look = self.look();
@@ -809,6 +800,9 @@ impl Core {
         }
         if let Some(rest) = command.strip_prefix("quicklook.") {
             return self.quick_look_intent(rest).ok_or_else(bad);
+        }
+        if let Some(rest) = command.strip_prefix("settings.").filter(|r| !matches!(*r, "get" | "set")) {
+            return self.settings_intent(rest, &args).ok_or_else(bad);
         }
         if let Some(rest) = command.strip_prefix("output.") {
             return self.output_intent(rest).ok_or_else(bad);
@@ -899,6 +893,18 @@ impl Core {
         if key == Key::NavigationEnabled && !self.defaults.bool(key) && matches!(self.palette.mode(), PaletteMode::SwitchWindows | PaletteMode::MenuSearch) {
             self.palette.prepare(PaletteMode::Launcher);
         }
+        if key == Key::ShowInMenuBar {
+            self.publish_tray();
+        }
+        if key == Key::LaunchAtLogin {
+            let on = self.defaults.bool(key);
+            self.background(move |p| p.set_starts_at_login(on), |c, done| {
+                if let Err(e) = done {
+                    c.report(&e.0);
+                }
+                c.read_login();
+            });
+        }
         if key == Key::SearchScopes {
             self.scan_again = true;
             self.refresh_apps();
@@ -907,11 +913,6 @@ impl Core {
             self.apply_emoji_enabled();
         }
         self.palette_layout_changed();
-        self.cx.host.emit(
-            "settings",
-            "settings",
-            json!({ key.raw(): self.defaults.get(key) }),
-        );
     }
 }
 

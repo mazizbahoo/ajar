@@ -33,7 +33,7 @@ pub struct Calculator {
     pub calendar: Calendar,
     pub(crate) region: Region,
     pub(crate) region_revision: u64,
-    system: NumberFormat,
+    pub(crate) system: NumberFormat,
     memo: RefCell<Option<(Key_, Option<CalcResult>)>>,
     /// The query whose missing rates were asked for, and a number that moves when that changes.
     waiting: (Option<String>, u64),

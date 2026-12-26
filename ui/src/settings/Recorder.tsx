@@ -1,0 +1,125 @@
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { send } from '../bridge';
+import { Symbol } from '../Symbol';
+import { useWords } from './Controls';
+import type { Control, Recording } from './types';
+
+const SIDES: Record<string, string> = {
+  ControlLeft: 'leftControl',
+  ControlRight: 'rightControl',
+  AltLeft: 'leftAlt',
+  AltRight: 'rightAlt',
+  ShiftLeft: 'leftShift',
+  ShiftRight: 'rightShift',
+  MetaLeft: 'leftWin',
+  MetaRight: 'rightWin',
+};
+
+/** While a recorder listens, every key goes to the core and nowhere else. */
+export function useRecording(action: string | null) {
+  useEffect(() => {
+    if (!action) return;
+    const held = new Set<string>();
+    const tell = () => void send('settings.held', { keys: [...held] });
+    const down = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      const side = SIDES[e.code];
+      if (side) {
+        held.add(side);
+        return tell();
+      }
+      void send('settings.key', { key: e.keyCode, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, win: e.metaKey });
+    };
+    const up = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const side = SIDES[e.code];
+      if (side && held.delete(side)) tell();
+    };
+    const outside = (e: PointerEvent) => {
+      const field = (e.target as Element).closest<HTMLElement>('.settings-recorder');
+      if (field?.dataset.action !== action) void send('settings.record', { action: null });
+    };
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
+    window.addEventListener('pointerdown', outside, true);
+    return () => {
+      window.removeEventListener('keydown', down, true);
+      window.removeEventListener('keyup', up, true);
+      window.removeEventListener('pointerdown', outside, true);
+    };
+  }, [action]);
+}
+
+const Caps = ({ caps, prefix }: { caps: string[]; prefix: string | null }) =>
+  caps.map((cap, i) => (
+    <kbd key={i}>
+      {prefix && <small>{prefix}</small>}
+      {cap}
+    </kbd>
+  ));
+
+export function RecorderField({ control: c }: { control: Extract<Control, { k: 'recorder' }> }) {
+  const { words, recording } = useWords();
+  const active = recording?.action === c.action;
+  const toggle = () => void send('settings.record', { action: active ? null : c.action });
+  return (
+    <span className="settings-recorder" data-action={c.action} data-active={active || undefined} data-off={c.off} inert={c.off}>
+      <button className="settings-recorder-field" onClick={toggle} title={c.refused ? words.refused : undefined}>
+        {c.caps ? (
+          <>
+            {c.refused && <Symbol name="exclamationmark.triangle.fill" size={12} />}
+            <Caps caps={c.caps} prefix={c.prefix} />
+          </>
+        ) : (
+          <span>{active ? words.waiting : words.record}</span>
+        )}
+      </button>
+      {c.caps && (
+        <button className="settings-recorder-clear" aria-label={words.clear} onClick={() => send('settings.clearHotkey', { action: c.action })}>
+          <Symbol name="xmark.circle.fill" size={12} />
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** What is heard so far, on a callout that points at the field. */
+export function Recorder({ recording: r }: { recording: Recording }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const field = [...document.querySelectorAll<HTMLElement>('.settings-recorder')].find((f) => f.dataset.action === r.action);
+    if (!field) return;
+    const follow = () => {
+      const at = field.getBoundingClientRect();
+      const { offsetWidth: width, offsetHeight: height } = el;
+      const above = at.top - height - 10 > 8;
+      const middle = at.left + at.width / 2;
+      const left = Math.min(Math.max(8, middle - width / 2), innerWidth - 8 - width);
+      el.dataset.side = above ? 'above' : 'below';
+      el.style.top = `${above ? at.top - height - 10 : at.bottom + 10}px`;
+      el.style.left = `${left}px`;
+      el.style.setProperty('--tail', `${middle - left}px`);
+    };
+    follow();
+    window.addEventListener('scroll', follow, true);
+    window.addEventListener('resize', follow);
+    return () => {
+      window.removeEventListener('scroll', follow, true);
+      window.removeEventListener('resize', follow);
+    };
+  });
+  return createPortal(
+    <div ref={box} className="settings-callout" role="status" data-example={r.example || undefined} data-conflict={r.conflict || undefined}>
+      <span>
+        <Caps caps={r.caps} prefix={r.prefix} />
+      </span>
+      <p>{r.label}</p>
+    </div>,
+    document.body,
+  );
+}

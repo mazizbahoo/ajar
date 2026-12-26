@@ -8,7 +8,7 @@ use windows::Win32::Foundation::{COLORREF, POINT};
 use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_CAPTION_COLOR};
 use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTONULL};
 
-pub const LABELS: [&str; 1] = ["output"];
+pub const LABELS: [&str; 2] = ["output", "settings"];
 
 /// Brings the window to the front, making it first if there is none. Runs on the main thread.
 pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
@@ -20,10 +20,12 @@ pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
         return raise(&open);
     }
     let page = WebviewUrl::App(format!("index.html?view={}", w.name).into());
+    // Settings may be made smaller than it opens: down to its sidebar and the narrowest page.
+    let smallest = if w.name == "settings" { (652.0, 480.0) } else { w.size };
     let builder = WebviewWindowBuilder::new(app, w.name, page)
         .title(&w.title)
         .inner_size(w.size.0, w.size.1)
-        .min_inner_size(w.size.0, w.size.1)
+        .min_inner_size(smallest.0, smallest.1)
         .resizable(w.is_resizable)
         .maximizable(w.is_resizable)
         .visible(false)

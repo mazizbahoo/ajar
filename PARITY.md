@@ -85,7 +85,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-custom-commands-needs-confirmation | Needs confirmation | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-show-confirmation | Show confirmation | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-reporting | Reporting | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
-| F-custom-commands-importing-raycast-scripts | Importing Raycast scripts | custom-commands | partial | Works in app/tests/custom_commands.rs; its button comes with Settings |
+| F-custom-commands-importing-raycast-scripts | Importing Raycast scripts | custom-commands | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
 | F-deeplinks-links | Links | deeplinks | to do | – |
 | F-deeplinks-input | Input | deeplinks | to do | – |
 | F-deeplinks-consent | Consent | deeplinks | to do | – |
@@ -110,19 +110,19 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs; seen in Windows run 51918635879 |
 | F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs; seen in Windows run 51918635879 |
 | F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | partial | core/tests/hyper_key.rs, app/tests/hotkeys.rs; status and diagnostics come with Settings, and the hook is still to be seen on Windows |
-| F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | partial | core/tests/hyper_key.rs; the test on Windows awaits a run |
+| F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | done | core/tests/hyper_key.rs; platform test caps_lock_holds_the_chord… in Windows run 51991718953 |
 | F-hotkeys-per-keyboard-remapping | Per-keyboard remapping | hotkeys | to do | – |
-| F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | partial | core/tests/hyper_key.rs; the test on Windows awaits a run |
+| F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | done | core/tests/hyper_key.rs; platform test caps_lock_holds_the_chord… in Windows run 51991718953 |
 | F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | to do | – |
 | F-hotkeys-secure-input | Secure Input | hotkeys | impossible | Windows has no Secure Input: its secure desktop takes the keyboard away from every program |
 | F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
 | F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
 | F-hotkeys-lifecycle | Lifecycle | hotkeys | to do | – |
-| F-hotkeys-recorder | Recorder | hotkeys | to do | – |
+| F-hotkeys-recorder | Recorder | hotkeys | done | app/tests/settings.rs; core hotkeys/capture.rs; shots-settings.mjs |
 | F-icloud-sync-setup-on-a-new-mac | Setup on a new Mac | icloud-sync | to do | – |
 | F-icloud-sync-what-syncs | What syncs | icloud-sync | to do | – |
 | F-icloud-sync-cloudkit | CloudKit | icloud-sync | to do | – |
-| F-launcher-search-scopes | Search scopes | launcher | partial | launcher_scopes.rs and launcher tests; the list itself comes with Settings |
+| F-launcher-search-scopes | Search scopes | launcher | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
 | F-launcher-search-fields | Search fields | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-ranking | Ranking | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-the-scorer | The scorer | launcher | done | core launcher_fuzz.rs, the original's cases |
@@ -137,7 +137,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-contextual-commands | Contextual commands | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
 | F-launcher-files | Files | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
 | F-launcher-fallbacks | Fallbacks | launcher | partial | launcher tests (order, switches, passing the query on), quicklinks test; Quick AI and Define Word come with their features, the pane with Settings |
-| F-launcher-user-aliases | User aliases | launcher | partial | core launcher_index.rs; the field to edit one comes with Settings |
+| F-launcher-user-aliases | User aliases | launcher | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
 | F-launcher-alternate-names | Alternate names | launcher | done | platform/windows/apps.rs: the program's file name, and a package's own name |
 | F-launcher-learned-ranking | Learned ranking | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-the-empty-list | The empty list | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
@@ -191,9 +191,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-palette-inline-row-arguments | Inline row arguments | palette | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-palette-the-compact-bar | The compact bar | palette | done | core/tests/palette.rs, app/tests/launcher.rs, scripts/ui/shots.mjs; seen in Windows run 51918635879. Its list in Settings has its own rows |
 | F-palette-window-placement | Window placement | palette | partial | app/tests/keys.rs, launcher.rs, core/tests/palette.rs; seen in the Windows runs; which display is used needs a check on real hardware with two |
-| F-palette-drag-to-reposition | Drag to reposition | palette | partial | core/tests/palette.rs, app/tests/keys.rs; the Windows run is pending |
-| F-palette-drop-guides-and-snapping | Drop guides and snapping | palette | partial | core/tests/palette.rs, app/tests/keys.rs; the Windows run is pending |
-| F-palette-remembering-where-it-was-left | Remembering where it was left | palette | partial | core/tests/palette.rs, app/tests/keys.rs; the Windows run is pending |
+| F-palette-drag-to-reposition | Drag to reposition | palette | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
+| F-palette-drop-guides-and-snapping | Drop guides and snapping | palette | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
+| F-palette-remembering-where-it-was-left | Remembering where it was left | palette | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
 | F-palette-search-field-layout | Search field layout | palette | to do | – |
 | F-palette-ime-composition | IME composition | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
 | F-palette-text-cursor | Text cursor | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
@@ -220,7 +220,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-quicklinks-search-quicklinks | Search Quicklinks | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-quicklinks-launcher-editor | Launcher editor | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-quicklinks-storage | Storage | quicklinks | done | core/tests/quicklinks.rs |
-| F-quicklinks-hotkeys | Hotkeys | quicklinks | partial | Works in app/tests/quicklinks.rs; recording a shortcut comes with Settings. The original deletes with ⌃X, here Ctrl Alt X |
+| F-quicklinks-hotkeys | Hotkeys | quicklinks | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
 | F-quicklinks-import-export | Import & export | quicklinks | done | Windows run 51844656623 (export); app/tests/quicklinks.rs |
 | F-raycast-import-wire-format | Wire format | raycast-import | to do | – |
 | F-raycast-import-mapping | Mapping | raycast-import | to do | – |
@@ -247,7 +247,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-uninstall-roots | Roots | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
 | F-uninstall-locking | Locking | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
 | F-uninstall-sizing | Sizing | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
-| F-uninstall-the-screen | The screen | uninstall | partial | app/tests/uninstall.rs, scripts/ui/shots-uninstall.mjs; the Windows run is pending |
+| F-uninstall-the-screen | The screen | uninstall | done | Windows run 51991718953 steps 78–80; app/tests/uninstall.rs |
 | F-updates-the-pill | The pill | updates | to do | – |
 | F-updates-channel-and-version | Channel and version | updates | to do | – |
 | F-updates-checking | Checking | updates | to do | – |
@@ -271,7 +271,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-window-management-applying-a-placement | Applying a placement | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-window-management-leaving-fullscreen | Leaving fullscreen | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-window-management-switching-space | Switching Space | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
-| F-window-management-shortcut-presets | Shortcut presets | window-management | partial | core/tests/window_presets.rs, app/tests/window_management.rs; its menu comes with Settings |
+| F-window-management-shortcut-presets | Shortcut presets | window-management | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
 | F-window-rooms-layouts | Layouts | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | F-window-rooms-the-rooms-screen | The Rooms screen | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | F-window-rooms-the-preview | The preview | window-rooms | done | crates/app/tests/window_rooms.rs; seen in Windows run 51921298681 (73-75) |
@@ -294,29 +294,29 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-emojiEnabled | emojiEnabled | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-emojiSkinTone | emojiSkinTone | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-emojiGridColumns | emojiGridColumns | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
-| S-showInMenuBar | showInMenuBar | – | to do | – |
+| S-showInMenuBar | showInMenuBar | – | partial | app/tests/settings.rs; the Windows run is pending |
 | S-automaticallyCheckForUpdates | automaticallyCheckForUpdates | – | to do | – |
-| S-popToRootTimeout | popToRootTimeout | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
-| S-escapeKeyBehavior | escapeKeyBehavior | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
-| S-appearance | appearance | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
+| S-popToRootTimeout | popToRootTimeout | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
+| S-escapeKeyBehavior | escapeKeyBehavior | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
+| S-appearance | appearance | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-language | AppleLanguages | – | to do | – |
 | S-calcNumberStyle | calculatorNumberStyle | – | to do | – |
-| S-interfaceSize | interfaceSize | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
-| S-compactMode | compactMode | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
+| S-interfaceSize | interfaceSize | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
+| S-compactMode | compactMode | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-showWidgetsInCompactMode | showWidgetsInCompactMode | – | to do | – |
-| S-compactBarCommands | compactBarCommands | – | to do | – |
+| S-compactBarCommands | compactBarCommands | – | done | app/tests/settings.rs; core hotkeys/capture.rs; shots-settings.mjs |
 | S-widgetLayout | widgetLayout | – | to do | – |
 | S-weatherPlace | weatherPlace | – | to do | – |
 | S-widgetFlight | widgetFlight | – | to do | – |
-| S-searchScopes | launcherSearchScopes | – | partial | app/tests/launcher.rs; its control comes with Settings |
-| S-launcherShowsSuggestions | launcherShowsSuggestions | – | partial | app/tests/launcher.rs; its control comes with Settings |
+| S-searchScopes | launcherSearchScopes | – | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
+| S-launcherShowsSuggestions | launcherShowsSuggestions | – | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
 | S-rootSearchSensitivity | rootSearchSensitivity | – | to do | – |
-| S-openOnCursorScreen | openOnCursorScreen | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
-| S-autoSwitchInputSource | autoSwitchInputSource | – | to do | – |
-| S-paletteDraggable | paletteDraggable | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
+| S-openOnCursorScreen | openOnCursorScreen | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
+| S-autoSwitchInputSource | autoSwitchInputSource | – | partial | app/tests/settings.rs; the Windows run is pending |
+| S-paletteDraggable | paletteDraggable | – | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
 | S-animationsEnabled | animationsEnabled | – | to do | – |
 | S-iconStyle | iconStyle | – | to do | – |
-| S-palettePosition | palettePosition | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
+| S-palettePosition | palettePosition | – | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
 | S-paletteExpandedCenterDisplays | paletteExpandedCenterDisplays | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
 | S-fileSearchEnabled | fileSearchEnabled | – | done | Windows run 51842500301; app/tests/files.rs |
 | S-fileSearchScopes | fileSearchScopes | – | done | Windows run 51842500301; app/tests/files.rs |
@@ -349,7 +349,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-quicklinksEnabled | quicklinksEnabled | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-quicklinksShowInLauncher | quicklinksShowInLauncher | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-quicklinkOpensNewWindow | quicklinkOpensNewWindow | – | done | Windows run 51844656623 (apps, files, folders); app/tests/quicklinks.rs |
-| S-quicklinkPassesSelectedText | quicklinkPassesSelectedText | – | partial | Works in app/tests/quicklinks.rs; recording a shortcut comes with Settings. The original deletes with ⌃X, here Ctrl Alt X |
+| S-quicklinkPassesSelectedText | quicklinkPassesSelectedText | – | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
 | S-quicklinkConfirmsBeforeDelete | quicklinkConfirmsBeforeDelete | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-appleShortcutsEnabled | appleShortcutsEnabled | – | to do | – |
 | S-calendarEnabled | calendarEnabled | – | to do | – |

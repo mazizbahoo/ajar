@@ -115,6 +115,11 @@ impl SystemAction {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum WindowGroup { Halves, Quarters, Fourths, Thirds, Sizing, Moving, Fullscreen, Spaces }
+impl WindowGroup {
+    pub fn title(self) -> &'static str {
+        ["Halves", "Quarters", "Fourths", "Thirds", "Sizing", "Moving", "Fullscreen", "Desktops"][self as usize]
+    }
+}
 
 catalog! {
     /// A command that moves or sizes the frontmost window.

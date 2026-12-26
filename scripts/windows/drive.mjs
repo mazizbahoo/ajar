@@ -350,10 +350,11 @@ try {
       return [(screenX + r.x + 60) * devicePixelRatio, (screenY + r.y + r.height / 2) * devicePixelRatio].map(Math.round);
     });
     await ask(`drag ${from.join(' ')} 60 690`);
-    // Notepad comes to the front once it has read the file.
-    await until('the file in Notepad', async () => (results.dropTitle = await ask('title')).includes('LICENSE')).catch(() => {});
+    await wait(500);
     await shot('25-dropped');
+    // The palette may keep the keyboard until it is gone, so only then is Notepad's title the one in front.
     await gone();
+    await until('the file in Notepad', async () => (results.dropTitle = await ask('title')).includes('LICENSE')).catch(() => {});
     if (!results.dropTitle.includes('LICENSE')) throw new Error(`the window in front is "${results.dropTitle}"`);
   });
   await step('sequential paste walks back through the copies', async () => {
@@ -897,6 +898,53 @@ try {
     if (!near(home, [x, y])) throw new Error(`home is ${home}, not ${[x, y]}`);
     await leave();
     await set('paletteDraggable', false);
+  });
+  await step('settings opens, records a shortcut, turns its switches and closes', async () => {
+    await leave();
+    await type('ajar settings');
+    await first('Ajar Settings');
+    await page.keyboard.press('Enter');
+    const settings = () => other('settings');
+    await until('the window', async () => (await ask('title')) === 'Settings' && (await settings()?.$('.settings-card')), 15000);
+    await wait(800);
+    await shot('90-settings');
+    const w = settings();
+    const go = async (title) => {
+      await w.click(`.settings-tab:has-text("${title}")`);
+      await until(title, () => w.evaluate((t) => document.querySelector('.settings-detail h1')?.textContent === t, title));
+    };
+    const row = (title) => w.locator('.settings-line', { has: w.locator('.settings-name', { hasText: new RegExp(`^${title}$`) }) });
+    // Windows' own list of what starts with it, and our icon.
+    const starts = () => ask('startup');
+    await row('Launch at login').locator('[role=switch]').click();
+    await until('the entry', async () => /ajar\.exe" --background/i.test(await starts()));
+    await row('Launch at login').locator('[role=switch]').click();
+    await until('the entry to go', async () => (await starts()) === '');
+    await row('Show in system tray').locator('[role=switch]').click();
+    await wait(300);
+    await row('Show in system tray').locator('[role=switch]').click();
+    results.layouts = await call('settings.focused').then(() => w.evaluate(() => document.querySelector('[data-row="Auto-switch input source"] .settings-pick')?.textContent ?? 'one layout'));
+    await go('Applications');
+    await wait(1200);
+    await shot('91-settings-applications');
+    await go('Clipboard');
+    const field = row('Clipboard History').locator('.settings-recorder-field');
+    await field.click();
+    await until('the callout', () => w.$('.settings-callout'));
+    await shot('92-settings-recording');
+    await ask('press ctrl+shift+f8');
+    await until('the caps', async () => (await field.locator('kbd').allTextContents()).join('+') === 'Ctrl+Shift+F8');
+    if (await visible()) throw new Error('the shortcut ran while it was recorded');
+    await ask('press ctrl+shift+f8');
+    await until('the palette', visible);
+    await leave();
+    await w.bringToFront();
+    await call('hotkeys.set', { action: 'hotkey.command:clipboard-history' });
+    await go('Window Management');
+    await shot('93-settings-windows');
+    if ((await ask('title')) !== 'Settings') throw new Error('Settings is not in front again');
+    await ask('press alt+f4');
+    await until('the window to go', async () => !settings());
   });
   await step('an app is uninstalled with what it leaves behind', async () => {
     await leave();

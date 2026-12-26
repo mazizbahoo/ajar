@@ -16,9 +16,9 @@ fn icon(taskbar_dark: bool) -> Image<'static> {
 pub fn create(app: &AppHandle, shell: &Arc<Shell>, taskbar_dark: bool) -> tauri::Result<TrayIcon> {
     let item = |id: &str, title: &str| MenuItemBuilder::with_id(id, title).build(app);
     let menu = MenuBuilder::new(app)
-        .items(&[&item("open", concat!("Open ", brand!()))?, &item("settings", "Settings…")?])
+        .items(&[&item("open", concat!("Open ", brand!()))?, &item("clipboard", "Clipboard History")?])
         .separator()
-        .item(&item("about", concat!("About ", brand!()))?)
+        .items(&[&item("settings", "Settings…")?, &item("about", concat!("About ", brand!()))?])
         .separator()
         .item(&item("quit", concat!("Quit ", brand!()))?)
         .build()?;
@@ -31,6 +31,7 @@ pub fn create(app: &AppHandle, shell: &Arc<Shell>, taskbar_dark: bool) -> tauri:
         .show_menu_on_left_click(false)
         .on_menu_event(move |_, event| {
             let command = match event.id().as_ref() {
+                "clipboard" => CommandId::ClipboardHistory,
                 "settings" => CommandId::Settings,
                 "about" => CommandId::About,
                 "quit" => CommandId::Quit,

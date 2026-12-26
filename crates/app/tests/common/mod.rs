@@ -40,6 +40,9 @@ impl Host for Shell {
     fn close_window(&self, name: &str) {
         self.0.lock().unwrap().push(format!("close {name}"));
     }
+    fn show_tray(&self, on: bool) {
+        self.0.lock().unwrap().push(format!("tray {on}"));
+    }
     fn look_changed(&self, _: &Look, _: &Appearance) {}
     fn drag(&self, what: Drag) {
         self.0.lock().unwrap().push(format!("drag {what:?}"));

@@ -501,6 +501,14 @@ pub trait Platform: Send + Sync + 'static {
     fn idle_seconds(&self) -> f64;
     fn appearance(&self) -> Appearance;
     fn region(&self) -> Region;
+    /// Whether we start with Windows. The user can change that outside the app too.
+    fn starts_at_login(&self) -> bool;
+    fn set_starts_at_login(&self, on: bool) -> Result<()>;
+    /// The keyboard layouts the user added: what to call each here, and its name.
+    fn input_layouts(&self) -> Vec<(String, String)>;
+    /// Gives whatever holds the keyboard another layout, if it has `only_from` now. Answers with the one it had,
+    /// or none when nothing changed.
+    fn switch_input_layout(&self, to: &str, only_from: Option<&str>) -> Option<String>;
     /// Reads one small public page over HTTPS.
     fn download(
         &self,

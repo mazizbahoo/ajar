@@ -246,3 +246,12 @@ frame back even after a crash.
 
 **Copies that arrive late.** When an app takes longer than a second to copy a selection, the copy counts as the user's own, as in
 the original.
+
+**Settings pages as data.** The core describes each page as groups of lines and one generic page draws them, so what a control does
+stays in the core and every page looks the same.
+
+**Input source while the launcher is open.** Windows has no call to set another window's layout, so the window with the keyboard is
+asked to change it. With only one layout installed the setting is not shown, as there is nothing to choose.
+
+**Launch at login.** The user's `Run` list, read again whenever Settings comes to the front, because the Task Manager can switch it
+off too. The original asks macOS the same way.

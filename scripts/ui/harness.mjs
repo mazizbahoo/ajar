@@ -58,6 +58,7 @@ export async function shots(port, story) {
     /** Another of the app's windows. */
     const open = async (view, width, height) => {
       const other = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
+      other.setDefaultTimeout(5000);
       watch(other);
       await other.goto(`http://127.0.0.1:${port}/?view=${view}`);
       return other;

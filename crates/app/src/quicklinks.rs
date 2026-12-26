@@ -101,6 +101,13 @@ impl Core {
     pub fn quicklink_rows(&self) -> Vec<Quicklink> {
         self.quicklinks.store.as_ref().map_or(vec![], |s| s.matching(self.palette.query()))
     }
+    /// The whole library, those switched off included.
+    pub(crate) fn all_quicklinks(&self) -> &[Quicklink] {
+        self.quicklinks.store.as_ref().map_or(&[], QuicklinkStore::all)
+    }
+    pub(crate) fn quicklink_entry_of(&self, entry: &str) -> Option<AppEntry> {
+        self.quicklink(Quicklink::id_of(entry)?).map(quicklink_entry)
+    }
     pub fn has_quicklinks(&self) -> bool {
         self.quicklinks.store.as_ref().is_some_and(|s| s.enabled().next().is_some())
     }

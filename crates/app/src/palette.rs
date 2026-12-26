@@ -14,6 +14,8 @@ use serde_json::{json, Value};
 const PANEL: (f64, f64) = (750.0, 475.0);
 const COMPACT_HEIGHT: f64 = 56.0;
 const WIDGET_ROW: f64 = 64.0;
+/// How long a window needs to get the keyboard, or to give it back.
+const LAYOUT_WAIT: std::time::Duration = std::time::Duration::from_millis(60);
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum OpenMenu {
@@ -40,6 +42,8 @@ pub struct Ui {
     menu_token: u64,
     bar: CompactBarSelection<CommandId>,
     hidden_at: f64,
+    /// The keyboard layout to give back, and the one we put in its place.
+    layout: Option<(String, String)>,
     /// The last body sent, so an unchanged list never crosses to the webview again.
     body: Option<Body>,
     body_rev: u64,
@@ -92,12 +96,7 @@ impl Core {
         self.palette.clamped_selection(self.screen().rows(self))
     }
     fn bar_commands(&self) -> Vec<CommandId> {
-        let stored = self.defaults.list(Key::CompactBarCommands);
-        let chosen = CommandId::compact_bar_commands(&stored).unwrap_or_else(|| {
-            use CommandId::*;
-            vec![ClipboardHistory, SearchEmoji, SearchFiles, SearchQuicklinks]
-        });
-        chosen.into_iter().filter(|c| self.offers(*c)).collect()
+        self.chosen_bar_commands().into_iter().filter(|c| self.offers(*c)).collect()
     }
 
     // ---- Showing
@@ -136,6 +135,7 @@ impl Core {
         }
         self.palette.note_visible(true);
         if !visible {
+            self.borrow_layout();
             self.palette.tokens.focus += 1;
         }
         if preserved && seed.is_none() {
@@ -163,6 +163,28 @@ impl Core {
         self.focus_argument(None);
         self.close_menus();
     }
+    /// The layout chosen for the launcher, for as long as it is up.
+    fn borrow_layout(&mut self) {
+        let Some(wanted) = self.defaults.get(Key::AutoSwitchInputSource).as_str().map(str::to_owned) else { return };
+        // The field has to have the keyboard first.
+        self.background(
+            move |p| (std::thread::sleep(LAYOUT_WAIT), p.switch_input_layout(&wanted, None), wanted),
+            |c, (_, had, wanted)| {
+                if let Some(had) = had.filter(|_| c.ui.layout.is_none()) {
+                    c.ui.layout = Some((had, wanted));
+                }
+                if !c.palette.is_visible() {
+                    c.give_layout_back();
+                }
+            },
+        );
+    }
+    /// Undoes only our own switch: a layout picked since stands.
+    fn give_layout_back(&mut self) {
+        if let Some((had, ours)) = self.ui.layout.take() {
+            self.background(move |p| (std::thread::sleep(LAYOUT_WAIT), p.switch_input_layout(&had, Some(&ours))), |_, _| {});
+        }
+    }
     pub fn hide_palette(&mut self, restore_focus: bool) {
         if !self.palette.is_visible() {
             return;
@@ -175,6 +197,7 @@ impl Core {
         self.palette.note_visible(false);
         self.ui.hidden_at = self.now();
         self.cx.host.hide_palette(restore_focus);
+        self.give_layout_back();
         if self.defaults.int(Key::PopToRootTimeout) == 0 {
             self.palette.prepare(PaletteMode::Launcher);
         }

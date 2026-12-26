@@ -38,6 +38,9 @@ pub struct Shortcuts {
     paused: bool,
 }
 impl Shortcuts {
+    pub fn is_paused(&self) -> bool {
+        self.paused
+    }
     pub fn load(defaults: &mut Defaults, names: KeyNames) -> Self {
         let mut keys = HotKeys::load(defaults);
         if defaults.raw(SEEDED).is_none() {
@@ -274,6 +277,10 @@ impl Core {
             self.set_hotkey(action, binding);
         }
         Some(json!({ "owner": owner }))
+    }
+    /// Another program was first.
+    pub(crate) fn is_hotkey_refused(&self, action: &HotKeyAction) -> bool {
+        self.shortcuts.refused.contains(&action.key())
     }
     /// Nothing runs while a recorder listens.
     pub fn pause_hotkeys(&mut self, paused: bool) {

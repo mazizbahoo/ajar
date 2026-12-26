@@ -28,6 +28,10 @@ pub struct Fake {
     /// Words a picture holds, by path; any other path can't be read.
     pub words: Mutex<std::collections::HashMap<String, String>>,
     pub idle: Mutex<f64>,
+    pub at_login: Mutex<bool>,
+    pub login_is_locked: std::sync::atomic::AtomicBool,
+    /// The keyboard layout in use.
+    pub layout: Mutex<String>,
     /// The user's own folder. Tests point it at a real one.
     pub home: Mutex<String>,
     disk: DiskWatchers,
@@ -699,6 +703,27 @@ impl Platform for Fake {
     }
     fn appearance(&self) -> Appearance {
         self.appearance.lock().unwrap().clone()
+    }
+    fn starts_at_login(&self) -> bool {
+        *self.at_login.lock().unwrap()
+    }
+    fn set_starts_at_login(&self, on: bool) -> Result<()> {
+        if self.login_is_locked.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err(Error("Access is denied.".into()));
+        }
+        *self.at_login.lock().unwrap() = on;
+        Ok(())
+    }
+    fn input_layouts(&self) -> Vec<(String, String)> {
+        [("04090409", "English (United States) – US"), ("04070407", "German (Germany) – German")].map(|(i, t)| (i.into(), t.into())).into()
+    }
+    fn switch_input_layout(&self, to: &str, only_from: Option<&str>) -> Option<String> {
+        let mut now = self.layout.lock().unwrap();
+        if *now == to || only_from.is_some_and(|from| from != *now) {
+            return None;
+        }
+        self.log(format!("layout {to}"));
+        Some(std::mem::replace(&mut now, to.into()))
     }
     fn region(&self) -> Region {
         self.region.lock().unwrap().clone()

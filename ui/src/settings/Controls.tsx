@@ -1,0 +1,285 @@
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { send } from '../bridge';
+import { IconView } from '../IconView';
+import { Symbol } from '../Symbol';
+import { Popup } from './Popup';
+import { RecorderField } from './Recorder';
+import type { Control, Line, Option, Recording, Way } from './types';
+
+const Context = createContext<{ words: Way['words']; recording: Recording | null }>(null!);
+export const Words = Context.Provider;
+export const useWords = () => useContext(Context);
+
+export const act = (control: Control, value?: unknown) => void send('settings.act', { id: control.id, value });
+type Of<K extends Control['k']> = Extract<Control, { k: K }>;
+type Choices = Extract<Control, { options: Option[]; k: 'segments' | 'modes' | 'columns' }>;
+
+export function Controls({ line }: { line: Line }) {
+  if (!line.controls.length) return null;
+  return (
+    <span className="settings-controls">
+      {line.controls.map((c) => (
+        <One key={c.id} control={c} line={line} />
+      ))}
+    </span>
+  );
+}
+
+function One({ control: c, line }: { control: Control; line: Line }) {
+  switch (c.k) {
+    case 'toggle':
+      return (
+        <button className="settings-switch" role="switch" aria-checked={c.on} aria-label={line.title} title={c.hint} disabled={c.off} data-small={c.small} onClick={() => act(c, !c.on)}>
+          <i />
+        </button>
+      );
+    case 'check':
+      return (
+        <button className="settings-check" role="checkbox" aria-checked={c.on} aria-label={c.label} title={c.hint || c.label} disabled={c.off} onClick={() => act(c, !c.on)}>
+          {c.on && <Symbol name="checkmark" size={11} weight={3.4} />}
+        </button>
+      );
+    case 'pick':
+      return <Pick control={c} label={line.title} />;
+    case 'segments':
+      return (
+        <span className="settings-segments" role="radiogroup" aria-label={line.title}>
+          {c.options.map((o) => (
+            <button key={String(o.value)} role="radio" aria-checked={o.value === c.value} aria-label={o.title} title={o.title} style={{ fontSize: o.points }} onClick={() => act(c, o.value)}>
+              {o.text}
+            </button>
+          ))}
+        </span>
+      );
+    case 'modes':
+      return <Modes control={c} />;
+    case 'columns':
+      return <Columns control={c} />;
+    case 'button':
+      return (
+        <button className="settings-button" data-danger={c.danger} data-glyph={c.symbol ? true : undefined} disabled={c.off} title={c.label} aria-label={c.label} onClick={() => act(c)}>
+          {c.symbol ? <Symbol name={c.symbol} size={14} /> : c.title}
+        </button>
+      );
+    case 'glyph':
+      return (
+        <button className="settings-glyph" data-danger={c.danger} disabled={c.off} title={c.label} aria-label={c.label} onClick={() => act(c)}>
+          <Symbol name={c.symbol} size={15} />
+        </button>
+      );
+    case 'remove':
+      return (
+        <button className="settings-clear" title={c.label} aria-label={c.label} onClick={() => act(c)}>
+          <Symbol name="xmark.circle.fill" size={15} />
+        </button>
+      );
+    case 'text':
+      return <span className="settings-text">{c.text}</span>;
+    case 'mark':
+      return (
+        <span className="settings-mark" data-tone={c.tone} title={c.hint} role="img" aria-label={c.hint}>
+          <Symbol name={c.symbol} size={14} />
+        </span>
+      );
+    case 'status':
+      return (
+        <span className="settings-status" data-tone={c.tone}>
+          <i />
+          {c.text}
+        </span>
+      );
+    case 'stepper':
+      return (
+        <span className="settings-stepper">
+          <button aria-label="+" disabled={c.value >= c.max} onClick={() => act(c, Math.min(c.max, c.value + c.step))}>
+            <Symbol name="chevron.up" size={11} weight={2.6} />
+          </button>
+          <button aria-label="−" disabled={c.value <= c.min} onClick={() => act(c, Math.max(c.min, c.value - c.step))}>
+            <Symbol name="chevron.down" size={11} weight={2.6} />
+          </button>
+        </span>
+      );
+    case 'alias':
+      return <Alias control={c} />;
+    case 'draft':
+      return <Draft control={c} />;
+    case 'recorder':
+      return <RecorderField control={c} />;
+    case 'gap':
+      return <span className="spacer" />;
+  }
+}
+
+/** A button that opens a menu of values, or one that adds something from a menu. */
+function Pick({ control: c, label }: { control: Of<'pick'>; label: string }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const now = c.options.find((o) => o.value === c.value);
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+  return (
+    <>
+      <button
+        ref={button}
+        className="settings-pick"
+        data-plain={c.plain}
+        data-adds={c.title ? true : undefined}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={c.title ? undefined : label || now?.title}
+        disabled={c.off}
+        onClick={() => setOpen(!open)}
+        onKeyDown={(e) => {
+          if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        {c.symbol && <Symbol name={c.symbol} size={14} />}
+        {!c.title && c.plain && now?.icon && (
+          <span className="settings-icon">
+            <IconView icon={now.icon} points={20} />
+          </span>
+        )}
+        <span>{c.title ?? now?.title}</span>
+        {!c.title && <Symbol name="chevron.up.chevron.down" size={12} />}
+      </button>
+      {open && (
+        <Popup
+          anchor={button}
+          options={c.options}
+          value={c.title ? undefined : c.value}
+          prompt={c.prompt}
+          onClose={close}
+          onPick={(value) => {
+            close();
+            act(c, value);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function Alias({ control: c }: { control: Of<'alias'> }) {
+  const { words } = useWords();
+  const [text, setText] = useState(c.value);
+  const reverting = useRef(false);
+  useEffect(() => setText(c.value), [c.value]);
+  const commit = () => {
+    if (reverting.current) reverting.current = false;
+    else if (text !== c.value) act(c, text);
+  };
+  return (
+    <span className="settings-alias" data-off={c.off} inert={c.off}>
+      <input
+        value={text}
+        placeholder={words.alias}
+        aria-label={c.label}
+        spellCheck={false}
+        disabled={c.off}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape') {
+            reverting.current = true;
+            setText(c.value);
+            e.currentTarget.blur();
+          }
+          if (e.key === 'Tab') {
+            // Down the column of aliases, and not across the line.
+            const all = [...document.querySelectorAll<HTMLInputElement>('.settings-alias input:enabled')];
+            const next = all[all.indexOf(e.currentTarget) + (e.shiftKey ? -1 : 1)];
+            if (next) {
+              e.preventDefault();
+              next.focus();
+              next.select();
+            }
+          }
+        }}
+      />
+      {text && (
+        <button
+          tabIndex={-1}
+          aria-label={words.clearAlias}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setText('');
+            act(c, '');
+          }}
+        >
+          <Symbol name="xmark.circle.fill" size={12} />
+        </button>
+      )}
+    </span>
+  );
+}
+
+function Draft({ control: c }: { control: Of<'draft'> }) {
+  const [text, setText] = useState('');
+  const add = () => {
+    if (!text.trim()) return;
+    act(c, text);
+    setText('');
+  };
+  return (
+    <>
+      <input className="settings-field" value={text} placeholder={c.prompt} aria-label={c.label} spellCheck={false} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+      <button className="settings-button" disabled={!text.trim()} onClick={add}>
+        {c.title}
+      </button>
+    </>
+  );
+}
+
+/** Our own small pictures of the two ways the launcher opens. */
+function Modes({ control: c }: { control: Choices }) {
+  return (
+    <span className="settings-modes" role="radiogroup">
+      {c.options.map((o) => (
+        <button key={String(o.value)} role="radio" aria-checked={o.value === c.value} aria-label={o.title} onClick={() => act(c, o.value)}>
+          <span className="settings-desk">
+            <span className="settings-mini" data-compact={o.value === true || undefined}>
+              <i />
+              {o.value !== true && [0, 1, 2, 3].map((n) => <b key={n} />)}
+            </span>
+          </span>
+          {o.title}
+        </button>
+      ))}
+    </span>
+  );
+}
+
+/** Dots along the lines of the grid the picker opens with, on one lattice so they meet where lines cross. */
+function Columns({ control: c }: { control: Choices }) {
+  return (
+    <span className="settings-columns" role="radiogroup">
+      {c.options.map((o: Option) => (
+        <button key={String(o.value)} role="radio" aria-checked={o.value === c.value} aria-label={o.label} onClick={() => act(c, o.value)}>
+          <svg viewBox="0 0 72 72">
+            <path d={dots(Number(o.value))} />
+          </svg>
+          {o.title}
+        </button>
+      ))}
+    </span>
+  );
+}
+function dots(columns: number) {
+  const count = columns * 4;
+  const step = 72 / count;
+  let path = '';
+  for (let y = 0; y <= count; y++) {
+    for (let x = 0; x <= count; x++) {
+      const down = x % 4 === 0 && x > 0 && x < count;
+      const across = y % 4 === 0 && y > 0 && y < count;
+      if (down || across) path += `M${(x * step).toFixed(2)} ${(y * step).toFixed(2)}h0`;
+    }
+  }
+  return path;
+}

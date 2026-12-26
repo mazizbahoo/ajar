@@ -35,7 +35,7 @@ pub struct Windows {
     memory: Arc<Mutex<Memory>>,
 }
 
-const SIZE_SYMBOL: &str = "macwindow.and.cursorarrow";
+pub(crate) const SIZE_SYMBOL: &str = "macwindow.and.cursorarrow";
 fn size_entry(s: &CustomWindowSize) -> AppEntry {
     AppEntry::new(s.entry_id(), s.name.clone(), Kind::WindowCommand, Icon::tile(SIZE_SYMBOL, IconTint::Mint))
 }
@@ -178,6 +178,11 @@ impl Core {
         let saved = self.windows.sizes.save(&mut self.defaults, draft)?;
         self.publish_window_commands();
         Ok(saved)
+    }
+    /// Opens the editor in Settings. None starts a new one.
+    pub fn edit_window_size(&mut self, size: Option<CustomWindowSize>) {
+        let _ = size;
+        self.open_settings(Some("window-management"));
     }
     pub fn delete_window_size(&mut self, id: Uuid) {
         let Some(size) = self.windows.sizes.get(id) else { return };

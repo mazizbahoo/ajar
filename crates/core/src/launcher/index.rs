@@ -69,19 +69,25 @@ impl AppIndex {
 
     /// Ranked matches lead so Return still opens the best one; a started category only appends.
     pub fn ordered(&self, query: &str, cx: &Context) -> Results {
-        let q = query.trim();
         let visibility = Visibility::load(cx.defaults);
-        let visible = |i: &usize| visibility.is_visible(&self.entries[*i]);
+        self.results(query, cx, |i| visibility.is_visible(&self.entries[*i]))
+    }
+    /// What the launcher would find, hidden or not: Settings lists those too.
+    pub fn matching(&self, query: &str, cx: &Context) -> HashSet<String> {
+        self.results(query, cx, |_| true).entries.into_iter().map(|e| e.id).collect()
+    }
+    fn results(&self, query: &str, cx: &Context, visible: impl Fn(&usize) -> bool) -> Results {
+        let q = query.trim();
         let signals = |i: &usize| self.signals(&self.entries[*i], cx);
         if q.is_empty() {
-            return self.at_rest((0..self.entries.len()).filter(visible).collect(), cx);
+            return self.at_rest((0..self.entries.len()).filter(&visible).collect(), cx);
         }
         let category = CategoryQuery::new(q);
         if let Some(kind) = Kind::named_by(&category) {
             let listed = (0..self.entries.len())
                 .filter(|i| self.entries[*i].kind == kind || fold(&self.entries[*i].name) == category.name)
                 .collect();
-            let entries = self.by_usage(listed, &signals).into_iter().filter(visible);
+            let entries = self.by_usage(listed, &signals).into_iter().filter(&visible);
             return Results { entries: self.take(entries), ..Default::default() };
         }
         let sensitivity = match cx.defaults.str(Key::RootSearchSensitivity) {
@@ -104,7 +110,7 @@ impl AppIndex {
             .collect();
         let ranked: Vec<usize> = ranked.into_iter().filter(|i| visible(i)).collect();
         let matches = ranked.len();
-        let rest = self.by_usage(rest, &signals).into_iter().filter(visible);
+        let rest = self.by_usage(rest, &signals).into_iter().filter(&visible);
         Results { entries: self.take(ranked.into_iter().chain(rest)), matches, ..Default::default() }
     }
 

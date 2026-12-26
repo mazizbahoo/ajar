@@ -20,6 +20,7 @@ pub mod menu_search;
 pub mod palette;
 pub mod quicklinks;
 pub mod settings;
+pub mod settings_search;
 pub mod snippets;
 pub mod text;
 pub mod volume;

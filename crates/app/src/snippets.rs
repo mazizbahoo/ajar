@@ -30,6 +30,8 @@ const RETRY: Duration = Duration::from_secs(1);
 
 #[derive(Default)]
 pub struct Snippets {
+    /// Why the folder could not be read.
+    failure: Option<String>,
     pub library: Library,
     pub is_loaded: bool,
     /// Moves with every change of the library, so an older reading of the folder never replaces a newer state.
@@ -189,12 +191,14 @@ impl Core {
                 match loaded {
                     Ok(library) => {
                         c.snippets.is_loaded = true;
+                        c.snippets.failure = None;
                         c.follow_snippets(folder);
                         c.library_is(library);
                     }
                     // A drive that is not there yet, perhaps.
-                    Err(_) => {
+                    Err(e) => {
                         c.snippets.is_loaded = true;
+                        c.snippets.failure = Some(e.to_string());
                         c.snippets.watch = None;
                         c.later(RETRY, |c| {
                             if c.snippets.folder.is_some() {
@@ -205,6 +209,30 @@ impl Core {
                 }
             },
         );
+    }
+    pub(crate) fn all_snippets(&self) -> &[Stored] {
+        &self.snippets.library.snippets
+    }
+    pub(crate) fn reload_snippets(&mut self) {
+        if self.snippets.folder.is_some() {
+            self.snippets.revision += 1;
+            self.read_snippets();
+        }
+    }
+    /// What is wrong with the library: its title, and what to look at.
+    pub(crate) fn snippet_notice(&self) -> Option<(String, String)> {
+        if let Some(failure) = &self.snippets.failure {
+            return Some((tr!("Couldn’t load the snippet library"), failure.clone()));
+        }
+        let issues = &self.snippets.library.issues;
+        let first = issues.first()?;
+        let file = first.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let title = ajar_core::counted!(issues.len(), "%@ snippet file couldn’t be loaded", "%@ snippet files couldn’t be loaded");
+        let message = match issues.len() - 1 {
+            0 => format!("{file}: {}", first.message),
+            more => tr!("%@: %@ Plus %@ more.", file, first.message, more.to_string()),
+        };
+        Some((title, message))
     }
     fn follow_snippets(&mut self, folder: PathBuf) {
         if self.snippets.watch.is_some() {

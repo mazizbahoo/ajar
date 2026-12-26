@@ -267,15 +267,36 @@ fn on_disk(path: &str) -> String {
         },
     )
 }
+/// `C:\PROGRA~1\App`, as older installers still write it, spelled out like every other path.
+fn spelled_out(path: &str) -> String {
+    if path.contains('~') { on_disk(path) } else { path.into() }
+}
+/// An entry to compare with. What it runs is taken from the entry as it was.
+fn with_long_paths(r: &Registration) -> Registration {
+    let command = |c: &String| {
+        let folder = parent(program_of(c));
+        c.replacen(folder, &spelled_out(folder), 1)
+    };
+    Registration {
+        folder: r.folder.as_ref().map(|f| spelled_out(f.trim_matches('"'))),
+        icon: r.icon.as_ref().map(command),
+        uninstall: r.uninstall.as_ref().map(command),
+        ..r.clone()
+    }
+}
 impl Search {
     fn run(mut self, p: &dyn Platform) -> Result<(Plan, Removal, bool), String> {
         let is_alive = p.is_alive(&self.identity);
-        let folders = p.app_folders();
+        let mut folders = p.app_folders();
         if self.identity.contains('!') && !self.identity.contains(['\\', '/']) {
             return self.package(p, &folders).map(|(plan, removal)| (plan, removal, is_alive));
         }
         let executable = on_disk(&self.identity);
-        let registered = p.registrations();
+        let long = |all: &mut Vec<String>| all.iter_mut().for_each(|f| *f = spelled_out(f));
+        [&mut folders.data, &mut folders.shortcuts, &mut folders.programs].into_iter().for_each(long);
+        (folders.home, folders.windows) = (spelled_out(&folders.home), spelled_out(&folders.windows));
+        let as_written = p.registrations();
+        let registered: Vec<Registration> = as_written.iter().map(with_long_paths).collect();
         let own = registration_of(&registered, &self.name, &executable, &folders);
         let path = app_path(&executable, own, &self.name, &folders);
         let rest = registered.iter().filter(|r| own.is_none_or(|o| o.key != r.key && o.name != r.name));
@@ -292,7 +313,7 @@ impl Search {
         let us = std::env::current_exe().map(|e| e.to_string_lossy().into_owned()).unwrap_or_default();
         let us = Own { id: ajar_core::brand::APP_ID.into(), executable: us };
         let identity = Identity::make(&target, &self.others, &us).ok_or_else(|| tr!("%@ can’t uninstall this app.", ajar_core::brand::NAME))?;
-        let removal = match own {
+        let removal = match own.and_then(|o| as_written.iter().find(|r| r.key == o.key)) {
             Some(r) if r.command().is_some() => Removal::Uninstaller(r.clone()),
             _ => Removal::Recycle,
         };

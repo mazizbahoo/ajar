@@ -58,6 +58,9 @@ pub enum QuickPressEffect {
     SetCapsLock(bool),
 }
 impl QuickPress {
+    pub fn raw(self) -> &'static str {
+        ["none", "originalKey", "escape"][self as usize]
+    }
     pub fn from_raw(raw: &str) -> Self {
         match raw {
             "originalKey" => Self::OriginalKey,

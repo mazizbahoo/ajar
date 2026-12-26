@@ -12,22 +12,26 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   custom commands with their editor, output window and script import,
   system actions with their questions, volume box and set-volume dialog (Windows run pending), global shortcuts for any action (their recorder comes with Settings).
 
+- Stage 4, so far: the Settings window with the General, launcher and everyday-tool pages, its search and history, the shortcut
+  recorder, launch at login, the tray switch and the input source.
+
 ## Half done
-- Stage 1: Settings and About open nothing yet; drag guides; three tray items; compact widgets; onboarding;
-  launcher tests for installed apps, launcher files, settings file and scopes; `tr!` around every UI string.
+- Settings: the layout and custom-size editors only open the page; no Permissions, About, Widgets, Notes, sync, AI or extension
+  pages yet; Hyper Key diagnostics; "Welcome guide" waits for onboarding.
+- Stage 1: About opens nothing yet; Check for Updates and Support in the tray; compact widgets; onboarding;
+  launcher tests for launcher files and the settings file; `tr!` around every UI string.
 - Memory asleep is not measured.
 
 ## Next step
-- Stage 3 is written, and the findings of the stage 2 and stage 3 reviews are fixed.
-- Read the Windows run of that push: the uninstall step (78–80), the palette's drag step (81, 82) and all platform tests.
-  Then mark F-uninstall-the-screen and the palette's drag rows in PARITY.
-- Then stage 4, Settings first: the core describes the pages, `ui/src/settings` draws them with one generic page.
+- Read the Windows run of the Settings push: drive step "settings opens…" (shots 90–93), "can be dragged out", platform tests
+  `layouts`, `login` and all of `uninstall` (short paths). Then mark S-showInMenuBar and S-autoSwitchInputSource.
+- Then the layout and custom-size editors, Hyper Key diagnostics, Permissions, About; then onboarding, notes, widgets, deeplinks,
+  settings.json, backup, rayconfig import and the interface languages.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.
-- Running a registered app's own uninstaller is proved by a platform test on Windows, not yet through the app's screen.
 - A quicklink with our own scheme is still handed to Windows; route it inside the app with the deeplinks of stage 4.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

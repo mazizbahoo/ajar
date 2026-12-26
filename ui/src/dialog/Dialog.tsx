@@ -186,7 +186,10 @@ interface OptionsProps {
 }
 function Options({ names, chosen, usual, pick, submit, keys }: OptionsProps) {
   const list = useRef<HTMLDivElement>(null);
-  useEffect(() => list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }), [chosen]);
+  useEffect(() => {
+    // Newer engines answer with a promise, which an effect may not return.
+    void list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
+  }, [chosen]);
   const rows = Math.min(names.length, 9);
   return (
     <div
