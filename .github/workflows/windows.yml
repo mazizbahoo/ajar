@@ -35,6 +35,7 @@ jobs:
           set -o pipefail
           node scripts/brand.mjs --check
           npm run build:ui 2>&1 | tee ci-out/ui.log
+          node --test ui/tests/notes.test.ts 2>&1 | tee ci-out/ui-tests.log
       - name: Build the app
         shell: bash
         run: |

@@ -1,0 +1,52 @@
+{
+  "blocks": [
+    ["", ["blank"]],
+    ["a\n", ["paragraph", "blank"]],
+    ["para\n\n# One\n###### Six\n- a\n* b\n+ c\n1. d\n12) e\n- [ ] f\n- [x] g\n> q\n>> r\n---", ["paragraph", "blank", "heading 1", "heading 6", "bullet", "bullet", "bullet", "ordered 1", "ordered 12", "task", "task 1", "quote 1", "quote 2", "rule"]],
+    ["- - -\n***\n___\n#hashtag\n####### seven\n3.14 pi\n-\n#", ["rule", "rule", "rule", "paragraph", "paragraph", "paragraph", "paragraph", "heading 1"]],
+    ["-\n- \n*\n* \n+\n+ \n1.\n1. \n12)\n12) ", ["paragraph", "bullet", "paragraph", "bullet", "paragraph", "bullet", "paragraph", "ordered 1", "paragraph", "ordered 12"]],
+    ["   ---\n    ---\n    # not a heading\n    > not a quote", ["rule", "paragraph", "paragraph", "paragraph"]],
+    ["> > nested", ["quote 2"]],
+    ["```swift\n# not heading\n**x**\n````\nafter\n~~~\ncode", ["fenceOpen swift", "code", "code", "fenceClose", "paragraph", "fenceOpen", "code"]],
+    ["````\n~~~~\n```\n````", ["fenceOpen", "code", "code", "fenceClose"]],
+    ["``` a`b", ["paragraph"]],
+    ["~~~ a`b", ["fenceOpen a`b"]],
+    ["| Folder | Holds |\n| --- | :---: |\n| `App/` | **root** |\nnot | a row\n\n| after |", ["table", "table", "table", "table", "blank", "paragraph"]],
+    ["a | b\n:-- | --:\nc | d", ["table", "table", "table"]],
+    ["| a | b |\n| c | d |", ["paragraph", "paragraph"]],
+    ["| a | b |\n| --- |", ["paragraph", "paragraph"]],
+    ["```\n| a |\n| --- |\n```", ["fenceOpen", "code", "code", "fenceClose"]],
+    ["- | a |\n| --- |", ["bullet", "paragraph"]]
+  ],
+  "inlines": [
+    ["**a** _b_ ***c*** ~~d~~", [["strong", "a"], ["emphasis", "b"], ["strongEmphasis", "c"], ["strikethrough", "d"]]],
+    ["**bold _both_**", [["strong", "bold _both_"], ["emphasis", "both"]]],
+    ["**open and * alone ~~no", []],
+    ["snake_case_name", []],
+    ["a * b * c", []],
+    ["\\*not\\* *yes*", [["emphasis", "yes"]]],
+    ["``a ` **b**`` `c`", [["code", "a ` **b**"], ["code", "c"]]],
+    ["`open **b**", [["strong", "b"]]],
+    ["see [**a** b](https://x.com/(y)) now", [["link https://x.com/(y)", "**a** b"], ["strong", "a"]]],
+    ["![alt **x**](a.png)", []],
+    ["[a](b c)", []],
+    ["go https://a.com/x. or (http://b.org/p_(1)), ok", [["autolink", "https://a.com/x"], ["autolink", "http://b.org/p_(1)"]]],
+    ["`https://a.com` [https://b.com](https://c.com) xhttps://d.com", [["code", "https://a.com"], ["link https://c.com", "https://b.com"]]],
+    ["🧑🏽‍💻 **é** 👍🏻", [["strong", "é"]]]
+  ],
+  "titles": [
+    ["#  Groceries \n\nmilk", "Groceries"],
+    ["- [ ] Groceries\n- [x] milk", "Groceries"],
+    ["\n \t \n  café snow\nmore", "café snow"],
+    ["####### seven\n", "####### seven"],
+    ["#tag", "#tag"],
+    ["", null],
+    ["\n  \n\t\n", null],
+    ["- [ ] Buy milk", "Buy milk"],
+    ["  * errands\n", "errands"],
+    ["> quoted words", "quoted words"],
+    ["Buy **milk** now", "Buy milk now"],
+    ["[Plan](https://a.com) v2", "Plan v2"],
+    ["---\n```swift\nlet x = 1\n```", "let x = 1"]
+  ]
+}

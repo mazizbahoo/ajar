@@ -9,6 +9,7 @@
     "parity": "node scripts/parity.mjs",
     "build:ui": "npm run build -w ui",
     "check:ui": "npm run check -w ui",
+    "test:ui": "node --test ui/tests/*.test.ts",
     "dev:core": "cargo run -p ajar-app --bin ajar-dev"
   }
 }
