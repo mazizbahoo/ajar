@@ -16,7 +16,10 @@ const failures = [];
 
 const helper = spawn('pwsh', ['-NoProfile', '-File', 'scripts/windows/helper.ps1'], { stdio: ['pipe', 'pipe', 'inherit'] });
 const lines = createInterface({ input: helper.stdout })[Symbol.asyncIterator]();
+/** What the drive waits for right now, for when it never comes. */
+let doing = '';
 async function ask(command) {
+  doing = command;
   helper.stdin.write(`${command}\n`);
   const { value } = await lines.next();
   if (value?.startsWith('error ')) throw new Error(`${command}: ${value}`);
@@ -46,17 +49,30 @@ const shot = async (name) => {
   return ask(`shot ${out}\\${name}.png`);
 };
 async function step(name, run) {
+  // Something that never answers must not take the other steps with it.
+  let timer;
+  const stuck = new Promise((_, no) => {
+    timer = setTimeout(() => no(new Error(`stuck at: ${doing}`)), 100000);
+  });
   try {
-    await run();
+    await Promise.race([run(), stuck]);
     console.log(`ok    ${name}`);
   } catch (e) {
     failures.push(name);
     console.log(`FAIL  ${name}: ${e.message.split('\n').slice(0, 12).join('\n      ')}`);
-    await shot(`fail-${failures.length}`).catch(() => {});
+    const seen = Promise.all([ask(`responds ${app.pid}`), shot(`fail-${failures.length}`)]).then(([r]) => console.log(`      ${r}`));
+    const heard = await Promise.race([seen.then(() => true, () => true), wait(15000)]);
+    if (!heard) {
+      console.log('      and the helper is silent');
+      process.exit(1);
+    }
+  } finally {
+    clearTimeout(timer);
   }
 }
 async function until(what, check, limit = 8000) {
   const start = Date.now();
+  doing = what;
   for (;;) {
     if (await check()) return Date.now() - start;
     if (Date.now() - start > limit) throw new Error(`${what} never happened`);

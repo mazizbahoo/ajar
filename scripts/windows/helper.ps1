@@ -63,6 +63,11 @@ while ($true) {
         $g.Dispose(); $image.Dispose()
         $answer = "$($b.Width)x$($b.Height)"
       }
+      'responds' {
+        $process = Get-Process -Id $rest
+        $waits = $process.Threads | Group-Object WaitReason | ForEach-Object { "$($_.Count) $($_.Name)" }
+        $answer = "responds: $($process.Responding), threads: $($waits -join ', ')"
+      }
       'front' {
         $h = [Native]::GetForegroundWindow(); $p = 0
         [void][Native]::GetWindowThreadProcessId($h, [ref]$p)
