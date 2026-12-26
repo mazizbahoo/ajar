@@ -495,6 +495,14 @@ impl Core {
                     self.open_argument_options(&field);
                 }
             }
+            // It never closes: with nowhere to go back to it does nothing.
+            "Backspace" if k.bare() && !menu => {
+                let quiet = self.palette.query().is_empty() && !self.palette.editing_field;
+                if quiet && !self.palette.pop(false) && self.palette.mode() != PaletteMode::Launcher {
+                    self.palette.prepare(PaletteMode::Launcher);
+                }
+            }
+            "w" | "W" if k.ctrl && !k.alt => self.hide_palette(true),
             "k" | "K" if k.ctrl && !k.alt && !k.shift => self.toggle_actions(),
             "," if k.ctrl && !k.alt => self.open_settings(None),
             "p" | "P" if k.ctrl && !k.alt && !k.shift => {

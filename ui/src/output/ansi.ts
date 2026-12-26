@@ -79,6 +79,11 @@ export class Terminal {
       else if (code >= 30 && code <= 37) this.style = { ...this.style, color: code - 30 };
       else if (code >= 90 && code <= 97) this.style = { ...this.style, color: code - 90 };
       else if (code === 39) this.style = { ...this.style, color: null };
+      // Newer consoles name the same sixteen by their number in the larger table.
+      else if (code === 38 && codes[i + 1] === 5 && codes[i + 2]! < 16) {
+        this.style = { ...this.style, color: codes[i + 2]! % 8 };
+        i += 2;
+      }
       // These bring numbers of their own, which mean nothing by themselves.
       else if (code === 38 || code === 48) i += codes[i + 1] === 5 ? 2 : 4;
     }

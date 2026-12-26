@@ -425,9 +425,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-summarize | Summarize | – | to do | – |
 | C-calculator-history | Calculator History | – | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | C-clipboard-history | Clipboard History | – | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
-| C-paste-sequentially | Paste Sequentially | – | to do | – |
+| C-paste-sequentially | Paste Sequentially | – | done | Windows run 51846689520, app clipboard.rs |
 | C-search-emoji | Search Emoji & Symbols | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
-| C-search-files | Search Files | – | to do | – |
+| C-search-files | Search Files | – | done | Windows run 51846689520, app files.rs |
 | C-search-menu-items | Search Menu Bar Items | – | to do | – |
 | C-switch-windows | Switch Windows | – | to do | – |
 | C-switch-windows-backwards | Switch Windows Backwards | – | to do | – |
@@ -552,26 +552,26 @@ screenshot named in the last column. `win` in that column means it passed on Win
 
 | ID | Item | Original keys | Status | Proof or reason |
 |---|---|---|---|---|
-| K-001 | Everywhere in the palette: Main action | return | to do | – |
+| K-001 | Everywhere in the palette: Main action | return | done | app launcher.rs |
 | K-002 | Everywhere in the palette: Second action | ⌘return | to do | – |
-| K-003 | Everywhere in the palette: Actions menu | ⌘K | to do | – |
-| K-004 | Everywhere in the palette: Move the selection | ↑ ↓ | to do | – |
-| K-005 | Everywhere in the palette: Same as ↓ / ↑ | ⌃N / ⌃P | to do | – |
-| K-006 | Everywhere in the palette: Same as → / ← | ⌃F / ⌃B | to do | – |
-| K-007 | Everywhere in the palette: Launcher → Quick AI → clipboard, or move through fields | tab | to do | – |
-| K-008 | Everywhere in the palette: Clear the search, go back a screen, then close | esc | to do | – |
-| K-009 | Everywhere in the palette: Back to the root search from any screen | ⌘esc | to do | – |
-| K-010 | Everywhere in the palette: In an empty search, go back a screen | delete | to do | – |
-| K-011 | Everywhere in the palette: Settings | ⌘, | to do | – |
-| K-012 | Everywhere in the palette: Close the window | ⌘W | to do | – |
-| K-013 | Launcher: Open | return | to do | – |
-| K-014 | Launcher: Show in Finder (app, setting, snippet) | ⌘return | to do | – |
-| K-015 | Launcher: Add to / Remove from Favorites | ⇧⌘F | to do | – |
-| K-016 | Launcher: Move a favorite up or down | ⌥⌘↑ / ↓ | to do | – |
-| K-017 | Launcher: Open favorite 1 to 10 | ⌘1 … ⌘0 | to do | – |
-| K-018 | Launcher: Hide from Search | ⇧⌘H | to do | – |
-| K-019 | Launcher: Restart Application (running apps only) | ⌘R | to do | – |
-| K-020 | Launcher: Quit Application (running apps only) | ⌃⇧Q | to do | – |
+| K-003 | Everywhere in the palette: Actions menu | ⌘K | done | app launcher.rs |
+| K-004 | Everywhere in the palette: Move the selection | ↑ ↓ | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
+| K-005 | Everywhere in the palette: Same as ↓ / ↑ | ⌃N / ⌃P | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
+| K-006 | Everywhere in the palette: Same as → / ← | ⌃F / ⌃B | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
+| K-007 | Everywhere in the palette: Launcher → Quick AI → clipboard, or move through fields | tab | partial | app keys.rs; the Quick AI stop comes with AI |
+| K-008 | Everywhere in the palette: Clear the search, go back a screen, then close | esc | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
+| K-009 | Everywhere in the palette: Back to the root search from any screen | ⌘esc | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
+| K-010 | Everywhere in the palette: In an empty search, go back a screen | delete | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
+| K-011 | Everywhere in the palette: Settings | ⌘, | partial | app keys.rs; the Settings window comes in stage 4 |
+| K-012 | Everywhere in the palette: Close the window | ⌘W | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
+| K-013 | Launcher: Open | return | done | app launcher.rs |
+| K-014 | Launcher: Show in Finder (app, setting, snippet) | ⌘return | done | app launcher.rs |
+| K-015 | Launcher: Add to / Remove from Favorites | ⇧⌘F | done | app launcher.rs |
+| K-016 | Launcher: Move a favorite up or down | ⌥⌘↑ / ↓ | done | app launcher.rs |
+| K-017 | Launcher: Open favorite 1 to 10 | ⌘1 … ⌘0 | done | app launcher.rs |
+| K-018 | Launcher: Hide from Search | ⇧⌘H | done | app launcher.rs |
+| K-019 | Launcher: Restart Application (running apps only) | ⌘R | done | app launcher.rs |
+| K-020 | Launcher: Quit Application (running apps only) | ⌃⇧Q | done | app launcher.rs |
 | K-021 | Launcher: Edit Quicklink, Snippet or Custom Command | ⌘E | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | K-022 | Launcher: Put Answer in Search Bar (calculator) | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-023 | Launcher: Copy Calculation, on a calculator card | ⇧⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |

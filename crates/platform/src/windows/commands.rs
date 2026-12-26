@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
+use windows::Win32::Globalization::{MultiByteToWideChar, CP_OEMCP, MULTI_BYTE_TO_WIDE_CHAR_FLAGS};
 use windows::Win32::System::Threading::CREATE_NO_WINDOW;
 
 /// Only shown for a failure, where the last few lines are the whole story.
@@ -42,13 +43,23 @@ impl Temporary {
     fn tail(&self, limit: usize) -> Option<String> {
         let mut bytes = vec![];
         File::open(&self.0).ok()?.read_to_end(&mut bytes).ok()?;
-        tail(&bytes, limit)
+        tail(&readable(bytes), limit)
     }
 }
 impl Drop for Temporary {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
     }
+}
+
+/// Older programs write into a file in the console's code page, which differs from country to country.
+fn readable(bytes: Vec<u8>) -> Vec<u8> {
+    if std::str::from_utf8(&bytes).is_ok() {
+        return bytes;
+    }
+    let mut wide = vec![0u16; bytes.len()];
+    let count = unsafe { MultiByteToWideChar(CP_OEMCP, MULTI_BYTE_TO_WIDE_CHAR_FLAGS(0), &bytes, Some(&mut wide)) };
+    String::from_utf16_lossy(&wide[..count as usize]).into_bytes()
 }
 
 fn failed(reason: String) -> Outcome {
@@ -364,10 +375,26 @@ mod tests {
         assert!((1..=3000).all(|n| lines[n] == format!("line {n}")), "{:?}", &lines[1..5]);
     }
     #[test]
+    fn a_long_line_after_many_others_stays_one() {
+        // What the console really sends when a line goes past the last row, for the day this fails.
+        let text = "1..70 | % { \"line $_\" }; 'y' * 300; 'z' * 120; 'end'";
+        let start = prepare(&shell(text, &[]), &home()).ok().unwrap();
+        let console = Console::start(&start.words, &start.environment, &start.folder).unwrap();
+        let mut raw = vec![];
+        while let Ok(bytes) = console.read(None) {
+            raw.extend(bytes);
+        }
+        let raw = String::from_utf8_lossy(&raw).into_owned();
+        println!("{:?}", &raw[raw.find("line 58").unwrap_or(0)..]);
+        let (log, _) = shown(&shell(text, &[]));
+        let lines: Vec<usize> = log.lines().skip(70).map(str::len).collect();
+        assert_eq!(lines, [300, 120, 3]);
+    }
+    #[test]
     fn colours_reach_the_window() {
         let mut log = String::new();
         stream(&shell("Write-Host -ForegroundColor Red 'red'", &[]), &home(), &Stop::default(), &mut |t| log += &t);
-        assert!(log.contains("\x1b[91mred") || log.contains("\x1b[31mred") || log.contains(";91mred"), "{log:?}");
+        assert!(log.contains("\x1b[91mred") || log.contains("\x1b[31mred") || log.contains(";91mred") || log.contains("\x1b[38;5;9mred"), "{log:?}");
     }
     #[test]
     fn stopping_ends_everything_it_started() {

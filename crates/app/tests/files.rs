@@ -67,10 +67,13 @@ impl Disk {
     fn path(&self, name: &str) -> String {
         ajar_core::files::native(&self.home.join(name).to_str().unwrap().replace('\\', "/"))
     }
-    /// As the index and its keys spell it on every system.
-    fn key_path(&self, name: &str) -> String {
+    /// As the index spells it on every system.
+    fn index_path(&self, name: &str) -> String {
+        self.path(name).replace('\\', "/")
+    }
+    fn url(&self, name: &str) -> String {
         // A drive letter is part of the path, never of the address before it.
-        format!("/{}", self.path(name).replace('\\', "/").trim_start_matches('/'))
+        format!("file:///{}", self.index_path(name).trim_start_matches('/'))
     }
     fn query(&self, text: &str) {
         self.send("palette.query", json!({ "text": text }));
@@ -217,7 +220,7 @@ fn every_action_does_its_own_thing() {
     d.says("Copied path");
     assert_eq!(d.fake.take_calls(), [format!("copy {file}")]);
     d.key("ctrl+shift+f");
-    let key = format!("file://{}", d.key_path("projects/boat/budget.txt"));
+    let key = d.url("projects/boat/budget.txt");
     assert!(d.app.with(|c| Favorites::contains(&c.defaults, &key)));
     d.key("ctrl+shift+v");
     assert_eq!(d.calls(2), [format!("write the file {file}"), "paste into Notes".into()]);
@@ -254,7 +257,7 @@ fn what_changes_on_disk_is_found_without_a_new_index() {
     d.query("harbour");
     d.until(|_| d.body()["empty"] == "No files found");
     std::fs::write(d.path("projects/harbour.md"), "x").unwrap();
-    d.fake.disk_changed(vec![DiskChange::Folder { path: d.key_path("projects"), recursive: false }]);
+    d.fake.disk_changed(vec![DiskChange::Folder { path: d.index_path("projects"), recursive: false }]);
     d.query("harbour.md");
     d.finds(&["harbour.md"]);
     d.until(|r| r.app.with(|c| matches!(c.files.status, Status::Ready { items: 7, .. })));
@@ -314,7 +317,7 @@ fn the_launcher_lists_files_only_when_asked_to() {
 #[test]
 fn a_favorite_file_stands_among_the_favorite_apps() {
     let d = Disk::on();
-    let file = format!("file://{}", d.key_path("photo.png"));
+    let file = d.url("photo.png");
     d.app.toggle_palette();
     let app = d.app.with(|c| c.index.entries().iter().find(|e| e.name == "Paint").unwrap().preference_key().to_owned());
     d.app.with(|c| Favorites::replace(&mut c.defaults, vec![file.clone(), app.clone()]));

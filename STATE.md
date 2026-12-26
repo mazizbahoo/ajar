@@ -18,7 +18,7 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Memory asleep is not measured.
 
 ## Next step
-- Read the Windows run of the last push: system actions (step "system actions ask, act and tell", PNGs 60–65, and the values
+- Read the Windows run of the last push: long lines in the output window (test `a_long_line_after_many_others_stays_one` prints what the console sends; `Screen` splits them after the last row), commands (PNGs 50–54), system actions (step "system actions ask, act and tell", PNGs 60–65, and the values
   `volume`, `bluetooth`, `eject`, `quitAll`, `notifications` in `results.json`) and mark what it proves in PARITY.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY, and the stage-2 review.

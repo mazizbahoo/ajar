@@ -6,6 +6,23 @@ const EDITING = new Set(['a', 'c', 'v', 'x', 'z']);
 const CARET = new Set(['ArrowLeft', 'ArrowRight', 'Backspace', 'Delete', 'Home', 'End']);
 const MODIFIERS = new Set(['Control', 'Alt', 'Shift', 'Meta']);
 
+/** The original's ⌃N, ⌃P, ⌃F and ⌃B stand for the arrows. */
+const ARROWS: Record<string, string> = { n: 'ArrowDown', p: 'ArrowUp', f: 'ArrowRight', b: 'ArrowLeft' };
+function arrowFor(e: KeyboardEvent): KeyboardEvent | null {
+  const key = e.ctrlKey && e.altKey && !e.shiftKey && !e.getModifierState('AltGraph') && ARROWS[e.key.toLowerCase()];
+  if (!key) return null;
+  const arrow = new KeyboardEvent('keydown', { key, repeat: e.repeat, isComposing: e.isComposing });
+  Object.defineProperty(arrow, 'target', { value: e.target });
+  return arrow;
+}
+/** Moves the caret, where a chord in place of an arrow is left to the field. */
+function moveCaret(target: EventTarget | null, key: string) {
+  if (!(target instanceof HTMLInputElement)) return;
+  const at = (key === 'ArrowRight' ? target.selectionEnd : target.selectionStart) ?? 0;
+  const to = target.selectionStart !== target.selectionEnd ? at : Math.max(0, at + (key === 'ArrowRight' ? 1 : -1));
+  target.setSelectionRange(to, to);
+}
+
 /** Whether the text field keeps this key for itself. */
 function belongsToField(e: KeyboardEvent, view: PaletteView): boolean {
   if (e.isComposing || e.getModifierState('AltGraph')) return true;
@@ -14,6 +31,10 @@ function belongsToField(e: KeyboardEvent, view: PaletteView): boolean {
   const target = e.target as HTMLElement;
   const choice = view.strip && !view.menu && target instanceof HTMLButtonElement && target.dataset.argument;
   if (choice && e.key === ' ') return false;
+  // With nothing left to delete it leads back a screen.
+  if (e.key === 'Backspace' && !view.menu && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+    return !(target instanceof HTMLInputElement) || target.dataset.argument !== undefined || target.value !== '';
+  }
   switch (e.key) {
     case 'ArrowUp':
     case 'ArrowDown':
@@ -54,8 +75,11 @@ export function installKeys(current: () => PaletteView | null) {
     chorded = false;
     root.removeAttribute('data-slots');
   };
-  const down = (e: KeyboardEvent) => {
+  const down = (pressed: KeyboardEvent) => {
     disarmHover();
+    const arrow = arrowFor(pressed);
+    if (arrow) pressed.preventDefault();
+    const e = arrow ?? pressed;
     if (e.key === 'Control' && !e.repeat && !chorded) {
       timer = window.setTimeout(() => root.setAttribute('data-slots', ''), 400);
     } else if (e.ctrlKey && e.key !== 'Control') {
@@ -66,14 +90,18 @@ export function installKeys(current: () => PaletteView | null) {
     const view = current();
     const step = view && leavesField(e, view);
     if (step) {
-      e.preventDefault();
+      pressed.preventDefault();
       void send('palette.key', { key: 'Tab', ctrl: false, alt: false, shift: step === 'back', repeat: false });
       return;
     }
-    if (!view || MODIFIERS.has(e.key) || belongsToField(e, view)) return;
-    e.preventDefault();
+    if (!view || MODIFIERS.has(e.key)) return;
+    if (belongsToField(e, view)) {
+      if (arrow) moveCaret(e.target, e.key);
+      return;
+    }
+    pressed.preventDefault();
     // A held key repeats for moving, never for acting.
-    if (e.repeat && !e.key.startsWith('Arrow')) return;
+    if (e.repeat && !e.key.startsWith('Arrow') && e.key !== 'Backspace') return;
     void send('palette.key', { key: e.key, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, repeat: e.repeat });
   };
   const up = (e: KeyboardEvent) => {

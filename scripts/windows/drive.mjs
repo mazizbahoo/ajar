@@ -461,7 +461,7 @@ try {
   await step('files are found, looked at and opened', async () => {
     mkdirSync(`${files}/harbour`, { recursive: true });
     writeFileSync(`${files}/harbour/tide notes.txt`, 'High water at noon.\n');
-    writeFileSync(`${files}/harbour/tide table.pdf`, pdf('Tide table'));
+    writeFileSync(`${files}/harbour/tide table.pdf`, pdf('Spring water'));
     copyFileSync('brand/png/logo-512.png', `${files}/harbour/tide chart.png`);
     await set('fileSearchScopes', [files]);
     await until('the new index', async () => (await status()).state === 'ready' && (await status()).items === 4, 30000);
@@ -493,6 +493,21 @@ try {
     await page.keyboard.press('Enter');
     await gone();
     await until('the file in Notepad', async () => (await ask('title')).startsWith('tide notes'), 15000);
+  });
+  await step('a copied PDF is found by its words and opens in Quick Look', async () => {
+    await ask(`copyfile ${files}\\harbour\\tide table.pdf`);
+    await wait(500);
+    await history();
+    await first('tide table.pdf');
+    await page.keyboard.press('Control+Y');
+    await until('Quick Look', async () => other('quicklook') && (await other('quicklook').$('.quicklook')), 15000);
+    await until('its page', () => other('quicklook').evaluate(() => document.querySelector('.clip-pages img')?.naturalWidth > 0));
+    await shot('28-quick-look-clipboard');
+    await ask('press escape');
+    await until('Quick Look to close', async () => !(await other('quicklook').$('.quicklook')));
+    await page.keyboard.type('spring water');
+    await until('the file by its text', async () => (await titles())[0] === 'tide table.pdf', 20000);
+    await leave();
   });
   await step('the disk is followed and the Recycle Bin used', async () => {
     writeFileSync(`${files}/harbour/ebb log.txt`, 'x');
@@ -558,7 +573,9 @@ try {
     await wait(500);
     await shot('43-export');
     await ask('press ctrl+a');
-    await ask(`type ${files}\\out.json`);
+    // Pasted, for a layout may have no key for a colon.
+    await ask(`copy ${files}\\out.json`);
+    await ask('press ctrl+v');
     await ask('press enter');
     await until('the file', async () => existsSync(`${files}/out.json`));
   });
@@ -595,6 +612,7 @@ try {
     await type('harbour note');
     await first('Harbour Note');
     await page.keyboard.press('Tab');
+    await until('the field', () => page.evaluate(() => document.activeElement?.dataset.argument !== undefined));
     // Would write another file if anything read it as code.
     await page.keyboard.type(`'"; Set-Content '${files}\\bad.txt' x #`);
     await page.keyboard.press('Enter');
