@@ -1,31 +1,31 @@
 {
   "warmShowMs": {
-    "median": 23,
-    "worst": 32,
+    "median": 31,
+    "worst": 35,
     "all": [
-      21,
+      18,
+      20,
       22,
-      22,
-      23,
-      23,
-      23,
-      23,
-      25,
+      24,
+      24,
       31,
-      32
+      31,
+      31,
+      33,
+      35
     ]
   },
   "apps": 6,
   "keystrokeMs": {
     "median": 11.1,
-    "worst": 19.9
+    "worst": 21
   },
-  "currencyCard": "100 USDUS Dollar93.36 EUREuroUpdated today at 7:36 AM",
-  "timeCard": "7:36 AMUTC4:36 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.36 EUREuroUpdated today at 7:50 AM",
+  "timeCard": "7:50 AMUTC4:50 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 7:36:14 AM"
+    "Copied": "Today at 7:51:02 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -33,11 +33,11 @@
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 7:36:22 AM"
+    "Copied": "Today at 7:51:10 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 63,
+    "ms": 47,
     "items": 62
   },
   "fileDetails": {
@@ -45,31 +45,32 @@
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 7:36 AM",
-    "Modified": "Today at 7:36 AM"
+    "Created": "Today at 7:51 AM",
+    "Modified": "Today at 7:51 AM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
   "eject": "No Disks to Eject",
-  "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
+  "quitAll": "Quit 3 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
   "memoryWarmMB": {
-    "total": 237.9,
+    "total": 248,
     "parts": [
-      "ajar:50",
-      "msedgewebview2:35.5",
+      "ajar:50.6",
+      "msedgewebview2:36.7",
       "notepad:2.6",
       "notepad:2.6",
       "msedgewebview2:1.9",
-      "msedgewebview2:6.9",
-      "msedgewebview2:9.8",
+      "msedgewebview2:9.6",
+      "msedgewebview2:7.3",
       "msedgewebview2:2.8",
-      "msedgewebview2:86",
+      "msedgewebview2:94.2",
       "msedgewebview2:20.4",
-      "msedgewebview2:19.4"
+      "msedgewebview2:19.3"
     ]
   },
   "failures": [
-    "shortcuts of one's own open screens and apps"
+    "shortcuts of one's own open screens and apps",
+    "windows are halved, maximized, covered and put back"
   ]
 }
