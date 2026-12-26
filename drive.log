@@ -1,1 +1,13 @@
 ok    starts
+FAIL  the first start shows the guide, whose shortcut opens the launcher: stuck at: the old one
+      responds: True, threads: 1 Executive, 7 UserRequest, 6 EventPairLow, 6 Unknown
+FAIL  rests hidden: stuck at: shot D:\a\ajar\ajar\ci-out\fail-1.png
+      responds: True, threads: 1 Executive, 7 UserRequest, 5 EventPairLow, 6 Unknown
+FAIL  Alt+Space shows the compact bar with the focus: stuck at: shot D:\a\ajar\ajar\ci-out\00-desktop.png
+      responds: True, threads: 1 Executive, 6 UserRequest, 9 EventPairLow, 6 Unknown
+FAIL  Alt+Space again hides it: stuck at: hiding
+      responds: True, threads: 1 Executive, 6 UserRequest, 6 EventPairLow, 6 Unknown
+FAIL  warm show is measured: stuck at: front
+      responds: True, threads: 1 Executive, 6 UserRequest, 3 EventPairLow, 6 Unknown
+FAIL  lists real apps with icons: stuck at: shot D:\a\ajar\ajar\ci-out\fail-5.png
+      responds: True, threads: 1 Executive, 6 UserRequest, 6 EventPairLow, 6 Unknown
