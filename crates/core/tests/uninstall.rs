@@ -272,3 +272,37 @@ fn an_app_stands_for_its_own_folder_and_never_for_a_shared_one() {
     let broad = entry("Tides", Some(PROGRAMS), "x");
     assert_eq!(path(r"C:\Program Files\other\tides.exe", Some(&broad)), r"C:\Program Files\other\tides.exe");
 }
+#[test]
+fn a_name_alone_never_leads_to_a_copy_that_stands_elsewhere() {
+    let of = |r: Registration, exe: &str| registration_of(&[r], "Harbour", exe, &folders()).is_some();
+    let portable = r"D:\Portable\harbour\harbour64.exe";
+    assert!(!of(entry("Harbour", Some(r"C:\Program Files\Harbour"), "MsiExec.exe /I{1}"), portable));
+    assert!(!of(entry("Harbour", None, r#""C:\Program Files\Harbour\uninstall.exe""#), portable));
+    let icon = Registration { icon: Some(r"C:\Program Files\Harbour\harbour.exe,0".into()), ..entry("Harbour", None, "MsiExec.exe /I{1}") };
+    assert!(!of(icon, portable));
+    // Nothing says where it is, or what it says is no place of the app's own.
+    assert!(of(entry("Harbour", None, "MsiExec.exe /I{1}"), portable));
+    let cached = Registration { icon: Some(r"C:\Windows\Installer\{1}\icon.ico".into()), ..entry("Harbour", None, r#""C:\ProgramData\Package Cache\{1}\setup.exe" /uninstall"#) };
+    assert!(of(cached, portable));
+    // An uninstaller in a folder beside the program.
+    assert!(of(entry("Harbour", None, r"D:\Games\Harbour\uninst\u.exe"), r"D:\Games\Harbour\harbour.exe"));
+    assert!(of(entry("Harbour", None, r"D:\Games\Harbour\uninst\u.exe"), r"D:\Games\Harbour\bin\harbour.exe"));
+}
+#[test]
+fn an_entry_tells_whether_it_goes_by_a_name() {
+    let r = entry("Example 1.2.3 (x64)", None, "x");
+    assert!(r.is_called("example") && !r.is_called("Example Tools") && !entry("Git", None, "x").is_called("Git Bash"));
+}
+#[test]
+fn a_command_without_quotes_is_split_where_a_file_ends() {
+    let files = [r"C:\Program Files\Foo\uninstall.bat", r"C:\Program.exe", r"C:\my.exe tools\u.exe"];
+    let split = |line: &str| split_command(line, &|p| files.contains(&p)).map(|(a, b)| (a.to_owned(), b.to_owned()));
+    let two = |a: &str, b: &str| Some((a.to_owned(), b.to_owned()));
+    assert_eq!(split(r"C:\Program Files\Foo\uninstall.bat /x"), two(files[0], "/x"));
+    assert_eq!(split(r"C:\my.exe tools\u.exe /S"), two(files[2], "/S"));
+    assert_eq!(split(r"C:\Program Files\Gone\uninstall.bat /x"), None, "a guess could start another program");
+    assert_eq!(split(r#""C:\A b\u.exe" /S "D:\x y""#), two(r"C:\A b\u.exe", r#"/S "D:\x y""#));
+    assert_eq!(split("MsiExec.exe /X{1}"), two("MsiExec.exe", "/X{1}"));
+    assert_eq!(split(" "), None);
+    assert_eq!(program_of(r"C:\Program Files\Foo\uninstall.bat /x"), files[0]);
+}

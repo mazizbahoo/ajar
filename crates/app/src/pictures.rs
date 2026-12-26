@@ -9,6 +9,8 @@ use std::path::Path;
 
 /// A `BITMAPV5HEADER`'s length.
 const V5: usize = 124;
+/// Half a gigabyte once it is unpacked. A header can claim anything, and running out of memory would end the app.
+const MOST_PIXELS: u64 = 1 << 27;
 
 pub fn to_png(data: ImageData) -> Option<Vec<u8>> {
     match data {
@@ -28,6 +30,9 @@ fn from_dib(mut dib: Vec<u8>) -> Option<DynamicImage> {
     let (w, h) = (field(4)? as i32, field(8)? as i32);
     let stride = (w.unsigned_abs() as usize).checked_mul(bits as usize)?.div_ceil(32) * 4;
     let pixels = stride.checked_mul(h.unsigned_abs() as usize)?;
+    if w.unsigned_abs() as u64 * h.unsigned_abs() as u64 > MOST_PIXELS {
+        return None;
+    }
     // Old headers keep their colour masks behind them, and Windows repeats those of a V5 header there too.
     let masks = match (header, method) {
         (40, 3) => 12,
@@ -39,6 +44,10 @@ fn from_dib(mut dib: Vec<u8>) -> Option<DynamicImage> {
         0 if bits <= 8 => 1 << bits,
         n => n.min(256),
     };
+    let is_packed = matches!(method, 1 | 2);
+    if !is_packed && dib.len() < header.checked_add(masks + colours * 4)?.checked_add(pixels)? {
+        return None;
+    }
     // The file header a clipboard copy lacks, which says where the pixels start.
     let start = 14 + header + masks + colours * 4;
     let mut file = b"BM".to_vec();
@@ -119,6 +128,13 @@ mod tests {
         assert_eq!(from_dib(dib).unwrap().into_rgba8(), sample(255).into_rgba8());
         assert!(from_dib(vec![1, 2, 3]).is_none());
         assert!(from_dib(vec![40; 60]).is_none());
+        // It says that it is huge and brings hardly anything along.
+        let mut huge = vec![0; 60];
+        [40u32, 65_535, 65_535, 1 | 24 << 16].iter().enumerate().for_each(|(i, v)| huge[i * 4..i * 4 + 4].copy_from_slice(&v.to_le_bytes()));
+        assert!(from_dib(huge.clone()).is_none());
+        // Packed, where the length can't tell.
+        [40u32, 65_535, 65_535, 1 | 8 << 16, 1].iter().enumerate().for_each(|(i, v)| huge[i * 4..i * 4 + 4].copy_from_slice(&v.to_le_bytes()));
+        assert!(from_dib(huge).is_none());
     }
     #[test]
     fn a_large_picture_gets_a_copy_and_a_small_one_does_not() {

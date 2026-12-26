@@ -163,6 +163,10 @@ pub struct Core {
     lent: bool,
     /// A microphone is being switched; asking again meanwhile does nothing.
     switching_microphone: bool,
+    /// One change of the volume after the other, counted.
+    sound: Arc<Mutex<u64>>,
+    /// The latest of them that was shown.
+    sound_shown: u64,
     dialog: Option<dialog::Dialog>,
     dialog_id: u64,
     ids: u64,
@@ -239,6 +243,8 @@ impl App {
                 holding: false,
                 lent: false,
                 switching_microphone: false,
+                sound: Default::default(),
+                sound_shown: 0,
                 dialog: None,
                 dialog_id: 0,
                 ids: 0,
@@ -270,6 +276,7 @@ impl App {
             c.rooms.store = RoomStore::load(&mut c.defaults);
             c.publish_rooms();
             c.recover_parked_windows();
+            c.background(|p| p.leave_fullscreens(), |_, ()| {});
             c.refresh_apps();
             c.activate_hotkeys();
         });

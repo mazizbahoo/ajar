@@ -218,6 +218,7 @@ impl Host for Bridge {
             app.bring_back_parked_windows();
             app.flush();
             app.platform().leave_fullscreens();
+            app.let_go_of_keys();
             handle.exit(0);
         });
     }

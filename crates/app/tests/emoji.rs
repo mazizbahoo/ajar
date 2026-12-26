@@ -159,3 +159,24 @@ fn off_means_no_command_no_screen_and_no_catalog() {
     });
     r.until(|r| r.app.with(|c| c.emoji.index.is_some()));
 }
+
+#[test]
+fn a_zoom_keeps_the_highlight_on_its_emoji() {
+    let r = rig();
+    r.app.with(|c| {
+        let glyphs: Vec<String> = c.emoji.index.as_ref().unwrap().entries.iter().skip(40).take(20).map(|e| e.glyph.clone()).collect();
+        for (i, glyph) in glyphs.iter().enumerate() {
+            c.emoji.frequent.record(glyph, i as f64);
+        }
+    });
+    r.key("Home");
+    for _ in 0..4 {
+        r.key("ArrowDown");
+    }
+    let before = (r.selected(), selection(&r));
+    r.key("ctrl+=");
+    assert_eq!(body(&r)["columns"], 7);
+    assert_eq!((r.selected(), selection(&r)), (before.0.clone(), before.1 - 2));
+    r.key("ctrl+-");
+    assert_eq!((r.selected(), selection(&r)), before);
+}

@@ -231,3 +231,18 @@ so the ticks of the original are left out; the flash says the same.
 
 **Apps by their English name.** On a Windows in another language the Start menu's shortcut files and a package's own name
 still carry the English one, so typing it finds the app, as the original does with an app's other languages.
+
+**What an uninstall waits for.** An app that goes to the Recycle Bin must have no process left, tray or not. One with an
+uninstaller only closes its windows, since its uninstaller knows how to end the rest.
+
+**An entry that only shares the app's name.** It is not used when its folder, icon or uninstaller stands elsewhere, because that is
+another copy. An app that is part of a larger product says so before that product's uninstaller runs.
+
+**A command to uninstall without quotes.** The longest beginning that is a file runs, and none is refused. Windows' own guess at
+the first space could start another program.
+
+**Fullscreen on the window itself.** What a window was like before is kept in its window properties, so the next start gives it its
+frame back even after a crash.
+
+**Copies that arrive late.** When an app takes longer than a second to copy a selection, the copy counts as the user's own, as in
+the original.

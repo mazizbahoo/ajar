@@ -18,11 +18,12 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Memory asleep is not measured.
 
 ## Next step
-- Stage 3 is written: window commands, layouts, rooms, window switcher, menu search, Hyper Key, app uninstaller.
-- Read the Windows run of the last push: hyper key test, uninstall tests, steps "a menu item is found…" (76, 77),
-  "an app is uninstalled…" (78–80) and the room step (73–75). Then mark the rows that wait for it in PARITY.
+- Stage 3 is written, and the findings of the stage 2 and stage 3 reviews are fixed.
+- Read the Windows run of that push: the uninstall step (78–80), the palette's drag step (81, 82) and all platform tests.
+  Then mark F-uninstall-the-screen and the palette's drag rows in PARITY.
+- Then stage 4, Settings first: the core describes the pages, `ui/src/settings` draws them with one generic page.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
-  still open in PARITY, and one review each for stage 2 and stage 3.
+  still open in PARITY.
 - Running a registered app's own uninstaller is proved by a platform test on Windows, not yet through the app's screen.
 - A quicklink with our own scheme is still handed to Windows; route it inside the app with the deeplinks of stage 4.
 

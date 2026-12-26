@@ -92,7 +92,8 @@ fn entry(menu: HMENU, at: u32) -> Option<Entry> {
     let node = Node {
         title,
         keycaps,
-        is_enabled: !about.fState.contains(MFS_DISABLED),
+        // Greyed out and disabled are a bit each, and either is enough.
+        is_enabled: about.fState.0 & MFS_DISABLED.0 == 0,
         is_separator: about.fType.contains(MFT_SEPARATOR),
         has_submenu: !about.hSubMenu.is_invalid(),
         ..Default::default()

@@ -86,6 +86,12 @@ impl Platform for Windows {
     fn running(&self) -> HashSet<String> {
         windows_of::running()
     }
+    fn is_alive(&self, identity: &str) -> bool {
+        windows_of::is_alive(identity)
+    }
+    fn window_exists(&self, window: isize) -> bool {
+        placing::exists(window)
+    }
     fn icon(&self, key: &str, pixels: u32) -> Option<Vec<u8>> {
         com();
         icons::png(key, pixels)

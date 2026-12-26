@@ -2,8 +2,8 @@
 
 use crate::windows::wide;
 use crate::{Error, Result};
-use ajar_core::uninstall::{is_inside, program_of, Facts, Folders, Registration};
-use std::collections::HashSet;
+use ajar_core::uninstall::{is_inside, split_command, Facts, Folders, Registration};
+use std::collections::HashMap;
 use std::os::windows::fs::MetadataExt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -16,7 +16,7 @@ use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 use windows::Win32::System::Diagnostics::ToolHelp::*;
 use windows::Win32::System::Registry::*;
 
-use windows::Win32::System::Threading::{GetProcessId, WaitForSingleObject};
+use windows::Win32::System::Threading::{GetProcessId, GetProcessTimes, OpenProcess, WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
@@ -167,12 +167,14 @@ fn may_delete(name: &[u16]) -> bool {
 /// Longer than anyone looks at an uninstaller.
 const PATIENCE: Duration = Duration::from_secs(30 * 60);
 
+/// For the last files to go once the entry has.
+const AFTERWARDS: Duration = Duration::from_secs(10);
+
 /// Runs the uninstaller and waits for it and for all that it starts: many copy themselves elsewhere and end.
 pub fn run(app: &Registration) -> Result<bool> {
     let failed = || Error(format!("The uninstaller of {} could not be started.", app.name));
     let command = app.command().ok_or_else(failed)?;
-    let program = program_of(&command);
-    let rest = command.trim().trim_start_matches('"').get(program.len()..).unwrap_or("").trim_start_matches('"').trim();
+    let (program, rest) = split_command(&command, &|p| std::path::Path::new(p).is_file()).ok_or_else(failed)?;
     let (file, arguments) = (wide(program), wide(rest));
     let mut info = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
@@ -190,8 +192,14 @@ pub fn run(app: &Registration) -> Result<bool> {
         })?;
         let start = Instant::now();
         if !info.hProcess.is_invalid() {
-            let mut family = HashSet::from([GetProcessId(info.hProcess)]);
+            let first = GetProcessId(info.hProcess);
+            let mut family = HashMap::from([(first, started(first))]);
+            let mut gone = None;
             while start.elapsed() < PATIENCE {
+                // It may have opened a page to say goodbye, and that browser stays.
+                if !is_registered(app) && gone.get_or_insert_with(Instant::now).elapsed() > AFTERWARDS {
+                    break;
+                }
                 let is_over = WaitForSingleObject(info.hProcess, 100) == WAIT_OBJECT_0;
                 // A child keeps its parent's number after the parent has gone, so it is found either way.
                 if !grow(&mut family) && is_over {
@@ -212,7 +220,7 @@ pub fn run(app: &Registration) -> Result<bool> {
     Ok(false)
 }
 /// Adds every process the family started, and tells whether any of them still runs.
-fn grow(family: &mut HashSet<u32>) -> bool {
+fn grow(family: &mut HashMap<u32, u64>) -> bool {
     let mut all = vec![];
     unsafe {
         let Ok(list) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return false };
@@ -224,10 +232,33 @@ fn grow(family: &mut HashSet<u32>) -> bool {
         }
         let _ = CloseHandle(list);
     }
-    while let Some((id, _)) = all.iter().find(|(id, parent)| family.contains(parent) && !family.contains(id)) {
-        family.insert(*id);
+    let mut grew = true;
+    while std::mem::take(&mut grew) {
+        for (id, parent) in &all {
+            let Some(since) = family.get(parent).copied().filter(|_| !family.contains_key(id)) else { continue };
+            // Numbers are used again, and nobody is older than their parent.
+            let at = started(*id);
+            if at == 0 || at >= since {
+                family.insert(*id, at);
+                grew = true;
+            }
+        }
     }
-    all.iter().any(|(id, _)| family.contains(id))
+    all.iter().any(|(id, _)| family.contains_key(id))
+}
+/// When a process began, or 0 when Windows won't tell.
+fn started(id: u32) -> u64 {
+    let mut times = [FILETIME::default(); 4];
+    let [created, exited, kernel, user] = &mut times;
+    unsafe {
+        let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id) else { return 0 };
+        let read = GetProcessTimes(process, created, exited, kernel, user);
+        let _ = CloseHandle(process);
+        if read.is_err() {
+            return 0;
+        }
+    }
+    (times[0].dwHighDateTime as u64) << 32 | times[0].dwLowDateTime as u64
 }
 
 // ---- The Store

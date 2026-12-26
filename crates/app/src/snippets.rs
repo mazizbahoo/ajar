@@ -531,6 +531,10 @@ impl Core {
         missing: Vec<Missing>,
         then: impl FnOnce(&mut Core, Option<Values>) + Send + 'static,
     ) {
+        if self.dialog().is_some() {
+            // Refused right away, and the form that stands keeps the keywords quiet.
+            return then(self, None);
+        }
         let form = Form::new(missing);
         let first = |m: &Missing| m.options.first().cloned().unwrap_or_default();
         let field = |m: &Missing| Field { name: m.name.clone(), value: first(m), options: m.options.clone() };

@@ -141,7 +141,8 @@ impl Core {
             move |c, (facts, stage)| {
                 let Some(quick) = c.previews.quick.as_mut().filter(|q| q.id == id) else { return };
                 if !facts.exists {
-                    c.previews.quick = None;
+                    // The window may still show what was looked at before.
+                    c.close_quick_look();
                     return c.report(&tr!("That file has moved or been deleted."));
                 }
                 (quick.facts, quick.stage) = (Some(facts), Some(stage));

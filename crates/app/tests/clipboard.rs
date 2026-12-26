@@ -238,9 +238,13 @@ fn pasting_in_sequence_walks_back_and_stops() {
     }
     assert!(pasted(&r)[0].contains("two") && pasted(&r)[1].contains("one"));
     assert_eq!(newest(&r).as_deref(), Some("two"), "nothing is moved to the front");
-    press(&r);
-    hud(&r, "Nothing left to paste");
-    settle();
+    for _ in 0..2 {
+        r.events();
+        press(&r);
+        hud(&r, "Nothing left to paste");
+        settle();
+    }
+    assert_eq!(pasted(&r).len(), 2, "it does not start over by itself");
     copies(&r, "three");
     press(&r);
     r.until(|r| pasted(r).last().is_some_and(|w| w.contains("three")));
@@ -375,4 +379,48 @@ fn ctrl_f_shows_a_copied_file_in_its_folder() {
     open(&r);
     r.key("ctrl+f");
     called(&r, "reveal C:\\a.txt");
+}
+#[test]
+fn a_second_press_on_its_way_pastes_nothing_twice() {
+    let r = rig();
+    copies(&r, "one");
+    copies(&r, "two");
+    r.app.with(|c| {
+        c.paste_sequentially();
+        c.paste_sequentially();
+    });
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    let calls = r.fake.take_calls();
+    assert_eq!(calls.iter().filter(|c| c.starts_with("write")).count(), 1, "{calls:?}");
+}
+#[test]
+fn quick_look_closes_with_the_entry_it_shows_and_never_gets_stuck() {
+    let r = rig();
+    let folder = tempfile::tempdir().unwrap();
+    let file = |name: &str| {
+        let path = folder.path().join(name);
+        std::fs::write(&path, name).unwrap();
+        r.fake.copies(Copy { files: vec![path.to_str().unwrap().into()], ..Default::default() }, false);
+        r.until(|r| r.app.with(|c| c.clip.store.items().first().is_some_and(|i| i.file_path() == path.to_str())));
+        path
+    };
+    let gone = file("b.txt");
+    file("a.txt");
+    open(&r);
+    let shows = |r: &Rig, words: &str| r.until(|r| r.shell.0.lock().unwrap().iter().rev().find(|e| e.starts_with("quicklook ")).is_some_and(|e| e.contains(words)));
+    r.key("ctrl+y");
+    shows(&r, "a.txt");
+    std::fs::remove_file(gone).unwrap();
+    r.key("ArrowDown");
+    r.key("ctrl+y");
+    hud(&r, "That file has moved or been deleted.");
+    shows(&r, "null");
+    r.key("ArrowUp");
+    r.key("ctrl+y");
+    shows(&r, "a.txt");
+    r.app.with(|c| {
+        let item = c.clip.store.items()[0].clone();
+        c.delete_clip(&item);
+    });
+    shows(&r, "null");
 }

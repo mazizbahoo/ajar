@@ -63,10 +63,20 @@ impl Core {
         }
     }
     fn change_sound(&mut self, action: SystemAction, change: impl FnOnce(&dyn Platform) -> Result<(), Failure> + Send + 'static) {
+        let sound = self.sound.clone();
         self.background(
-            move |p| change(p).and_then(|()| p.volume()),
-            move |c, now| match now {
-                Ok((level, muted)) => c.show_volume(level, muted),
+            // A step starts from the level it finds, so two quick ones must not find the same.
+            move |p| {
+                let mut turn = sound.lock().unwrap_or_else(|e| e.into_inner());
+                *turn += 1;
+                (*turn, change(p).and_then(|()| p.volume()))
+            },
+            move |c, (turn, now)| match now {
+                Ok(_) if turn < c.sound_shown => {}
+                Ok((level, muted)) => {
+                    c.sound_shown = turn;
+                    c.show_volume(level, muted)
+                }
                 Err(failure) => c.action_failed(action, failure),
             },
         );

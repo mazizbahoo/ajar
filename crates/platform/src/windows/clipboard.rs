@@ -200,6 +200,8 @@ pub struct Loan {
     kept: Vec<(u32, Vec<u8>)>,
     /// The change number when it was taken.
     pub change: u32,
+    /// The change number of what stands there instead. However this ends, the user's own comes back.
+    lent: Option<u32>,
 }
 impl Loan {
     /// None when what is there can't be kept, so it had better stay.
@@ -231,20 +233,26 @@ impl Loan {
             (!lost || !kept.is_empty()).then_some(kept)
         })?;
         ON_LOAN.store(true, Ordering::SeqCst);
-        Some(Self { kept, change: change() })
+        Some(Self { kept, change: change(), lent: None })
     }
     /// Puts `text` there, marked so that no clipboard history keeps it.
-    pub fn lend(self, text: &str) -> Option<Self> {
+    pub fn lend(mut self, text: &str) -> Option<Self> {
         let lines = text.replace("\r\n", "\n").replace('\n', "\r\n");
-        with_clipboard(|| {
+        let mut is_empty = false;
+        let done = with_clipboard(|| {
             unsafe { EmptyClipboard() }.ok()?;
+            is_empty = true;
             put(CF_UNICODETEXT.0 as u32, &units(&lines))?;
             passing()
-        })?;
-        Some(self)
+        });
+        self.lent = is_empty.then(change);
+        done.map(|()| self)
     }
     /// Puts everything back, unless somebody copied something since `last`.
-    pub fn give_back(self, last: u32) {
+    pub fn give_back(mut self, last: u32) {
+        self.lent = Some(last);
+    }
+    fn restore(&self, last: u32) {
         with_clipboard(|| {
             if change() != last {
                 return None;
@@ -262,6 +270,9 @@ impl Loan {
 }
 impl Drop for Loan {
     fn drop(&mut self) {
+        if let Some(last) = self.lent.take() {
+            self.restore(last);
+        }
         ON_LOAN.store(false, Ordering::SeqCst);
     }
 }
@@ -401,6 +412,9 @@ mod tests {
         assert_eq!(plain_text().as_deref(), Some("theirs"));
         assert!(with_clipboard(|| bytes(rich, 100)).unwrap().starts_with(b"{\\rtf1 theirs}"));
         assert_eq!(read(), None, "it is no new copy");
+        // An insertion that stops halfway only drops it.
+        drop(Loan::take().unwrap().lend("ours").unwrap());
+        assert_eq!(plain_text().as_deref(), Some("theirs"));
         // Somebody else's copy in between stays.
         let loan = Loan::take().unwrap().lend("ours").unwrap();
         let lent = change();

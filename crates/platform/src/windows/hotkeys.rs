@@ -96,6 +96,11 @@ fn serve(orders: Receiver<Order>, out: Sender<HotKeyEvent>) {
             }
             continue;
         }
+        if message.message == WM_TIMER && message.hwnd.is_invalid() {
+            let _ = unsafe { KillTimer(None, message.wParam.0) };
+            interrupt_hyper();
+            continue;
+        }
         if message.message != WM_APP {
             unsafe { DispatchMessageW(&message) };
             continue;
@@ -172,9 +177,16 @@ fn listen(listening: &mut Option<Listening>) {
 }
 fn interrupt_hyper() {
     let releases = HYPER.with(|h| h.borrow_mut().as_mut().map(HyperEngine::reset)).unwrap_or_default();
-    if !releases.is_empty() {
-        input::hold_chord(&[], &releases);
-    }
+    OWED.with(|owed| {
+        let mut owed = owed.borrow_mut();
+        owed.extend(releases);
+        if owed.is_empty() || input::hold_chord(&[], &owed.iter().copied().collect::<Vec<_>>()) {
+            owed.clear();
+        } else {
+            // Another desktop still has the keyboard. Its end is told, but not always before we may press keys again.
+            unsafe { SetTimer(None, 0, 250, None) };
+        }
+    });
 }
 fn set_caps_lock(on: bool) {
     if input::is_caps_lock_on() != on {
@@ -194,6 +206,8 @@ thread_local! {
     static HYPER: RefCell<Option<HyperEngine>> = const { RefCell::new(None) };
     /// Another desktop had the keyboard, such as the lock screen, and may have taken a release.
     static INTERRUPTED: Cell<bool> = const { Cell::new(false) };
+    /// Modifiers the Hyper Key holds that could not be let go of yet.
+    static OWED: RefCell<BTreeSet<ModifierKey>> = const { RefCell::new(BTreeSet::new()) };
 }
 
 struct Listening {
@@ -229,6 +243,8 @@ impl Drop for Listening {
 }
 unsafe extern "system" fn switched(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
     INTERRUPTED.set(true);
+    // Waiting for a message doesn't end with a call like this one.
+    let _ = PostThreadMessageW(GetCurrentThreadId(), WM_APP, WPARAM(0), LPARAM(0));
 }
 unsafe extern "system" fn clicked(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
     TAPS.with(|t| t.borrow().as_ref().map(|t| t.out.send(HotKeyEvent::OtherInput)));

@@ -8,6 +8,7 @@ use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
 use windows::Win32::Storage::EnhancedStorage::PKEY_AppUserModel_ID;
 use windows::Win32::Storage::Packaging::Appx::GetApplicationUserModelId;
+use windows::Win32::System::ProcessStatus::EnumProcesses;
 use windows::Win32::System::Threading::*;
 use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -107,6 +108,15 @@ fn window_identity(window: HWND) -> Option<String> {
 
 pub fn running() -> HashSet<String> {
     all().into_iter().flat_map(|w| w.identities).collect()
+}
+
+/// Whether any process is this app, with a window or without.
+pub fn is_alive(identity: &str) -> bool {
+    let mut ids = vec![0u32; 4096];
+    let mut size = 0;
+    let read = unsafe { EnumProcesses(ids.as_mut_ptr(), (ids.len() * 4) as u32, &mut size) };
+    ids.truncate(if read.is_ok() { size as usize / 4 } else { 0 });
+    ids.into_iter().any(|id| process_identities(id).iter().any(|i| i == identity))
 }
 
 /// The apps "every app" means: all with a window but File Explorer, as the original spares Finder, and ourselves.

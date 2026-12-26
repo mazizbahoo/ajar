@@ -104,15 +104,14 @@ impl Core {
 
     // ---- Using one
 
-    /// Counts the use and gives the text to write. The history holds the plain glyph, whatever the tone.
-    fn use_emoji(&mut self, entry: &Entry) -> String {
+    /// Changes what is counted or how much of it is shown, and keeps the highlight on its emoji.
+    fn follow_used(&mut self, change: impl FnOnce(&mut Self)) {
         let glyphs = |c: &Self| -> Vec<String> {
             let index = c.emoji.index.as_ref();
             c.emoji_used().iter().filter_map(|i| Some(index?.entries[*i].glyph.clone())).collect()
         };
         let old = glyphs(self);
-        let now = self.now();
-        self.emoji.frequent.record(&entry.glyph, now);
+        change(self);
         let start = match self.emoji_filter() {
             Filter::All => Some(self.emoji_pins().len()),
             Filter::FrequentlyUsed => Some(0),
@@ -122,6 +121,11 @@ impl Core {
             self.palette.selection = follow(self.palette.selection, start, &old, &glyphs(self));
             self.palette.tokens.follow += 1;
         }
+    }
+    /// Counts the use and gives the text to write. The history holds the plain glyph, whatever the tone.
+    fn use_emoji(&mut self, entry: &Entry) -> String {
+        let now = self.now();
+        self.follow_used(|c| c.emoji.frequent.record(&entry.glyph, now));
         entry.display(self.emoji_tone())
     }
     pub fn paste_emoji(&mut self, entry: &Entry) {
@@ -182,7 +186,7 @@ impl Core {
     pub fn zoom_emoji(&mut self, zoom: Zoom) {
         let usual = self.usual_columns();
         if let Some(next) = zoomed(self.emoji_columns(), zoom, usual) {
-            self.palette.columns = (next != usual).then_some(next);
+            self.follow_used(|c| c.palette.columns = (next != usual).then_some(next));
             self.palette.tokens.follow += 1;
         }
     }

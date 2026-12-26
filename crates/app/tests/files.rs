@@ -404,3 +404,22 @@ fn the_ignore_list_can_grow_and_give_up_its_defaults() {
     d.set(Key::FileSearchIgnorePatterns, json!(["boat"]));
     d.finds(&["budget.js"]);
 }
+
+#[test]
+fn a_folder_is_followed_however_its_path_was_spelled() {
+    let d = Disk::new();
+    // Another way to the same place, as a mapped drive or a junction is.
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(d.home.join("projects"), d.home.join("alias")).unwrap();
+    #[cfg(windows)]
+    assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(d.home.join("alias")).arg(d.home.join("projects")).status().unwrap().success());
+    d.set(Key::FileSearchScopes, json!(["~/alias/boat"]));
+    d.set(Key::FileSearchEnabled, true.into());
+    d.until(|r| r.app.with(|c| matches!(c.files.status, Status::Ready { .. })));
+    assert_eq!(d.fake.watched(), [d.index_path("projects/boat")]);
+    std::fs::write(d.path("projects/boat/harbour.md"), "x").unwrap();
+    d.fake.disk_changed(vec![DiskChange::Folder { path: d.index_path("projects/boat"), recursive: false }]);
+    d.app.with(|c| c.run_command(CommandId::SearchFiles));
+    d.query("harbour.md");
+    d.finds(&["harbour.md"]);
+}

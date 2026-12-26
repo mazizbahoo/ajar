@@ -39,6 +39,8 @@ pub struct Uninstall {
     /// Kept for the question and for what is cleared afterwards.
     pub app: Option<AppEntry>,
     removal: Option<Removal>,
+    /// It ran without a window when the files were looked for.
+    is_alive: bool,
     /// Set as the screen is left, which ends whatever is still being counted.
     stop: Arc<AtomicBool>,
 }
@@ -80,7 +82,8 @@ impl Core {
                     return;
                 }
                 match found {
-                    Ok((plan, removal)) => {
+                    Ok((plan, removal, is_alive)) => {
+                        c.uninstall.is_alive = is_alive;
                         c.uninstall.state = State::Ready(plan);
                         c.uninstall.removal = Some(removal);
                         c.measure_next();
@@ -135,13 +138,16 @@ impl Core {
             return;
         };
         let items = plan.checked();
-        let is_running = self.is_running(&app);
+        let is_running = self.is_running(&app) || self.uninstall.is_alive && removal == Removal::Recycle;
         // What the app removes itself doesn't come back from the Recycle Bin, and that has to be said.
         let goes_itself = removal != Removal::Recycle && items.iter().any(|i| i.evidence == Evidence::App);
         let files: Vec<Candidate> = items.iter().filter(|i| !goes_itself || i.evidence != Evidence::App).cloned().collect();
         let mut said = vec![];
         if goes_itself {
-            said.push(match removal {
+            said.push(match &removal {
+                Removal::Uninstaller(r) if !r.is_called(&app.name) => {
+                    tr!("“%@” is part of “%@”, and its uninstaller will remove all of that for good.", app.name, r.name)
+                }
                 Removal::Package(_) => tr!("Windows will remove the app for good."),
                 _ => tr!("Its own uninstaller will remove the app for good."),
             });
@@ -163,11 +169,20 @@ impl Core {
         self.confirm(dialog, move |c| {
             c.uninstall.is_moving = true;
             let work = Work { identity: app.bundle_id.clone().unwrap_or_default(), name: app.name.clone(), removal: goes_itself.then_some(removal), files };
-            c.background(move |p| work.run(p), move |c, report| c.uninstalled(&app, report));
+            // Another app may be on the screen by the time this one is gone.
+            let run = c.uninstall.stop.clone();
+            c.background(
+                move |p| work.run(p),
+                move |c, report| {
+                    if Arc::ptr_eq(&run, &c.uninstall.stop) {
+                        c.uninstall.is_moving = false;
+                    }
+                    c.uninstalled(&app, report)
+                },
+            );
         });
     }
     fn uninstalled(&mut self, app: &AppEntry, report: Report) {
-        self.uninstall.is_moving = false;
         if let Some(why) = report.stopped {
             return self.ask(Dialog::notice(tr!("Nothing Was Moved"), why, SYMBOL, Tone::Danger), |_, _, _| {});
         }
@@ -236,19 +251,28 @@ struct Search {
     others: Others,
 }
 fn children(folder: &str) -> impl Iterator<Item = (String, String)> {
-    let all = std::fs::read_dir(folder).into_iter().flatten().flatten();
+    // A folder that is a link leads to something else, however well its name fits.
+    let is_own = std::fs::symlink_metadata(folder).is_ok_and(|m| m.is_dir() && !m.is_symlink());
+    let all = is_own.then(|| std::fs::read_dir(folder).ok()).flatten().into_iter().flatten().flatten();
     all.filter_map(|e| Some((e.file_name().into_string().ok()?, e.path().into_os_string().into_string().ok()?)))
 }
 /// As the disk spells it: an identity is all in small letters.
 fn on_disk(path: &str) -> String {
     let real = std::fs::canonicalize(path).ok().and_then(|p| p.into_os_string().into_string().ok());
-    real.map_or_else(|| path.into(), |p| p.strip_prefix(r"\\?\").unwrap_or(&p).to_owned())
+    real.map_or_else(
+        || path.into(),
+        |p| match p.strip_prefix(r"\\?\UNC\") {
+            Some(share) => format!(r"\\{share}"),
+            None => p.strip_prefix(r"\\?\").unwrap_or(&p).to_owned(),
+        },
+    )
 }
 impl Search {
-    fn run(mut self, p: &dyn Platform) -> Result<(Plan, Removal), String> {
+    fn run(mut self, p: &dyn Platform) -> Result<(Plan, Removal, bool), String> {
+        let is_alive = p.is_alive(&self.identity);
         let folders = p.app_folders();
         if self.identity.contains('!') && !self.identity.contains(['\\', '/']) {
-            return self.package(p, &folders);
+            return self.package(p, &folders).map(|(plan, removal)| (plan, removal, is_alive));
         }
         let executable = on_disk(&self.identity);
         let registered = p.registrations();
@@ -288,7 +312,7 @@ impl Search {
             leftovers.retain(|c| c.evidence != Evidence::Shortcut || !c.is_locked());
         }
         all.extend(leftovers);
-        Ok((Plan::new(all), removal))
+        Ok((Plan::new(all), removal, is_alive))
     }
     /// Windows keeps an app from the Store and all its data in places of their own, and removes them together.
     fn package(&self, p: &dyn Platform, folders: &Folders) -> Result<(Plan, Removal), String> {
@@ -340,7 +364,7 @@ fn leftovers(p: &dyn Platform, identity: &Identity, folders: &Folders, app: &str
     }
     let is_shortcut = |name: &str| name.to_lowercase().ends_with(".lnk");
     let mut is_ours = |name: &str, path: &str, root: &str| {
-        if is_shortcut(name) && p.link_target(path).is_some_and(|to| leads_into(&to, identity)) {
+        if is_shortcut(name) && p.link_target(path).is_some_and(|to| leads_into(&to, identity) || leads_into(&on_disk(&to), identity)) {
             add(path, root, Evidence::Shortcut);
         }
     };
@@ -400,7 +424,8 @@ impl Work {
     fn run(self, p: &dyn Platform) -> Report {
         let stopped = |why: String| Report { stopped: Some(why), ..Default::default() };
         // An app that is still on its way out writes its files anew behind our back.
-        if !quit(p, &self.identity) {
+        // An uninstaller of its own knows how to end what runs without a window; nobody else does.
+        if !quit(p, &self.identity, self.removal.is_some()) {
             return stopped(tr!("%@ didn’t quit. Quit it, then try again.", self.name));
         }
         let mut report = Report::default();
@@ -411,7 +436,9 @@ impl Work {
                 Err(e) => return stopped(e.0),
             }
         }
-        for item in &self.files {
+        // The app goes last, so whatever fails can be tried again from its row.
+        let (app, rest): (Vec<_>, Vec<_>) = self.files.iter().partition(|f| f.evidence == Evidence::App);
+        for item in rest.into_iter().chain(app) {
             // The uninstaller may have cleaned up after itself.
             if report.removed_itself && !p.removal_facts(&item.path).exists {
                 continue;
@@ -428,15 +455,17 @@ impl Work {
         report
     }
 }
-fn quit(p: &dyn Platform, identity: &str) -> bool {
-    if !p.running().contains(identity) {
+/// Its windows are asked to close. An app may go on without one, by the clock for instance, and still hold its files.
+fn quit(p: &dyn Platform, identity: &str, windows_only: bool) -> bool {
+    let is_up = || p.running().contains(identity) || !windows_only && p.is_alive(identity);
+    if !is_up() {
         return true;
     }
-    if p.quit(identity, QuitMode::Polite).is_err() {
+    if p.running().contains(identity) && p.quit(identity, QuitMode::Polite).is_err() {
         return false;
     }
     let start = Instant::now();
-    while p.running().contains(identity) {
+    while is_up() {
         if start.elapsed() > EXIT_GRACE {
             return false;
         }

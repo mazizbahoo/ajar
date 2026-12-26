@@ -224,3 +224,61 @@ fn a_store_app_goes_whole_and_leaving_the_screen_ends_the_search() {
     d.answer();
     assert_eq!(d.r.fake.take_calls()[0], "remove Harbour with Windows");
 }
+
+/// A folder that is only a way into another.
+fn link(to: &std::path::Path, at: &std::path::Path) {
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(to, at).unwrap();
+    #[cfg(windows)]
+    assert!(std::process::Command::new("cmd").arg("/c").arg("mklink").arg("/J").arg(at).arg(to).status().unwrap().success());
+}
+#[test]
+fn a_folder_that_leads_elsewhere_is_not_looked_into() {
+    let d = disk();
+    registered(&d);
+    d.r.fake.installed.lock().unwrap()[0].publisher = Some("Acme".into());
+    d.write("Work/Harbour/their own.txt", "1");
+    d.write("AppData/Local/Acme/Harbour/cache", "1");
+    link(&d.at("Work"), &d.at("AppData/Roaming/Acme"));
+    std::fs::create_dir_all(d.at("Start Menu")).unwrap();
+    d.write("Work/Sails.lnk", &d.text("Program Files/Harbour/harbour.exe"));
+    link(&d.at("Work"), &d.at("Start Menu/Boats"));
+    d.open();
+    let paths: Vec<String> = d.r.app.with(|c| c.uninstall.plan().unwrap().candidates.iter().map(|c| c.path.clone()).collect());
+    assert!(paths.contains(&d.text("AppData/Local/Acme/Harbour")), "{paths:?}");
+    assert!(!paths.iter().any(|p| p.contains("Roaming") && p.contains("Acme") || p.contains("Sails")), "{paths:?}");
+}
+#[test]
+fn a_part_of_a_product_says_what_goes_with_it() {
+    let d = disk();
+    registered(&d);
+    d.r.fake.installed.lock().unwrap()[0].name = "Seaside Suite".into();
+    d.open();
+    d.r.key("Enter");
+    let (_, message) = d.dialog().unwrap();
+    assert!(message.starts_with("“Harbour” is part of “Seaside Suite”, and its uninstaller will remove all of that for good. "), "{message}");
+}
+#[test]
+fn the_app_goes_last_so_a_failure_can_be_tried_again() {
+    let d = disk();
+    d.open();
+    d.r.key("Enter");
+    d.answer();
+    let moved: Vec<String> = d.r.fake.take_calls().into_iter().filter(|c| c.starts_with("recycle ")).collect();
+    assert_eq!(moved.len(), 4);
+    assert_eq!(moved[3], format!("recycle {}", d.text("Program Files/Harbour")));
+}
+#[test]
+fn an_app_that_went_to_the_tray_has_not_quit() {
+    let d = disk();
+    let identity = d.text("Program Files/Harbour/harbour.exe");
+    d.r.fake.background.lock().unwrap().insert(identity);
+    d.open();
+    d.r.key("Enter");
+    assert!(d.dialog().unwrap().1.ends_with("Harbour will quit first."));
+    d.r.app.with(|c| c.choose(0));
+    std::thread::sleep(std::time::Duration::from_millis(5200));
+    d.r.until(|r| r.app.with(|c| c.dialog().is_some()));
+    assert_eq!(d.dialog().unwrap().1, "Harbour didn’t quit. Quit it, then try again.");
+    assert!(d.at("AppData/Roaming/Harbour").exists());
+}

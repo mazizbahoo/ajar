@@ -264,10 +264,53 @@ pub fn program_of(command: &str) -> &str {
         return rest.split('"').next().unwrap_or_default();
     }
     // Some leave the quotes out in spite of spaces.
-    let end = command.to_ascii_lowercase().find(".exe").map(|at| at + 4);
-    end.map_or_else(|| command.split(' ').next().unwrap_or_default(), |end| &command[..end])
+    let small = command.to_ascii_lowercase();
+    let end = [".exe", ".bat", ".cmd", ".com"].iter().filter_map(|kind| {
+        let mut all = small.match_indices(kind).map(|(at, _)| at + kind.len());
+        all.find(|end| small[*end..].chars().next().is_none_or(|c| c == ' ' || c == ','))
+    });
+    end.min().map_or_else(|| command.split(' ').next().unwrap_or_default(), |end| &command[..end])
+}
+/// The program and what it is told. Without quotes the longest beginning that is a file counts, and none refuses:
+/// `C:\Program Files\…` cut at its first space could be another program altogether.
+pub fn split_command<'a>(command: &'a str, is_file: &dyn Fn(&str) -> bool) -> Option<(&'a str, &'a str)> {
+    let command = command.trim();
+    if let Some((program, rest)) = command.strip_prefix('"').and_then(|c| c.split_once('"')) {
+        return (!program.is_empty()).then(|| (program, rest.trim()));
+    }
+    let first = command.split(' ').next().filter(|f| !f.is_empty())?;
+    if !first.contains(is_separator) {
+        // Windows' own, which it finds by its name.
+        return Some((first, command[first.len()..].trim()));
+    }
+    let ends = command.match_indices(' ').map(|(at, _)| at).chain([command.len()]);
+    let end = ends.filter(|end| is_file(&command[..*end])).max()?;
+    Some((&command[..end], command[end..].trim()))
 }
 impl Registration {
+    /// `Example 1.2 (x64)` is Example, and `Example Tools` is not.
+    pub fn is_called(&self, name: &str) -> bool {
+        let (own, name) = (folded(&self.name), folded(name));
+        let is_version = |rest: &str| rest.trim_start_matches([' ', '-', '(', 'v']).starts_with(|c: char| c.is_ascii_digit());
+        !name.is_empty() && (own == name || own.strip_prefix(&*name).is_some_and(|rest| rest.starts_with([' ', '-']) && is_version(rest)))
+    }
+    fn icon_file(&self) -> Option<&str> {
+        let icon = self.icon.as_deref()?.trim_matches('"');
+        Some(icon.rsplit_once(',').map_or(icon, |i| i.0).trim_matches('"'))
+    }
+    /// Whether anything it says puts the app somewhere else than `executable`.
+    fn stands_elsewhere(&self, executable: &str, folders: &Folders) -> bool {
+        const CACHES: [&str; 2] = ["package cache", "installshield installation information"];
+        let icon = self.icon_file().map(parent).filter(|f| parts(f).len() >= 2);
+        let mut said = self.own_folders(folders).chain(icon).filter(|f| {
+            !is_inside(f, &folders.windows) && !same_path(f, &folders.windows) && !parts(f).iter().any(|p| CACHES.contains(&&**p))
+        });
+        let own = parent(executable);
+        // `bin` and the like stand inside the app's folder.
+        let is_inner = ["bin", "bin64", "app", "program", "x64", "win64", "64bit", "current"].contains(&&*last(own).to_lowercase());
+        let home = if is_inner { parent(own) } else { own };
+        said.any(|f| !same_path(f, home) && !is_inside(f, home) && !is_inside(own, f) && !same_path(own, f))
+    }
     /// What removes the app, asking as little as it can: we have asked already.
     pub fn command(&self) -> Option<String> {
         let code = self.key.rsplit('\\').next().filter(|k| k.starts_with('{') && k.ends_with('}'));
@@ -291,25 +334,17 @@ pub fn registration_of<'a>(all: &'a [Registration], name: &str, executable: &str
     let by_folder = |r: &Registration| {
         r.own_folders(folders).filter(|f| is_inside(executable, f)).map(|f| parts(f).len()).max().unwrap_or(0)
     };
-    let icon = |r: &Registration| r.icon.as_deref().map(|i| i.trim_matches('"').rsplit_once(',').map_or(i, |i| i.0).trim_matches('"').to_owned());
-    if let Some(r) = all.iter().find(|r| icon(r).is_some_and(|i| same_path(&i, executable))) {
+    if let Some(r) = all.iter().find(|r| r.icon_file().is_some_and(|i| same_path(i, executable))) {
         return Some(r);
     }
     let deepest = all.iter().map(by_folder).max().filter(|d| *d > 0);
-    let name = folded(name);
-    let is_named = |r: &&Registration| -> bool {
-        let own = folded(&r.name);
-        // `Example 1.2 (x64)` is Example, and `Example Tools` is not.
-        own == name || own.strip_prefix(&*name).is_some_and(|rest| {
-            rest.starts_with([' ', '-']) && rest.trim_start_matches([' ', '-', '(', 'v']).starts_with(|c: char| c.is_ascii_digit())
-        })
-    };
     if let Some(depth) = deepest {
         let here: Vec<&Registration> = all.iter().filter(|r| by_folder(r) == depth).collect();
         // Several share the folder of a store or a suite, and a guess could take away another app.
-        return here.iter().copied().find(|r| is_named(&r)).or(if here.len() == 1 { Some(here[0]) } else { None });
+        return here.iter().copied().find(|r| r.is_called(name)).or(if here.len() == 1 { Some(here[0]) } else { None });
     }
-    all.iter().find(is_named).filter(|_| !name.is_empty())
+    // A name alone may be that of another copy, which must stay.
+    all.iter().find(|r| r.is_called(name) && !r.stands_elsewhere(executable, folders))
 }
 
 #[derive(Debug, Clone, PartialEq)]

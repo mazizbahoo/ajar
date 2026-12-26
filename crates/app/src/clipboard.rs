@@ -26,6 +26,8 @@ pub struct Clipboard {
     /// The clipboard's change number once the last copy reached the history.
     seen: Arc<AtomicU32>,
     sequence: Option<PasteSequence>,
+    /// From the press of Paste Sequentially until its entry is written.
+    is_pasting: bool,
     /// The newest entry the open screen last showed.
     newest: Option<String>,
     /// What the disk said about the highlighted entry.
@@ -50,6 +52,7 @@ impl Clipboard {
             watch: None,
             seen: Default::default(),
             sequence: None,
+            is_pasting: false,
             newest: None,
             details: None,
             asked: None,
@@ -349,13 +352,13 @@ impl Core {
     /// Each press pastes the next older entry into the app in front, and never moves it to the front.
     pub fn paste_sequentially(&mut self) {
         // Dropped and not queued, so a held shortcut can't paste a burst.
-        if self.clip.sequence.as_ref().is_some_and(|s| s.is_settling(self.now())) {
+        if self.clip.is_pasting || self.clip.sequence.as_ref().is_some_and(|s| s.is_settling(self.now())) {
             return;
         }
         let Some(target) = self.paste_target() else {
             return;
         };
-        self.hide_palette(true);
+        self.clip.is_pasting = true;
         let seen = self.clip.seen.clone();
         self.background(
             move |p| {
@@ -378,14 +381,17 @@ impl Core {
     }
     fn paste_next(&mut self, mut sequence: PasteSequence, target: FrontApp) {
         let Some(item) = sequence.next(self.clip.store.items()) else {
+            // Kept at its end: only a new copy or a long pause starts another walk.
+            (self.clip.sequence, self.clip.is_pasting) = (Some(sequence), false);
             return self.hud("neutral", &tr!("Nothing left to paste"));
         };
+        self.hide_palette(true);
         self.background(
             move |p| (write(p, &item), sequence, target),
             |c, (written, mut sequence, target)| match written {
                 Written::Done(change) => {
                     sequence.record_paste(change, c.now());
-                    c.clip.sequence = Some(sequence);
+                    (c.clip.sequence, c.clip.is_pasting) = (Some(sequence), false);
                     c.background(
                         move |p| (p.paste(&target, change), change == p.clipboard_change()),
                         move |c, (pasted, untouched)| {
@@ -400,7 +406,11 @@ impl Core {
                 }
                 // Gone from the disk: the press moves on to the next.
                 Written::Missing => c.paste_next(sequence, target),
-                Written::Failed(e) => c.report(&e.0),
+                Written::Failed(e) => {
+                    sequence.step_back();
+                    (c.clip.sequence, c.clip.is_pasting) = (Some(sequence), false);
+                    c.report(&e.0)
+                }
             },
         );
     }
@@ -447,6 +457,8 @@ impl Core {
         }
     }
     pub fn delete_clip(&mut self, item: &ClipItem) {
+        // It may be the very thing on show.
+        self.close_quick_look();
         self.clip.store.remove(item);
     }
     pub fn delete_all_clips(&mut self) {
@@ -457,6 +469,7 @@ impl Core {
     }
     /// Works with the feature off too, so what was kept before can still go.
     pub fn clear_clips(&mut self) {
+        self.close_quick_look();
         self.clip.store.open();
         self.clip.store.clear();
         if !self.defaults.bool(Key::ClipboardEnabled) {

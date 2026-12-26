@@ -106,7 +106,7 @@ impl Core {
         self.hide_palette(false);
         self.background(
             move |p| {
-                let is_there = p.open_windows().iter().any(|w| w.window == app.window);
+                let is_there = p.window_exists(app.window);
                 (is_there.then(|| p.press_menu_item(app.window, &item)), item)
             },
             move |c, (done, item)| {

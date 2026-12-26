@@ -5,6 +5,7 @@
 
 use crate::dialog::{Dialog, Tone};
 use crate::Core;
+use ajar_core::files::crawl::Disk;
 use ajar_core::files::session::{Job, Session};
 use ajar_core::files::snapshot::Snapshot;
 use ajar_core::files::{self, query, FileIndex, FileResult, Filter, IgnoreList, Policy, Request};
@@ -12,6 +13,7 @@ use ajar_core::launcher::stores::Favorites;
 use ajar_core::palette::PaletteMode;
 use ajar_core::settings::Key;
 use ajar_core::tr;
+use ajar_platform::disk::LocalDisk;
 use ajar_platform::{file_index, Clip, DiskChange, Error, Platform};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -200,7 +202,8 @@ impl Core {
         match stored(&self.files.folder, &policy) {
             Some(snapshot) => {
                 self.take_index(snapshot);
-                self.watch_index();
+                let roots = self.files.index.snapshot().map(|s| s.view().roots()).unwrap_or_default();
+                self.watch_index(roots);
                 // Catches up with what changed while the app was closed, once Windows has settled.
                 self.build_index(CALM);
             }
@@ -237,12 +240,12 @@ impl Core {
         jobs.into_iter().for_each(|j| self.run_search(Some(j)));
     }
 
-    /// Follows the folders from now on. A newer index replaces the watcher with the folders it covers.
-    fn watch_index(&mut self) {
-        let Some(policy) = self.files.policy.clone() else { return };
+    /// Follows the folders from now on, by the names the index has for them: only those are found in it again.
+    /// A newer index replaces the watcher with the folders it covers.
+    fn watch_index(&mut self, roots: Vec<String>) {
         self.files.watcher = None;
         let (index, missed, app) = (self.files.index.clone(), self.files.missed.clone(), self.cx.app.clone());
-        let roots = policy.roots.clone();
+        let watched = roots.clone();
         let changed = move |changes: Vec<DiskChange>| {
             if let Some(missed) = &mut *missed.lock().unwrap() {
                 for change in &changes {
@@ -267,7 +270,7 @@ impl Core {
                 });
             }
         };
-        self.files.watcher = Some(self.cx.platform.watch_folders(&policy.roots, Arc::new(changed)));
+        self.files.watcher = Some(self.cx.platform.watch_folders(&watched, Arc::new(changed)));
     }
     /// At most once a second, so a burst of changes redraws the count and Recent once.
     fn refresh_live(&mut self, recent_changed: bool) {
@@ -309,10 +312,13 @@ impl Core {
                     wanted
                 })
             };
+            // A drive letter may stand for a share, and a folder for another one.
+            let place = |r: &String| LocalDisk.place(r).map_or_else(|| r.clone(), |p| p.0);
+            let roots: Vec<String> = policy.roots.iter().map(place).collect();
             let begin = &mut |c: &mut Core| {
                 c.set_index_status(Status::Building { items: 0 });
                 *c.files.missed.lock().unwrap() = Some(HashMap::new());
-                c.watch_index();
+                c.watch_index(roots.clone());
             };
             if !tell(begin) {
                 return;

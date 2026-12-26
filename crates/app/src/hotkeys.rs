@@ -54,6 +54,17 @@ impl Shortcuts {
     }
 }
 
+impl crate::App {
+    /// Before we go: a Hyper Key held right now would leave its modifiers down for everyone.
+    pub fn let_go_of_keys(&self) {
+        self.with(|c| {
+            if let Some(center) = c.shortcuts.center.take() {
+                center.hyper(None);
+            }
+        });
+    }
+}
+
 impl Core {
     /// Starts holding them, once everything they lead to is there.
     pub(crate) fn activate_hotkeys(&mut self) {

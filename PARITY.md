@@ -274,8 +274,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-window-management-shortcut-presets | Shortcut presets | window-management | partial | core/tests/window_presets.rs, app/tests/window_management.rs; its menu comes with Settings |
 | F-window-rooms-layouts | Layouts | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | F-window-rooms-the-rooms-screen | The Rooms screen | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
-| F-window-rooms-the-preview | The preview | window-rooms | partial | crates/app/tests/window_rooms.rs on the made-up desktop; Windows run pending |
-| F-window-rooms-entering-a-room | Entering a room | window-rooms | partial | crates/app/tests/window_rooms.rs on the made-up desktop; Windows run pending |
+| F-window-rooms-the-preview | The preview | window-rooms | done | crates/app/tests/window_rooms.rs; seen in Windows run 51921298681 (73-75) |
+| F-window-rooms-entering-a-room | Entering a room | window-rooms | done | crates/app/tests/window_rooms.rs; seen in Windows run 51921298681 (73-75) |
 | F-window-rooms-the-current-room | The current room | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 
 ## Settings

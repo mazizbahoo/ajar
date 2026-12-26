@@ -350,9 +350,9 @@ try {
       return [(screenX + r.x + 60) * devicePixelRatio, (screenY + r.y + r.height / 2) * devicePixelRatio].map(Math.round);
     });
     await ask(`drag ${from.join(' ')} 60 690`);
-    await wait(800);
+    // Notepad comes to the front once it has read the file.
+    await until('the file in Notepad', async () => (results.dropTitle = await ask('title')).includes('LICENSE')).catch(() => {});
     await shot('25-dropped');
-    results.dropTitle = await ask('title');
     await gone();
     if (!results.dropTitle.includes('LICENSE')) throw new Error(`the window in front is "${results.dropTitle}"`);
   });

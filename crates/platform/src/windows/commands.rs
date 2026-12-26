@@ -7,7 +7,7 @@ use ajar_core::custom_commands::console::{Decoder, Screen};
 use ajar_core::custom_commands::shell::*;
 use ajar_core::{brand, tr};
 use std::fs::File;
-use std::io::Read;
+use std::io::{Read, Seek, SeekFrom};
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -41,8 +41,18 @@ impl Temporary {
         Self(std::env::temp_dir().join(name))
     }
     fn tail(&self, limit: usize) -> Option<String> {
+        let mut file = File::open(&self.0).ok()?;
+        // The whole of it may be larger than the memory. A few bytes more make up for a character that is cut.
+        let from = file.metadata().ok()?.len().saturating_sub(limit as u64 + 8);
+        file.seek(SeekFrom::Start(from)).ok()?;
         let mut bytes = vec![];
-        File::open(&self.0).ok()?.read_to_end(&mut bytes).ok()?;
+        file.take(limit as u64 + 8).read_to_end(&mut bytes).ok()?;
+        if from > 0 {
+            let cut = bytes.iter().take(3).take_while(|b| **b & 0xC0 == 0x80).count();
+            if std::str::from_utf8(&bytes[cut..]).is_ok() {
+                bytes.drain(..cut);
+            }
+        }
         tail(&readable(bytes), limit)
     }
 }
@@ -274,6 +284,15 @@ mod tests {
         }
     }
 
+    #[test]
+    fn the_end_of_a_long_output_is_read_without_the_rest() {
+        let file = Temporary::new(".txt");
+        std::fs::write(&file.0, "é".repeat(50_000) + "end").unwrap();
+        for limit in [10, 11] {
+            let end = file.tail(limit).unwrap();
+            assert!(end.ends_with("ééend") && end.len() <= limit + 3 && !end.contains('\u{FFFD}'), "{end}");
+        }
+    }
     #[test]
     fn a_silent_run_tells_how_it_went() {
         assert!(quiet("Get-Date | Out-Null", &[]).succeeded());

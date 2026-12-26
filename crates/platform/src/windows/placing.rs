@@ -10,8 +10,7 @@ use ajar_core::window_management::layouts::{Display, LiveDisplay};
 use ajar_core::window_management::placement::Screen;
 use ajar_core::window_management::Rect;
 use std::collections::HashMap;
-use std::sync::Mutex;
-use windows::core::BOOL;
+use windows::core::{w, BOOL, PCWSTR};
 use windows::Win32::Devices::Display::*;
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
@@ -25,6 +24,9 @@ const TOLERANCE: f64 = 2.0;
 
 fn hwnd(window: isize) -> HWND {
     HWND(window as _)
+}
+pub fn exists(window: isize) -> bool {
+    unsafe { IsWindow(Some(hwnd(window))) }.as_bool()
 }
 fn rect(r: RECT) -> Rect {
     Rect::new(r.left as f64, r.top as f64, (r.right - r.left) as f64, (r.bottom - r.top) as f64)
@@ -270,25 +272,57 @@ pub fn display_in_use(under_pointer: bool) -> Option<i64> {
 // ---- Fullscreen
 
 /// Windows has no fullscreen for windows in general, so ours takes the frame off and covers the display.
-/// What each window was like before stays here, for its way back.
+/// What a window was like before is kept on the window itself, so it finds its way back even after a crash of ours.
 struct Before {
     style: i32,
     placement: WINDOWPLACEMENT,
 }
-static COVERING: Mutex<Option<HashMap<isize, Before>>> = Mutex::new(None);
+const KEPT: [PCWSTR; 3] = [w!("Uncovered.About"), w!("Uncovered.From"), w!("Uncovered.To")];
+impl Before {
+    fn of(window: HWND) -> Option<Self> {
+        let [about, from, to] = KEPT.map(|name| unsafe { GetPropW(window, name) }.0 as u64);
+        // Without the mark there is nothing, for the rest may well be zero.
+        if about >> 32 & 1 == 0 {
+            return None;
+        }
+        let point = |v: u64| (v as u32 as i32, (v >> 32) as u32 as i32);
+        let ((left, top), (right, bottom)) = (point(from), point(to));
+        let placement = WINDOWPLACEMENT {
+            length: size_of::<WINDOWPLACEMENT>() as u32,
+            flags: WINDOWPLACEMENT_FLAGS((about >> 48) as u32 & 0xFF),
+            showCmd: (about >> 40) as u32 & 0xFF,
+            // Where a maximized window stands is Windows' own business.
+            ptMaxPosition: POINT { x: -1, y: -1 },
+            ptMinPosition: POINT { x: -1, y: -1 },
+            rcNormalPosition: RECT { left, top, right, bottom },
+        };
+        Some(Self { style: about as u32 as i32, placement })
+    }
+    fn keep(&self, window: HWND) -> windows::core::Result<()> {
+        let (p, r) = (&self.placement, &self.placement.rcNormalPosition);
+        let two = |a: i32, b: i32| a as u32 as u64 | (b as u32 as u64) << 32;
+        let about = self.style as u32 as u64 | 1 << 32 | ((p.showCmd & 0xFF) as u64) << 40 | ((p.flags.0 & 0xFF) as u64) << 48;
+        for (name, value) in KEPT.into_iter().zip([about, two(r.left, r.top), two(r.right, r.bottom)]) {
+            unsafe { SetPropW(window, name, Some(HANDLE(value as _))) }?;
+        }
+        Ok(())
+    }
+    fn forget(window: HWND) {
+        KEPT.into_iter().for_each(|name| drop(unsafe { RemovePropW(window, name) }));
+    }
+}
 
 fn frameless(style: i32) -> i32 {
     style & !(WS_CAPTION.0 | WS_THICKFRAME.0) as i32
 }
 /// False once its app put the frame back, or the window went and another has its number.
 fn covers(window: HWND) -> bool {
-    let mut all = COVERING.lock().unwrap();
-    if !all.as_ref().is_some_and(|a| a.contains_key(&(window.0 as isize))) {
+    if Before::of(window).is_none() {
         return false;
     }
     let still = style(window).0 & WS_THICKFRAME.0 == 0;
     if !still {
-        all.as_mut().unwrap().remove(&(window.0 as isize));
+        Before::forget(window);
     }
     still
 }
@@ -312,14 +346,17 @@ pub fn set_fullscreen(window: isize, on: bool) -> Result<bool> {
             let mut placement = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
             let _ = GetWindowPlacement(w, &mut placement);
             let style = GetWindowLongW(w, GWL_STYLE);
-            COVERING.lock().unwrap().get_or_insert_default().insert(window, Before { style, placement });
+            if (Before { style, placement }).keep(w).is_err() {
+                Before::forget(w);
+                return Ok(false);
+            }
             if IsZoomed(w).as_bool() {
                 let _ = ShowWindow(w, SW_SHOWNOACTIVATE);
             }
             SetWindowLongW(w, GWL_STYLE, frameless(GetWindowLongW(w, GWL_STYLE)));
             let _ = write(w, &display, SWP_FRAMECHANGED);
         } else {
-            let Some(before) = COVERING.lock().unwrap().as_mut().and_then(|a| a.remove(&window)) else { return Ok(true) };
+            let Some(before) = Before::of(w) else { return Ok(true) };
             uncover(w, &before);
         }
     }
@@ -330,13 +367,12 @@ unsafe fn uncover(window: HWND, before: &Before) {
     SetWindowLongW(window, GWL_STYLE, before.style & !(WS_MAXIMIZE.0 | WS_MINIMIZE.0) as i32);
     let _ = SetWindowPos(window, None, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
     let _ = SetWindowPlacement(window, &before.placement);
+    Before::forget(window);
 }
-/// Before we go: nobody else could give these windows their frames back.
+/// Before we go, and as we start in case we once went without a word: nobody else could give them their frames back.
 pub fn leave_all() {
-    let all = COVERING.lock().unwrap().take().unwrap_or_default();
-    for (window, before) in all {
-        let window = hwnd(window);
-        if unsafe { IsWindow(Some(window)) }.as_bool() && style(window).0 & WS_THICKFRAME.0 == 0 {
+    for window in all().into_iter().map(|w| w.window).filter(|w| covers(*w)) {
+        if let Some(before) = Before::of(window) {
             unsafe { uncover(window, &before) };
         }
     }
@@ -398,10 +434,11 @@ fn near(a: &Rect, b: &Rect) -> bool {
 pub fn place(window: isize, to: &Place) -> Result<Rect> {
     let w = reachable(window)?;
     let failed = |_| Error(tr!("%@ would not let its window be moved.", app_name(w)));
-    let was = frame(w).ok_or_else(|| Error(tr!("That window has gone.")))?;
     if unsafe { IsIconic(w) }.as_bool() {
         let _ = unsafe { ShowWindow(w, SW_SHOWNOACTIVATE) };
     }
+    // Only now: a minimized window says it is far off every display.
+    let was = frame(w).ok_or_else(|| Error(tr!("That window has gone.")))?;
     let zoomed = unsafe { IsZoomed(w) }.as_bool();
     let kept = |slot: Rect| to.canvas.map_or(slot, |c| slot.clamped(&c));
     if zoomed {
@@ -412,8 +449,19 @@ pub fn place(window: isize, to: &Place) -> Result<Rect> {
         let _ = unsafe { ShowWindow(w, SW_SHOWNOACTIVATE) };
     }
     if !to.resizes {
-        let now = frame(w).unwrap_or(was);
-        return put(w, &kept(to.anchor.place(now.width, now.height, &to.frame))).map_err(failed);
+        let mut now = frame(w).unwrap_or(was);
+        // On a display of another scale it may take a size of its own accord, and is lined up again by that.
+        for _ in 0..3 {
+            let target = kept(to.anchor.place(now.width, now.height, &to.frame)).rounded();
+            if (now.x - target.x).abs() <= 0.5 && (now.y - target.y).abs() <= 0.5 {
+                break;
+            }
+            let Some(all) = outer(w) else { break };
+            let at = Rect::new(target.x - (now.x - all.x), target.y - (now.y - all.y), 0.0, 0.0);
+            write(w, &at, SWP_NOSIZE).map_err(failed)?;
+            now = frame(w).unwrap_or(target);
+        }
+        return Ok(now);
     }
     let mut now = match put(w, &to.frame) {
         Ok(now) => now,
@@ -447,7 +495,6 @@ mod tests {
     use super::*;
     use ajar_core::window_management::placement::{Align, Anchor};
     use std::sync::mpsc::channel;
-    use windows::core::{w, PCWSTR};
     use windows::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows::Win32::System::Threading::GetCurrentThreadId;
 

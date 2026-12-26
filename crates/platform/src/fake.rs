@@ -62,6 +62,8 @@ pub struct Fake {
     pub refuses_removal: Mutex<bool>,
     /// Apps that stay open however often they are asked to quit.
     pub stubborn: Mutex<HashSet<String>>,
+    /// Apps that run without a window.
+    pub background: Mutex<HashSet<String>>,
 }
 /// The made-up desktop. Window 1 is in front, on the first of two displays.
 pub struct Desk {
@@ -313,6 +315,12 @@ impl Platform for Fake {
     }
     fn running(&self) -> HashSet<String> {
         self.running.lock().unwrap().clone()
+    }
+    fn is_alive(&self, identity: &str) -> bool {
+        self.running().contains(identity) || self.background.lock().unwrap().contains(identity)
+    }
+    fn window_exists(&self, window: isize) -> bool {
+        self.open_windows().iter().any(|w| w.window == window)
     }
     fn icon(&self, _: &str, _: u32) -> Option<Vec<u8>> {
         None

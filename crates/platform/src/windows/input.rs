@@ -87,8 +87,16 @@ pub fn out_of_reach(window: HWND) -> bool {
     }
 }
 
+/// Keyboards mark these. Without the mark Windows takes the right Ctrl for the left one, and an arrow for the keypad's.
+fn is_extended(code: VIRTUAL_KEY) -> bool {
+    let block = VK_PRIOR.0..=VK_DOWN.0;
+    block.contains(&code.0) || matches!(code, VK_RCONTROL | VK_RMENU | VK_LWIN | VK_RWIN | VK_INSERT | VK_DELETE)
+}
 fn key(code: VIRTUAL_KEY, up: bool) -> INPUT {
-    let flags = if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) };
+    let mut flags = if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) };
+    if is_extended(code) {
+        flags |= KEYEVENTF_EXTENDEDKEY;
+    }
     INPUT {
         r#type: INPUT_KEYBOARD,
         Anonymous: INPUT_0 {
@@ -133,13 +141,7 @@ pub fn press_all(codes: &[VIRTUAL_KEY]) {
 #[cfg(test)]
 pub fn by_hand(events: &[(VIRTUAL_KEY, bool)]) {
     let by_hand = |mut i: INPUT| {
-        unsafe {
-            i.Anonymous.ki.dwExtraInfo = 0;
-            // A keyboard marks the right ones. Without that Windows takes them for the left.
-            if matches!(i.Anonymous.ki.wVk, VK_RCONTROL | VK_RMENU) {
-                i.Anonymous.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY;
-            }
-        }
+        i.Anonymous.ki.dwExtraInfo = 0;
         i
     };
     assert!(send(&events.iter().map(|(k, up)| by_hand(key(*k, *up))).collect::<Vec<_>>()));
@@ -261,5 +263,17 @@ pub fn idle_seconds() -> f64 {
     unsafe {
         let _ = GetLastInputInfo(&mut info);
         GetTickCount().wrapping_sub(info.dwTime) as f64 / 1000.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_right_keys_are_marked_as_a_keyboard_marks_them() {
+        let is_marked = |code| unsafe { key(code, true).Anonymous.ki.dwFlags }.contains(KEYEVENTF_EXTENDEDKEY);
+        assert!([VK_RCONTROL, VK_RMENU, VK_LWIN, VK_LEFT, VK_HOME, VK_DELETE].into_iter().all(is_marked));
+        assert!(![VK_LCONTROL, VK_LMENU, VK_RSHIFT, VK_V, VK_RETURN, VK_SPACE].into_iter().any(is_marked));
     }
 }

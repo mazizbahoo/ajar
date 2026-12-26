@@ -355,6 +355,10 @@ pub trait Platform: Send + Sync + 'static {
     fn settings_pages(&self) -> Vec<AppInfo>;
     /// Identities, as `AppInfo::identity` spells them, of apps that show a window.
     fn running(&self) -> HashSet<String>;
+    /// Whether the app runs at all, with a window or without.
+    fn is_alive(&self, identity: &str) -> bool;
+    /// Any window, also one that no list of an app's windows would hold.
+    fn window_exists(&self, window: isize) -> bool;
     /// A PNG for an `Icon::File` key.
     fn icon(&self, key: &str, pixels: u32) -> Option<Vec<u8>>;
     fn open(&self, target: &str) -> Result<()>;

@@ -289,3 +289,21 @@ fn ctrl_f_shows_the_snippets_file() {
     r.key("ctrl+f");
     r.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c.starts_with("reveal ") && c.ends_with(".md")));
 }
+
+#[test]
+fn a_second_form_that_is_refused_leaves_the_first_one_in_peace() {
+    let r = rig();
+    let expand = |r: &Rig| {
+        r.app.with(|c| {
+            let id = c.snippets.library.snippets.iter().find(|s| s.snippet.name == "Hello").unwrap().id().to_string();
+            c.perform(ajar_core::hotkeys::HotKeyAction::Snippet(id));
+        });
+    };
+    expand(&r);
+    dialog(&r);
+    expand(&r);
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    r.fake.take_calls();
+    r.fake.types("!sig");
+    quiet(&r);
+}

@@ -41,7 +41,11 @@ impl PasteSequence {
     }
     pub fn retry_last(&mut self, change: u32) {
         if self.change == change {
-            self.next = self.next.saturating_sub(1);
+            self.step_back();
         }
+    }
+    /// The last one never got out.
+    pub fn step_back(&mut self) {
+        self.next = self.next.saturating_sub(1);
     }
 }
