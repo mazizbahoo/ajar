@@ -1,124 +1,125 @@
  Downloading crates ...
+  Downloaded once_cell v1.21.4
   Downloaded tempfile v3.27.0
    Compiling proc-macro2 v1.0.107
    Compiling unicode-ident v1.0.27
    Compiling quote v1.0.47
    Compiling windows-link v0.2.1
-   Compiling stable_deref_trait v1.2.1
    Compiling cfg-if v1.0.5
+   Compiling stable_deref_trait v1.2.1
    Compiling libm v0.2.16
-   Compiling serde_core v1.0.230
-   Compiling shlex v2.0.1
    Compiling writeable v0.6.4
+   Compiling serde_core v1.0.230
    Compiling find-msvc-tools v0.1.18
-   Compiling icu_locale_fallback_data v2.4.0
-   Compiling litemap v0.8.3
+   Compiling shlex v2.0.1
    Compiling syn v3.0.10
    Compiling cc v1.16.0
-   Compiling vcpkg v0.2.15
    Compiling synstructure v0.14.0
+   Compiling icu_locale_fallback_data v2.4.0
    Compiling itoa v1.0.19
    Compiling getrandom v0.4.4
+   Compiling vcpkg v0.2.15
    Compiling pkg-config v0.3.34
+   Compiling litemap v0.8.3
    Compiling libsqlite3-sys v0.35.0
-   Compiling foldhash v0.1.5
    Compiling zmij v1.0.23
-   Compiling bitflags v2.13.2
+   Compiling foldhash v0.1.5
    Compiling icu_calendar_data v2.4.0
+   Compiling bitflags v2.13.2
    Compiling hashbrown v0.15.5
    Compiling core_maths v0.1.1
    Compiling serde v1.0.230
-   Compiling unicode-general-category v1.1.0
-   Compiling pinyin v0.10.0
-   Compiling serde_json v1.0.157
    Compiling hashbrown v0.17.2
+   Compiling pinyin v0.10.0
    Compiling equivalent v1.0.3
+   Compiling serde_json v1.0.157
+   Compiling unicode-general-category v1.1.0
    Compiling indexmap v2.15.0
    Compiling hashlink v0.10.0
-   Compiling smallvec v1.16.7
-   Compiling tinyvec v1.13.3
-   Compiling foldhash v0.2.0
-   Compiling fallible-iterator v0.3.0
-   Compiling memchr v2.8.4
-   Compiling jiff-core v1.1.1
    Compiling fallible-streaming-iterator v0.1.9
-   Compiling ixdtf v0.6.7
+   Compiling foldhash v0.2.0
+   Compiling memchr v2.8.4
    Compiling jiff-tzdb v1.0.0
+   Compiling ixdtf v0.6.7
+   Compiling tinyvec v1.13.3
+   Compiling jiff-core v1.1.1
+   Compiling fallible-iterator v0.3.0
+   Compiling smallvec v1.16.7
    Compiling jiff v1.1.1
    Compiling zerofrom-derive v0.1.8
    Compiling yoke-derive v0.8.4
-   Compiling zerovec-derive v0.11.7
    Compiling zerofrom v0.1.8
+   Compiling zerovec-derive v0.11.7
    Compiling yoke v0.8.4
    Compiling displaydoc v0.2.7
    Compiling zerotrie v0.2.5
    Compiling zerovec v0.11.9
    Compiling tinystr v0.8.5
    Compiling icu_locale_core v2.4.0
-   Compiling potential_utf v0.1.6
-   Compiling calendrical_calculations v0.2.4
    Compiling icu_provider v2.4.0
+   Compiling potential_utf v0.1.6
    Compiling icu_locale_fallback v2.4.0
+   Compiling calendrical_calculations v0.2.4
    Compiling serde_derive v1.0.230
    Compiling icu_calendar v2.4.0
-   Compiling rusqlite v0.37.0
    Compiling unicode-normalization v0.1.26
+   Compiling rusqlite v0.37.0
    Compiling uuid v1.30.0
    Compiling unicode-segmentation v1.14.0
    Compiling any_ascii v0.3.3
    Compiling windows-sys v0.61.2
-   Compiling fastrand v2.5.0
    Compiling once_cell v1.21.4
-   Compiling syn v2.0.119
-   Compiling simd-adler32 v0.3.10
-   Compiling tempfile v3.27.0
    Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
-   Compiling crc32fast v1.5.6
+   Compiling fastrand v2.5.0
+   Compiling syn v2.0.119
+   Compiling tempfile v3.27.0
+   Compiling simd-adler32 v0.3.10
    Compiling adler2 v2.0.1
-   Compiling windows-result v0.4.1
+   Compiling crc32fast v1.5.6
    Compiling windows-strings v0.5.1
+   Compiling windows-result v0.4.1
    Compiling miniz_oxide v0.9.1
-   Compiling httparse v1.10.1
    Compiling zeroize v1.9.2
+   Compiling httparse v1.10.1
    Compiling flate2 v1.1.11
-   Compiling native-tls v0.2.18
    Compiling bytes v1.12.2
+   Compiling native-tls v0.2.18
    Compiling base64ct v1.8.3
-   Compiling http v1.6.0
    Compiling pem-rfc7468 v1.0.0
+   Compiling http v1.6.0
    Compiling rustls-pki-types v1.16.0
    Compiling miniz_oxide v0.8.9
    Compiling fdeflate v0.3.7
    Compiling windows-threading v0.2.1
+   Compiling base64 v0.23.1
    Compiling schannel v0.1.31
    Compiling log v0.4.35
-   Compiling base64 v0.23.1
    Compiling ureq-proto v0.7.2
    Compiling png v0.18.1
    Compiling webpki-root-certs v1.0.12
    Compiling der v0.8.3
-   Compiling utf8-zero v0.8.1
-   Compiling autocfg v1.5.2
    Compiling percent-encoding v2.3.2
+   Compiling autocfg v1.5.2
+   Compiling utf8-zero v0.8.1
    Compiling ureq v3.6.0
    Compiling num-traits v0.2.19
    Compiling memmap2 v0.9.12
    Compiling pxfm v0.2.4
-   Compiling byteorder-lite v0.1.0
    Compiling bytemuck v1.25.2
+   Compiling byteorder-lite v0.1.0
    Compiling ajar-extension v0.1.0 (D:\a\ajar\ajar\crates\extension)
    Compiling moxcms v0.8.2
    Compiling windows-interface v0.59.3
    Compiling windows-implement v0.60.2
    Compiling image v0.25.10
    Compiling windows-core v0.62.2
-   Compiling windows-numerics v0.3.1
-   Compiling windows-collections v0.3.2
    Compiling windows-future v0.3.2
+   Compiling windows-collections v0.3.2
+   Compiling windows-numerics v0.3.1
    Compiling windows v0.62.2
    Compiling ajar-platform v0.1.0 (D:\a\ajar\ajar\crates\platform)
    Compiling ajar-app v0.1.0 (D:\a\ajar\ajar\crates\app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 16s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 46s
      Running unittests src\lib.rs (target\debug\build\ajar-app/15ee11ef92f9739d\out\ajar_app-15ee11ef92f9739d.exe)
 
 running 6 tests
@@ -139,91 +140,111 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running tests\clipboard.rs (target\debug\build\ajar-app/61f7d4b2e6943afa\out\clipboard-61f7d4b2e6943afa.exe)
 
-running 17 tests
-test a_copy_made_while_it_is_open_takes_the_highlight ... ok
+running 18 tests
 test a_row_is_dragged_out_as_what_it_is ... ok
-test a_picture_is_stored_described_and_read ... ok
+test a_copy_made_while_it_is_open_takes_the_highlight ... ok
 test a_file_that_has_gone_is_reported_and_not_pasted ... ok
-test an_edit_finished_on_another_screen_leaves_that_screen_alone ... ok
+test a_picture_is_stored_described_and_read ... ok
 test an_edit_of_an_entry_deleted_meanwhile_becomes_a_copy_of_its_own ... ok
+test an_edit_finished_on_another_screen_leaves_that_screen_alone ... ok
 test an_edit_past_the_limit_is_refused_with_the_reason ... ok
 test copies_are_kept_shown_and_pasted_into_the_app_behind ... ok
+test ctrl_f_shows_a_copied_file_in_its_folder ... ok
 test an_edit_that_says_nothing_changes_nothing ... ok
 test pins_lead_answer_digits_and_survive_delete_all ... ok
 test secrets_and_kept_out_apps_leave_no_trace ... ok
-test switched_off_nothing_listens_and_the_commands_leave ... ok
 test the_filter_menu_narrows_the_list_and_says_when_nothing_is_left ... ok
+test switched_off_nothing_listens_and_the_commands_leave ... ok
 test the_menu_offers_what_the_entry_can_do ... ok
 test the_other_chords_copy_or_keep_the_window ... ok
-test pasting_in_sequence_walks_back_and_stops ... ok
 test an_edited_row_stays_highlighted_and_in_view ... ok
+test pasting_in_sequence_walks_back_and_stops ... ok
 
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.47s
 
      Running tests\custom_commands.rs (target\debug\build\ajar-app/954452429858edd2\out\custom_commands-954452429858edd2.exe)
 
 running 16 tests
 test a_command_that_wants_a_yes_waits_for_it ... ok
+test a_folder_that_has_gone_is_said_wherever_the_run_reports ... ok
 test a_failure_is_always_told_and_an_unknown_name_leads_to_settings ... ok
 test a_disabled_command_runs_from_nowhere ... ok
-test a_folder_that_has_gone_is_said_wherever_the_run_reports ... ok
-test a_required_value_is_asked_for_and_then_travels_beside_the_text ... ok
 test a_new_command_is_written_saved_and_run ... ok
 test a_shown_run_opens_its_window_first_and_reports_there ... ok
 test a_shortcut_opens_root_search_on_the_row_alone ... ok
+test a_required_value_is_asked_for_and_then_travels_beside_the_text ... ok
 test a_running_command_ends_only_by_its_button ... ok
 test a_silent_run_says_what_it_printed_only_when_asked_to ... ok
-test a_very_long_story_keeps_its_end ... ok
 test any_typed_line_can_run_once ... ok
+test a_very_long_story_keeps_its_end ... ok
 test scripts_come_in_after_a_warning_and_only_once ... ok
 test the_browser_shows_edits_and_deletes ... ok
 test the_switches_decide_what_the_launcher_holds ... ok
 test the_library_survives_a_restart ... ok
 
-test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
 
      Running tests\emoji.rs (target\debug\build\ajar-app/359e775793fa7af2\out\emoji-359e775793fa7af2.exe)
 
 running 6 tests
-test an_emoji_is_found_toned_pasted_and_remembered ... ok
 test off_means_no_command_no_screen_and_no_catalog ... ok
+test an_emoji_is_found_toned_pasted_and_remembered ... ok
 test arrows_move_by_the_rows_that_are_seen ... ok
 test several_go_over_with_the_window_open ... ok
-test the_filter_narrows_the_grid_and_the_results ... ok
 test pins_lead_the_grid_and_keep_the_highlight ... ok
+test the_filter_narrows_the_grid_and_the_results ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
 
      Running tests\files.rs (target\debug\build\ajar-app/45d01e0a59c0633e\out\files-45d01e0a59c0633e.exe)
 
-running 15 tests
+running 17 tests
 test a_favorite_file_stands_among_the_favorite_apps ... ok
 test a_folder_is_named_by_where_it_sits ... ok
 test a_file_in_the_recycle_bin_leaves_the_list_and_a_failure_is_told ... ok
+test ctrl_enter_shows_the_file_in_its_folder ... ok
 test a_picture_is_served_only_while_it_is_shown ... ok
 test an_index_that_cannot_be_made_says_so ... ok
-test every_action_does_its_own_thing ... ok
-test files_are_found_shown_and_opened ... ok
 test it_is_off_until_it_is_wanted_and_leaves_nothing_behind ... ok
+test files_are_found_shown_and_opened ... ok
+test every_action_does_its_own_thing ... ok
 test sharing_lends_the_focus_once ... ok
 test the_filter_narrows_and_explains_itself ... ok
-test the_stored_index_answers_at_the_next_start ... ok
-test quick_look_opens_over_the_palette_and_closes_with_it ... ok
 test the_launcher_lists_files_only_when_asked_to ... ok
 test a_folder_no_longer_searched_is_not_found_a_moment_longer ... ok
+test the_stored_index_answers_at_the_next_start ... ok
+test quick_look_opens_over_the_palette_and_closes_with_it ... ok
 test what_changes_on_disk_is_found_without_a_new_index ... ok
+test the_ignore_list_can_grow_and_give_up_its_defaults ... ok
 
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+
+     Running tests\hotkeys.rs (target\debug\build\ajar-app/400b82e8155650c9\out\hotkeys-400b82e8155650c9.exe)
+
+running 11 tests
+test a_recorder_silences_every_shortcut ... ok
+test a_row_shows_its_shortcut ... ok
+test a_commands_shortcut_opens_its_screen_and_closes_it_again ... ok
+test a_key_another_app_has_is_reported_once_and_named ... ok
+test a_shortcut_goes_with_an_app_that_was_removed ... ok
+test alt_space_opens_the_palette_from_the_first_start_until_it_is_cleared ... ok
+test a_system_action_still_asks_and_a_switched_off_link_keeps_quiet ... ok
+test an_apps_shortcut_starts_it_shows_it_and_puts_it_away ... ok
+test settings_change_a_shortcut_by_its_spelling ... ok
+test many_shortcuts_cost_a_keystroke_next_to_nothing ... ok
+test a_tapped_modifier_runs_its_action_and_is_only_then_listened_for ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
 
      Running tests\keys.rs (target\debug\build\ajar-app/5cc57ffd691d2638\out\keys-5cc57ffd691d2638.exe)
 
 running 6 tests
 test ctrl_w_closes_and_ctrl_comma_opens_settings ... ok
-test backspace_in_an_empty_search_goes_back_but_never_closes ... ok
 test a_screen_opened_by_its_shortcut_goes_back_to_the_launcher ... ok
+test backspace_in_an_empty_search_goes_back_but_never_closes ... ok
 test arrows_move_the_selection ... ok
-test escape_clears_then_goes_back_then_closes ... ok
 test tab_goes_from_the_launcher_to_the_clipboard_and_back ... ok
+test escape_clears_then_goes_back_then_closes ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
 
@@ -231,11 +252,12 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 21 tests
 test a_fallback_takes_the_query_along ... ok
-test a_folder_of_ones_own_is_searched_and_can_replace_the_start_menu ... ok
 test a_colour_shows_its_card_and_offers_every_notation ... ok
-test a_conversion_fetches_rates_once_and_only_when_asked ... ok
+test a_folder_of_ones_own_is_searched_and_can_replace_the_start_menu ... ok
 test compact_first_then_typing_expands_and_escape_collapses ... ok
 test a_sum_leads_the_results_and_enter_copies_it ... ok
+test a_running_app_is_quit_ended_or_started_again ... ok
+test a_conversion_fetches_rates_once_and_only_when_asked ... ok
 test ctrl_enter_chains_the_answer_and_a_clock_does_not_chain ... ok
 test fallbacks_trail_every_query_and_follow_their_features ... ok
 test favorites_toggle_move_and_answer_their_digits ... ok
@@ -250,99 +272,86 @@ test the_background_follows_windows_unless_told_otherwise ... ok
 test their_order_and_switches_are_kept ... ok
 test the_history_lists_answers_and_clears_only_when_confirmed ... ok
 test typing_on_before_the_pause_asks_for_no_rates ... ok
-test a_running_app_is_quit_ended_or_started_again ... FAILED
 
-failures:
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
 
----- a_running_app_is_quit_ended_or_started_again stdout ----
-
-thread 'a_running_app_is_quit_ended_or_started_again' (8108) panicked at crates\app\tests\common\mod.rs:81:13:
-waited too long
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
-
-failures:
-    a_running_app_is_quit_ended_or_started_again
-
-test result: FAILED. 20 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.48s
-
-error: test failed, to rerun pass `-p ajar-app --test launcher`
      Running tests\quicklinks.rs (target\debug\build\ajar-app/160218212f0a2bf4\out\quicklinks-160218212f0a2bf4.exe)
 
 running 27 tests
-test a_choice_is_made_in_a_menu ... ok
 test a_query_can_go_into_a_quicklink ... ok
+test a_choice_is_made_in_a_menu ... ok
 test a_plain_link_opens_only_while_the_feature_is_on ... ok
 test a_readable_selection_opens_in_the_saved_browser_and_asks_for_nothing ... ok
 test a_quicklink_deleted_meanwhile_keeps_its_draft ... ok
 test a_missing_selection_tries_one_copy_and_says_it_failed ... ok
 test a_shortcut_closes_the_palette_only_on_its_own_row ... ok
-test a_shortcut_fills_only_the_first_argument ... ok
 test a_shortcut_leaves_a_choice_alone ... ok
 test a_typed_address_leads_and_opens_in_the_browser ... ok
+test a_shortcut_fills_only_the_first_argument ... ok
 test a_shortcut_copies_at_most_once ... ok
 test deleting_asks_and_takes_everything_kept_about_it ... ok
 test exporting_and_importing_go_through_a_file ... ok
 test copying_writes_the_template_and_says_how_it_went ... ok
-test quicklinks_from_a_link_wait_for_a_yes ... ok
 test passing_by_the_saved_browser_survives_the_question ... ok
+test quicklinks_from_a_link_wait_for_a_yes ... ok
 test only_a_shortcut_passes_the_selected_text_and_only_when_allowed ... ok
 test quicklinks_stand_in_the_launcher_until_hidden_from_it ... ok
 test required_arguments_are_asked_for_before_the_selection ... ok
 test tab_walks_the_fields_and_back_to_the_search_field ... ok
+test the_editor_says_where_the_link_leads ... ok
 test saving_keeps_the_current_switch_and_returns_where_it_came_from ... ok
 test the_feature_off_opens_no_editor ... ok
-test the_editor_says_where_the_link_leads ... ok
 test the_launcher_asks_for_arguments_right_after_the_typed_text ... ok
 test the_palette_goes_before_the_selection_is_copied ... ok
 test the_browser_pins_duplicates_copies_and_reveals ... ok
 test what_cannot_open_is_explained ... ok
 
-test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.43s
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.69s
 
      Running tests\snippets.rs (target\debug\build\ajar-app/24434eff7cd1ab9f\out\snippets-24434eff7cd1ab9f.exe)
 
-running 15 tests
+running 16 tests
 test a_links_snippets_are_added_once_agreed ... ok
-test a_new_snippet_starts_from_the_selection_and_is_written_when_saved ... ok
 test a_failed_insertion_is_told ... ok
+test a_new_snippet_starts_from_the_selection_and_is_written_when_saved ... ok
 test a_typed_keyword_becomes_its_snippet ... ok
 test another_folder_replaces_the_library ... ok
+test ctrl_f_shows_the_snippets_file ... ok
 test editing_keeps_the_place_and_notices_a_changed_file ... ok
 test arguments_are_asked_for_and_typing_them_cancels_nothing ... ok
-test files_changed_elsewhere_arrive_and_a_lost_folder_comes_back ... ok
 test pinning_moves_the_highlight_along_and_deleting_asks ... ok
-test keys_in_password_fields_and_after_a_click_expand_nothing ... ok
 test switched_off_nothing_listens_and_nothing_is_listed ... ok
 test switching_it_on_asks_first ... ok
+test keys_in_password_fields_and_after_a_click_expand_nothing ... ok
+test files_changed_elsewhere_arrive_and_a_lost_folder_comes_back ... ok
 test the_browser_lists_shows_and_runs_them ... ok
-test the_clipboard_and_its_history_fill_placeholders ... ok
 test the_launcher_finds_a_snippet_by_name_and_keyword ... ok
+test the_clipboard_and_its_history_fill_placeholders ... ok
 
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
 
      Running tests\system_actions.rs (target\debug\build\ajar-app/bc4217ab4c3f5300\out\system_actions-bc4217ab4c3f5300.exe)
 
 running 10 tests
-test a_microphone_is_switched_once_at_a_time ... ok
-test every_one_windows_can_do_is_listed_and_a_switch_hides_them_all ... ok
 test hiding_the_others_keeps_the_app_that_was_in_front ... ok
-test a_failure_is_told_and_leads_where_it_can_be_put_right ... ok
+test every_one_windows_can_do_is_listed_and_a_switch_hides_them_all ... ok
+test a_microphone_is_switched_once_at_a_time ... ok
 test nothing_to_do_is_no_failure ... ok
-test setting_the_volume_starts_from_where_it_is ... ok
+test a_failure_is_told_and_leads_where_it_can_be_put_right ... ok
 test the_launcher_finds_and_runs_them ... ok
+test setting_the_volume_starts_from_where_it_is ... ok
 test quitting_everything_counts_first ... ok
 test the_volume_walks_its_grid_and_shows_itself ... ok
 test what_costs_something_asks_first_and_only_once ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
 
      Running unittests src\lib.rs (target\debug\build\ajar-core/661fbca23a9e932e\out\ajar_core-661fbca23a9e932e.exe)
 
 running 7 tests
-test palette::windows_keys::tests::no_two_roles_share_a_chord ... ok
 test l10n::tests::values_fill_in_order_or_by_number ... ok
 test text::size_tests::sizes_read_as_explorer_writes_them ... ok
+test palette::windows_keys::tests::no_two_roles_share_a_chord ... ok
 test date_format::tests::letters_quotes_and_widths ... ok
 test text::tests::natural_order_is_numeric ... ok
 test text::tests::hangul_folds_the_same_composed_or_decomposed ... ok
@@ -356,8 +365,8 @@ running 21 tests
 test a_coin_quote_can_stand_alone ... ok
 test a_conversion_can_reveal_another_feed_when_the_first_arrives ... ok
 test a_feed_with_nothing_usable_is_refused ... ok
-test a_country_answers_by_its_main_clock ... ok
 test a_hundred_term_sum_still_answers ... ok
+test a_country_answers_by_its_main_clock ... ok
 test a_code_the_snapshot_does_not_quote_has_no_rate ... ok
 test currencies_with_different_bases_cannot_be_combined ... ok
 test a_malformed_moment_has_no_result ... ok
@@ -375,20 +384,20 @@ test what_names_no_zone_has_no_result ... ok
 test every_phrasing_answers_alike ... ok
 test every_case_answers_as_the_original_does ... ok
 
-test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
 
      Running tests\clipboard.rs (target\debug\build\ajar-core/3e11233144cec2c9\out\clipboard-3e11233144cec2c9.exe)
 
 running 26 tests
 test a_files_path_is_neither_prose_nor_a_colour_nor_a_link ... ok
 test a_copied_file_reads_as_its_path_never_its_name ... ok
-test a_blocked_press_retries_only_that_entry ... ok
 test a_capture_mid_walk_waits_for_the_next_walk ... ok
+test a_blocked_press_retries_only_that_entry ... ok
 test a_late_failure_cannot_rewind_a_newer_paste ... ok
 test a_walk_pastes_every_kind_newest_first_and_stops ... ok
 test a_walk_times_out_from_its_last_paste_and_settles_first ... ok
-test bare_hex_is_a_colour_and_keeps_its_text ... ok
 test broken_html_never_fails ... ok
+test bare_hex_is_a_colour_and_keeps_its_text ... ok
 test copy_text_is_offered_for_images_and_image_files ... ok
 test deleted_and_cleared_entries_are_passed_over ... ok
 test enter_chords_trade_around_the_default ... ok
@@ -396,11 +405,11 @@ test file_kind_reads_the_ending_and_the_folder_flag ... ok
 test files_that_wont_stay_fall_through_to_the_rest_of_the_copy ... ok
 test our_paste_keeps_the_walk_and_a_new_copy_ends_it ... ok
 test plain_text_is_the_text_or_a_path_but_never_an_image ... ok
-test html_reads_as_its_text_without_its_style ... ok
 test promotion_mid_walk_neither_repeats_nor_skips ... ok
 test quick_look_is_offered_for_what_can_be_previewed ... ok
-test rejected_files_use_up_no_room_and_looking_stops_at_the_cap ... ok
+test html_reads_as_its_text_without_its_style ... ok
 test rtf_reads_as_its_text ... ok
+test rejected_files_use_up_no_room_and_looking_stops_at_the_cap ... ok
 test several_files_read_back_reversed_up_to_the_cap ... ok
 test temporary_folders_and_the_copying_apps_own_beside_pixels_are_volatile ... ok
 test text_comes_before_the_picture_of_it_and_long_text_is_left_out ... ok
@@ -412,15 +421,15 @@ test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running tests\clipboard_store.rs (target\debug\build\ajar-core/33b8dc21e1a0745e\out\clipboard_store-33b8dc21e1a0745e.exe)
 
 running 41 tests
-test a_failed_reading_is_tried_three_times ... ok
-test a_deleted_entry_takes_its_words_and_refuses_late_ones ... ok
 test a_closed_history_answers_nothing ... ok
+test a_deleted_entry_takes_its_words_and_refuses_late_ones ... ok
 test a_failed_blob_defers_the_row ... ok
+test a_failed_reading_is_tried_three_times ... ok
 test a_pinned_match_leads_even_past_the_search_limit ... ok
 test a_refused_import_writes_nothing_and_takes_its_images_back ... ok
 test a_recognised_match_stays_through_pinning_and_promotion ... ok
-test a_store_touches_nothing_until_it_is_opened ... ok
 test a_store_with_text_search_off_reads_nothing ... ok
+test a_store_touches_nothing_until_it_is_opened ... ok
 test an_edit_honours_the_capture_limit ... ok
 test an_edit_keeps_identity_place_and_pin ... ok
 test an_export_sees_every_row_once ... ok
@@ -429,12 +438,12 @@ test a_restore_keeps_the_images_already_there ... ok
 test an_unreadable_file_is_started_over_once ... ok
 test clearing_discards_late_words_and_late_answers ... ok
 test clearing_and_closing_retire_an_image_on_its_way_and_a_fresh_one_stays ... ok
-test an_owned_image_takes_its_smaller_copies_along ... ok
-test dropping_a_files_row_never_deletes_the_file ... ok
 test files_are_found_by_name_and_folder_and_import_once ... ok
+test dropping_a_files_row_never_deletes_the_file ... ok
+test an_owned_image_takes_its_smaller_copies_along ... ok
 test importing_an_image_again_leaves_one_row_and_one_file ... ok
-test one_query_under_two_filters_is_two_searches ... ok
 test loading_sweeps_only_copies_without_a_picture ... ok
+test one_query_under_two_filters_is_two_searches ... ok
 test only_the_last_question_is_answered_and_hiding_ends_them_all ... ok
 test pin_order_and_clearing_survive_reopening ... ok
 test pinned_slots_count_only_visible_pins ... ok
@@ -442,8 +451,8 @@ test pins_append_in_the_order_they_were_made ... ok
 test pins_made_in_one_tick_keep_their_order ... ok
 test promotion_moves_loose_rows_and_leaves_pins ... ok
 test recognised_text_is_found_without_changing_the_entry ... ok
-test retention_drops_a_match_outside_the_window ... ok
 test retention_spares_pins ... ok
+test retention_drops_a_match_outside_the_window ... ok
 test landing_skips_pins_only_for_an_empty_query ... ok
 test several_files_make_one_row_each_and_a_repeat_makes_none ... ok
 test synced_rows_fall_in_by_time_and_can_pin_and_remove ... ok
@@ -454,15 +463,15 @@ test what_cannot_be_edited ... ok
 test batches_of_files_keep_their_order_and_the_oldest_pin ... ok
 test search_keeps_ordinary_and_recognised_rows_in_order_through_every_change ... ok
 
-test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.69s
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.04s
 
      Running tests\color.rs (target\debug\build\ajar-core/34cac7df328b9acc\out\color-34cac7df328b9acc.exe)
 
 running 8 tests
-test formats_keep_their_precision_and_alpha ... ok
+test css_aliases_accept_optional_alpha_and_multiline_space ... ok
 test edges_of_white_and_alpha ... ok
 test malformed_colours_and_partial_matches_are_rejected ... ok
-test css_aliases_accept_optional_alpha_and_multiline_space ... ok
+test formats_keep_their_precision_and_alpha ... ok
 test only_a_translucent_colour_offers_the_alpha_notations ... ok
 test recognised_notations_resolve_to_srgb ... ok
 test six_hex_digits_need_a_letter_or_a_hash ... ok
@@ -475,35 +484,36 @@ test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 9 tests
 test a_fresh_table_survives_relaunch_and_only_an_expired_table_refreshes ... ok
 test an_unavailable_feed_stays_quiet_across_restarts_until_the_next_eligible_query ... ok
-test a_single_table_from_an_older_version_still_answers ... ok
 test a_failed_coin_fetch_cannot_discard_fiat_or_start_an_early_retry ... ok
+test a_single_table_from_an_older_version_still_answers ... ok
 test a_manual_refresh_replaces_a_fresh_quote ... ok
 test expired_rates_cannot_be_copied_until_the_request_fails ... ok
-test overlapping_automatic_and_manual_requests_share_the_same_fetch ... ok
 test offline_and_refused_feeds_retry_independently ... ok
+test overlapping_automatic_and_manual_requests_share_the_same_fetch ... ok
 test saved_rates_are_ready_before_the_first_query ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests\custom_commands.rs (target\debug\build\ajar-core/7c51fff70a90c454\out\custom_commands-7c51fff70a90c454.exe)
 
-running 28 tests
+running 29 tests
 test a_character_cut_in_two_waits_for_its_other_half ... ok
 test a_file_without_an_interpreter_or_a_title_is_no_script_command ... ok
 test a_disabled_command_leaves_the_browser_and_a_hidden_one_stays ... ok
 test a_batch_is_one_change_without_names_that_are_taken ... ok
+test a_line_that_wraps_on_the_last_row_stays_one ... ok
 test a_line_wider_than_the_screen_stays_one_line ... ok
 test a_new_editor_starts_on_its_name_with_the_usual_choices_and_cannot_save ... ok
 test a_painted_screen_reads_as_text ... ok
-test a_removed_argument_hands_the_caret_on ... ok
 test a_shebang_line_names_its_program ... ok
+test a_removed_argument_hands_the_caret_on ... ok
 test adding_trims_and_keeps_the_flags ... ok
 test an_added_argument_has_the_caret_and_three_are_the_limit ... ok
 test an_icon_and_a_folder_are_trimmed_and_blank_ones_mean_none ... ok
 test an_import_keeps_every_flag_and_drops_what_is_blank ... ok
 test an_older_record_loads_switched_on_and_shown ... ok
-test an_update_keeps_the_id_and_clears_what_it_leaves_out ... ok
 test colours_pass_through ... ok
+test an_update_keeps_the_id_and_clears_what_it_leaves_out ... ok
 test directives_become_a_command ... ok
 test editing_carries_every_field_the_id_and_the_switch ... ok
 test on_windows_the_line_starts_the_program_by_its_name ... ok
@@ -517,7 +527,7 @@ test values_come_in_order_and_a_required_blank_holds_the_run ... ok
 test values_never_enter_the_text ... ok
 test a_folder_yields_its_scripts_in_name_order_and_nothing_else ... ok
 
-test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests\emoji.rs (target\debug\build\ajar-core/49811fa2c2979dad\out\emoji-49811fa2c2979dad.exe)
 
@@ -535,21 +545,21 @@ test pins_keep_their_authored_order_through_edits_and_reload ... ok
 test preferred_locales_select_distinct_available_packs ... ok
 test selection_follows_the_glyph_or_its_nearest_slot_when_history_changes ... ok
 test shipped_catalog_has_unique_glyphs_and_populates_every_category ... ok
-test a_memoized_search_knows_whose_usage_and_which_limit ... ok
 test tones_are_applied_only_where_they_belong ... ok
+test a_memoized_search_knows_whose_usage_and_which_limit ... ok
 test vertical_moves_keep_the_column_across_sections_and_clamp_to_partial_rows ... ok
 test zoom_respects_density_bounds_and_the_configured_default ... ok
 test usage_breaks_ties_and_nothing_more ... ok
 test catalog_names_and_aliases_reach_their_expected_rank ... ok
 test localized_terms_rank_beside_the_english_ones ... ok
 
-test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
 
      Running tests\files.rs (target\debug\build\ajar-core/51b5f8c83854c948\out\files-51b5f8c83854c948.exe)
 
 running 49 tests
-test a_folder_at_the_root_has_no_parent_name ... ok
 test a_file_in_the_recycle_bin_leaves_the_rows ... ok
+test a_folder_at_the_root_has_no_parent_name ... ok
 test a_late_recent_refresh_never_replaces_a_newer_one ... ok
 test a_changed_index_withdraws_shown_and_kept_rows_before_the_refresh ... ok
 test a_name_that_completes_its_folders_terms_ranks_by_its_own_word_boundaries ... ok
@@ -560,15 +570,15 @@ test a_typed_query_and_a_recent_refresh_never_wait_for_each_other ... ok
 test cancel_can_be_repeated_and_the_same_query_runs_again ... ok
 test cancel_drops_what_waits_and_discards_the_running_result ... ok
 test changing_only_the_filter_reruns_the_query_once ... ok
-test crawl_roots_deduplicate_and_drop_nested_scopes ... ok
 test edits_add_unique_patterns_after_the_defaults_and_can_remove_one ... ok
+test crawl_roots_deduplicate_and_drop_nested_scopes ... ok
 test exact_names_rank_before_prefixes_word_starts_and_inner_matches ... ok
-test every_folded_term_must_be_a_contiguous_substring ... ok
 test favorite_keys_keep_the_whole_path_and_whether_it_is_a_folder ... ok
 test every_term_must_match_the_favorite_and_the_section_is_capped ... ok
-test ignore_rules_fold_case_and_match_whole_names_or_scoped_paths ... ok
+test every_folded_term_must_be_a_contiguous_substring ... ok
 test inspection_tells_text_from_other_files ... ok
 test kept_recents_open_at_once_even_after_cancel ... ok
+test ignore_rules_fold_case_and_match_whole_names_or_scoped_paths ... ok
 test launcher_threshold_counts_trimmed_characters_and_admits_bare_paths ... ok
 test literal_byte_search_finds_the_first_occurrence_in_any_case ... ok
 test local_paths_keep_decoded_names_slashes_and_dot_segments ... ok
@@ -588,17 +598,62 @@ test shipped_path_rules_leave_ordinary_folders_searchable ... ok
 test the_fingerprint_tracks_the_settings_a_crawl_uses ... ok
 test the_launcher_lists_the_exact_root_for_a_path_without_words ... ok
 test the_launcher_merges_indexed_rows_without_repeating_favorites ... ok
-test the_name_mask_includes_folded_letters_and_flags_non_ascii ... ok
 test the_launcher_searches_only_favorites_for_short_queries ... ok
+test the_name_mask_includes_folded_letters_and_flags_non_ascii ... ok
 test type_filters_admit_matching_types ... ok
 test unambiguous_extensions_determine_the_preview ... ok
-test where_a_file_is_changes_its_score_by_the_weight ... ok
 test the_whole_path_is_made_only_when_a_path_rule_could_match ... ok
+test where_a_file_is_changes_its_score_by_the_weight ... ok
 test whole_query_folds_case_and_collapses_whitespace ... ok
-test shipped_name_rules_exclude_what_they_name ... ok
 test word_boundaries_term_order_and_alignment_break_ties ... ok
+test shipped_name_rules_exclude_what_they_name ... ok
 
 test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\hotkeys.rs (target\debug\build\ajar-core/cb9d574126af0e7c\out\hotkeys-cb9d574126af0e7c.exe)
+
+running 39 tests
+test a_clean_double_tap_fires_on_the_second_release ... ok
+test a_generic_double_tap_takes_either_side ... ok
+test a_double_tap_shows_its_key_twice ... ok
+test a_held_press_is_not_a_tap ... ok
+test a_binding_spells_and_reads_back ... ok
+test a_key_or_a_click_cancels_the_pair ... ok
+test a_late_second_tap_seeds_the_next_pair ... ok
+test a_layouts_plus_key_is_spelled_after_the_separator ... ok
+test a_recorded_hyper_chord_shows_its_star ... ok
+test a_sided_key_comes_from_its_own_code ... ok
+test a_shortcut_has_one_owner_until_it_is_cleared ... ok
+test a_sided_key_presses_at_once_and_taps_on_release ... ok
+test a_sided_key_shows_a_small_letter_and_one_cap ... ok
+test a_single_tap_runs_at_once_unless_a_double_one_is_bound_too ... ok
+test a_triple_tap_fires_once_and_the_next_full_pair_fires_again ... ok
+test another_key_cancels_a_waiting_single_tap ... ok
+test chords_are_no_taps ... ok
+test bindings_survive_a_restart_and_clear_without_a_trace ... ok
+test conflicts_follow_the_keys_that_take_part ... ok
+test holding_both_win_keys_cancels_the_lone_press ... ok
+test every_action_has_a_key_of_its_own_that_reads_back ... ok
+test hyper_is_exactly_ctrl_alt_win_with_shift_only_when_included ... ok
+test hyper_cannot_start_a_hold_or_complete_a_tap ... ok
+test microphone_mute_persists_under_its_own_key ... ok
+test modifiers_read_in_any_order_case_and_alias ... ok
+test hyper_cancels_and_interrupts_another_key ... ok
+test only_the_query_driven_pair_and_quit_are_unbindable ... ok
+test only_the_exact_chord_collapses ... ok
+test moving_the_hyper_chord_leaves_a_collision_alone ... ok
+test opposite_sides_cannot_complete_each_others_double_tap ... ok
+test reset_forgets_the_waiting_tap_and_the_held_key ... ok
+test the_chord_follows_include_shift_both_ways ... ok
+test the_gap_has_an_end_and_the_slowest_pair_still_fires ... ok
+test two_different_modifiers_are_no_pair_but_the_second_starts_its_own ... ok
+test unknown_bits_are_dropped ... ok
+test what_is_not_allowed_is_neither_registered_nor_listened_for ... ok
+test sided_bindings_keep_their_side_in_both_files ... ok
+test without_a_hyper_key_the_chord_is_spelled_out ... ok
+test what_the_recorder_refuses_does_not_read ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests\launcher_fuzz.rs (target\debug\build\ajar-core/0b649c9e31a23eaa\out\launcher_fuzz-0b649c9e31a23eaa.exe)
 
@@ -608,21 +663,21 @@ test a_later_alias_word_helps_only_when_its_score_is_strong_enough ... ok
 test aliases_and_subtitles_have_their_own_ranking_signals ... ok
 test alignment_distinguishes_exact_names_missing_letters_and_separators ... ok
 test alignment_frecency_and_kind_break_ties_in_order ... ok
-test browse_order_prefers_usage_then_alias_then_kind_then_title ... ok
 test boosts_and_learned_terms_compete_with_the_name ... ok
+test browse_order_prefers_usage_then_alias_then_kind_then_title ... ok
 test defaults_fill_suggestions_by_priority_after_frequently_used_apps ... ok
 test category_queries_expand_by_word_prefix ... ok
 test joining_search_text_preserves_camel_case_word_starts ... ok
 test names_and_alternate_titles_rank_while_keywords_only_find ... ok
 test profile_drops_repeated_names_and_placeholders_and_keeps_alternate_scripts ... ok
 test search_text_folds_and_romanizes_names ... ok
-test dense_index ... ok
 test sensitivity_filters_the_alignment ... ok
+test dense_index ... ok
 test suggestions_are_capped_and_exclude_shortcuts_and_already_aliased_defaults ... ok
 test the_alignment_produces_the_pinned_score ... ok
 test the_fresh_install_slots_come_before_frequently_used_apps ... ok
-test a_recent_pick_learns_the_typed_query_and_shorter_prefixes ... ok
 test the_shared_matcher_classifies_each_alignment ... ok
+test a_recent_pick_learns_the_typed_query_and_shorter_prefixes ... ok
 test extending_a_query_narrows_matches_and_keeps_scores_bounded ... ok
 
 test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
@@ -633,13 +688,13 @@ running 8 tests
 test fallback_identity_and_order ... ok
 test every_default_parses_and_every_key_round_trips ... ok
 test a_category_name_lists_the_category ... ok
-test an_alias_wins_and_usage_breaks_ties ... ok
 test slots_and_the_compact_bar_list ... ok
+test an_alias_wins_and_usage_breaks_ties ... ok
 test the_fallback_header_elides_the_middle ... ok
 test favorites_lead_then_the_rest_and_hidden_entries_vanish ... ok
 test five_thousand_entries_answer_well_inside_a_frame ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
 
      Running tests\launcher_ranking.rs (target\debug\build\ajar-core/cb9a5a9ff6ea4c9a\out\launcher_ranking-cb9a5a9ff6ea4c9a.exe)
 
@@ -648,8 +703,8 @@ test a_later_anchor_scores_higher_until_both_visits_floor ... ok
 test import_keeps_only_live_entries_with_keys ... ok
 test reload_prunes_floored_entries_and_preserves_live_visits ... ok
 test resetting_entries_invalidates_ranking_only_for_an_actual_change ... ok
-test the_newest_three_distinct_terms_stay_until_the_visit_ages_out ... ok
 test learned_terms_use_the_same_fold_as_matching ... ok
+test the_newest_three_distinct_terms_stay_until_the_visit_ages_out ... ok
 test visits_add_one_hundred_and_decay_with_a_ten_day_half_life ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -663,10 +718,10 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests\palette.rs (target\debug\build\ajar-core/bd8aed5cf7b22c95\out\palette-bd8aed5cf7b22c95.exe)
 
 running 25 tests
-test a_bar_slid_off_an_edge_is_restorable_while_the_minimum_shows ... ok
-test a_drop_comes_back_on_its_own_display_only ... ok
 test a_directly_opened_command_returns_to_an_empty_search ... ok
 test a_form_is_shown_by_a_native_editor_or_an_extensions_form ... ok
+test a_drop_comes_back_on_its_own_display_only ... ok
+test a_bar_slid_off_an_edge_is_restorable_while_the_minimum_shows ... ok
 test a_multi_line_paste_collapses_to_one_line ... ok
 test a_prepared_screen_is_a_root ... ok
 test a_preserved_selection_survives_until_the_filter_or_query_moves ... ok
@@ -695,20 +750,20 @@ test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 40 tests
 test a_bare_array_still_parses ... ok
-test a_duplicate_name_is_rejected_ignoring_case ... ok
+test a_failed_query_keeps_the_last_library_unavailable_until_it_can_be_read_again ... ok
 test a_hand_written_archive_decodes_with_its_defaults ... ok
 test a_link_resolves_to_its_destination ... ok
 test a_link_that_names_no_place_resolves_to_nothing ... ok
-test a_duplicate_is_a_new_identity_with_a_distinct_name_and_the_same_destination_and_flag ... ok
+test a_duplicate_name_is_rejected_ignoring_case ... ok
 test a_merge_imports_only_the_new_quicklink_under_a_fresh_identity_and_counts_the_rest ... ok
 test a_named_destination_can_save_under_one_identity_until_saved ... ok
 test a_new_editor_cannot_save_and_keeps_the_quicklink_defaults ... ok
 test a_parameter_named_query_is_not_rewritten_as_the_token ... ok
-test a_failed_query_keeps_the_last_library_unavailable_until_it_can_be_read_again ... ok
-test a_database_written_elsewhere_reads_column_by_column ... ok
+test a_duplicate_is_a_new_identity_with_a_distinct_name_and_the_same_destination_and_flag ... ok
+test a_malformed_id_makes_the_library_unavailable ... ok
 test a_trailing_slash_on_the_home_directory_does_not_double_up ... ok
 test a_whitespace_only_name_or_destination_cannot_save ... ok
-test a_malformed_id_makes_the_library_unavailable ... ok
+test a_database_written_elsewhere_reads_column_by_column ... ok
 test a_pin_lifts_the_row_and_a_second_joins_below_the_first ... ok
 test a_templated_link_is_accepted_since_its_destination_is_known_only_once_expanded ... ok
 test an_added_quicklink_is_listed_and_found_by_entry_id ... ok
@@ -719,9 +774,9 @@ test an_unreadable_database_is_reported_and_left_exactly_as_it_was ... ok
 test an_unrelated_or_empty_archive_is_rejected ... ok
 test an_edit_is_stored_under_the_same_identity ... ok
 test editing_preserves_identity_enabled_state_creation_and_pin_and_carries_each_option ... ok
-test an_invalid_quicklink_is_rejected ... ok
-test every_field_survives_an_export_and_import ... ok
 test an_import_whose_write_fails_changes_nothing_in_memory_or_on_disk ... ok
+test every_field_survives_an_export_and_import ... ok
+test an_invalid_quicklink_is_rejected ... ok
 test only_a_closed_token_is_a_placeholder ... ok
 test only_a_value_going_into_a_url_is_encoded ... ok
 test opening_an_editor_does_not_change_the_quicklink ... ok
@@ -735,7 +790,7 @@ test hiding_and_disabling_are_stored_and_keep_every_other_field ... ok
 test removing_drops_only_that_row ... ok
 test the_editor_leaves_normalisation_to_the_store ... ok
 
-test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
 
      Running tests\snippets.rs (target\debug\build\ajar-core/bd145e19051808d9\out\snippets-bd145e19051808d9.exe)
 
@@ -744,29 +799,29 @@ test a_keyword_is_deleted_only_where_it_stands ... ok
 test a_draft_keeps_the_record_it_began_with ... ok
 test a_form_of_choices_stays_within_them ... ok
 test a_keyword_prefers_the_longest_ending_and_a_stable_file ... ok
-test a_mixed_form_reads_text_and_choices_and_wraps_its_focus ... ok
 test a_medium_date_comes_out_of_windows_long_one ... ok
-test a_new_draft_needs_a_name_and_trims_only_its_facts ... ok
+test a_mixed_form_reads_text_and_choices_and_wraps_its_focus ... ok
 test a_name_falls_back_to_the_file ... ok
+test a_new_draft_needs_a_name_and_trims_only_its_facts ... ok
 test a_raycast_import_keeps_valid_entries_in_order ... ok
 test a_straight_quote_inside_curly_ones_is_part_of_the_name ... ok
 test an_argument_default_yields_to_what_was_typed ... ok
 test an_empty_clipboard_history_expands_to_nothing ... ok
 test a_file_renamed_elsewhere_is_another_snippet ... ok
-test an_invalid_placeholder_stays_literal ... ok
 test a_new_name_inside_keeps_the_file ... ok
 test argument_modifiers_encode_values ... ok
+test an_invalid_placeholder_stays_literal ... ok
 test an_external_edit_rejects_an_old_revision ... ok
 test bare_templates_and_selection_aliases_expand_without_a_record ... ok
 test clipboard_history_and_selection_support_modifier_pipelines ... ok
 test completing_a_prompt_uses_what_was_captured ... ok
 test declared_arguments_tell_what_is_required_and_offered ... ok
 test disabled_snippets_stay_literal ... ok
-test dates_use_the_requested_style_offset_and_locale ... ok
 test each_uuid_draws_its_own_value ... ok
+test dates_use_the_requested_style_offset_and_locale ... ok
 test file_names_avoid_what_windows_keeps_for_devices ... ok
-test frontmatter_is_read_with_its_defaults ... ok
 test identity_is_the_file ... ok
+test frontmatter_is_read_with_its_defaults ... ok
 test invalid_frontmatter_names_the_file ... ok
 test markdown_round_trips_escapes_and_keeps_the_body ... ok
 test missing_arguments_carry_names_and_choices ... ok
@@ -780,30 +835,88 @@ test percent_encoding_runs_after_modifiers_and_on_values_only ... ok
 test quoted_values_cannot_add_lines ... ok
 test references_ignore_case_and_prefer_a_stable_file ... ok
 test references_stop_at_a_cycle_and_at_the_depth_limit ... ok
-test snippets_expand_dates_inside_literal_braces ... ok
 test libraries_start_empty_and_apart ... ok
-test malformed_files_are_reported_and_still_count ... ok
+test snippets_expand_dates_inside_literal_braces ... ok
 test the_browser_filters_and_lists_pinned_snippets_first ... ok
 test the_first_nested_cursor_wins_and_every_one_disappears ... ok
+test malformed_files_are_reported_and_still_count ... ok
 test the_query_alias_keeps_argument_names ... ok
 test nothing_outside_the_folder_is_written ... ok
 test the_file_is_checked_in_the_last_moment ... ok
 test two_writers_at_once_keep_both_new_files_and_only_one_save ... ok
 
-test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
 
      Running tests\system_actions.rs (target\debug\build\ajar-core/66f09c1d8792dad8\out\system_actions-66f09c1d8792dad8.exe)
 
 running 9 tests
 test a_device_reading_off_the_line_still_reaches_the_end ... ok
-test a_link_percent_reads_as_a_level ... ok
-test a_level_reads_as_a_whole_percent_the_way_the_region_writes_it ... ok
 test a_preset_sits_on_the_grid ... ok
+test a_level_reads_as_a_whole_percent_the_way_the_region_writes_it ... ok
+test a_link_percent_reads_as_a_level ... ok
 test a_press_moves_one_line_of_the_grid ... ok
-test microphone_mute_is_its_own_direct_row_apart_from_output_mute ... ok
 test every_action_has_its_own_name_symbol_and_id ... ok
+test microphone_mute_is_its_own_direct_row_apart_from_output_mute ... ok
 test only_the_agreed_disruptive_actions_confirm ... ok
 test the_speaker_follows_the_level ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\window_commands.rs (target\debug\build\ajar-core/36969288a98e0bb1\out\window_commands-36969288a98e0bb1.exe)
+
+running 37 tests
+test a_cycle_has_its_length ... ok
+test a_chain_that_began_fullscreen_goes_back_to_it ... ok
+test a_drag_starts_over_but_rounding_does_not ... ok
+test a_chain_goes_on_where_it_landed ... ok
+test a_first_press_starts_a_chain ... ok
+test a_half_walks_the_strip_and_wraps ... ok
+test a_nudge_moves_by_a_twentieth_of_the_screen ... ok
+test a_part_of_the_canvas_stays_that_part ... ok
+test a_remembered_tile_is_that_tile_again ... ok
+test a_size_cycle_lands_on_the_thirds ... ok
+test a_step_is_ignored_where_nothing_cycles ... ok
+test a_taskbar_does_not_turn_a_display ... ok
+test a_tile_lands_on_its_exact_frame ... ok
+test a_window_belongs_to_the_display_that_shows_most_of_it ... ok
+test a_window_moves_to_the_next_display_in_proportion_and_comes_back ... ok
+test an_edge_move_keeps_the_size_and_the_other_axis ... ok
+test an_outer_edge_takes_the_gap_and_an_inner_one_half ... ok
+test an_upright_display_stacks_its_thirds_and_fourths ... ok
+test any_gap_leaves_a_tile ... ok
+test center_keeps_the_size_unless_it_does_not_fit ... ok
+test displays_off_the_origin_tile_from_their_own ... ok
+test free_sizes_are_centred_and_stay_when_repeated ... ok
+test groups_come_in_order_and_lose_nothing ... ok
+test maximizing_one_way_keeps_the_other_but_brings_strays_back ... ok
+test growing_undoes_shrinking_exactly_and_both_come_to_rest ... ok
+test nothing_advances_without_a_cycle_or_after_its_time ... ok
+test odd_widths_share_exact_edges ... ok
+test only_nudges_and_edge_moves_leave_the_size_alone ... ok
+test repeats_advance_and_keep_the_way_back ... ok
+test real_presses_visit_every_half_once ... ok
+test only_the_latest_windows_are_remembered ... ok
+test restore_goes_back_and_recovers_what_was_lost ... ok
+test the_catalog_holds_each_command_once ... ok
+test the_way_back_survives_a_run_of_commands ... ok
+test tiles_cover_the_screen_without_overlapping ... ok
+test without_proportions_the_size_stays ... ok
+test every_placement_is_sound_and_stays_when_repeated ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\window_sizes.rs (target\debug\build\ajar-core/843f2e34d7c9d8c9\out\window_sizes-843f2e34d7c9d8c9.exe)
+
+running 9 tests
+test a_dimension_keeps_to_its_range_and_its_box ... ok
+test a_size_comes_to_its_exact_frame ... ok
+test a_size_stays_on_the_windows_own_display ... ok
+test a_size_has_its_own_id_and_summary ... ok
+test a_size_is_read_back_even_from_before_offsets ... ok
+test a_third_of_ones_own_matches_the_built_in_one ... ok
+test an_import_drops_what_is_broken_and_mends_the_rest ... ok
+test only_percentages_take_decimals ... ok
+test the_library_keeps_names_apart_and_in_order ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -815,7 +928,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running unittests src\lib.rs (target\debug\build\ajar-platform/ec9268b64f400c9f\out\ajar_platform-ec9268b64f400c9f.exe)
 
-running 46 tests
+running 48 tests
 test commands::tests::stopping_early_still_stops ... ok
 test commands::tests::a_folder_that_has_gone_is_reported_and_a_file_is_none ... ok
 test scopes::tests::overlapping_scopes_keep_one_row_for_each_installation ... ok
@@ -832,13 +945,15 @@ test system::tests::an_unconfirmed_change_fails_with_its_reason ... ok
 test windows::commands::tests::a_shebang_line_picks_another_program ... ok
 test windows::commands::tests::a_question_gets_no_answer_and_does_not_wait_for_one ... ok
 test windows::commands::tests::a_folder_that_has_gone_stops_it ... ok
-test windows::commands::tests::a_long_line_after_many_others_stays_one ... FAILED
+test windows::commands::tests::a_long_line_after_many_others_stays_one ... ok
 test windows::commands::tests::a_shown_run_keeps_the_order_and_the_status ... ok
 test windows::commands::tests::colours_reach_the_window ... ok
 test windows::commands::tests::output_arrives_while_it_runs_even_without_a_line_end ... ok
-test windows::commands::tests::large_output_arrives_complete ... FAILED
+test windows::commands::tests::large_output_arrives_complete ... ok
 test windows::console::tests::words_stay_words ... ok
 test windows::eject::tests::this_pcs_own_disks_are_never_ejected ... ok
+test windows::hotkeys::tests::a_key_is_held_moved_and_given_back ... ok
+test windows::hotkeys::tests::keys_are_called_by_their_layout ... ok
 test windows::keys::tests::a_password_is_never_looked_at ... ok
 test windows::keys::tests::a_waiting_accent_joins_the_next_letter ... ok
 test windows::keys::tests::alt_gr_types_and_ctrl_does_not ... ok
@@ -853,10 +968,10 @@ test windows::system::tests::a_full_bin_is_emptied_and_an_empty_one_is_nothing_t
 test windows::system::tests::a_level_is_set_and_read_back ... ok
 test windows::system::tests::hidden_files_are_shown_and_hidden_again ... ok
 test windows::system::tests::what_this_computer_lacks_is_said_in_a_sentence ... ok
-test windows::commands::tests::values_are_data ... ok
+test windows::tests::a_file_goes_to_the_recycle_bin ... ok
 test windows::tests::a_file_is_described_and_drawn ... ok
 test windows::tests::a_missing_target_is_told_in_one_sentence ... ok
-test windows::tests::a_file_goes_to_the_recycle_bin ... ok
+test windows::commands::tests::values_are_data ... ok
 test windows::tests::finds_apps_with_names_and_icons ... ok
 test windows::tests::changes_under_a_folder_are_told ... ok
 test windows::commands::tests::stopping_ends_everything_it_started ... ok
@@ -867,56 +982,39 @@ failures:
 
 ---- windows::apps::tests::a_program_of_ones_own_is_known_by_its_file_and_by_its_words stdout ----
 
-thread 'windows::apps::tests::a_program_of_ones_own_is_known_by_its_file_and_by_its_words' (6236) panicked at crates\platform\src\windows\apps.rs:155:9:
+thread 'windows::apps::tests::a_program_of_ones_own_is_known_by_its_file_and_by_its_words' (1800) panicked at crates\platform\src\windows\apps.rs:166:9:
 no version
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
----- windows::commands::tests::a_long_line_after_many_others_stays_one stdout ----
-"line 58\r\nline 59\r\nline 60\r\nline 61\r\nline 62\r\nline 63\r\nline 64\r\nline 65\r\nline 66\r\nline 67\r\nline 68\r\nline 69\r\nline 70\r\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\r\n\u{1b}[59;120Hyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\r\n\u{1b}[59;120Hyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\r\nzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\u{1b}[60;1H\nend\r\n\u{1b}[?9001l\u{1b}[?1004l"
-
-thread 'windows::commands::tests::a_long_line_after_many_others_stays_one' (6556) panicked at crates\platform\src\windows\commands.rs:391:9:
-assertion `left == right` failed
-  left: [120, 240, 180, 120, 3]
- right: [300, 120, 3]
-
----- windows::commands::tests::large_output_arrives_complete stdout ----
-
-thread 'windows::commands::tests::large_output_arrives_complete' (7848) panicked at crates\platform\src\windows\commands.rs:374:9:
-assertion `left == right` failed
-  left: (3108, 7200)
- right: (3001, 20000)
 
 
 failures:
     windows::apps::tests::a_program_of_ones_own_is_known_by_its_file_and_by_its_words
-    windows::commands::tests::a_long_line_after_many_others_stays_one
-    windows::commands::tests::large_output_arrives_complete
 
-test result: FAILED. 43 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.17s
+test result: FAILED. 47 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.70s
 
 error: test failed, to rerun pass `-p ajar-platform --lib`
      Running tests\file_index.rs (target\debug\build\ajar-platform/398efe7586cd3d89\out\file_index-398efe7586cd3d89.exe)
 
 running 17 tests
+test a_renamed_folder_takes_everything_in_it_and_an_unchanged_rescan_does_nothing ... ok
 test a_new_file_moves_recent_once_and_a_deleted_one_disappears ... ok
 test a_typed_path_may_be_whole_from_home_or_an_address ... ok
 test a_damaged_index_is_refused ... ok
-test a_renamed_folder_takes_everything_in_it_and_an_unchanged_rescan_does_nothing ... ok
 test an_empty_folder_is_not_a_failed_listing ... ok
 test a_typed_path_refuses_a_slash_after_a_file_zero_bytes_and_servers ... ok
 test a_typed_path_takes_the_spelling_on_disk ... ok
 test a_typed_path_works_before_the_first_index_but_not_while_off ... ok
 test folders_complete_queries_of_several_terms_and_names_rank_first ... ok
 test readable_roots_are_kept_when_another_is_gone ... ok
-test live_changes_add_and_remove_what_is_beneath_a_folder ... ok
 test hidden_files_stay_out_of_the_crawl_and_of_live_changes ... ok
+test live_changes_add_and_remove_what_is_beneath_a_folder ... ok
 test speed ... ignored
 test only_edits_to_visible_files_of_ones_own_move_recent ... ok
 test recent_lists_visible_files_of_ones_own ... ok
-test the_index_keeps_the_tree_and_shares_repeated_names ... ok
 test searches_the_index ... ok
+test the_index_keeps_the_tree_and_shares_repeated_names ... ok
 
-test result: ok. 16 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 16 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.12s
 
    Doc-tests ajar_app
 
@@ -942,6 +1040,5 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-error: 2 targets failed:
-    `-p ajar-app --test launcher`
+error: 1 target failed:
     `-p ajar-platform --lib`
