@@ -17,6 +17,7 @@ mod keys;
 mod net;
 mod ocr;
 mod pdf;
+mod placing;
 mod recycle;
 mod region;
 mod settings;
@@ -140,6 +141,27 @@ impl Platform for Windows {
     }
     fn front_app(&self) -> Option<FrontApp> {
         input::front()
+    }
+    fn screens(&self) -> Vec<Screen> {
+        placing::screens()
+    }
+    fn front_window(&self) -> Option<isize> {
+        placing::front()
+    }
+    fn look_at_window(&self, window: isize) -> Result<Option<WindowSeen>> {
+        placing::look_at(window)
+    }
+    fn place_window(&self, window: isize, to: &Place) -> Result<Rect> {
+        placing::place(window, to)
+    }
+    fn set_fullscreen(&self, window: isize, on: bool) -> Result<bool> {
+        placing::set_fullscreen(window, on)
+    }
+    fn leave_fullscreens(&self) {
+        placing::leave_all()
+    }
+    fn switch_desktop(&self, next: bool) -> Result<()> {
+        placing::switch_desktop(next)
     }
     fn watch_clipboard(&self, changed: Box<dyn Fn() + Send>) -> Box<dyn Send> {
         Box::new(clipboard::Watch::start(changed))

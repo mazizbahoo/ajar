@@ -2,6 +2,7 @@
 
 pub mod memory;
 pub mod placement;
+pub mod presets;
 pub mod sizes;
 
 /// In the desktop's own coordinates: the origin is the main display's top left corner, and y grows downwards.

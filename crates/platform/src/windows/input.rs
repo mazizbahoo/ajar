@@ -30,14 +30,26 @@ pub fn front() -> Option<FrontApp> {
     }
     let identity = identities.first()?.clone();
     let executable = identities.iter().find(|i| i.ends_with(".exe")).map(std::path::PathBuf::from);
+    let name = name_of(&identities);
+    Some(FrontApp { window: window.0 as isize, identity, executable, name })
+}
+/// What to call the app behind a window.
+pub fn app_name(window: HWND) -> String {
+    match name_of(&identities_of(window).1) {
+        name if name.is_empty() => tr!("That app"),
+        name => name,
+    }
+}
+fn name_of(identities: &[String]) -> String {
+    let identity = identities.first().cloned().unwrap_or_default();
+    let executable = identities.iter().find(|i| i.ends_with(".exe")).map(std::path::PathBuf::from);
     let name = executable
         .as_deref()
         .and_then(Path::file_stem)
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_else(|| identity.split('_').next().unwrap_or_default().rsplit('.').next().unwrap_or_default().into());
     let mut letters = name.chars();
-    let name = letters.next().map(|c| c.to_uppercase().chain(letters).collect()).unwrap_or(name);
-    Some(FrontApp { window: window.0 as isize, identity, executable, name })
+    letters.next().map(|c| c.to_uppercase().chain(letters).collect()).unwrap_or(name)
 }
 
 /// A process Windows won't even describe is one we can't reach either.
@@ -149,6 +161,17 @@ pub fn press_with_ctrl(code: VIRTUAL_KEY) -> bool {
     let mut keys = releases(&held);
     keys.extend([key(VK_CONTROL, false), key(code, false), key(code, true), key(VK_CONTROL, true)]);
     // Put back in the same breath, so a shortcut pressed again with its keys still held keeps working.
+    keys.extend(held.iter().map(|k| key(*k, false)));
+    send(&keys)
+}
+
+/// Ctrl, Win and an arrow: the shortcut that switches desktops.
+pub fn press_desktop(arrow: VIRTUAL_KEY) -> bool {
+    let held = held();
+    let mut keys = releases(&held);
+    let chord = [VK_LCONTROL, VK_LWIN, arrow];
+    keys.extend(chord.iter().map(|k| key(*k, false)));
+    keys.extend(chord.iter().rev().map(|k| key(*k, true)));
     keys.extend(held.iter().map(|k| key(*k, false)));
     send(&keys)
 }

@@ -207,6 +207,7 @@ impl Host for Bridge {
                 }
             }
             app.flush();
+            app.platform().leave_fullscreens();
             handle.exit(0);
         });
     }

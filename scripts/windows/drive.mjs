@@ -770,6 +770,61 @@ try {
     results.hotkeyOwner = (await bind('hotkey.command:search-emoji', 'win+d')).owner;
     if (!results.hotkeyOwner) throw new Error('Win D was given away');
   });
+  await step('windows are halved, maximized, covered and put back', async () => {
+    await leave();
+    await set('windowManagementEnabled', true);
+    notepad = spawn('notepad.exe', [], { stdio: 'ignore' });
+    await until('notepad', async () => /notepad/i.test(await ask('front')));
+    await wait(700);
+    const now = async () => JSON.parse(await ask('frame'));
+    const first = await now();
+    const [ax, ay, aw, ah] = first.area;
+    const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 1);
+    const lands = async (what, frame, check = () => true) => {
+      let seen;
+      await until(what, async () => near((seen = await now()).frame, frame) && check(seen)).catch(() => {
+        throw new Error(`${what}: ${JSON.stringify(seen)} instead of ${frame}`);
+      });
+    };
+    const bind = async (command, text) => {
+      const { owner } = await call('hotkeys.set', { action: `hotkey.windowCommand.${command}`, text });
+      if (owner) throw new Error(`${text} belongs to ${owner}`);
+      await wait(150);
+    };
+    let last;
+    const press = async (command) => {
+      if (last) await call('hotkeys.set', { action: `hotkey.windowCommand.${last}` });
+      last = command;
+      await bind(command, 'ctrl+alt+shift+n');
+      await ask('press ctrl+alt+shift+n');
+    };
+    await press('left-half');
+    await lands('the left half', [ax, ay, Math.round(aw / 2), ah]);
+    await shot('70-left-half');
+    await press('maximize');
+    await until('a maximized window', async () => (await now()).zoomed);
+    await press('right-half');
+    await lands('the right half', [ax + Math.round(aw / 2), ay, aw - Math.round(aw / 2), ah], (w) => !w.zoomed);
+    await press('toggle-fullscreen');
+    await lands('fullscreen', first.display);
+    await shot('71-fullscreen');
+    await press('toggle-fullscreen');
+    await lands('the right half again', [ax + Math.round(aw / 2), ay, aw - Math.round(aw / 2), ah]);
+    await press('restore');
+    await lands('where it was', first.frame);
+    // From a row the palette has to give the focus back too.
+    await ask('press alt+space');
+    await until('the palette', visible);
+    await ask('type Bottom Half');
+    await until('the row', () => page.evaluate(() => /Bottom Half/.test(document.querySelector('.row[data-selected]')?.textContent ?? '')));
+    await shot('72-window-commands');
+    await ask('press enter');
+    await until('the bottom half', async () => {
+      const w = await now();
+      return /notepad/i.test(await ask('front')) && near(w.frame, [ax, ay + Math.round(ah / 2), aw, ah - Math.round(ah / 2)]);
+    });
+    await call('hotkeys.set', { action: 'hotkey.windowCommand.restore' });
+  });
   await step('memory is measured warm', async () => {
     await ask('press alt+space');
     await wait(3000);

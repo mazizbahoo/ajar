@@ -19,6 +19,7 @@ mod store;
 pub mod strip;
 pub mod system_actions;
 pub mod view;
+pub mod window_management;
 
 pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
 pub use store::DataDir;
@@ -33,6 +34,7 @@ use ajar_core::quicklinks::Quicklink;
 use ajar_core::settings::{Defaults, Key};
 use ajar_core::snippets::Stored;
 use ajar_core::tr;
+use ajar_core::window_management::sizes::{CustomWindowSize, SizeStore};
 use ajar_platform::{AppInfo, Appearance, Error, FrontApp, Platform, QuitMode};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashSet};
@@ -136,6 +138,7 @@ pub struct Core {
     pub snippets: snippets::Snippets,
     pub quicklinks: quicklinks::Quicklinks,
     pub commands: custom_commands::CustomCommands,
+    pub windows: window_management::Windows,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -211,6 +214,7 @@ impl App {
                 snippets: Default::default(),
                 quicklinks: Default::default(),
                 commands: Default::default(),
+                windows: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -239,6 +243,8 @@ impl App {
             c.apply_quicklinks_enabled();
             c.commands.store = CommandStore::load(&mut c.defaults);
             c.apply_custom_commands_enabled();
+            c.windows.sizes = SizeStore::load(&mut c.defaults);
+            c.publish_window_commands();
             c.refresh_apps();
             c.activate_hotkeys();
         });
@@ -542,6 +548,10 @@ impl Core {
             self.run_command(command);
         } else if let Some(action) = SystemAction::from_entry_id(&e.id) {
             self.run_system_action(action);
+        } else if let Some(command) = WindowCommand::from_entry_id(&e.id) {
+            self.run_window_command(command);
+        } else if let Some(id) = CustomWindowSize::id_of(&e.id) {
+            self.run_window_size(id);
         } else if let Some(id) = Stored::from_entry_id(&e.id) {
             self.expand_from_palette(id);
         } else if let Some(id) = Quicklink::id_of(&e.id) {
@@ -802,6 +812,9 @@ impl Core {
         self.snippets_setting_changed(key);
         self.quicklinks_setting_changed(key);
         self.custom_commands_setting_changed(key);
+        if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
+            self.publish_window_commands();
+        }
         if key == Key::SearchScopes {
             self.scan_again = true;
             self.refresh_apps();

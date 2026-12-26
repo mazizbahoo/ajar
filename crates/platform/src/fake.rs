@@ -45,8 +45,32 @@ pub struct Fake {
     pub sound: Mutex<Option<(f64, bool)>>,
     /// What the next system action answers instead of its usual word.
     pub answer: Mutex<Option<system::Answer>>,
+    pub desk: Mutex<Desk>,
     /// Shown commands go on until they are stopped.
     pub endless: Mutex<bool>,
+}
+/// The made-up desktop. Window 1 is in front, on the first of two displays.
+pub struct Desk {
+    pub screens: Vec<Screen>,
+    pub windows: BTreeMap<isize, WindowSeen>,
+    pub front: Option<isize>,
+    /// No window gets smaller than this.
+    pub least: (f64, f64),
+    /// Runs as administrator.
+    pub locked: BTreeSet<isize>,
+}
+impl Default for Desk {
+    fn default() -> Self {
+        let screen = |id, frame: Rect| Screen { id, frame, visible: Rect { height: frame.height - 40.0, ..frame }, scale: 1.0 };
+        let window = WindowSeen { frame: Rect::new(100.0, 100.0, 800.0, 600.0), is_fullscreen: false, can_move: true, can_resize: true };
+        Self {
+            screens: vec![screen(1, Rect::new(0.0, 0.0, 1600.0, 1000.0)), screen(2, Rect::new(1600.0, 0.0, 1200.0, 840.0))],
+            windows: [(1, window)].into(),
+            front: Some(1),
+            least: (0.0, 0.0),
+            locked: BTreeSet::new(),
+        }
+    }
 }
 /// The shortcuts someone holds, and those another program has.
 #[derive(Default)]
@@ -327,6 +351,43 @@ impl Platform for Fake {
     }
     fn front_app(&self) -> Option<FrontApp> {
         self.front.lock().unwrap().clone()
+    }
+    fn screens(&self) -> Vec<Screen> {
+        self.desk.lock().unwrap().screens.clone()
+    }
+    fn front_window(&self) -> Option<isize> {
+        self.desk.lock().unwrap().front
+    }
+    fn look_at_window(&self, window: isize) -> Result<Option<WindowSeen>> {
+        let d = self.desk.lock().unwrap();
+        match d.locked.contains(&window) {
+            true => Err(Error("Paint runs as administrator, so its window can’t be moved.".into())),
+            false => Ok(d.windows.get(&window).copied()),
+        }
+    }
+    fn place_window(&self, window: isize, to: &Place) -> Result<Rect> {
+        let mut d = self.desk.lock().unwrap();
+        let least = d.least;
+        let w = d.windows.get_mut(&window).ok_or(Error("That window has gone.".into()))?;
+        let size = if to.resizes { (to.frame.width.max(least.0), to.frame.height.max(least.1)) } else { (w.frame.width, w.frame.height) };
+        w.frame = to.anchor.place(size.0, size.1, &to.frame);
+        if let Some(canvas) = to.canvas {
+            w.frame = w.frame.clamped(&canvas);
+        }
+        let f = w.frame;
+        self.log(format!("place {window} at {} {} {} {}{}", f.x, f.y, f.width, f.height, if to.whole { " whole" } else { "" }));
+        Ok(f)
+    }
+    fn set_fullscreen(&self, window: isize, on: bool) -> Result<bool> {
+        let mut d = self.desk.lock().unwrap();
+        let Some(w) = d.windows.get_mut(&window).filter(|w| w.can_resize) else { return Ok(false) };
+        w.is_fullscreen = on;
+        self.log(format!("fullscreen {window} {on}"));
+        Ok(true)
+    }
+    fn switch_desktop(&self, next: bool) -> Result<()> {
+        self.log(format!("desktop {}", if next { "next" } else { "previous" }));
+        Ok(())
     }
     fn watch_clipboard(&self, changed: Box<dyn Fn() + Send>) -> Box<dyn Send> {
         let id = self.watchers.lock().unwrap().last().map_or(1, |w| w.0 + 1);

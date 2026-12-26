@@ -109,7 +109,9 @@ impl Core {
             HotKeyAction::Snippet(id) => {
                 self.defaults.bool(Key::SnippetsEnabled) && self.snippet(id).is_some_and(|s| s.snippet.is_enabled)
             }
-            HotKeyAction::WindowCommand(_) => false,
+            HotKeyAction::WindowCommand(_) | HotKeyAction::CustomWindowSize(_) => {
+                visible.is_kind_enabled(Kind::WindowCommand) && self.defaults.bool(Key::WindowManagementEnabled)
+            }
         }
     }
 
@@ -159,7 +161,8 @@ impl Core {
             HotKeyAction::SystemAction(id) => self.run_system_action(id),
             HotKeyAction::Quicklink(id) => self.open_quicklink_from_hotkey(id),
             HotKeyAction::Snippet(id) => self.expand_from_hotkey(&id),
-            HotKeyAction::WindowCommand(_) => {}
+            HotKeyAction::WindowCommand(id) => self.run_window_command(id),
+            HotKeyAction::CustomWindowSize(id) => self.run_window_size(id),
         }
     }
     /// Brings the app forward, puts it away when it is in front already, or starts it.
@@ -228,6 +231,7 @@ impl Core {
             HotKeyAction::SettingsPane(id) => row(Kind::SystemSettings, id),
             HotKeyAction::SystemAction(id) => ajar_core::l10n::tr(SystemAction::name(*id)),
             HotKeyAction::WindowCommand(id) => ajar_core::l10n::tr(id.name()),
+            HotKeyAction::CustomWindowSize(id) => self.windows.sizes.get(*id).map_or_else(|| tr!("Custom Size"), |s| s.name.clone()),
             HotKeyAction::CustomCommand(id) => self.custom_command(*id).map_or_else(|| tr!("Custom Command"), |c| c.name.clone()),
             HotKeyAction::Quicklink(id) => self.quicklink(*id).map_or_else(|| tr!("Quicklink"), |q| q.name.clone()),
             HotKeyAction::Snippet(id) => self.snippet(id).map_or_else(|| tr!("Snippet"), |s| s.snippet.name.clone()),

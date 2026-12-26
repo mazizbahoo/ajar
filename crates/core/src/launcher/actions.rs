@@ -156,8 +156,8 @@ catalog! {
     NextDisplay = "next-display", "Move to Next Display", "rectangle.on.rectangle.angled";
     PreviousDisplay = "previous-display", "Move to Previous Display", "rectangle.on.rectangle.angled";
     ToggleFullscreen = "toggle-fullscreen", "Toggle Fullscreen", "arrow.up.left.and.arrow.down.right.square";
-    PreviousSpace = "previous-space", "Switch to Previous Space", "chevron.backward.2";
-    NextSpace = "next-space", "Switch to Next Space", "chevron.forward.2";
+    PreviousSpace = "previous-space", "Switch to Previous Desktop", "chevron.backward.2";
+    NextSpace = "next-space", "Switch to Next Desktop", "chevron.forward.2";
 }
 
 impl WindowCommand {

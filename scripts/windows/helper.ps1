@@ -11,12 +11,15 @@ public static class Native {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] public static extern short VkKeyScan(char c);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [StructLayout(LayoutKind.Sequential)] public struct Box { public int Left, Top, Right, Bottom; }
+  [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int what, out Box box, int size);
+  [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 }
 '@
 [void][Native]::SetProcessDPIAware()
-$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56; a = 0x41; e = 0x45; n = 0x4E; f9 = 0x78; rctrl = 0xA3 }
+$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56; a = 0x41; e = 0x45; n = 0x4E; f9 = 0x78; rctrl = 0xA3; left = 0x25; right = 0x27; up = 0x26; enterkey = 0x0D }
 $in = New-Object System.IO.StreamReader ([Console]::OpenStandardInput())
 while ($true) {
   # Messages keep flowing while nothing is asked. Windows waits for the last copy's owner before anyone may copy next.
@@ -62,6 +65,17 @@ while ($true) {
         $text = New-Object System.Text.StringBuilder 300
         [void][Native]::GetWindowText([Native]::GetForegroundWindow(), $text, 300)
         $answer = "$text"
+      }
+      'frame' {
+        # What can be seen of the window in front, and the work area it stands on.
+        $h = [Native]::GetForegroundWindow(); $b = New-Object Native+Box
+        [void][Native]::DwmGetWindowAttribute($h, 9, [ref]$b, 16)
+        $s = [System.Windows.Forms.Screen]::FromHandle($h)
+        $answer = ConvertTo-Json -Compress @{
+          frame = @($b.Left, $b.Top, ($b.Right - $b.Left), ($b.Bottom - $b.Top)); zoomed = [Native]::IsZoomed($h)
+          area = @($s.WorkingArea.X, $s.WorkingArea.Y, $s.WorkingArea.Width, $s.WorkingArea.Height)
+          display = @($s.Bounds.X, $s.Bounds.Y, $s.Bounds.Width, $s.Bounds.Height)
+        }
       }
       'copy' { Set-Clipboard -Value $rest }
       'copyfile' {

@@ -143,7 +143,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-the-empty-list | The empty list | launcher | to do | – |
 | F-launcher-suggestions | Suggestions | launcher | to do | – |
 | F-launcher-system-actions | System actions | launcher | partial | app tests in system_actions.rs; the Windows calls await a run |
-| F-launcher-window-commands | Window commands | launcher | to do | – |
+| F-launcher-window-commands | Window commands | launcher | partial | app/tests/window_management.rs; awaits a Windows run |
 | F-launcher-window-layouts | Window layouts | launcher | to do | – |
 | F-launcher-rooms | Rooms | launcher | to do | – |
 | F-launcher-quicklinks | Quicklinks | launcher | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
@@ -263,15 +263,15 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-window-layouts-the-launch-wait | The launch wait | window-layouts | to do | – |
 | F-window-layouts-capture | Capture | window-layouts | to do | – |
 | F-window-layouts-the-editor | The editor | window-layouts | to do | – |
-| F-window-management-coordinate-space | Coordinate space | window-management | to do | – |
-| F-window-management-geometry | Geometry | window-management | to do | – |
-| F-window-management-custom-sizes | Custom sizes | window-management | to do | – |
-| F-window-management-cycling-and-restore | Cycling and Restore | window-management | to do | – |
-| F-window-management-choosing-a-target | Choosing a target | window-management | to do | – |
-| F-window-management-applying-a-placement | Applying a placement | window-management | to do | – |
-| F-window-management-leaving-fullscreen | Leaving fullscreen | window-management | to do | – |
-| F-window-management-switching-space | Switching Space | window-management | to do | – |
-| F-window-management-shortcut-presets | Shortcut presets | window-management | to do | – |
+| F-window-management-coordinate-space | Coordinate space | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
+| F-window-management-geometry | Geometry | window-management | done | core/tests/window_commands.rs, app/tests/window_management.rs |
+| F-window-management-custom-sizes | Custom sizes | window-management | partial | core/tests/window_sizes.rs, app/tests/window_management.rs; its editor comes with Settings |
+| F-window-management-cycling-and-restore | Cycling and Restore | window-management | done | core/tests/window_commands.rs, app/tests/window_management.rs |
+| F-window-management-choosing-a-target | Choosing a target | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
+| F-window-management-applying-a-placement | Applying a placement | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
+| F-window-management-leaving-fullscreen | Leaving fullscreen | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
+| F-window-management-switching-space | Switching Space | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
+| F-window-management-shortcut-presets | Shortcut presets | window-management | partial | core/tests/window_presets.rs, app/tests/window_management.rs; its menu comes with Settings |
 | F-window-rooms-layouts | Layouts | window-rooms | to do | – |
 | F-window-rooms-the-rooms-screen | The Rooms screen | window-rooms | to do | – |
 | F-window-rooms-the-preview | The preview | window-rooms | to do | – |

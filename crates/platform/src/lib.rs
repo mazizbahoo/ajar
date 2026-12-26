@@ -17,6 +17,8 @@ pub use ajar_core::launcher::SystemAction;
 pub use commands::{Run, Stop};
 pub use system::{Failure, Feedback};
 use serde::{Deserialize, Serialize};
+use ajar_core::window_management::placement::{Anchor, Screen};
+use ajar_core::window_management::Rect;
 use ajar_core::hotkeys::{HotKeyBinding, KeyShortcut, ModifierKey};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::PathBuf;
@@ -141,6 +143,28 @@ pub struct FrontApp {
     pub executable: Option<PathBuf>,
     /// What to call it when the app index doesn't know it.
     pub name: String,
+}
+
+/// A window as it is right now, without the invisible borders around it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WindowSeen {
+    pub frame: Rect,
+    pub is_fullscreen: bool,
+    pub can_move: bool,
+    pub can_resize: bool,
+}
+/// Where a window is to go.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Place {
+    pub frame: Rect,
+    /// The side it keeps to when it won't become that small.
+    pub anchor: Anchor,
+    /// What it must not reach out of then.
+    pub canvas: Option<Rect>,
+    /// Otherwise it only moves.
+    pub resizes: bool,
+    /// The frame is all a display has to give.
+    pub whole: bool,
 }
 
 /// What another app copied, in every form that matters.
@@ -333,6 +357,18 @@ pub trait Platform: Send + Sync + 'static {
     /// Every app with a window, as `running` spells them, but File Explorer and ourselves.
     fn quit_all_targets(&self) -> Vec<String>;
     fn front_app(&self) -> Option<FrontApp>;
+    fn screens(&self) -> Vec<Screen>;
+    /// The window the user is in, ours included, but never the palette.
+    fn front_window(&self) -> Option<isize>;
+    /// None when it has gone. Fails when it can be seen but not touched.
+    fn look_at_window(&self, window: isize) -> Result<Option<WindowSeen>>;
+    /// Answers where it ended up.
+    fn place_window(&self, window: isize, to: &Place) -> Result<Rect>;
+    /// False for a window that can't have it.
+    fn set_fullscreen(&self, window: isize, on: bool) -> Result<bool>;
+    /// Gives every window we made fullscreen its frame back, before we go.
+    fn leave_fullscreens(&self) {}
+    fn switch_desktop(&self, next: bool) -> Result<()>;
     /// Calls back after every change of the clipboard until the answer is dropped.
     fn watch_clipboard(&self, changed: Box<dyn Fn() + Send>) -> Box<dyn Send>;
     /// Moves whenever anything writes to the clipboard.

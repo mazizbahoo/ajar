@@ -2,6 +2,7 @@ use crate::custom_commands::CustomCommand;
 use crate::launcher::{AppEntry, CommandId, Kind, SystemAction, WindowCommand};
 use crate::quicklinks::Quicklink;
 use crate::snippets::Stored;
+use crate::window_management::sizes::CustomWindowSize;
 use uuid::Uuid;
 
 /// What a shortcut does.
@@ -16,6 +17,7 @@ pub enum HotKeyAction {
     CustomCommand(Uuid),
     SystemAction(SystemAction),
     WindowCommand(WindowCommand),
+    CustomWindowSize(Uuid),
     Quicklink(Uuid),
     /// By its file.
     Snippet(String),
@@ -34,6 +36,7 @@ impl HotKeyAction {
             Self::CustomCommand(id) => format!("customCommand.{id}"),
             Self::SystemAction(id) => format!("systemAction.{}", id.raw()),
             Self::WindowCommand(id) => format!("windowCommand.{}", id.raw()),
+            Self::CustomWindowSize(id) => format!("customWindowSize.{id}"),
             Self::Quicklink(id) => format!("quicklink.{id}"),
             Self::Snippet(id) => format!("snippet.{id}"),
         };
@@ -55,6 +58,7 @@ impl HotKeyAction {
             "customCommand" => uuid().map(Self::CustomCommand),
             "systemAction" => SystemAction::from_raw(id).map(Self::SystemAction),
             "windowCommand" => WindowCommand::from_raw(id).map(Self::WindowCommand),
+            "customWindowSize" => uuid().map(Self::CustomWindowSize),
             "quicklink" => uuid().map(Self::Quicklink),
             "snippet" => Some(Self::Snippet(id.into())),
             _ => None,
@@ -71,6 +75,7 @@ impl HotKeyAction {
         SystemAction::from_entry_id(id)
             .map(Self::SystemAction)
             .or_else(|| WindowCommand::from_entry_id(id).map(Self::WindowCommand))
+            .or_else(|| CustomWindowSize::id_of(id).map(Self::CustomWindowSize))
             .or_else(|| CustomCommand::id_of(id).map(Self::CustomCommand))
             .or_else(|| Quicklink::id_of(id).map(Self::Quicklink))
             .or_else(|| Stored::from_entry_id(id).map(|s| Self::Snippet(s.into())))

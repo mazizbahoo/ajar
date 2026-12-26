@@ -173,3 +173,18 @@ The original has the same gap under Secure Input, whose workarounds have no plac
 
 **Opening an app that already runs.** Its last window comes forward, as on a Mac, instead of a second copy starting.
 An app's own shortcut minimizes it when it is in front, for Windows has no hidden apps.
+
+**Fullscreen for any window.** Windows has none, so ours takes the frame off and covers the display, and puts everything back after, also when we quit.
+An app showing its own fullscreen (F11, a film) is left alone with a sentence, for only the app knows the way out.
+
+**A command that fills the whole display maximizes for real.** The corners, the maximize button and dragging the window down then work as usual.
+With a gap it is an ordinary window of that size, as in the original.
+
+**Switching desktops.** By sending Ctrl Win and an arrow, Windows' own documented shortcut, so Windows' slide is seen and nothing wraps around.
+The rows say Desktop, which is the word on Windows; “Space” still finds them.
+
+**Windows that can't be moved.** One sentence says why, where the original does nothing without a word.
+Commands that merely lead nowhere, such as the next of one display, stay silent as there.
+
+**Shortcut presets.** ⌃⌥ and ⌥⌘ are Ctrl Alt, and ⌃⌥⌘ is Ctrl Alt Win. Spectacle's ⌃⌘ corners are Alt Win and Alt Shift Win.
+Ctrl Win and an arrow belong to Windows' desktops, so those could never be registered.

@@ -34,7 +34,7 @@ fn all() -> Vec<AppWindow> {
     let mut known: HashMap<u32, Vec<String>> = HashMap::new();
     windows
         .into_iter()
-        .filter(|w| !suspended(*w))
+        .filter(|w| !is_suspended(*w))
         .map(|window| {
             let mut process = 0;
             unsafe { GetWindowThreadProcessId(window, Some(&mut process)) };
@@ -61,7 +61,7 @@ pub fn identities_of(window: HWND) -> (u32, Vec<String>) {
 }
 
 /// A window the app itself hid is no sign of it running; one on another virtual desktop is.
-fn suspended(window: HWND) -> bool {
+pub fn is_suspended(window: HWND) -> bool {
     let mut cloaked = 0u32;
     let _ = unsafe { DwmGetWindowAttribute(window, DWMWA_CLOAKED, &mut cloaked as *mut u32 as *mut _, 4) };
     const BY_APP: u32 = 1;
@@ -117,6 +117,12 @@ pub fn others() -> Vec<String> {
 }
 fn of(identity: &str) -> impl Iterator<Item = AppWindow> + '_ {
     all().into_iter().filter(move |w| w.identities.iter().any(|i| i == identity))
+}
+/// The app's next window that will do, seen from one that will not. From front to back.
+pub fn first_of(window: HWND, will_do: impl Fn(HWND) -> bool) -> Option<HWND> {
+    let mut process = 0;
+    unsafe { GetWindowThreadProcessId(window, Some(&mut process)) };
+    all().into_iter().filter(|w| w.process == process).map(|w| w.window).find(|w| will_do(*w))
 }
 /// Brings the app's last used window forward, out of the taskbar if it has to. False when it has none.
 pub fn show(identity: &str) -> bool {

@@ -132,6 +132,7 @@ impl Core {
         }
         if !visible {
             self.target = self.cx.platform.front_app();
+            self.windows.target = self.cx.platform.front_window();
         }
         self.palette.note_visible(true);
         if !visible {

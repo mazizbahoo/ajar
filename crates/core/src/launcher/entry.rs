@@ -250,7 +250,16 @@ impl AppEntry {
     }
 
     pub fn window_command(id: WindowCommand) -> Self {
-        Self::new(id.entry_id(), id.name(), Kind::WindowCommand, Icon::tile(id.symbol(), IconTint::Mint))
+        let mut entry = Self::new(id.entry_id(), id.name(), Kind::WindowCommand, Icon::tile(id.symbol(), IconTint::Mint));
+        // Whoever comes from a Mac still finds a desktop by the word used there.
+        let mac = match id {
+            WindowCommand::PreviousSpace => Some("Switch to Previous Space"),
+            WindowCommand::NextSpace => Some("Switch to Next Space"),
+            _ => None,
+        };
+        entry.alternate_titles.extend(mac.map(str::to_owned));
+        entry.build_search_profile();
+        entry
     }
 
     /// Stable identity for learned ranking, favorites, and other per-entry preferences.
