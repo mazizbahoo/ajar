@@ -352,6 +352,13 @@
   border-color: transparent;
   background: var(--color-room-card-stroke) border-box;
 }
+/* Out of sight, but one press away. */
+.row[data-style='minimized'] .row-icon {
+  opacity: 0.5;
+}
+.row[data-style='minimized'] .row-title {
+  color: var(--color-text-secondary);
+}
 .row-badge {
   display: flex;
   color: var(--color-text-tertiary);
@@ -570,6 +577,9 @@
   display: flex;
   justify-content: flex-end;
   flex: none;
+}
+.row-trailing:empty {
+  display: none;
 }
 .row-slot {
   position: absolute;

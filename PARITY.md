@@ -154,7 +154,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-quick-actions | Quick Actions | launcher | to do | – |
 | F-launcher-notes-commands | Notes commands | launcher | to do | – |
 | F-launcher-pane-owned-commands | Pane-owned commands | launcher | to do | – |
-| F-launcher-navigation-commands | Navigation commands | launcher | to do | – |
+| F-launcher-navigation-commands | Navigation commands | launcher | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-launcher-favorites | Favorites | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-widgets-and-the-start-of-the-results | Widgets and the start of the results | launcher | to do | – |
 | F-launcher-digit-slots | ⌘-digit slots | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
@@ -168,11 +168,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-mcp-the-loop | The loop | mcp | to do | – |
 | F-mcp-the-loop-somebody-else-runs | The loop somebody else runs | mcp | to do | – |
 | F-mcp-settings | Settings | mcp | to do | – |
-| F-navigation-recency-without-a-private-symbol | Recency without a private symbol | navigation | to do | – |
-| F-navigation-the-sweep | The sweep | navigation | to do | – |
-| F-navigation-stepping-with-the-shortcut | Stepping with the shortcut | navigation | to do | – |
-| F-navigation-raising | Raising | navigation | to do | – |
-| F-navigation-the-k-menu | The ⌘K menu | navigation | to do | – |
+| F-navigation-recency-without-a-private-symbol | Recency without a private symbol | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
+| F-navigation-the-sweep | The sweep | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
+| F-navigation-stepping-with-the-shortcut | Stepping with the shortcut | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
+| F-navigation-raising | Raising | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
+| F-navigation-the-k-menu | The ⌘K menu | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-notes-storage-and-identity | Storage and identity | notes | to do | – |
 | F-notes-derived-titles | Derived titles | notes | to do | – |
 | F-notes-ownership-and-enablement | Ownership and enablement | notes | to do | – |
@@ -335,9 +335,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-snippetsShowInLauncher | snippetsShowInLauncher | – | done | app/tests/snippets.rs; shots snippet-* |
 | S-snippetsFolder | snippetsFolder | – | done | app/tests/snippets.rs; shots snippet-* |
 | S-snippetDefaultAction | snippetDefaultAction | – | done | app/tests/snippets.rs; shots snippet-* |
-| S-navigationEnabled | navigationEnabled | – | to do | – |
-| S-menuSearchDisabledApps | menuSearchDisabledApps | – | to do | – |
-| S-menuSearchShowsAppleMenu | menuSearchShowsAppleMenu | – | to do | – |
+| S-navigationEnabled | navigationEnabled | – | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
+| S-menuSearchDisabledApps | menuSearchDisabledApps | – | done | crates/core/tests/menu_search.rs, crates/app/tests/menu_search.rs, scripts/ui/shots-rooms.mjs |
+| S-menuSearchShowsAppleMenu | menuSearchShowsAppleMenu | – | done | crates/core/tests/menu_search.rs, crates/app/tests/menu_search.rs, scripts/ui/shots-rooms.mjs |
 | S-windowManagementEnabled | windowManagementEnabled | – | to do | – |
 | S-windowManagementShowInLauncher | windowManagementShowInLauncher | – | to do | – |
 | S-windowGap | windowManagementGap | – | to do | – |
@@ -428,9 +428,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-paste-sequentially | Paste Sequentially | – | done | Windows run 51846689520, app clipboard.rs |
 | C-search-emoji | Search Emoji & Symbols | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | C-search-files | Search Files | – | done | Windows run 51846689520, app files.rs |
-| C-search-menu-items | Search Menu Bar Items | – | to do | – |
-| C-switch-windows | Switch Windows | – | to do | – |
-| C-switch-windows-backwards | Switch Windows Backwards | – | to do | – |
+| C-search-menu-items | Search Menu Bar Items | – | done | crates/core/tests/menu_search.rs, crates/app/tests/menu_search.rs, scripts/ui/shots-rooms.mjs |
+| C-switch-windows | Switch Windows | – | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
+| C-switch-windows-backwards | Switch Windows Backwards | – | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | C-open-camera | Open Camera | – | to do | – |
 | C-open-in-browser | Open in Browser | – | to do | – |
 | C-run-shell-command | Run Shell Command | – | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
@@ -619,10 +619,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-065 | File search: Copy Path | ⌃⌘C | done | app/tests/files.rs; core/tests/files.rs |
 | K-066 | File search: Add to Favorites / Remove from Favorites | ⇧⌘F | done | app/tests/files.rs; core/tests/files.rs |
 | K-067 | File search: Move to Trash | ⌃X | done | Windows run 51842500301; app/tests/files.rs |
-| K-068 | Switch Windows: Switch to Window | return | to do | – |
-| K-069 | Switch Windows: Minimize Window | ⌃⇧M | to do | – |
-| K-070 | Switch Windows: Hide Application | ⌃⇧H | to do | – |
-| K-071 | Switch Windows: Quit Application | ⌃⇧Q | to do | – |
+| K-068 | Switch Windows: Switch to Window | return | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
+| K-069 | Switch Windows: Minimize Window | ⌃⇧M | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
+| K-070 | Switch Windows: Hide Application | ⌃⇧H | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
+| K-071 | Switch Windows: Quit Application | ⌃⇧Q | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | K-072 | Quicklinks: Open Quicklink | return | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | K-073 | Quicklinks: Open With Default App | ⌘return | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | K-074 | Quicklinks: Edit Quicklink | ⌘E | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |

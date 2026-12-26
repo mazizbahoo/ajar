@@ -101,6 +101,28 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                 for (i, (app, title, [x, y, w, h])) in all.into_iter().enumerate() {
                     desk.add(i as isize + 1, &app, &title, ajar_core::window_management::Rect::new(x, y, w, h));
                 }
+                // The first one is in front, with a menu bar like many others.
+                use ajar_core::menu_search::{read_label, Node};
+                let leaf = |text: &str| {
+                    let (title, keycaps) = read_label(text);
+                    Node { title, keycaps, ..Default::default() }
+                };
+                let menu = |title: &str, items: &[&str]| Node { children: items.iter().map(|i| leaf(i)).collect(), ..leaf(title) };
+                let mut file = menu("File", &["&New File\tCtrl+N", "&Open…\tCtrl+O", "&Save\tCtrl+S", "Save &As…\tCtrl+Shift+S"]);
+                file.children.push(menu("Export As", &["PDF", "Web Page"]));
+                *fake.menus.lock().unwrap() = vec![
+                    leaf("Window"),
+                    file,
+                    menu("Edit", &["Undo\tCtrl+Z", "Copy\tCtrl+C", "Find && Replace\tCtrl+H"]),
+                    menu("View", &["Zoom In\tCtrl++", "Full Screen\tF11"]),
+                ];
+                let front = desk.open.first().map(|w| ajar_platform::FrontApp {
+                    window: w.window,
+                    identity: w.identities[0].clone(),
+                    name: w.app_name.clone(),
+                    ..Default::default()
+                });
+                *fake.front.lock().unwrap() = front;
                 json!({ "ok": null })
             }
             "dev.quicklinks" => {

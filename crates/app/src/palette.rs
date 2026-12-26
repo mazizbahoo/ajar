@@ -351,6 +351,8 @@ impl Core {
         self.sync_clipboard();
         self.sync_preview();
         self.sync_rooms();
+        self.sync_switcher();
+        self.sync_menus();
         let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
         self.sync_rates(card.as_ref());
         self.publish_palette(false);

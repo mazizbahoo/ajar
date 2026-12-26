@@ -16,6 +16,10 @@ pub struct Fake {
     pub region: Mutex<Region>,
     /// What each address answers; any other one is offline.
     pub pages: Mutex<std::collections::HashMap<String, Vec<u8>>>,
+    /// What the window in front has on its menu bar.
+    pub menus: Mutex<Vec<Node>>,
+    /// The modifiers someone is holding down.
+    pub held: Mutex<Modifiers>,
     pub front: Mutex<Option<FrontApp>>,
     pub board: Mutex<Board>,
     watchers: Watchers,
@@ -419,6 +423,21 @@ impl Platform for Fake {
             d.open.insert(0, OpenWindow { is_minimized: false, ..w });
         }
         Ok(())
+    }
+    fn menus(&self, window: isize) -> Result<Vec<Node>> {
+        self.log(format!("read menus of {window}"));
+        if self.desk.lock().unwrap().locked.contains(&window) {
+            return Err(Error("It runs as administrator, so its menus can’t be used.".into()));
+        }
+        Ok(self.menus.lock().unwrap().clone())
+    }
+    fn press_menu_item(&self, window: isize, item: &Item) -> Result<bool> {
+        self.log(format!("press {} in {window}", item.display_path()));
+        let roots = self.menus.lock().unwrap().clone();
+        Ok(ajar_core::menu_search::collect(&roots, || false).contains(item))
+    }
+    fn held_modifiers(&self) -> Modifiers {
+        *self.held.lock().unwrap()
     }
     fn minimize_window(&self, window: isize) -> Result<()> {
         self.log(format!("minimize {window}"));

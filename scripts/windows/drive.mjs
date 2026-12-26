@@ -824,6 +824,38 @@ try {
     });
     await call('hotkeys.set', { action: 'hotkey.windowCommand.restore' });
   });
+  await step('a menu item is found and pressed, and windows are switched', async () => {
+    await leave();
+    await set('navigationEnabled', true);
+    await ask('press alt+space');
+    await until('the palette', visible);
+    await ask('type Search Menu');
+    await first('Search Menu Bar Items');
+    await ask('press enter');
+    await until('the menus', () => page.$('.row[data-style=menu]'));
+    await wait(300);
+    await shot('76-menus');
+    results.menus = (await titles()).slice(0, 30);
+    await ask('type about');
+    await first('About Notepad');
+    await ask('press enter');
+    await until('the about box', async () => (await ask('title')) === 'About Notepad');
+    await ask('press escape');
+    await until('notepad again', async () => /Notepad$/.test(await ask('title')) && !/^About/.test(await ask('title')));
+    const { owner } = await call('hotkeys.set', { action: 'hotkey.command:switch-windows', text: 'ctrl+alt+shift+n' });
+    if (owner) throw new Error(`the switcher's shortcut belongs to ${owner}`);
+    await wait(200);
+    await ask('press ctrl+alt+shift+n');
+    await until('the windows', async () => (await page.$$('.row[data-style=window]')).length > 1);
+    await wait(300);
+    results.windows = await page.evaluate(() => [...document.querySelectorAll('.row')].map((r) => r.innerText.replace(/\n+/g, ' | ')));
+    await shot('77-switcher');
+    await ask('press ctrl+alt+shift+n');
+    // Let go right after the second press, that press switches.
+    await gone();
+    results.switchedTo = await ask('title');
+    await call('hotkeys.set', { action: 'hotkey.command:switch-windows' });
+  });
   await step('a room is picked, seen before it is entered, and left again', async () => {
     await leave();
     await ask('press alt+space');

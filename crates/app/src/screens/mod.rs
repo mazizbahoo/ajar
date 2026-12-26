@@ -6,9 +6,11 @@ pub mod custom_commands;
 pub mod emoji;
 pub mod files;
 pub mod launcher;
+pub mod menus;
 pub mod quicklinks;
 pub mod rooms;
 pub mod snippets;
+pub mod switcher;
 
 use crate::menu::Menu;
 use crate::strip::Strip;
@@ -143,6 +145,8 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::FileSearch => &files::Files,
         PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
         PaletteMode::Snippets => &snippets::Browser,
+        PaletteMode::MenuSearch => &menus::Menus,
+        PaletteMode::SwitchWindows => &switcher::Windows,
         PaletteMode::Rooms => &rooms::Browser,
         PaletteMode::RoomWindows => &rooms::Picker,
         PaletteMode::Quicklinks => &quicklinks::Browser,

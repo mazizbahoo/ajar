@@ -145,6 +145,10 @@ fn held() -> Vec<VIRTUAL_KEY> {
         .filter(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0)
         .collect()
 }
+pub fn held_modifiers() -> ajar_core::hotkeys::Modifiers {
+    let keys = held().into_iter().filter_map(|k| ajar_core::hotkeys::ModifierKey::from_vk(k.0));
+    keys.fold(ajar_core::hotkeys::Modifiers::NONE, |all, k| all | k.modifier().into())
+}
 /// Lets go of `held` for the app in front, without the menu that Alt or Win let go on its own would open.
 fn releases(held: &[VIRTUAL_KEY]) -> Vec<INPUT> {
     const NOTHING: VIRTUAL_KEY = VIRTUAL_KEY(0xE8);

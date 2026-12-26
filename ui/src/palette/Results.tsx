@@ -11,6 +11,8 @@ import { useWindowed } from './useWindowed';
 
 type Line = { top: number; height: number } & ({ header: Section; first: boolean } | { row: Row; index: number });
 
+/** Rows titled by a window, whose end says as much as its start. */
+const OF_WINDOWS = ['pick', 'window', 'minimized'];
 function layout(sections: Section[], scale: number): { lines: Line[]; height: number; rowLine: number[] } {
   const px = (n: number) => Math.round(n * scale);
   const lines: Line[] = [];
@@ -124,9 +126,9 @@ const ResultRow = memo(
         </span>
         <span className="row-title">
           {row.prefix && <span className="row-prefix">{row.prefix}</span>}
-          {row.title}
+          {row.style && OF_WINDOWS.includes(row.style) ? <Middle text={row.title} keep={14} /> : row.title}
         </span>
-        {row.subtitle && <span className="row-subtitle">{row.style === 'quicklink' ? <Middle text={row.subtitle} keep={14} /> : row.subtitle}</span>}
+        {row.subtitle && <span className="row-subtitle">{row.style === 'quicklink' || row.style === 'menu' ? <Middle text={row.subtitle} keep={14} /> : row.subtitle}</span>}
         {row.alias && <span className="alias">{row.alias}</span>}
         <span className="spacer" />
         {row.badge && (

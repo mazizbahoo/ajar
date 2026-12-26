@@ -200,3 +200,11 @@ Entering then opens nothing new for that app and names it as not open.
 
 **The room preview.** One window that spans every display, where the original has one for each.
 Cards can glide between displays, and only one page has to be kept.
+
+**Reading an app's menus.** Classic menus are read from Windows, others through UI Automation, and none is opened for it.
+An app that fills its menus only as they open, such as the new Notepad, lists the menus themselves, and ↵ opens one.
+
+**The Apple menu.** Its place is taken by the window's own menu, with Move, Size and Close, which is also the same under
+every app. It is off by default as there.
+
+**Leaving the window list up to date.** The original is told when an app ends. Ours looks twice a second, and only while the list is open.

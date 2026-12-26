@@ -14,6 +14,7 @@ mod icons;
 mod input;
 mod insert;
 mod keys;
+mod menus;
 mod net;
 mod ocr;
 mod pdf;
@@ -153,6 +154,15 @@ impl Platform for Windows {
     }
     fn focus_window(&self, window: isize) -> Result<()> {
         placing::focus(window)
+    }
+    fn menus(&self, window: isize) -> Result<Vec<Node>> {
+        menus::read(window)
+    }
+    fn press_menu_item(&self, window: isize, item: &Item) -> Result<bool> {
+        menus::press(window, item)
+    }
+    fn held_modifiers(&self) -> Modifiers {
+        input::held_modifiers()
     }
     fn minimize_window(&self, window: isize) -> Result<()> {
         placing::minimize(window)

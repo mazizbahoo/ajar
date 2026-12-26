@@ -9,6 +9,7 @@ pub mod files;
 pub mod hotkeys;
 pub mod media;
 pub mod menu;
+pub mod menu_search;
 mod palette;
 pub mod pictures;
 pub mod preview;
@@ -22,6 +23,7 @@ pub mod view;
 pub mod window_layouts;
 pub mod window_management;
 pub mod window_rooms;
+pub mod window_switcher;
 
 pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
 pub use store::DataDir;
@@ -144,6 +146,8 @@ pub struct Core {
     pub commands: custom_commands::CustomCommands,
     pub windows: window_management::Windows,
     pub rooms: window_rooms::Rooms,
+    pub switcher: window_switcher::Switcher,
+    pub menus: menu_search::MenuSearch,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -221,6 +225,8 @@ impl App {
                 commands: Default::default(),
                 windows: Default::default(),
                 rooms: window_rooms::Rooms::new(data.path()),
+                switcher: Default::default(),
+                menus: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -444,6 +450,7 @@ impl Core {
                 self.defaults.bool(Key::ClipboardEnabled)
             }
             CommandId::SearchEmoji => self.defaults.bool(Key::EmojiEnabled),
+            CommandId::SwitchWindows | CommandId::SwitchWindowsBackwards | CommandId::SearchMenuItems => self.defaults.bool(Key::NavigationEnabled),
             CommandId::SearchFiles => self.defaults.bool(Key::FileSearchEnabled),
             CommandId::SearchSnippets | CommandId::CreateSnippet => self.defaults.bool(Key::SnippetsEnabled),
             CommandId::CreateQuicklink
@@ -633,6 +640,9 @@ impl Core {
             CommandId::CreateWindowLayout => self.edit_window_layout(None),
             CommandId::CaptureWindowLayout => self.capture_window_layout(),
             CommandId::SwitchRoom => self.show_rooms(),
+            CommandId::SearchMenuItems => self.search_menus(),
+            CommandId::SwitchWindows => self.switch_windows(false),
+            CommandId::SwitchWindowsBackwards => self.switch_windows(true),
             CommandId::CreateRoom => self.create_room(""),
             CommandId::SwitchToPreviousRoom => self.enter_previous_room(),
             CommandId::TidyCurrentRoom => self.tidy_current_room(),
@@ -853,6 +863,9 @@ impl Core {
         }
         if matches!(key, Key::WindowManagementEnabled | Key::WindowRoomsShowInLauncher) {
             self.rooms_setting_changed();
+        }
+        if key == Key::NavigationEnabled && !self.defaults.bool(key) && matches!(self.palette.mode(), PaletteMode::SwitchWindows | PaletteMode::MenuSearch) {
+            self.palette.prepare(PaletteMode::Launcher);
         }
         if key == Key::SearchScopes {
             self.scan_again = true;

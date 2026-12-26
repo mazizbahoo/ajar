@@ -20,7 +20,8 @@ use serde::{Deserialize, Serialize};
 use ajar_core::window_management::placement::{Anchor, Screen};
 use ajar_core::window_management::layouts::LiveDisplay;
 use ajar_core::window_management::Rect;
-use ajar_core::hotkeys::{HotKeyBinding, KeyShortcut, ModifierKey};
+use ajar_core::menu_search::{Item, Node};
+use ajar_core::hotkeys::{HotKeyBinding, KeyShortcut, ModifierKey, Modifiers};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::PathBuf;
 
@@ -394,6 +395,12 @@ pub trait Platform: Send + Sync + 'static {
     fn open_windows(&self) -> Vec<OpenWindow>;
     /// Gives it the focus, out of the taskbar and on its own desktop if it has to.
     fn focus_window(&self, window: isize) -> Result<()>;
+    /// Its own menu first, then what stands on its menu bar. No menu is opened for it.
+    fn menus(&self, window: isize) -> Result<Vec<Node>>;
+    /// Brings the window forward and presses the item. False when its menu has changed.
+    fn press_menu_item(&self, window: isize, item: &Item) -> Result<bool>;
+    /// The modifiers that are down right now.
+    fn held_modifiers(&self) -> Modifiers;
     fn minimize_window(&self, window: isize) -> Result<()>;
     /// Out of the taskbar to where it was, without giving it the focus.
     fn restore_window(&self, window: isize) -> Result<()>;
