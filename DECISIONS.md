@@ -188,3 +188,6 @@ Commands that merely lead nowhere, such as the next of one display, stay silent 
 
 **Shortcut presets.** ⌃⌥ and ⌥⌘ are Ctrl Alt, and ⌃⌥⌘ is Ctrl Alt Win. Spectacle's ⌃⌘ corners are Alt Win and Alt Shift Win.
 Ctrl Win and an arrow belong to Windows' desktops, so those could never be registered.
+
+**Displays in a layout.** The original knows a display by the id macOS gives it. Ours goes by the monitor's device path,
+which stays the same over restarts; the same monitor in another socket counts as another display.

@@ -18,6 +18,7 @@ pub use commands::{Run, Stop};
 pub use system::{Failure, Feedback};
 use serde::{Deserialize, Serialize};
 use ajar_core::window_management::placement::{Anchor, Screen};
+use ajar_core::window_management::layouts::LiveDisplay;
 use ajar_core::window_management::Rect;
 use ajar_core::hotkeys::{HotKeyBinding, KeyShortcut, ModifierKey};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -152,6 +153,33 @@ pub struct WindowSeen {
     pub is_fullscreen: bool,
     pub can_move: bool,
     pub can_resize: bool,
+}
+/// One of an app's windows, whether it can be seen or was put away.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct OpenWindow {
+    pub window: isize,
+    pub process: u32,
+    /// Every name its app goes by, spelled as `AppInfo::identity`, the most telling first.
+    pub identities: Vec<String>,
+    pub executable: Option<PathBuf>,
+    /// What to call the app when the index doesn't know it.
+    pub app_name: String,
+    pub title: String,
+    /// Where it comes back to, for one that is minimized.
+    pub frame: Rect,
+    pub is_minimized: bool,
+    pub is_fullscreen: bool,
+    pub can_move: bool,
+    pub can_minimize: bool,
+    /// On another virtual desktop.
+    pub is_elsewhere: bool,
+    /// Why it can't be moved, in one sentence: it runs as administrator, or hangs.
+    pub blocked: Option<String>,
+}
+impl OpenWindow {
+    pub fn is_of(&self, app: &str) -> bool {
+        self.identities.iter().any(|i| i == app)
+    }
 }
 /// Where a window is to go.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -357,7 +385,15 @@ pub trait Platform: Send + Sync + 'static {
     /// Every app with a window, as `running` spells them, but File Explorer and ourselves.
     fn quit_all_targets(&self) -> Vec<String>;
     fn front_app(&self) -> Option<FrontApp>;
-    fn screens(&self) -> Vec<Screen>;
+    fn displays(&self) -> Vec<LiveDisplay>;
+    fn screens(&self) -> Vec<Screen> {
+        self.displays().into_iter().map(|d| d.screen).collect()
+    }
+    /// Every app's windows but our own, from front to back.
+    fn open_windows(&self) -> Vec<OpenWindow>;
+    /// Gives it the focus, out of the taskbar and on its own desktop if it has to.
+    fn focus_window(&self, window: isize) -> Result<()>;
+    fn minimize_window(&self, window: isize) -> Result<()>;
     /// The window the user is in, ours included, but never the palette.
     fn front_window(&self) -> Option<isize>;
     /// None when it has gone. Fails when it can be seen but not touched.

@@ -174,7 +174,7 @@ fn a_preset_asks_before_it_replaces_and_skips_what_is_taken() {
     r.app.with(|c| c.apply_window_preset(ShortcutPreset::Rectangle));
     let all = r.events();
     let dialog: serde_json::Value = serde_json::from_str(all.iter().find_map(|e| e.strip_prefix("dialog ")).unwrap()).unwrap();
-    assert_eq!(dialog["title"], "Replace 1 shortcuts?");
+    assert_eq!(dialog["title"], "Replace 1 shortcut?");
     assert_eq!(dialog["message"], "Left Half will use the Rectangle / Magnet keys instead of the ones you set.");
     assert!(r.fake.presses(own), "nothing changes before the answer");
     r.calls(1);

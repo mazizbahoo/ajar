@@ -2,15 +2,17 @@
 //!
 //! A window's own rectangle includes invisible borders to grab it by. Everything here speaks of what can be seen.
 
-use super::input::{app_name, out_of_reach, press_desktop};
-use super::windows_of::{first_of, is_suspended};
-use crate::{Error, Place, Result, WindowSeen};
+use super::input::{app_name, bring_forward, name_or, out_of_reach, press_desktop};
+use super::windows_of::{all, first_of, is_elsewhere, is_suspended, AppWindow};
+use crate::{Error, OpenWindow, Place, Result, WindowSeen};
 use ajar_core::tr;
+use ajar_core::window_management::layouts::{Display, LiveDisplay};
 use ajar_core::window_management::placement::Screen;
 use ajar_core::window_management::Rect;
 use std::collections::HashMap;
 use std::sync::Mutex;
 use windows::core::BOOL;
+use windows::Win32::Devices::Display::*;
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows::Win32::Graphics::Gdi::*;
@@ -48,6 +50,69 @@ fn screen(monitor: HMONITOR) -> Option<Screen> {
     let (mut x, mut y) = (96, 96);
     let _ = unsafe { GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut x, &mut y) };
     Some(Screen { id: monitor.0 as i64, frame: rect(info.rcMonitor), visible: rect(info.rcWork), scale: x as f64 / 96.0 })
+}
+/// The same with what each is called and a name that stays the same.
+pub fn displays() -> Vec<LiveDisplay> {
+    let known = monitors();
+    let mut all = vec![];
+    for screen in screens() {
+        let mut info = MONITORINFOEXW::default();
+        info.monitorInfo.cbSize = size_of::<MONITORINFOEXW>() as u32;
+        let _ = unsafe { GetMonitorInfoW(HMONITOR(screen.id as _), &mut info as *mut _ as *mut MONITORINFO) };
+        let source = text(&info.szDevice);
+        let display = known.get(&source).cloned().unwrap_or_else(|| {
+            // Behind a remote connection there is no monitor to ask.
+            let number = source.trim_start_matches(|c: char| !c.is_ascii_digit()).to_owned();
+            Display { name: tr!("Display %@", number), uuid: source }
+        });
+        all.push(LiveDisplay { display, screen });
+    }
+    all
+}
+fn text(units: &[u16]) -> String {
+    String::from_utf16_lossy(units.split(|u| *u == 0).next().unwrap_or_default())
+}
+/// Every monitor in use by the source that draws on it. Its device path outlives restarts and unplugging.
+fn monitors() -> HashMap<String, Display> {
+    unsafe {
+        let (mut paths, mut modes) = (0, 0);
+        if GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut paths, &mut modes).is_err() {
+            return HashMap::new();
+        }
+        let mut path = vec![DISPLAYCONFIG_PATH_INFO::default(); paths as usize];
+        let mut mode = vec![DISPLAYCONFIG_MODE_INFO::default(); modes as usize];
+        if QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, &mut paths, path.as_mut_ptr(), &mut modes, mode.as_mut_ptr(), None).is_err() {
+            return HashMap::new();
+        }
+        path.truncate(paths as usize);
+        let mut all = HashMap::new();
+        for p in path {
+            let mut source = DISPLAYCONFIG_SOURCE_DEVICE_NAME::default();
+            source.header = DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
+                size: size_of_val(&source) as u32,
+                adapterId: p.sourceInfo.adapterId,
+                id: p.sourceInfo.id,
+            };
+            let mut target = DISPLAYCONFIG_TARGET_DEVICE_NAME::default();
+            target.header = DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                r#type: DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
+                size: size_of_val(&target) as u32,
+                adapterId: p.targetInfo.adapterId,
+                id: p.targetInfo.id,
+            };
+            if DisplayConfigGetDeviceInfo(&mut source.header) != 0 || DisplayConfigGetDeviceInfo(&mut target.header) != 0 {
+                continue;
+            }
+            let (uuid, name) = (text(&target.monitorDevicePath).to_lowercase(), text(&target.monitorFriendlyDeviceName));
+            // A mirrored pair is one place to put windows: the first stands for both.
+            if !uuid.is_empty() {
+                let name = if name.is_empty() { tr!("Built-in Display") } else { name };
+                all.entry(text(&source.viewGdiDeviceName)).or_insert(Display { uuid, name });
+            }
+        }
+        all
+    }
 }
 fn screen_under(window: HWND) -> Option<Screen> {
     screen(unsafe { MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST) })
@@ -97,6 +162,65 @@ pub fn front() -> Option<isize> {
         return Some(window.0 as isize);
     }
     first_of(window, is_eligible).map(|w| w.0 as isize)
+}
+
+/// Every app's windows but ours, from front to back.
+pub fn open_windows() -> Vec<OpenWindow> {
+    let own = std::process::id();
+    all().into_iter().filter(|w| w.process != own && !w.identities.is_empty()).filter_map(opened).collect()
+}
+fn opened(w: AppWindow) -> Option<OpenWindow> {
+    let window = w.window;
+    let is_minimized = unsafe { IsIconic(window) }.as_bool();
+    let frame = if is_minimized { normal_frame(window)? } else { frame(window)? };
+    // Some apps keep a window of no size for messages only.
+    if frame.width < 2.0 || frame.height < 2.0 {
+        return None;
+    }
+    let mut title = [0u16; 512];
+    let length = unsafe { GetWindowTextW(window, &mut title) } as usize;
+    let (style, covered) = (style(window).0, covers(window));
+    let resizes = covered || style & WS_THICKFRAME.0 != 0;
+    Some(OpenWindow {
+        window: window.0 as isize,
+        process: w.process,
+        executable: w.identities.iter().find(|i| i.ends_with(".exe")).map(Into::into),
+        app_name: name_or(&w.identities),
+        identities: w.identities,
+        title: String::from_utf16_lossy(&title[..length]),
+        frame,
+        is_minimized,
+        is_fullscreen: !is_minimized && (covered || covers_by_itself(window)),
+        can_move: resizes || style & (WS_CAPTION.0 | WS_SYSMENU.0) != 0,
+        can_minimize: style & WS_MINIMIZEBOX.0 != 0,
+        is_elsewhere: is_elsewhere(window),
+        blocked: reachable(window.0 as isize).err().map(|e| e.0),
+    })
+}
+fn normal_frame(window: HWND) -> Option<Rect> {
+    let mut p = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+    unsafe { GetWindowPlacement(window, &mut p) }.ok()?;
+    Some(rect(p.rcNormalPosition))
+}
+pub fn focus(window: isize) -> Result<()> {
+    let w = hwnd(window);
+    if !unsafe { IsWindow(Some(w)) }.as_bool() {
+        return Err(Error(tr!("That window has gone.")));
+    }
+    if unsafe { IsIconic(w) }.as_bool() {
+        let _ = unsafe { ShowWindowAsync(w, SW_RESTORE) };
+    }
+    match bring_forward(w, true) {
+        true => Ok(()),
+        false => Err(Error(tr!("%@ could not be brought forward.", app_name(w)))),
+    }
+}
+/// Without waiting for its app.
+pub fn minimize(window: isize) -> Result<()> {
+    let w = hwnd(window);
+    let _ = unsafe { ShowWindowAsync(w, SW_SHOWMINNOACTIVE) };
+    // Windows drops this without a word for one that runs as administrator.
+    if out_of_reach(w) { Err(Error(tr!("%@ runs as administrator, so its window can’t be minimized.", app_name(w)))) } else { Ok(()) }
 }
 
 // ---- Fullscreen
@@ -231,6 +355,9 @@ pub fn place(window: isize, to: &Place) -> Result<Rect> {
     let w = reachable(window)?;
     let failed = |_| Error(tr!("%@ would not let its window be moved.", app_name(w)));
     let was = frame(w).ok_or_else(|| Error(tr!("That window has gone.")))?;
+    if unsafe { IsIconic(w) }.as_bool() {
+        let _ = unsafe { ShowWindow(w, SW_SHOWNOACTIVATE) };
+    }
     let zoomed = unsafe { IsZoomed(w) }.as_bool();
     let kept = |slot: Rect| to.canvas.map_or(slot, |c| slot.clamped(&c));
     if zoomed {
@@ -320,6 +447,13 @@ mod tests {
         }
     }
     #[test]
+    fn displays_are_told_apart_by_a_name_that_stays() {
+        let (all, again) = (displays(), displays());
+        assert_eq!(all.len(), screens().len());
+        assert!(all.iter().all(|d| !d.display.uuid.is_empty() && !d.display.name.is_empty()), "{all:?}");
+        assert_eq!(all, again);
+    }
+    #[test]
     fn what_is_seen_of_a_window_lands_on_the_pixel() {
         with_window(WS_THICKFRAME | WS_MAXIMIZEBOX, |w| {
             let seen = look_at(w).unwrap().unwrap();
@@ -330,6 +464,24 @@ mod tests {
             // Too small for it: it keeps its size and the corner that was meant.
             let small = place(w, &place_at(Rect::new(400.0, 300.0, 100.0, 100.0))).unwrap();
             assert!(small.width > 200.0 && (small.right() - 500.0).abs() < 1.0 && (small.bottom() - 400.0).abs() < 1.0, "{small:?}");
+        });
+    }
+    #[test]
+    fn a_window_is_listed_put_away_and_brought_forward() {
+        with_window(WS_THICKFRAME | WS_MINIMIZEBOX, |w| {
+            let now = || all().into_iter().find(|a| a.window.0 as isize == w).and_then(opened).expect("not listed");
+            let up = now();
+            assert_eq!((&*up.title, up.is_minimized, up.can_move, up.can_minimize, up.is_elsewhere), ("Placing", false, true, true, false));
+            assert_eq!((up.frame, up.blocked), (frame(hwnd(w)).unwrap(), None));
+            minimize(w).unwrap();
+            let end = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            while !now().is_minimized && std::time::Instant::now() < end {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            let down = now();
+            assert!(down.is_minimized && down.frame.width >= 400.0, "{down:?}");
+            focus(w).unwrap();
+            assert!(!now().is_minimized && front() == Some(w));
         });
     }
     #[test]

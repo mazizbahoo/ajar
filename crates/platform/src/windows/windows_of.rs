@@ -12,14 +12,14 @@ use windows::Win32::System::Threading::*;
 use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
-struct AppWindow {
-    window: HWND,
-    process: u32,
-    identities: Vec<String>,
+pub struct AppWindow {
+    pub window: HWND,
+    pub process: u32,
+    pub identities: Vec<String>,
 }
 
-/// Top-level windows a person would call an app's: visible, on some desktop, and not a tool palette.
-fn all() -> Vec<AppWindow> {
+/// Top-level windows a person would call an app's: visible, on some desktop, and not a tool palette. From front to back.
+pub fn all() -> Vec<AppWindow> {
     unsafe extern "system" fn collect(window: HWND, out: LPARAM) -> BOOL {
         let out = &mut *(out.0 as *mut Vec<HWND>);
         let style = GetWindowLongW(window, GWL_EXSTYLE) as u32;
@@ -62,10 +62,18 @@ pub fn identities_of(window: HWND) -> (u32, Vec<String>) {
 
 /// A window the app itself hid is no sign of it running; one on another virtual desktop is.
 pub fn is_suspended(window: HWND) -> bool {
+    const BY_APP: u32 = 1;
+    cloaked(window) & BY_APP != 0
+}
+/// Windows itself hides those of the other virtual desktops.
+pub fn is_elsewhere(window: HWND) -> bool {
+    const BY_SHELL: u32 = 2;
+    cloaked(window) & BY_SHELL != 0
+}
+fn cloaked(window: HWND) -> u32 {
     let mut cloaked = 0u32;
     let _ = unsafe { DwmGetWindowAttribute(window, DWMWA_CLOAKED, &mut cloaked as *mut u32 as *mut _, 4) };
-    const BY_APP: u32 = 1;
-    cloaked & BY_APP != 0
+    cloaked
 }
 
 fn process_identities(process: u32) -> Vec<String> {

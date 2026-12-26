@@ -35,7 +35,10 @@ pub fn front() -> Option<FrontApp> {
 }
 /// What to call the app behind a window.
 pub fn app_name(window: HWND) -> String {
-    match name_of(&identities_of(window).1) {
+    name_or(&identities_of(window).1)
+}
+pub fn name_or(identities: &[String]) -> String {
+    match name_of(identities) {
         name if name.is_empty() => tr!("That app"),
         name => name,
     }

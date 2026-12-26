@@ -46,6 +46,16 @@ macro_rules! tr {
     ($source:literal, $($value:expr),+ $(,)?) => { $crate::l10n::fill($source, &[$(::std::convert::AsRef::<str>::as_ref(&$value)),+]) };
 }
 
+/// A number with its noun: `counted!(n, "%@ window", "%@ windows")`.
+#[macro_export]
+macro_rules! counted {
+    ($count:expr, $one:literal, $many:literal) => {{
+        let count = $count;
+        let source = if count == 1 { $one } else { $many };
+        $crate::l10n::fill(source, &[count.to_string().as_str()])
+    }};
+}
+
 #[cfg(test)]
 mod tests {
     use super::fill;

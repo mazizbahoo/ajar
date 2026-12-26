@@ -31,6 +31,7 @@ windows = { version = "0.62", features = [
     "Storage_Streams",
     "UI_ViewManagement",
     "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_Display",
     "Win32_Devices_Properties",
     "Win32_Foundation",
     "Win32_Globalization",

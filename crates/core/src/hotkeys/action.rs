@@ -2,6 +2,7 @@ use crate::custom_commands::CustomCommand;
 use crate::launcher::{AppEntry, CommandId, Kind, SystemAction, WindowCommand};
 use crate::quicklinks::Quicklink;
 use crate::snippets::Stored;
+use crate::window_management::layouts::WindowLayout;
 use crate::window_management::sizes::CustomWindowSize;
 use uuid::Uuid;
 
@@ -18,6 +19,7 @@ pub enum HotKeyAction {
     SystemAction(SystemAction),
     WindowCommand(WindowCommand),
     CustomWindowSize(Uuid),
+    WindowLayout(Uuid),
     Quicklink(Uuid),
     /// By its file.
     Snippet(String),
@@ -37,6 +39,7 @@ impl HotKeyAction {
             Self::SystemAction(id) => format!("systemAction.{}", id.raw()),
             Self::WindowCommand(id) => format!("windowCommand.{}", id.raw()),
             Self::CustomWindowSize(id) => format!("customWindowSize.{id}"),
+            Self::WindowLayout(id) => format!("windowLayout.{id}"),
             Self::Quicklink(id) => format!("quicklink.{id}"),
             Self::Snippet(id) => format!("snippet.{id}"),
         };
@@ -59,6 +62,7 @@ impl HotKeyAction {
             "systemAction" => SystemAction::from_raw(id).map(Self::SystemAction),
             "windowCommand" => WindowCommand::from_raw(id).map(Self::WindowCommand),
             "customWindowSize" => uuid().map(Self::CustomWindowSize),
+            "windowLayout" => uuid().map(Self::WindowLayout),
             "quicklink" => uuid().map(Self::Quicklink),
             "snippet" => Some(Self::Snippet(id.into())),
             _ => None,
@@ -76,6 +80,7 @@ impl HotKeyAction {
             .map(Self::SystemAction)
             .or_else(|| WindowCommand::from_entry_id(id).map(Self::WindowCommand))
             .or_else(|| CustomWindowSize::id_of(id).map(Self::CustomWindowSize))
+            .or_else(|| WindowLayout::id_of(id).map(Self::WindowLayout))
             .or_else(|| CustomCommand::id_of(id).map(Self::CustomCommand))
             .or_else(|| Quicklink::id_of(id).map(Self::Quicklink))
             .or_else(|| Stored::from_entry_id(id).map(|s| Self::Snippet(s.into())))

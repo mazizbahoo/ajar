@@ -1,11 +1,13 @@
 //! Moving and sizing the window the user is in.
 
 use crate::dialog::{Dialog, Role, Tone};
+use crate::window_layouts::LayoutEdit;
 use crate::Core;
 use ajar_core::hotkeys::{HotKeyAction, HotKeyBinding};
 use ajar_core::launcher::{AppEntry, Icon, IconTint, Kind, WindowCommand};
 use ajar_core::settings::Key;
-use ajar_core::tr;
+use ajar_core::{counted, tr};
+use ajar_core::window_management::layouts::LayoutStore;
 use ajar_core::window_management::memory::{Decision, Seen, WindowActionMemory};
 use ajar_core::window_management::placement::{self, Input, Placement, Screen};
 use ajar_core::window_management::presets::{PresetPlan, ShortcutPreset};
@@ -13,6 +15,7 @@ use ajar_core::window_management::sizes::{CustomWindowSize, SizeError, SizeStore
 use ajar_core::window_management::{Rect, WindowCycle};
 use ajar_platform::{Error, Place, Platform, WindowSeen};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;
 
@@ -21,6 +24,11 @@ type Memory = WindowActionMemory<isize>;
 #[derive(Default)]
 pub struct Windows {
     pub sizes: SizeStore,
+    pub layouts: LayoutStore,
+    /// What the layout editor opens on, until it has.
+    pub layout_edit: Option<LayoutEdit>,
+    /// Counts the runs, so a new one ends the last.
+    pub(crate) layout_run: Arc<AtomicU64>,
     /// The window behind the palette, noted as it came up.
     pub target: Option<isize>,
     /// Held through a whole command, so two quick presses never mix.
@@ -131,7 +139,7 @@ impl Core {
                     preset.title()
                 ),
             };
-            let dialog = Dialog::confirm(tr!("Replace %@ shortcuts?", names.len().to_string()), tr!("Replace"), Role::Destructive)
+            let dialog = Dialog::confirm(counted!(names.len(), "Replace %@ shortcut?", "Replace %@ shortcuts?"), tr!("Replace"), Role::Destructive)
                 .message(message)
                 .symbol("keyboard", Tone::Danger);
             let agreed = plan.overwritten.into_iter().collect();

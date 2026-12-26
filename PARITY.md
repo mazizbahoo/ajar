@@ -144,7 +144,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-suggestions | Suggestions | launcher | to do | – |
 | F-launcher-system-actions | System actions | launcher | partial | app tests in system_actions.rs; the Windows calls await a run |
 | F-launcher-window-commands | Window commands | launcher | partial | app/tests/window_management.rs; awaits a Windows run |
-| F-launcher-window-layouts | Window layouts | launcher | to do | – |
+| F-launcher-window-layouts | Window layouts | launcher | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
 | F-launcher-rooms | Rooms | launcher | to do | – |
 | F-launcher-quicklinks | Quicklinks | launcher | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-launcher-apple-shortcuts | Apple Shortcuts | launcher | to do | – |
@@ -258,10 +258,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-widgets-sources-and-lifetimes | Sources and lifetimes | widgets | to do | – |
 | F-widgets-extension-lists-in-tinycast-dev | Extension lists in Tinycast Dev | widgets | to do | – |
 | F-widgets-flight-tracker | Flight Tracker | widgets | to do | – |
-| F-window-layouts-geometry | Geometry | window-layouts | to do | – |
-| F-window-layouts-running | Running | window-layouts | to do | – |
-| F-window-layouts-the-launch-wait | The launch wait | window-layouts | to do | – |
-| F-window-layouts-capture | Capture | window-layouts | to do | – |
+| F-window-layouts-geometry | Geometry | window-layouts | done | core/tests/window_layouts.rs |
+| F-window-layouts-running | Running | window-layouts | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
+| F-window-layouts-the-launch-wait | The launch wait | window-layouts | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
+| F-window-layouts-capture | Capture | window-layouts | partial | app/tests/window_layouts.rs; the editor comes with Settings |
 | F-window-layouts-the-editor | The editor | window-layouts | to do | – |
 | F-window-management-coordinate-space | Coordinate space | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
 | F-window-management-geometry | Geometry | window-management | done | core/tests/window_commands.rs, app/tests/window_management.rs |
@@ -445,8 +445,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-show-notes | Show Notes | – | to do | – |
 | C-create-note | Create Note | – | to do | – |
 | C-search-notes | Search Notes | – | to do | – |
-| C-create-window-layout | Create Window Layout | – | to do | – |
-| C-capture-window-layout | Create Layout from Current Windows | – | to do | – |
+| C-create-window-layout | Create Window Layout | – | partial | app/tests/window_layouts.rs; the editor comes with Settings |
+| C-capture-window-layout | Create Layout from Current Windows | – | partial | app/tests/window_layouts.rs; the editor comes with Settings |
 | C-switch-room | Switch Room | – | to do | – |
 | C-create-room | Create Room | – | to do | – |
 | C-switch-to-previous-room | Switch to Previous Room | – | to do | – |
@@ -652,8 +652,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-098 | Switch Room: Room actions | ⌘K | to do | – |
 | K-099 | Switch Room: Create a room | ⌘N | to do | – |
 | K-100 | Switch Room: Delete the room; its windows stay open | ⌃X | to do | – |
-| K-101 | Custom commands: Run Command | return | done | app/tests/custom_commands.rs |
-| K-102 | Custom commands: Create Custom Command | ⌘N | done | app/tests/custom_commands.rs |
-| K-103 | Custom commands: Edit Custom Command | ⌘E | done | app/tests/custom_commands.rs |
-| K-104 | Custom commands: Delete Custom Command | ⌃X | done | app/tests/custom_commands.rs |
+| K-101 | Custom commands: Run Command | return | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |
+| K-102 | Custom commands: Create Custom Command | ⌘N | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |
+| K-103 | Custom commands: Edit Custom Command | ⌘E | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |
+| K-104 | Custom commands: Delete Custom Command | ⌃X | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |
 | K-105 | Window layout editor: Save | ⌘return | to do | – |

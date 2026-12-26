@@ -1,5 +1,6 @@
 //! Where windows go. All of it is arithmetic: no window is touched and no display is asked here.
 
+pub mod layouts;
 pub mod memory;
 pub mod placement;
 pub mod presets;

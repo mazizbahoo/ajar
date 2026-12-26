@@ -142,8 +142,20 @@ impl Platform for Windows {
     fn front_app(&self) -> Option<FrontApp> {
         input::front()
     }
+    fn displays(&self) -> Vec<LiveDisplay> {
+        placing::displays()
+    }
     fn screens(&self) -> Vec<Screen> {
         placing::screens()
+    }
+    fn open_windows(&self) -> Vec<OpenWindow> {
+        placing::open_windows()
+    }
+    fn focus_window(&self, window: isize) -> Result<()> {
+        placing::focus(window)
+    }
+    fn minimize_window(&self, window: isize) -> Result<()> {
+        placing::minimize(window)
     }
     fn front_window(&self) -> Option<isize> {
         placing::front()

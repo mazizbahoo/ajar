@@ -19,6 +19,7 @@ mod store;
 pub mod strip;
 pub mod system_actions;
 pub mod view;
+pub mod window_layouts;
 pub mod window_management;
 
 pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
@@ -34,6 +35,7 @@ use ajar_core::quicklinks::Quicklink;
 use ajar_core::settings::{Defaults, Key};
 use ajar_core::snippets::Stored;
 use ajar_core::tr;
+use ajar_core::window_management::layouts::{LayoutStore, WindowLayout};
 use ajar_core::window_management::sizes::{CustomWindowSize, SizeStore};
 use ajar_platform::{AppInfo, Appearance, Error, FrontApp, Platform, QuitMode};
 use serde_json::{json, Value};
@@ -244,7 +246,9 @@ impl App {
             c.commands.store = CommandStore::load(&mut c.defaults);
             c.apply_custom_commands_enabled();
             c.windows.sizes = SizeStore::load(&mut c.defaults);
+            c.windows.layouts = LayoutStore::load(&mut c.defaults);
             c.publish_window_commands();
+            c.publish_window_layouts();
             c.refresh_apps();
             c.activate_hotkeys();
         });
@@ -442,6 +446,9 @@ impl Core {
             CommandId::CreateCustomCommand | CommandId::SearchCustomCommands => {
                 self.defaults.bool(Key::CustomCommandsEnabled)
             }
+            CommandId::CreateWindowLayout | CommandId::CaptureWindowLayout => {
+                self.defaults.bool(Key::WindowManagementEnabled)
+            }
             // Needs no library: it runs what is typed.
             CommandId::RunShellCommand => true,
             _ => false,
@@ -458,6 +465,9 @@ impl Core {
             | CommandId::ExportQuicklinks => self.defaults.bool(Key::QuicklinksShowInLauncher),
             CommandId::CreateCustomCommand | CommandId::SearchCustomCommands => {
                 self.defaults.bool(Key::CustomCommandsShowInLauncher)
+            }
+            CommandId::CreateWindowLayout | CommandId::CaptureWindowLayout => {
+                self.defaults.bool(Key::WindowLayoutsShowInLauncher)
             }
             _ => true,
         }
@@ -552,6 +562,8 @@ impl Core {
             self.run_window_command(command);
         } else if let Some(id) = CustomWindowSize::id_of(&e.id) {
             self.run_window_size(id);
+        } else if let Some(id) = WindowLayout::id_of(&e.id) {
+            self.run_window_layout(id);
         } else if let Some(id) = Stored::from_entry_id(&e.id) {
             self.expand_from_palette(id);
         } else if let Some(id) = Quicklink::id_of(&e.id) {
@@ -603,6 +615,8 @@ impl Core {
             CommandId::ExportQuicklinks => self.export_quicklinks(),
             CommandId::SearchCustomCommands => self.toggle_palette(Some(PaletteMode::CustomCommands)),
             CommandId::CreateCustomCommand => self.edit_custom_command(None),
+            CommandId::CreateWindowLayout => self.edit_window_layout(None),
+            CommandId::CaptureWindowLayout => self.capture_window_layout(),
             _ => {}
         }
     }
@@ -814,6 +828,9 @@ impl Core {
         self.custom_commands_setting_changed(key);
         if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
             self.publish_window_commands();
+        }
+        if matches!(key, Key::WindowManagementEnabled | Key::WindowLayoutsShowInLauncher) {
+            self.publish_window_layouts();
         }
         if key == Key::SearchScopes {
             self.scan_again = true;

@@ -1,6 +1,7 @@
 //! A made-up computer: fixed apps, recorded calls. Tests and the browser preview run on it.
 
 use ajar_core::custom_commands::shell::{Launch, Outcome, Termination};
+use ajar_core::window_management::layouts::Display;
 use crate::*;
 use std::sync::{Arc, Mutex};
 
@@ -58,6 +59,29 @@ pub struct Desk {
     pub least: (f64, f64),
     /// Runs as administrator.
     pub locked: BTreeSet<isize>,
+    /// Whose windows they are, what they are called and which are minimized. Front to back.
+    pub open: Vec<OpenWindow>,
+    /// The window an app shows once it is started.
+    pub starts: BTreeMap<String, isize>,
+}
+impl Desk {
+    /// Puts an app's window behind the others.
+    pub fn add(&mut self, window: isize, app: &str, title: &str, frame: Rect) {
+        self.windows.insert(window, WindowSeen { frame, is_fullscreen: false, can_move: true, can_resize: true });
+        self.open.push(OpenWindow {
+            window,
+            process: window as u32,
+            identities: vec![app.into()],
+            app_name: app.into(),
+            title: title.into(),
+            ..Default::default()
+        });
+    }
+    fn started(&mut self, app: &str) {
+        if let Some(window) = self.starts.remove(app) {
+            self.add(window, app, "", Rect::new(50.0, 50.0, 640.0, 480.0));
+        }
+    }
 }
 impl Default for Desk {
     fn default() -> Self {
@@ -69,6 +93,8 @@ impl Default for Desk {
             front: Some(1),
             least: (0.0, 0.0),
             locked: BTreeSet::new(),
+            open: vec![],
+            starts: BTreeMap::new(),
         }
     }
 }
@@ -270,9 +296,16 @@ impl Platform for Fake {
     }
     fn open(&self, target: &str) -> Result<()> {
         self.log(format!("open {target}"));
+        let apps = self.apps.lock().unwrap();
+        if let Some(app) = apps.iter().find(|a| a.target == target).and_then(|a| a.identity.as_ref()) {
+            self.desk.lock().unwrap().started(app);
+        }
         Ok(())
     }
     fn open_with(&self, target: &str, app: Option<&str>, new_window: bool) -> Result<()> {
+        if let Some(app) = app {
+            self.desk.lock().unwrap().started(app);
+        }
         let app = app.map(|a| format!(" with {a}")).unwrap_or_default();
         self.log(format!("open {target}{app}{}", if new_window { " in a new window" } else { "" }));
         Ok(())
@@ -352,8 +385,42 @@ impl Platform for Fake {
     fn front_app(&self) -> Option<FrontApp> {
         self.front.lock().unwrap().clone()
     }
-    fn screens(&self) -> Vec<Screen> {
-        self.desk.lock().unwrap().screens.clone()
+    fn displays(&self) -> Vec<LiveDisplay> {
+        let screens = self.desk.lock().unwrap().screens.clone();
+        let named = |screen: Screen| LiveDisplay { display: Display { uuid: format!("UUID-{}", screen.id), name: format!("Display {}", screen.id) }, screen };
+        screens.into_iter().map(named).collect()
+    }
+    fn open_windows(&self) -> Vec<OpenWindow> {
+        let d = self.desk.lock().unwrap();
+        let locked = |w: &isize| d.locked.contains(w).then(|| "Paint runs as administrator, so its window can’t be moved.".to_owned());
+        let now = |w: &OpenWindow| {
+            let seen = d.windows.get(&w.window)?;
+            Some(OpenWindow {
+                frame: seen.frame,
+                is_fullscreen: seen.is_fullscreen,
+                can_move: seen.can_move,
+                can_minimize: true,
+                blocked: locked(&w.window),
+                ..w.clone()
+            })
+        };
+        d.open.iter().filter_map(now).collect()
+    }
+    fn focus_window(&self, window: isize) -> Result<()> {
+        self.log(format!("focus {window}"));
+        let mut d = self.desk.lock().unwrap();
+        d.front = Some(window);
+        if let Some(at) = d.open.iter().position(|w| w.window == window) {
+            let w = d.open.remove(at);
+            d.open.insert(0, OpenWindow { is_minimized: false, ..w });
+        }
+        Ok(())
+    }
+    fn minimize_window(&self, window: isize) -> Result<()> {
+        self.log(format!("minimize {window}"));
+        let mut d = self.desk.lock().unwrap();
+        d.open.iter_mut().filter(|w| w.window == window).for_each(|w| w.is_minimized = true);
+        Ok(())
     }
     fn front_window(&self) -> Option<isize> {
         self.desk.lock().unwrap().front
@@ -368,6 +435,7 @@ impl Platform for Fake {
     fn place_window(&self, window: isize, to: &Place) -> Result<Rect> {
         let mut d = self.desk.lock().unwrap();
         let least = d.least;
+        d.open.iter_mut().filter(|w| w.window == window).for_each(|w| w.is_minimized = false);
         let w = d.windows.get_mut(&window).ok_or(Error("That window has gone.".into()))?;
         let size = if to.resizes { (to.frame.width.max(least.0), to.frame.height.max(least.1)) } else { (w.frame.width, w.frame.height) };
         w.frame = to.anchor.place(size.0, size.1, &to.frame);
