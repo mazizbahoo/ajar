@@ -2,6 +2,7 @@
 
 use crate::dialog::{Button, Dialog, Role, Tone};
 use crate::Core;
+use ajar_core::hotkeys::HotKeyAction;
 use ajar_core::launcher::{Aliases, AppEntry, Favorites, Icon, IconTint, Kind, Visibility};
 use ajar_core::palette::PaletteMode;
 use ajar_core::quicklinks::destination::{contains_placeholder, uses_url_encoding, Destination};
@@ -334,7 +335,9 @@ impl Core {
     pub(crate) fn forget_entries(&mut self, ids: HashSet<String>) {
         Favorites::remove(&mut self.defaults, &ids);
         for id in &ids {
-            self.hotkeys.remove(id);
+            if let Some(action) = HotKeyAction::from_entry_id(id) {
+                self.set_hotkey(action, None);
+            }
             self.ranking.reset(id);
             if !Visibility::load(&self.defaults).is_item_visible(id) {
                 Visibility::set_item_visible(&mut self.defaults, id, true);

@@ -737,6 +737,33 @@ try {
     await until('the palette', visible, 10000);
     await until('the second to leave', () => second.exitCode !== null, 5000);
   });
+  await step('shortcuts of one\'s own open screens and apps', async () => {
+    const bind = (action, text) => call('hotkeys.set', { action, text });
+    const bound = async (action, text) => {
+      const { owner } = await bind(action, text);
+      if (owner) throw new Error(`${text} belongs to ${owner}`);
+    };
+    await leave();
+    // Nothing of the runner's may be in the way of what is measured here.
+    await bound('hotkey.command:search-emoji', 'ctrl+alt+shift+e');
+    await ask('press ctrl+alt+shift+e');
+    await until('the emoji', () => page.$('.panel[data-mode=emoji]'));
+    if ((await ask('front')) !== 'ajar') throw new Error('it has no focus');
+    await ask('press ctrl+alt+shift+e');
+    await gone();
+    await bound('hotkey.command:search-emoji', 'double-tap right ctrl');
+    await wait(200);
+    await ask('press rctrl');
+    await ask('press rctrl');
+    await until('the emoji by two taps', visible);
+    await wait(300);
+    if ((await ask('front')) !== 'ajar') throw new Error('after two taps it has no focus');
+    await leave();
+    await bound('hotkey.command:search-emoji');
+    // What Windows keeps for itself is refused with a reason.
+    results.hotkeyOwner = (await bind('hotkey.command:search-emoji', 'win+d')).owner;
+    if (!results.hotkeyOwner) throw new Error('Win D was given away');
+  });
   await step('memory is measured warm', async () => {
     await ask('press alt+space');
     await wait(3000);

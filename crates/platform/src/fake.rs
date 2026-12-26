@@ -27,6 +27,7 @@ pub struct Fake {
     pub home: Mutex<String>,
     disk: DiskWatchers,
     keys: KeyWatchers,
+    pub keyboard: Arc<Mutex<Keyboard>>,
     /// What is selected in the app in front, and whether only a copy can tell.
     pub selection: Mutex<(String, bool)>,
     pub secret_field: Mutex<bool>,
@@ -47,7 +48,43 @@ pub struct Fake {
     /// Shown commands go on until they are stopped.
     pub endless: Mutex<bool>,
 }
+/// The shortcuts someone holds, and those another program has.
+#[derive(Default)]
+pub struct Keyboard {
+    pub held: BTreeMap<String, KeyShortcut>,
+    pub taps: BTreeSet<HotKeyBinding>,
+    pub taken: BTreeSet<KeyShortcut>,
+    heard: Option<HotKeyWatcher>,
+}
+struct Center(Arc<Mutex<Keyboard>>);
+impl HotKeyCenter for Center {
+    fn hold(&self, all: &BTreeMap<String, KeyShortcut>) -> BTreeSet<String> {
+        let mut k = self.0.lock().unwrap();
+        let (refused, held) = all.clone().into_iter().partition(|(_, s)| k.taken.contains(s));
+        k.held = held;
+        let refused: BTreeMap<String, KeyShortcut> = refused;
+        refused.into_keys().collect()
+    }
+    fn is_free(&self, shortcut: KeyShortcut) -> bool {
+        !self.0.lock().unwrap().taken.contains(&shortcut)
+    }
+    fn listen(&self, taps: BTreeSet<HotKeyBinding>) {
+        self.0.lock().unwrap().taps = taps;
+    }
+}
+
 impl Fake {
+    /// Presses a global shortcut. False when nobody holds it.
+    pub fn presses(&self, shortcut: KeyShortcut) -> bool {
+        let id = self.keyboard.lock().unwrap().held.iter().find(|h| *h.1 == shortcut).map(|h| h.0.clone());
+        id.map(|id| self.key_event(HotKeyEvent::Pressed(id))).is_some()
+    }
+    pub fn key_event(&self, event: HotKeyEvent) {
+        let heard = self.keyboard.lock().unwrap().heard.clone();
+        if let Some(heard) = heard {
+            heard(event);
+        }
+    }
     fn outcome(&self) -> Outcome {
         let mut all = self.outcomes.lock().unwrap();
         if all.is_empty() { Outcome::new(Termination::Exited(0)) } else { all.remove(0) }
@@ -241,6 +278,17 @@ impl Platform for Fake {
         self.log(format!("reveal {path}"));
         Ok(())
     }
+    fn show_app(&self, identity: &str, target: &str) -> Result<()> {
+        if !self.running.lock().unwrap().contains(identity) {
+            return self.open(target);
+        }
+        self.log(format!("show {identity}"));
+        Ok(())
+    }
+    fn hide_app(&self, identity: &str) -> Result<()> {
+        self.log(format!("hide {identity}"));
+        Ok(())
+    }
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()> {
         self.log(format!("quit {identity} {mode:?}"));
         self.running.lock().unwrap().remove(identity);
@@ -329,6 +377,15 @@ impl Platform for Fake {
     fn watch_keys(&self, heard: KeyWatcher) -> Box<dyn Send> {
         *self.keys.lock().unwrap() = Some(heard);
         Box::new(WatchingKeys(self.keys.clone()))
+    }
+    fn hotkeys(&self, heard: HotKeyWatcher) -> Box<dyn HotKeyCenter> {
+        self.keyboard.lock().unwrap().heard = Some(heard);
+        Box::new(Center(self.keyboard.clone()))
+    }
+    fn key_characters(&self) -> BTreeMap<u16, String> {
+        let letters = (0x30..=0x39u8).chain(0x41..=0x5A).map(|k| (k as u16, char::from(k).to_ascii_lowercase()));
+        let others = [(0xBA, ';'), (0xBB, '='), (0xBC, ','), (0xBD, '-'), (0xBE, '.'), (0xBF, '/')];
+        letters.chain(others).map(|(k, c)| (k, c.into())).collect()
     }
     fn is_secret_field(&self) -> bool {
         *self.secret_field.lock().unwrap()

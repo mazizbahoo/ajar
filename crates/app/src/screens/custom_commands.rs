@@ -46,7 +46,7 @@ impl Screen for Browser {
         let row = |x: CustomCommand| Row {
             id: x.entry_id(),
             icon: Some(Icon::plain(x.symbol())),
-            caps: c.hotkeys.get(&x.entry_id()).cloned().unwrap_or_default(),
+            caps: c.caps_of(&x.entry_id()).unwrap_or_default(),
             badge: (!x.in_root_search).then_some("eye.slash"),
             title: x.name,
             style: Some("command"),
@@ -73,7 +73,7 @@ impl Screen for Browser {
         if x.requires_confirmation {
             info.push((tr!("Confirmation"), tr!("Required before running")));
         }
-        info.extend(c.hotkeys.get(&x.entry_id()).map(|caps| (tr!("Shortcut"), caps.join(" "))));
+        info.extend(c.caps_of(&x.entry_id()).map(|caps| (tr!("Shortcut"), caps.join(" "))));
         let info: Vec<Value> = info.into_iter().map(|(label, value)| json!({ "label": label, "value": value })).collect();
         let stage = json!({ "t": "text", "text": x.command });
         Some(json!({ "kind": "command", "id": x.id, "stage": stage, "title": tr!("Information"), "info": info }))

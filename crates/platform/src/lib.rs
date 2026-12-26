@@ -17,7 +17,8 @@ pub use ajar_core::launcher::SystemAction;
 pub use commands::{Run, Stop};
 pub use system::{Failure, Feedback};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use ajar_core::hotkeys::{HotKeyBinding, KeyShortcut, ModifierKey};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::PathBuf;
 
 /// A failure the user can be told about, in one sentence.
@@ -238,6 +239,27 @@ pub enum Heard {
     Window,
 }
 
+/// What the keyboard does that a global shortcut could be bound to.
+#[derive(Debug, Clone, PartialEq)]
+pub enum HotKeyEvent {
+    /// By the name it is held under.
+    Pressed(String),
+    /// Every modifier now down, told only while a tap is listened for.
+    Modifiers(BTreeSet<ModifierKey>),
+    /// Another key, or a click.
+    OtherInput,
+}
+pub type HotKeyWatcher = std::sync::Arc<dyn Fn(HotKeyEvent) + Send + Sync>;
+/// The shortcuts we hold, until it is dropped.
+pub trait HotKeyCenter: Send {
+    /// Holds exactly these. Answers with the names of those another program has.
+    fn hold(&self, all: &BTreeMap<String, KeyShortcut>) -> BTreeSet<String>;
+    /// Whether no other program has it.
+    fn is_free(&self, shortcut: KeyShortcut) -> bool;
+    /// Listens for these modifiers pressed alone.
+    fn listen(&self, taps: BTreeSet<HotKeyBinding>);
+}
+
 /// Text to put where the caret stands in another app.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Insertion {
@@ -287,6 +309,10 @@ pub trait Platform: Send + Sync + 'static {
     fn choose_file(&self, how: &Choose) -> Option<String>;
     /// Shows the file selected in its folder.
     fn reveal(&self, path: &str) -> Result<()>;
+    /// Brings a running app forward, or starts it.
+    fn show_app(&self, identity: &str, target: &str) -> Result<()>;
+    /// Puts its windows away.
+    fn hide_app(&self, identity: &str) -> Result<()>;
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()>;
     /// Copies text the way any app would, so it enters the clipboard history too.
     fn copy_text(&self, text: &str) -> Result<()> {
@@ -321,6 +347,9 @@ pub trait Platform: Send + Sync + 'static {
     fn clipboard_text(&self) -> Option<String>;
     /// Calls back with every key pressed in other apps, off the thread that types, until the answer is dropped.
     fn watch_keys(&self, heard: std::sync::Arc<dyn Fn(Heard) + Send + Sync>) -> Box<dyn Send>;
+    fn hotkeys(&self, heard: HotKeyWatcher) -> Box<dyn HotKeyCenter>;
+    /// Each key's own character in the keyboard layout in use.
+    fn key_characters(&self) -> BTreeMap<u16, String>;
     /// Whether the focus is in a password field.
     fn is_secret_field(&self) -> bool;
     /// What is selected in the app. `may_copy` presses Ctrl C there when it can't be read, and puts the clipboard back.

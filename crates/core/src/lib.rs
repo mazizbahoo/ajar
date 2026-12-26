@@ -14,6 +14,7 @@ pub mod date_format;
 pub mod emoji;
 pub mod files;
 pub mod grid;
+pub mod hotkeys;
 pub mod launcher;
 pub mod palette;
 pub mod quicklinks;

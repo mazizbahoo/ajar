@@ -9,6 +9,7 @@ mod console;
 mod dialogs;
 mod eject;
 mod folders;
+mod hotkeys;
 mod icons;
 mod input;
 mod insert;
@@ -106,6 +107,12 @@ impl Platform for Windows {
         com();
         shell::reveal(path)
     }
+    fn show_app(&self, identity: &str, target: &str) -> Result<()> {
+        if windows_of::show(identity) { Ok(()) } else { shell::open(target) }
+    }
+    fn hide_app(&self, identity: &str) -> Result<()> {
+        windows_of::hide(identity)
+    }
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()> {
         windows_of::quit(identity, mode)
     }
@@ -154,6 +161,12 @@ impl Platform for Windows {
     }
     fn watch_keys(&self, heard: std::sync::Arc<dyn Fn(Heard) + Send + Sync>) -> Box<dyn Send> {
         Box::new(keys::Watch::start(heard))
+    }
+    fn hotkeys(&self, heard: HotKeyWatcher) -> Box<dyn HotKeyCenter> {
+        Box::new(hotkeys::Center::start(heard))
+    }
+    fn key_characters(&self) -> std::collections::BTreeMap<u16, String> {
+        hotkeys::characters()
     }
     fn is_secret_field(&self) -> bool {
         caret::is_secret()

@@ -6,6 +6,7 @@ pub mod custom_commands;
 pub mod emoji;
 pub mod dialog;
 pub mod files;
+pub mod hotkeys;
 pub mod media;
 pub mod menu;
 mod palette;
@@ -23,6 +24,7 @@ pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
 pub use store::DataDir;
 
 use ajar_core::custom_commands::{store::CommandStore, CustomCommand};
+use ajar_core::hotkeys::{HotKeyAction, KeyNames};
 use ajar_core::launcher::ranking::LauncherRankingStore;
 use ajar_core::launcher::*;
 use ajar_core::palette::placement::Point;
@@ -124,8 +126,7 @@ pub struct Core {
     pub index: AppIndex,
     pub palette: PaletteState,
     pub appearance: Appearance,
-    /// Global shortcuts by entry id, as key caps.
-    pub hotkeys: BTreeMap<String, Vec<String>>,
+    pub shortcuts: hotkeys::Shortcuts,
     pub running: HashSet<String>,
     pub calc: calculator::Calculator,
     pub clip: clipboard::Clipboard,
@@ -177,7 +178,9 @@ impl App {
         version: &str,
     ) -> Arc<Self> {
         let now = platform.now();
-        let defaults = Defaults::from_json(&data.read(PREFERENCES));
+        let mut defaults = Defaults::from_json(&data.read(PREFERENCES));
+        let names = KeyNames { characters: platform.key_characters(), hyper: None };
+        let shortcuts = hotkeys::Shortcuts::load(&mut defaults, names);
         let ranking = LauncherRankingStore::from_json(&data.read(RANKING), now);
         let appearance = platform.appearance();
         let calc = calculator::Calculator::new(
@@ -198,7 +201,7 @@ impl App {
                 index: AppIndex::default(),
                 palette: PaletteState::default(),
                 appearance,
-                hotkeys: BTreeMap::new(),
+                shortcuts,
                 running: HashSet::new(),
                 calc,
                 clip: clipboard::Clipboard::new(&data),
@@ -237,6 +240,7 @@ impl App {
             c.commands.store = CommandStore::load(&mut c.defaults);
             c.apply_custom_commands_enabled();
             c.refresh_apps();
+            c.activate_hotkeys();
         });
         app
     }
@@ -252,6 +256,7 @@ impl App {
         let before = c.files();
         let look = c.look();
         let result = f(&mut c);
+        c.sync_hotkeys();
         c.sync_palette();
         for (now, was) in c.files().into_iter().zip(before) {
             if now != was {
@@ -468,6 +473,7 @@ impl Core {
                     Kind::SystemSettings,
                     pages.into_iter().map(settings_entry).collect(),
                 );
+                c.forget_removed_apps();
                 if c.scan_again {
                     c.refresh_apps();
                 }
@@ -489,7 +495,10 @@ impl Core {
             .is_some_and(|id| self.running.contains(id))
     }
     pub fn hotkey_caps(&self, e: &AppEntry) -> Option<Vec<String>> {
-        self.hotkeys.get(&e.id).cloned()
+        HotKeyAction::from_entry(e).and_then(|a| self.shortcuts.caps(&a))
+    }
+    pub fn caps_of(&self, entry_id: &str) -> Option<Vec<String>> {
+        HotKeyAction::from_entry_id(entry_id).and_then(|a| self.shortcuts.caps(&a))
     }
     pub fn deep_link(&self, _: &AppEntry) -> Option<String> {
         None
@@ -542,7 +551,11 @@ impl Core {
             // The opened app takes the focus itself.
             self.hide_palette(false);
             let target = e.target.clone();
-            self.act(move |p| p.open(&target));
+            let identity = e.bundle_id.clone().filter(|_| e.kind == Kind::Application);
+            self.act(move |p| match identity {
+                Some(identity) => p.show_app(&identity, &target),
+                None => p.open(&target),
+            });
         }
         self.palette.launching_entry = None;
     }
@@ -564,19 +577,19 @@ impl Core {
             CommandId::About => self.open_settings(Some("about")),
             CommandId::Quit => self.cx.host.quit(),
             CommandId::CalculatorHistory => {
-                self.show_palette(PaletteMode::CalculatorHistory, false, None)
+                self.toggle_palette(Some(PaletteMode::CalculatorHistory))
             }
-            CommandId::ClipboardHistory => self.show_palette(PaletteMode::Clipboard, false, None),
+            CommandId::ClipboardHistory => self.toggle_palette(Some(PaletteMode::Clipboard)),
             CommandId::PasteSequentially => self.paste_sequentially(),
-            CommandId::SearchEmoji => self.show_palette(PaletteMode::Emoji, false, None),
-            CommandId::SearchFiles => self.show_palette(PaletteMode::FileSearch, false, None),
-            CommandId::SearchSnippets => self.show_palette(PaletteMode::Snippets, false, None),
+            CommandId::SearchEmoji => self.toggle_palette(Some(PaletteMode::Emoji)),
+            CommandId::SearchFiles => self.toggle_palette(Some(PaletteMode::FileSearch)),
+            CommandId::SearchSnippets => self.toggle_palette(Some(PaletteMode::Snippets)),
             CommandId::CreateSnippet => self.create_snippet_from_selection(),
-            CommandId::SearchQuicklinks => self.show_palette(PaletteMode::Quicklinks, false, None),
+            CommandId::SearchQuicklinks => self.toggle_palette(Some(PaletteMode::Quicklinks)),
             CommandId::CreateQuicklink => self.edit_quicklink(None),
             CommandId::ImportQuicklinks => self.import_quicklinks(),
             CommandId::ExportQuicklinks => self.export_quicklinks(),
-            CommandId::SearchCustomCommands => self.show_palette(PaletteMode::CustomCommands, false, None),
+            CommandId::SearchCustomCommands => self.toggle_palette(Some(PaletteMode::CustomCommands)),
             CommandId::CreateCustomCommand => self.edit_custom_command(None),
             _ => {}
         }
@@ -738,6 +751,8 @@ impl Core {
                 Value::Null
             }
             "look" => json!(self.look()),
+            "hotkeys.get" => self.hotkeys_view(),
+            "hotkeys.set" => self.change_hotkey(&args).ok_or_else(bad)?,
             "snippets.enable" => {
                 self.enable_snippets();
                 Value::Null

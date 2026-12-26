@@ -1,0 +1,289 @@
+//! Global shortcuts. Windows holds the ones with a key; a modifier alone it can only be watched for, and the hook
+//! for that is there no longer than something is bound to one.
+
+use super::input::{self, TAG};
+use crate::{HotKeyCenter, HotKeyEvent, HotKeyWatcher};
+use ajar_core::hotkeys::{HotKeyBinding, KeyShortcut, ModifierKey, Modifiers, MAX_GAP};
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::time::Instant;
+use windows::Win32::Foundation::*;
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::Threading::GetCurrentThreadId;
+use windows::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK};
+use windows::Win32::UI::Input::KeyboardAndMouse::*;
+use windows::Win32::UI::WindowsAndMessaging::*;
+
+enum Order {
+    Hold(BTreeMap<String, KeyShortcut>, Sender<BTreeSet<String>>),
+    IsFree(KeyShortcut, Sender<bool>),
+    Listen(BTreeSet<HotKeyBinding>),
+}
+pub struct Center {
+    thread: u32,
+    orders: Sender<Order>,
+}
+impl Center {
+    pub fn start(heard: HotKeyWatcher) -> Self {
+        let (out, events) = channel::<HotKeyEvent>();
+        // Apart from the thread that holds the keys, so what a shortcut does may ask for other shortcuts.
+        std::thread::spawn(move || events.into_iter().for_each(|e| heard(e)));
+        let (orders, queue) = channel();
+        let (ready, started) = channel();
+        std::thread::spawn(move || {
+            let mut message = MSG::default();
+            // Makes the queue, so an order sent right away is not lost.
+            let _ = unsafe { PeekMessageW(&mut message, None, 0, 0, PM_NOREMOVE) };
+            let _ = ready.send(unsafe { GetCurrentThreadId() });
+            serve(queue, out);
+        });
+        Self { thread: started.recv().unwrap_or_default(), orders }
+    }
+    fn order(&self, order: Order) {
+        let _ = self.orders.send(order);
+        let _ = unsafe { PostThreadMessageW(self.thread, WM_APP, WPARAM(0), LPARAM(0)) };
+    }
+}
+impl Drop for Center {
+    fn drop(&mut self) {
+        let _ = unsafe { PostThreadMessageW(self.thread, WM_QUIT, WPARAM(0), LPARAM(0)) };
+    }
+}
+impl HotKeyCenter for Center {
+    fn hold(&self, all: &BTreeMap<String, KeyShortcut>) -> BTreeSet<String> {
+        let (answer, refused) = channel();
+        self.order(Order::Hold(all.clone(), answer));
+        refused.recv().unwrap_or_default()
+    }
+    fn is_free(&self, shortcut: KeyShortcut) -> bool {
+        let (answer, free) = channel();
+        self.order(Order::IsFree(shortcut, answer));
+        free.recv().unwrap_or(false)
+    }
+    fn listen(&self, taps: BTreeSet<HotKeyBinding>) {
+        self.order(Order::Listen(taps));
+    }
+}
+
+fn register(number: i32, s: KeyShortcut) -> bool {
+    let bits = [
+        (Modifiers::CTRL, MOD_CONTROL),
+        (Modifiers::ALT, MOD_ALT),
+        (Modifiers::SHIFT, MOD_SHIFT),
+        (Modifiers::WIN, MOD_WIN),
+    ];
+    let with = |all, (m, bit): &(Modifiers, HOT_KEY_MODIFIERS)| if s.modifiers.has(*m) { all | *bit } else { all };
+    unsafe { RegisterHotKey(None, number, bits.iter().fold(MOD_NOREPEAT, with), s.key as u32) }.is_ok()
+}
+
+fn serve(orders: Receiver<Order>, out: Sender<HotKeyEvent>) {
+    let mut held: HashMap<i32, (String, KeyShortcut)> = HashMap::new();
+    let mut next = 1;
+    let mut listening = None;
+    let mut message = MSG::default();
+    while unsafe { GetMessageW(&mut message, None, 0, 0) }.0 > 0 {
+        if message.message == WM_HOTKEY {
+            if let Some((id, _)) = held.get(&(message.wParam.0 as i32)) {
+                let _ = out.send(HotKeyEvent::Pressed(id.clone()));
+            }
+            continue;
+        }
+        if message.message != WM_APP {
+            unsafe { DispatchMessageW(&message) };
+            continue;
+        }
+        for order in orders.try_iter() {
+            match order {
+                Order::Hold(wanted, answer) => {
+                    // All that goes first, so a key can move from one action to another.
+                    held.retain(|number, (id, s)| {
+                        let stays = wanted.get(id) == Some(s);
+                        if !stays {
+                            let _ = unsafe { UnregisterHotKey(None, *number) };
+                        }
+                        stays
+                    });
+                    let mut refused = BTreeSet::new();
+                    for (id, s) in wanted {
+                        if held.values().any(|h| h.0 == id) {
+                            continue;
+                        }
+                        if register(next, s) {
+                            held.insert(next, (id, s));
+                            // Windows keeps the numbers from 0xC000 up for libraries.
+                            next = next % 0xBFFF + 1;
+                        } else {
+                            refused.insert(id);
+                        }
+                    }
+                    let _ = answer.send(refused);
+                }
+                Order::IsFree(s, answer) => {
+                    let ours = held.values().any(|h| h.1 == s);
+                    let free = ours || register(0, s);
+                    if free && !ours {
+                        let _ = unsafe { UnregisterHotKey(None, 0) };
+                    }
+                    let _ = answer.send(free);
+                }
+                Order::Listen(taps) => {
+                    drop(listening.take());
+                    if !taps.is_empty() {
+                        listening = Some(Listening::start(taps, out.clone()));
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// What the hook knows. It runs on the thread that serves the orders.
+struct Taps {
+    bound: BTreeSet<HotKeyBinding>,
+    held: BTreeSet<ModifierKey>,
+    let_go: Option<(ModifierKey, Instant)>,
+    out: Sender<HotKeyEvent>,
+}
+thread_local!(static TAPS: RefCell<Option<Taps>> = const { RefCell::new(None) });
+
+struct Listening {
+    keys: Option<HHOOK>,
+    clicks: HWINEVENTHOOK,
+}
+impl Listening {
+    fn start(bound: BTreeSet<HotKeyBinding>, out: Sender<HotKeyEvent>) -> Self {
+        TAPS.with(|t| *t.borrow_mut() = Some(Taps { bound, held: BTreeSet::new(), let_go: None, out }));
+        unsafe {
+            let module = GetModuleHandleW(None).unwrap_or_default();
+            let keys = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), Some(module.into()), 0).ok();
+            if keys.is_none() {
+                eprintln!("shortcuts: Windows won't tell about keys");
+            }
+            let click = EVENT_SYSTEM_CAPTURESTART;
+            let clicks = SetWinEventHook(click, click, None, Some(clicked), 0, 0, WINEVENT_OUTOFCONTEXT);
+            was_clicked();
+            Self { keys, clicks }
+        }
+    }
+}
+impl Drop for Listening {
+    fn drop(&mut self) {
+        if let Some(keys) = self.keys.take() {
+            let _ = unsafe { UnhookWindowsHookEx(keys) };
+        }
+        let _ = unsafe { UnhookWinEvent(self.clicks) };
+        TAPS.with(|t| *t.borrow_mut() = None);
+    }
+}
+unsafe extern "system" fn clicked(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
+    TAPS.with(|t| t.borrow().as_ref().map(|t| t.out.send(HotKeyEvent::OtherInput)));
+}
+/// Whether a mouse button went down since this was last asked. Watching the mouse would mean waking for every move.
+fn was_clicked() -> bool {
+    let buttons = [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON, VK_XBUTTON1, VK_XBUTTON2];
+    buttons.iter().fold(false, |any, b| unsafe { GetAsyncKeyState(b.0 as i32) } & 1 != 0 || any)
+}
+
+unsafe extern "system" fn hook(code: i32, message: WPARAM, data: LPARAM) -> LRESULT {
+    if code == HC_ACTION as i32 {
+        let k = unsafe { &*(data.0 as *const KBDLLHOOKSTRUCT) };
+        // The Ctrl that Windows itself adds to AltGr was never pressed by anyone.
+        let made_up = k.vkCode == VK_LCONTROL.0 as u32 && k.scanCode == 0x21D;
+        if k.dwExtraInfo != TAG && !made_up {
+            let masks = TAPS.with(|t| t.borrow_mut().as_mut().is_some_and(|t| t.key(k.vkCode as u16, !k.flags.contains(LLKHF_UP))));
+            if masks {
+                input::press_nothing();
+            }
+        }
+    }
+    unsafe { CallNextHookEx(None, code, message, data) }
+}
+impl Taps {
+    /// Answers whether the menu this key would open on its own has to be kept shut.
+    fn key(&mut self, code: u16, is_down: bool) -> bool {
+        let Some(key) = ModifierKey::from_vk(code) else {
+            if is_down {
+                let _ = self.out.send(HotKeyEvent::OtherInput);
+            }
+            return false;
+        };
+        let before = self.held.clone();
+        // Another desktop may have taken a release, as the lock screen does.
+        self.held.retain(|k| *k == key || unsafe { GetAsyncKeyState(k.vk() as i32) } < 0);
+        if is_down { self.held.insert(key) } else { self.held.remove(&key) };
+        if self.held == before {
+            return false;
+        }
+        if was_clicked() {
+            let _ = self.out.send(HotKeyEvent::OtherInput);
+        }
+        let _ = self.out.send(HotKeyEvent::Modifiers(self.held.clone()));
+        if !is_down {
+            self.let_go = Some((key, Instant::now()));
+            return false;
+        }
+        self.masks(key)
+    }
+    /// Win opens Start and Alt the menu bar. A bound tap opens neither; the first half of a double one still does,
+    /// for it may be all there is.
+    fn masks(&self, key: ModifierKey) -> bool {
+        use HotKeyBinding as B;
+        let has_menu = !matches!(key.modifier(), ajar_core::hotkeys::Modifier::Control | ajar_core::hotkeys::Modifier::Shift);
+        let is_second = self.let_go.is_some_and(|(k, at)| k.modifier() == key.modifier() && at.elapsed().as_secs_f64() <= MAX_GAP);
+        let double = self.bound.contains(&B::DoubleModifier(key)) || self.bound.contains(&B::DoubleTap(key.modifier()));
+        has_menu && self.held.len() == 1 && (self.bound.contains(&B::Modifier(key)) || is_second && double)
+    }
+}
+
+/// Each key's own character in the layout in use. Letters and digits go by their key, as Windows' shortcuts do.
+pub fn characters() -> BTreeMap<u16, String> {
+    let layout = unsafe { GetKeyboardLayout(0) };
+    let own = (0x30..=0x39).chain(0x41..=0x5A).map(|k: u16| (k, char::from(k as u8).to_ascii_lowercase()));
+    let keypad = (0x60..=0x69).map(|k: u16| (k, char::from(b'0' + (k - 0x60) as u8)));
+    let others = (0x6A..=0x6F).chain(0xBA..=0xE2).filter_map(|k: u16| {
+        let c = unsafe { MapVirtualKeyExW(k as u32, MAPVK_VK_TO_CHAR, Some(layout)) } & 0x7FFF_FFFF;
+        char::from_u32(c).filter(|c| !c.is_control() && !c.is_whitespace()).map(|c| (k, c))
+    });
+    own.chain(keypad).chain(others).map(|(k, c)| (k, c.to_lowercase().collect())).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ajar_core::hotkeys::vk;
+    use std::time::Duration;
+
+    const TEST: Modifiers = Modifiers::CTRL;
+    fn odd(key: u16) -> KeyShortcut {
+        KeyShortcut::new(key, TEST | Modifiers::ALT | Modifiers::SHIFT)
+    }
+
+    #[test]
+    fn a_key_is_held_moved_and_given_back() {
+        let (out, events) = channel();
+        let center = Center::start(std::sync::Arc::new(move |e| drop(out.send(e))));
+        let (one, two) = (odd(vk::F1 + 19), odd(vk::F1 + 20));
+        assert!(center.is_free(one));
+        assert!(center.hold(&BTreeMap::from([("a".into(), one)])).is_empty());
+        // Another program would now find it taken, while it stays free to us.
+        let other = Center::start(std::sync::Arc::new(|_| {}));
+        assert!(!other.is_free(one) && center.is_free(one));
+        assert_eq!(other.hold(&BTreeMap::from([("x".into(), one)])), BTreeSet::from(["x".to_owned()]));
+        assert!(center.hold(&BTreeMap::from([("a".into(), two), ("b".into(), one)])).is_empty());
+        input::press_all(&[VK_CONTROL, VK_MENU, VK_SHIFT, VIRTUAL_KEY(one.key)]);
+        match events.recv_timeout(Duration::from_secs(5)) {
+            Ok(HotKeyEvent::Pressed(id)) => assert_eq!(id, "b"),
+            other => panic!("{other:?}"),
+        }
+        assert!(center.hold(&BTreeMap::new()).is_empty());
+        assert!(other.is_free(one));
+    }
+    #[test]
+    fn keys_are_called_by_their_layout() {
+        let all = characters();
+        assert_eq!(all[&(b'K' as u16)], "k");
+        assert_eq!(all[&0x31], "1");
+        assert!(all.contains_key(&0xBC), "the comma key: {all:?}");
+    }
+}

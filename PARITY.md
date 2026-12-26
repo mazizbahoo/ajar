@@ -106,17 +106,17 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-file-search-dragging-out | Dragging out | file-search | partial | Same drag as the clipboard's in Windows run 51844656623; not yet checked from file search |
 | F-file-search-in-the-launcher | In the launcher | file-search | done | app/tests/files.rs; core/tests/files.rs |
 | F-file-search-invocation | Invocation | file-search | done | Windows run 51842500301; app/tests/files.rs |
-| F-hotkeys-persistence | Persistence | hotkeys | to do | – |
-| F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | to do | – |
-| F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | to do | – |
+| F-hotkeys-persistence | Persistence | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs |
+| F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | partial | core/tests/hotkeys.rs; app/tests/hotkeys.rs; the Windows run is pending |
+| F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | partial | core/tests/hotkeys.rs; app/tests/hotkeys.rs; the Windows run is pending |
 | F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | to do | – |
 | F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | to do | – |
 | F-hotkeys-per-keyboard-remapping | Per-keyboard remapping | hotkeys | to do | – |
 | F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | to do | – |
 | F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | to do | – |
-| F-hotkeys-secure-input | Secure Input | hotkeys | to do | – |
-| F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | to do | – |
-| F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | to do | – |
+| F-hotkeys-secure-input | Secure Input | hotkeys | impossible | Windows has no Secure Input: its secure desktop takes the keyboard away from every program |
+| F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | partial | core/tests/hotkeys.rs; the Hyper Key itself is still to come |
+| F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | partial | core/tests/hotkeys.rs; the Hyper Key itself is still to come |
 | F-hotkeys-lifecycle | Lifecycle | hotkeys | to do | – |
 | F-hotkeys-recorder | Recorder | hotkeys | to do | – |
 | F-icloud-sync-setup-on-a-new-mac | Setup on a new Mac | icloud-sync | to do | – |

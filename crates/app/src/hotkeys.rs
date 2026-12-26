@@ -1,0 +1,257 @@
+//! Global shortcuts at work: which ones Windows holds for us right now, and what each one does.
+
+use crate::Core;
+use ajar_core::hotkeys::{vk, HotKeyAction, HotKeyBinding, HotKeySpelling, HotKeys, KeyNames, KeyShortcut, Modifiers, TapMonitor};
+use ajar_core::launcher::{Kind, SystemAction, Visibility};
+use ajar_core::settings::{Defaults, Key};
+use ajar_core::tr;
+use ajar_platform::{HotKeyCenter, HotKeyEvent};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+use std::time::Duration;
+
+/// Set once the first shortcut was handed out, so one that was cleared stays so.
+const SEEDED: &str = "hotkeysSeeded";
+
+#[derive(Default)]
+pub struct Shortcuts {
+    pub keys: HotKeys,
+    pub names: KeyNames,
+    center: Option<Box<dyn HotKeyCenter>>,
+    /// What was asked of Windows last, and what it refused because another app was first.
+    held: BTreeMap<String, KeyShortcut>,
+    refused: BTreeSet<String>,
+    taps: TapMonitor,
+    /// A recorder listens, so nothing may run.
+    paused: bool,
+}
+impl Shortcuts {
+    pub fn load(defaults: &mut Defaults, names: KeyNames) -> Self {
+        let mut keys = HotKeys::load(defaults);
+        if defaults.raw(SEEDED).is_none() {
+            defaults.set_raw(SEEDED, true.into());
+            if keys.get(&HotKeyAction::TogglePalette).is_none() {
+                let first = HotKeyBinding::Combo(KeyShortcut::new(vk::SPACE, Modifiers::ALT));
+                keys.set(defaults, HotKeyAction::TogglePalette, Some(first));
+            }
+        }
+        Self { keys, names, ..Self::default() }
+    }
+    pub fn caps(&self, action: &HotKeyAction) -> Option<Vec<String>> {
+        self.keys.get(action).map(|b| b.caps(&self.names))
+    }
+}
+
+impl Core {
+    /// Starts holding them, once everything they lead to is there.
+    pub(crate) fn activate_hotkeys(&mut self) {
+        let commands: BTreeSet<_> = self.commands.store.all().iter().map(|c| c.id).collect();
+        self.shortcuts.keys.remove_where(&mut self.defaults, |a| matches!(a, HotKeyAction::CustomCommand(id) if !commands.contains(id)));
+        let app = self.cx.app.clone();
+        self.shortcuts.center = Some(self.cx.platform.hotkeys(Arc::new(move |event| {
+            if let Some(app) = app.upgrade() {
+                app.with(|c| c.heard_hotkey(event));
+            }
+        })));
+    }
+
+    /// Brings what Windows holds in line with what is bound and switched on. Cheap when nothing moved.
+    pub(crate) fn sync_hotkeys(&mut self) {
+        let Some(center) = &self.shortcuts.center else { return };
+        let (combos, taps) = if self.shortcuts.paused {
+            Default::default()
+        } else {
+            let visible = Visibility::load(&self.defaults);
+            let allows = |a: &HotKeyAction| self.allows_hotkey(a, &visible);
+            (self.shortcuts.keys.combos(allows), self.shortcuts.keys.taps(allows))
+        };
+        if taps != *self.shortcuts.taps.bound() {
+            center.listen(taps.clone());
+            self.shortcuts.taps.update(taps);
+        }
+        if combos == self.shortcuts.held {
+            return;
+        }
+        let refused = center.hold(&combos);
+        self.shortcuts.held = combos;
+        let before = std::mem::replace(&mut self.shortcuts.refused, refused);
+        // One sentence, for the one that matters most.
+        let new = self.shortcuts.refused.difference(&before).filter_map(|k| HotKeyAction::from_key(k)).min();
+        if let Some(action) = new.filter(|_| !self.shortcuts.paused) {
+            let caps = self.shortcuts.caps(&action).unwrap_or_default().join("+");
+            let told = match action {
+                HotKeyAction::TogglePalette => tr!("Another app uses %@, so choose a different shortcut in Settings.", caps),
+                other => {
+                    tr!("Another app uses %@, so it won’t work for “%@”.", caps, self.hotkey_name(&other))
+                }
+            };
+            self.report(&told);
+        }
+    }
+
+    /// Whether its category, its feature and the item itself are switched on. Hiding a row changes nothing.
+    fn allows_hotkey(&self, action: &HotKeyAction, visible: &Visibility) -> bool {
+        match action {
+            HotKeyAction::TogglePalette => true,
+            HotKeyAction::App(_) => visible.is_kind_enabled(Kind::Application),
+            HotKeyAction::SettingsPane(_) => visible.is_kind_enabled(Kind::SystemSettings),
+            HotKeyAction::SystemAction(_) => visible.is_kind_enabled(Kind::SystemAction),
+            HotKeyAction::Command(id) => {
+                (id.owner().is_some() || visible.is_kind_enabled(Kind::Command)) && self.offers(*id)
+            }
+            HotKeyAction::CustomCommand(id) => {
+                self.defaults.bool(Key::CustomCommandsEnabled) && self.custom_command(*id).is_some_and(|c| c.is_enabled)
+            }
+            HotKeyAction::Quicklink(id) => {
+                self.defaults.bool(Key::QuicklinksEnabled) && self.quicklink(*id).is_some_and(|q| q.is_enabled)
+            }
+            HotKeyAction::Snippet(id) => {
+                self.defaults.bool(Key::SnippetsEnabled) && self.snippet(id).is_some_and(|s| s.snippet.is_enabled)
+            }
+            HotKeyAction::WindowCommand(_) => false,
+        }
+    }
+
+    fn heard_hotkey(&mut self, event: HotKeyEvent) {
+        if self.shortcuts.paused {
+            return;
+        }
+        let now = self.now();
+        let tapped = match event {
+            HotKeyEvent::Pressed(id) => {
+                // Between the press and here it may have been taken away.
+                let action = HotKeyAction::from_key(&id).filter(|_| self.shortcuts.held.contains_key(&id));
+                return action.into_iter().for_each(|a| self.perform(a));
+            }
+            HotKeyEvent::OtherInput => {
+                self.shortcuts.taps.other_input();
+                None
+            }
+            HotKeyEvent::Modifiers(held) => self.shortcuts.taps.modifiers(held, now),
+        };
+        if let Some(due) = self.shortcuts.taps.deadline() {
+            self.later(Duration::from_secs_f64((due - now).max(0.0)), |c| {
+                let now = c.now();
+                let tapped = c.shortcuts.taps.tick(now);
+                c.perform_tap(tapped);
+            });
+        }
+        self.perform_tap(tapped);
+    }
+    fn perform_tap(&mut self, tapped: Option<HotKeyBinding>) {
+        if let Some(action) = tapped.and_then(|b| self.shortcuts.keys.action_of(b)).cloned() {
+            self.perform(action);
+        }
+    }
+
+    /// The same way a row of the launcher takes, so there is one behaviour for each.
+    pub fn perform(&mut self, action: HotKeyAction) {
+        if !self.allows_hotkey(&action, &Visibility::load(&self.defaults)) {
+            return;
+        }
+        match action {
+            HotKeyAction::TogglePalette => self.toggle_palette(None),
+            HotKeyAction::Command(id) => self.run_command(id),
+            HotKeyAction::App(id) => self.toggle_app(id),
+            HotKeyAction::SettingsPane(id) => self.act(move |p| p.open(&id)),
+            HotKeyAction::CustomCommand(id) => self.run_custom_command(id, Default::default()),
+            HotKeyAction::SystemAction(id) => self.run_system_action(id),
+            HotKeyAction::Quicklink(id) => self.open_quicklink_from_hotkey(id),
+            HotKeyAction::Snippet(id) => self.expand_from_hotkey(&id),
+            HotKeyAction::WindowCommand(_) => {}
+        }
+    }
+    /// Brings the app forward, puts it away when it is in front already, or starts it.
+    fn toggle_app(&mut self, identity: String) {
+        let entry = self.index.entries().iter().find(|e| e.kind == Kind::Application && e.bundle_id.as_ref() == Some(&identity));
+        let target = entry.map(|e| e.target.clone()).unwrap_or_else(|| identity.clone());
+        self.act(move |p| {
+            if p.front_app().is_some_and(|f| f.identity == identity) {
+                return p.hide_app(&identity);
+            }
+            p.show_app(&identity, &target)
+        });
+    }
+
+    // ---- Changing them
+
+    pub fn set_hotkey(&mut self, action: HotKeyAction, binding: Option<HotKeyBinding>) {
+        self.shortcuts.keys.set(&mut self.defaults, action, binding);
+    }
+    /// Every shortcut by its action, spelled and as caps.
+    pub(crate) fn hotkeys_view(&self) -> Value {
+        let spelling = HotKeySpelling::new(&self.shortcuts.names);
+        let one = |(a, b): (&HotKeyAction, HotKeyBinding)| {
+            let view = json!({
+                "text": spelling.text(b), "caps": b.recorder_caps(&self.shortcuts.names), "prefix": b.recorder_prefix(),
+                "refused": self.shortcuts.refused.contains(&a.key()),
+            });
+            (a.key(), view)
+        };
+        Value::Object(self.shortcuts.keys.all().map(one).collect())
+    }
+    /// Binds an action, or clears it with no text. Another owner is named instead of overruled.
+    pub(crate) fn change_hotkey(&mut self, args: &Value) -> Option<Value> {
+        let action = HotKeyAction::from_key(args["action"].as_str()?)?;
+        let binding = match args["text"].as_str() {
+            Some(text) => Some(HotKeySpelling::new(&self.shortcuts.names).binding(text)?),
+            None => None,
+        };
+        let owner = binding.and_then(|b| self.hotkey_owner(b, &action));
+        if owner.is_none() {
+            self.set_hotkey(action, binding);
+        }
+        Some(json!({ "owner": owner }))
+    }
+    /// Nothing runs while a recorder listens.
+    pub fn pause_hotkeys(&mut self, paused: bool) {
+        self.shortcuts.paused = paused;
+    }
+    /// Who has this shortcut already: something of ours by its name, or another program.
+    pub fn hotkey_owner(&self, binding: HotKeyBinding, action: &HotKeyAction) -> Option<String> {
+        if let Some(owner) = self.shortcuts.keys.owner(binding, action) {
+            return Some(self.hotkey_name(owner));
+        }
+        let taken = binding.shortcut().is_some_and(|s| self.shortcuts.center.as_ref().is_some_and(|c| !c.is_free(s)));
+        taken.then(|| tr!("Windows or another app"))
+    }
+    pub fn hotkey_name(&self, action: &HotKeyAction) -> String {
+        let row = |kind: Kind, id: &String| {
+            let mut all = self.index.entries().iter();
+            all.find(|e| e.kind == kind && e.bundle_id.as_ref() == Some(id)).map(|e| e.name.clone()).unwrap_or_else(|| id.clone())
+        };
+        match action {
+            HotKeyAction::TogglePalette => tr!("App Launcher"),
+            HotKeyAction::Command(id) => ajar_core::l10n::tr(id.name()),
+            HotKeyAction::App(id) => row(Kind::Application, id),
+            HotKeyAction::SettingsPane(id) => row(Kind::SystemSettings, id),
+            HotKeyAction::SystemAction(id) => ajar_core::l10n::tr(SystemAction::name(*id)),
+            HotKeyAction::WindowCommand(id) => ajar_core::l10n::tr(id.name()),
+            HotKeyAction::CustomCommand(id) => self.custom_command(*id).map_or_else(|| tr!("Custom Command"), |c| c.name.clone()),
+            HotKeyAction::Quicklink(id) => self.quicklink(*id).map_or_else(|| tr!("Quicklink"), |q| q.name.clone()),
+            HotKeyAction::Snippet(id) => self.snippet(id).map_or_else(|| tr!("Snippet"), |s| s.snippet.name.clone()),
+        }
+    }
+    /// A deleted app takes its row in Settings with it, so nothing else could ever clear its shortcut.
+    pub(crate) fn forget_removed_apps(&mut self) {
+        let listed: BTreeSet<&String> =
+            self.index.entries().iter().filter(|e| e.kind == Kind::Application).filter_map(|e| e.bundle_id.as_ref()).collect();
+        let missing: Vec<String> = self
+            .shortcuts
+            .keys
+            .all()
+            .filter_map(|(a, _)| if let HotKeyAction::App(id) = a { Some(id) } else { None })
+            .filter(|id| !listed.contains(id))
+            .cloned()
+            .collect();
+        if missing.is_empty() {
+            return;
+        }
+        // A scope that was dropped leaves the app where it is, and its shortcut working.
+        self.background(
+            move |p| missing.into_iter().filter(|id| !p.is_installed(id)).collect::<BTreeSet<_>>(),
+            |c, gone| c.shortcuts.keys.remove_where(&mut c.defaults, |a| matches!(a, HotKeyAction::App(id) if gone.contains(id))),
+        );
+    }
+}

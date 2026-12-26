@@ -16,7 +16,7 @@ public static class Native {
 }
 '@
 [void][Native]::SetProcessDPIAware()
-$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56; a = 0x41 }
+$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56; a = 0x41; e = 0x45; n = 0x4E; f9 = 0x78; rctrl = 0xA3 }
 $in = New-Object System.IO.StreamReader ([Console]::OpenStandardInput())
 while ($true) {
   # Messages keep flowing while nothing is asked. Windows waits for the last copy's owner before anyone may copy next.

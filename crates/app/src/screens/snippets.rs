@@ -34,7 +34,7 @@ impl Screen for Browser {
             let row = Row {
                 id: s.entry_id(),
                 icon: Some(Icon::plain("curlybraces")),
-                caps: c.hotkeys.get(&s.entry_id()).cloned().unwrap_or_default(),
+                caps: c.caps_of(&s.entry_id()).unwrap_or_default(),
                 title: s.snippet.name,
                 trailing: s.snippet.keyword.filter(|k| !k.is_empty()),
                 style: Some("snippet"),
@@ -59,7 +59,7 @@ impl Screen for Browser {
         let s = record(c, i)?;
         let mut info = vec![(tr!("Name"), s.snippet.name.clone())];
         info.extend(s.snippet.keyword.clone().filter(|k| !k.is_empty()).map(|k| (tr!("Keyword"), k)));
-        info.extend(c.hotkeys.get(&s.entry_id()).map(|caps| (tr!("Shortcut"), caps.join(" "))));
+        info.extend(c.caps_of(&s.entry_id()).map(|caps| (tr!("Shortcut"), caps.join(" "))));
         info.push((tr!("File"), s.file_name()));
         let count = s.snippet.text.chars().count().to_string();
         info.push((tr!("Characters"), c.number_format().localized(&ajar_core::calc::format::grouped(&count))));

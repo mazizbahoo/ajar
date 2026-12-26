@@ -4,6 +4,7 @@ use crate::calculator::instant;
 use crate::dialog::{Accessory, Button, Dialog, Field, Role, Tone};
 use crate::{App, Core};
 use ajar_core::clipboard::ClipKind;
+use ajar_core::hotkeys::HotKeyAction;
 use ajar_core::launcher::{AppEntry, Icon, IconTint, Kind};
 use ajar_core::palette::PaletteMode;
 use ajar_core::settings::Key;
@@ -241,6 +242,10 @@ impl Core {
         self.read_snippets();
     }
     fn library_is(&mut self, library: Library) {
+        // A file deleted or renamed elsewhere has no row left to clear its shortcut.
+        let kept = library.ids();
+        let gone = |a: &HotKeyAction| matches!(a, HotKeyAction::Snippet(id) if !kept.contains(std::path::Path::new(id)));
+        self.shortcuts.keys.remove_where(&mut self.defaults, gone);
         if self.snippets.library == library {
             return;
         }
@@ -275,7 +280,7 @@ impl Core {
     pub fn snippet_rows(&self) -> Vec<Stored> {
         browser_rows(&self.snippets.library.snippets, self.palette.query())
     }
-    fn snippet(&self, id: &str) -> Option<&Stored> {
+    pub fn snippet(&self, id: &str) -> Option<&Stored> {
         self.snippets.library.snippets.iter().find(|s| s.id() == id)
     }
     fn highlighted_snippet(&self) -> Option<String> {

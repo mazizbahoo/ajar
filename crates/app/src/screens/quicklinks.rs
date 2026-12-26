@@ -41,7 +41,7 @@ impl Screen for Browser {
             let row = Row {
                 id: q.entry_id(),
                 icon: Some(Icon::plain(q.symbol())),
-                caps: c.hotkeys.get(&q.entry_id()).cloned().unwrap_or_default(),
+                caps: c.caps_of(&q.entry_id()).unwrap_or_default(),
                 badge: (!q.in_root_search).then_some("eye.slash"),
                 title: q.name,
                 subtitle: Some(q.link),
@@ -60,7 +60,7 @@ impl Screen for Browser {
         let q = quicklink(c, i)?;
         let mut info = vec![(tr!("Name"), q.name.clone()), (tr!("Link"), q.link.clone())];
         info.extend(q.open_with.as_ref().map(|a| (tr!("Open With"), c.app_named(a).map_or(a.clone(), |a| a.0))));
-        info.extend(c.hotkeys.get(&q.entry_id()).map(|caps| (tr!("Shortcut"), caps.join(" "))));
+        info.extend(c.caps_of(&q.entry_id()).map(|caps| (tr!("Shortcut"), caps.join(" "))));
         info.push((tr!("Created"), c.stamp(q.created_at.unwrap_or_default(), false)));
         let info: Vec<Value> = info.into_iter().map(|(label, value)| json!({ "label": label, "value": value })).collect();
         let stage = json!({ "t": "symbol", "symbol": q.symbol() });

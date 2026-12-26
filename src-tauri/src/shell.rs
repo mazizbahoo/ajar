@@ -18,10 +18,8 @@ use tauri::http::Response;
 use tauri::ipc::Channel;
 use tauri::tray::TrayIcon;
 use tauri::{AppHandle, Manager, State, WebviewWindow, WindowEvent};
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 type Job = Box<dyn FnOnce(&Arc<App>) + Send>;
-const DEFAULT_HOTKEY: &str = "Alt+Space";
 /// A palette nobody opened for this long gives its memory back.
 const SLEEP_AFTER: Duration = Duration::from_secs(600);
 
@@ -394,15 +392,6 @@ pub fn run() {
                 shell.later(|app| app.show_launcher());
             }
         }))
-        .plugin(
-            tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|handle, _, event| {
-                    if event.state() == ShortcutState::Pressed {
-                        handle.state::<Arc<Shell>>().later(|app| app.toggle_palette());
-                    }
-                })
-                .build(),
-        )
         .register_asynchronous_uri_scheme_protocol("icon", |context, request, responder| {
             let shell = context.app_handle().try_state::<Arc<Shell>>().map(|s| s.inner().clone());
             tauri::async_runtime::spawn_blocking(move || {
@@ -476,15 +465,9 @@ pub fn run() {
                     eprintln!("acrylic: refused");
                 }
             });
-            let taken = tauri.global_shortcut().register(DEFAULT_HOTKEY).is_err();
             std::thread::spawn(move || queue.into_iter().for_each(|job| job(&app)));
             shell.later(move |app| {
                 app.appearance_changed();
-                if taken {
-                    app.with(|c| {
-                        c.report(&format!("Another app uses {DEFAULT_HOTKEY}, so choose a different shortcut in Settings."))
-                    });
-                }
                 if !std::env::args().any(|a| a == "--background") {
                     app.show_launcher();
                 }

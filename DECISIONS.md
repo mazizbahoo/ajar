@@ -161,3 +161,15 @@ Copies with one name tell their version or folder apart, as the original does.
 
 **Dragging an app out.** The row carries the app's entry in the Start menu, so Windows makes a shortcut where it lands.
 Handing over the program's file would copy it away from the files it needs.
+
+**Global shortcuts.** Windows holds the ones with a key, and refuses a key another program has; the recorder and a message then say so.
+The original only learns that from macOS while onboarding, but on Windows the shortcut would simply never work.
+
+**Win, Alt and Ctrl on their own.** Each side's key can be a shortcut, tapped once or twice, as on a Mac; the Globe key has no counterpart.
+A bound tap keeps the Start menu or the menu bar shut, and the first half of a double tap still opens it.
+
+**Shortcuts while an administrator's window is in front.** Those with a key work; tapped modifiers do not, for Windows hides such keys from us.
+The original has the same gap under Secure Input, whose workarounds have no place on Windows.
+
+**Opening an app that already runs.** Its last window comes forward, as on a Mac, instead of a second copy starting.
+An app's own shortcut minimizes it when it is in front, for Windows has no hidden apps.

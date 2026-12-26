@@ -115,12 +115,31 @@ pub fn others() -> Vec<String> {
     }
     out
 }
+fn of(identity: &str) -> impl Iterator<Item = AppWindow> + '_ {
+    all().into_iter().filter(move |w| w.identities.iter().any(|i| i == identity))
+}
+/// Brings the app's last used window forward, out of the taskbar if it has to. False when it has none.
+pub fn show(identity: &str) -> bool {
+    let mine: Vec<HWND> = of(identity).map(|w| w.window).collect();
+    let minimized = |w: &HWND| unsafe { IsIconic(*w) }.as_bool();
+    // From front to back, as Windows lists them.
+    let Some(window) = mine.iter().find(|w| !minimized(w)).or(mine.first()) else { return false };
+    if minimized(window) {
+        let _ = unsafe { ShowWindowAsync(*window, SW_RESTORE) };
+    }
+    super::input::bring_forward(*window, true)
+}
+pub fn hide(identity: &str) -> Result<()> {
+    minimize(of(identity))
+}
 /// Windows hides apps by minimizing them.
 pub fn hide_all_but(kept: Option<&str>) -> Result<()> {
     let own = std::process::id();
-    let rest = all().into_iter().filter(|w| w.process != own && !w.identities.iter().any(|i| Some(i.as_str()) == kept));
+    minimize(all().into_iter().filter(|w| w.process != own && !w.identities.iter().any(|i| Some(i.as_str()) == kept)))
+}
+fn minimize(windows: impl Iterator<Item = AppWindow>) -> Result<()> {
     let mut refused = false;
-    for w in rest.filter(|w| !unsafe { IsIconic(w.window) }.as_bool()) {
+    for w in windows.filter(|w| !unsafe { IsIconic(w.window) }.as_bool()) {
         refused |= !unsafe { ShowWindowAsync(w.window, SW_SHOWMINNOACTIVE) }.as_bool();
     }
     match refused {
@@ -142,7 +161,7 @@ pub fn unhide_all() -> usize {
 }
 
 pub fn quit(identity: &str, mode: QuitMode) -> Result<()> {
-    let mine: Vec<_> = all().into_iter().filter(|w| w.identities.iter().any(|i| i == identity)).collect();
+    let mine: Vec<_> = of(identity).collect();
     if mine.is_empty() {
         return Err(Error("The app is not running.".into()));
     }

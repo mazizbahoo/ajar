@@ -92,6 +92,21 @@ fn send(keys: &[INPUT]) -> bool {
 pub fn press(code: VIRTUAL_KEY) -> bool {
     send(&[key(code, false), key(code, true)])
 }
+/// A key that means nothing: pressed between Alt or Win and its release, it keeps their menus shut.
+pub fn press_nothing() {
+    press(VIRTUAL_KEY(0xE8));
+}
+/// Untagged, as if by hand.
+#[cfg(test)]
+pub fn press_all(codes: &[VIRTUAL_KEY]) {
+    let by_hand = |mut i: INPUT| {
+        i.Anonymous.ki.dwExtraInfo = 0;
+        i
+    };
+    let downs = codes.iter().map(|k| by_hand(key(*k, false)));
+    let ups = codes.iter().rev().map(|k| by_hand(key(*k, true)));
+    assert!(send(&downs.chain(ups).collect::<Vec<_>>()));
+}
 /// Types characters no matter which keys the layout has.
 pub fn write(units: &[u16]) -> bool {
     let one = |unit: u16, up: KEYBD_EVENT_FLAGS| INPUT {
