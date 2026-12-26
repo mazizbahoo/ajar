@@ -5,7 +5,7 @@ ok    warm show is measured
 ok    lists real apps with icons
 ok    finds, opens and learns an app
 ok    actions menu quits it
-ok    a click elsewhere dismisses it
+FAIL  a click elsewhere dismisses it: the palette never happened
 ok    keystrokes are measured
 ok    a sum is answered, copied and kept
 ok    money converts with live rates
@@ -41,37 +41,38 @@ ok    light, background translucent, transparency off
 ok    light, background solid, transparency on
 ok    light, background solid, transparency off
 ok    a second start shows the running one
-FAIL  shortcuts of one's own open screens and apps: the emoji by two taps never happened
-FAIL  windows are halved, maximized, covered and put back: the row never happened
+ok    shortcuts of one's own open screens and apps
+ok    windows are halved, maximized, covered and put back
+FAIL  a room is picked, seen before it is entered, and left again: the preview never happened
 ok    memory is measured warm
 {
   "warmShowMs": {
-    "median": 31,
-    "worst": 35,
+    "median": 26,
+    "worst": 36,
     "all": [
-      18,
       20,
+      21,
+      21,
       22,
-      24,
-      24,
+      23,
+      26,
       31,
-      31,
-      31,
+      32,
       33,
-      35
+      36
     ]
   },
-  "apps": 6,
+  "apps": 5,
   "keystrokeMs": {
-    "median": 11.1,
-    "worst": 21
+    "median": 10.6,
+    "worst": 18.5
   },
-  "currencyCard": "100 USDUS Dollar93.36 EUREuroUpdated today at 7:50 AM",
-  "timeCard": "7:50 AMUTC4:50 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.36 EUREuroUpdated today at 8:09 AM",
+  "timeCard": "8:09 AMUTC5:09 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 7:51:02 AM"
+    "Copied": "Today at 8:09:46 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -79,11 +80,11 @@ ok    memory is measured warm
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 7:51:10 AM"
+    "Copied": "Today at 8:09:55 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 47,
+    "ms": 79,
     "items": 62
   },
   "fileDetails": {
@@ -91,33 +92,45 @@ ok    memory is measured warm
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 7:51 AM",
-    "Modified": "Today at 7:51 AM"
+    "Created": "Today at 8:10 AM",
+    "Modified": "Today at 8:10 AM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
   "eject": "No Disks to Eject",
-  "quitAll": "Quit 3 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
+  "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
+  "hotkeyOwner": "Windows or another app",
+  "roomWindows": [
+    "Untitled - Notepad",
+    "pier - File Explorer",
+    "Default",
+    "*Untitled - Notepad",
+    "LICENSE - Notepad",
+    "*Untitled - Notepad",
+    "tide notes.txt - Notepad",
+    "low tide.txt - Notepad"
+  ],
   "memoryWarmMB": {
-    "total": 248,
+    "total": 271.1,
     "parts": [
-      "ajar:50.6",
-      "msedgewebview2:36.7",
+      "ajar:51.9",
+      "msedgewebview2:36.3",
       "notepad:2.6",
       "notepad:2.6",
       "msedgewebview2:1.9",
-      "msedgewebview2:9.6",
-      "msedgewebview2:7.3",
+      "msedgewebview2:7.4",
+      "msedgewebview2:10.3",
       "msedgewebview2:2.8",
-      "msedgewebview2:94.2",
-      "msedgewebview2:20.4",
-      "msedgewebview2:19.3"
+      "msedgewebview2:94.5",
+      "msedgewebview2:20.6",
+      "msedgewebview2:22.1",
+      "msedgewebview2:18.1"
     ]
   },
   "failures": [
-    "shortcuts of one's own open screens and apps",
-    "windows are halved, maximized, covered and put back"
+    "a click elsewhere dismisses it",
+    "a room is picked, seen before it is entered, and left again"
   ]
 }
 left behind: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'

@@ -1,31 +1,31 @@
 {
   "warmShowMs": {
-    "median": 31,
-    "worst": 35,
+    "median": 26,
+    "worst": 36,
     "all": [
-      18,
       20,
+      21,
+      21,
       22,
-      24,
-      24,
+      23,
+      26,
       31,
-      31,
-      31,
+      32,
       33,
-      35
+      36
     ]
   },
-  "apps": 6,
+  "apps": 5,
   "keystrokeMs": {
-    "median": 11.1,
-    "worst": 21
+    "median": 10.6,
+    "worst": 18.5
   },
-  "currencyCard": "100 USDUS Dollar93.36 EUREuroUpdated today at 7:50 AM",
-  "timeCard": "7:50 AMUTC4:50 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.36 EUREuroUpdated today at 8:09 AM",
+  "timeCard": "8:09 AMUTC5:09 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 7:51:02 AM"
+    "Copied": "Today at 8:09:46 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -33,11 +33,11 @@
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 7:51:10 AM"
+    "Copied": "Today at 8:09:55 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 47,
+    "ms": 79,
     "items": 62
   },
   "fileDetails": {
@@ -45,32 +45,44 @@
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 7:51 AM",
-    "Modified": "Today at 7:51 AM"
+    "Created": "Today at 8:10 AM",
+    "Modified": "Today at 8:10 AM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
   "eject": "No Disks to Eject",
-  "quitAll": "Quit 3 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
+  "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
+  "hotkeyOwner": "Windows or another app",
+  "roomWindows": [
+    "Untitled - Notepad",
+    "pier - File Explorer",
+    "Default",
+    "*Untitled - Notepad",
+    "LICENSE - Notepad",
+    "*Untitled - Notepad",
+    "tide notes.txt - Notepad",
+    "low tide.txt - Notepad"
+  ],
   "memoryWarmMB": {
-    "total": 248,
+    "total": 271.1,
     "parts": [
-      "ajar:50.6",
-      "msedgewebview2:36.7",
+      "ajar:51.9",
+      "msedgewebview2:36.3",
       "notepad:2.6",
       "notepad:2.6",
       "msedgewebview2:1.9",
-      "msedgewebview2:9.6",
-      "msedgewebview2:7.3",
+      "msedgewebview2:7.4",
+      "msedgewebview2:10.3",
       "msedgewebview2:2.8",
-      "msedgewebview2:94.2",
-      "msedgewebview2:20.4",
-      "msedgewebview2:19.3"
+      "msedgewebview2:94.5",
+      "msedgewebview2:20.6",
+      "msedgewebview2:22.1",
+      "msedgewebview2:18.1"
     ]
   },
   "failures": [
-    "shortcuts of one's own open screens and apps",
-    "windows are halved, maximized, covered and put back"
+    "a click elsewhere dismisses it",
+    "a room is picked, seen before it is entered, and left again"
   ]
 }
