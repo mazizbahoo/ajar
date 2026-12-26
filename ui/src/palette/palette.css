@@ -1136,3 +1136,31 @@
   opacity: 0.3;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
+
+/* A file that can be ticked: the box takes the icon's place, so titles line up with every other list. */
+.row-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--size-result-row-icon);
+  height: var(--size-result-row-icon);
+  font-size: var(--size-checkbox);
+}
+.row-check[aria-disabled='true'] {
+  color: var(--color-text-tertiary);
+}
+.row[data-style='file-check']:has([aria-disabled='true']) {
+  opacity: 0.55;
+}
+.row[data-style='file-check'] .row-title {
+  flex-shrink: 1;
+}
+.row[data-style='file-check'] .row-subtitle {
+  flex-shrink: 100;
+}
+.row-note {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--type-row-trailing-size);
+}

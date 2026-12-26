@@ -1,6 +1,6 @@
 // Runs the real app on Windows the way a person would: real key presses, real screen captures.
 // Writes screenshots and measurements to ci-out and fails when a step does not happen.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -858,6 +858,49 @@ try {
     await gone();
     results.switchedTo = await ask('title');
     await call('hotkeys.set', { action: 'hotkey.command:switch-windows' });
+  });
+  await step('an app is uninstalled with what it leaves behind', async () => {
+    await leave();
+    // An app that was only copied here: a folder among the programs, a shortcut, and settings of its own.
+    const [roaming, local] = [process.env.APPDATA, process.env.LOCALAPPDATA];
+    const folder = `${local}\\Programs\\Tidewater`;
+    const settings = [`${roaming}\\Tidewater`, `${local}\\Tidewater`];
+    for (const f of [folder, ...settings]) mkdirSync(f, { recursive: true });
+    copyFileSync('C:\\Windows\\System32\\charmap.exe', `${folder}\\tidewater.exe`);
+    for (const f of settings) writeFileSync(`${f}\\settings.json`, 'x'.repeat(5000));
+    const shortcut = `${roaming}\\Microsoft\\Windows\\Start Menu\\Programs\\Tidewater.lnk`;
+    const link = `$l = (New-Object -ComObject WScript.Shell).CreateShortcut('${shortcut}'); $l.TargetPath = '${folder}\\tidewater.exe'; $l.Save()`;
+    execFileSync('pwsh', ['-NoProfile', '-Command', link]);
+    // Windows takes a moment to list a new shortcut.
+    await until('the new app', async () => {
+      await leave();
+      await ask('press alt+space');
+      await until('the palette', visible);
+      await ask('type tidewater');
+      await wait(700);
+      return (await titles())[0] === 'Tidewater';
+    }, 40000);
+    await ask('press ctrl+k');
+    await until('the menu', () => page.$('.menu'));
+    await page.keyboard.type('uninstall');
+    await wait(150);
+    await ask('press enter');
+    await until('the files', async () => (await page.$$('.row-check')).length === 4);
+    await wait(500);
+    await shot('78-uninstall');
+    results.uninstall = await page.evaluate(() => [document.querySelector('.section-header').textContent, ...[...document.querySelectorAll('.row')].map((r) => r.innerText.replace(/\n+/g, ' | '))]);
+    await ask('press enter');
+    await until('the question', () => other('dialog')?.$('button'));
+    await wait(400);
+    results.uninstallAsks = await other('dialog').evaluate(() => document.body.innerText);
+    await shot('79-uninstall-question');
+    await other('dialog').getByRole('button', { name: 'Move to Recycle Bin' }).click();
+    await until('everything to go', async () => ![folder, shortcut, ...settings].some((f) => existsSync(f)), 20000);
+    await wait(300);
+    await shot('80-uninstalled');
+    const list = '(New-Object -ComObject Shell.Application).NameSpace(10).Items() | ForEach-Object { $_.Name }';
+    const names = execFileSync('pwsh', ['-NoProfile', '-Command', list]).toString().split(/\r?\n/);
+    if (names.filter((n) => n === 'Tidewater').length < 3) throw new Error(`the Recycle Bin holds only ${names.join(', ')}`);
   });
   await step('a room is picked, seen before it is entered, and left again', async () => {
     await leave();

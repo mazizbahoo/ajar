@@ -11,6 +11,7 @@ pub mod quicklinks;
 pub mod rooms;
 pub mod snippets;
 pub mod switcher;
+mod uninstall;
 
 use crate::menu::Menu;
 use crate::strip::Strip;
@@ -99,6 +100,9 @@ pub trait Screen: Sync {
     fn click_selects(&self, _: &Core, _: usize) -> bool {
         false
     }
+    fn double_click(&self, c: &mut Core, i: usize) {
+        c.activate(i);
+    }
     /// Takes the step back itself. False leaves it to the palette.
     fn leave(&self, _: &mut Core) -> bool {
         false
@@ -146,6 +150,7 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
         PaletteMode::Snippets => &snippets::Browser,
         PaletteMode::MenuSearch => &menus::Menus,
+        PaletteMode::Uninstall => &uninstall::Uninstall,
         PaletteMode::SwitchWindows => &switcher::Windows,
         PaletteMode::Rooms => &rooms::Browser,
         PaletteMode::RoomWindows => &rooms::Picker,

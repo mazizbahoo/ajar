@@ -17,6 +17,7 @@ pub use ajar_core::launcher::SystemAction;
 pub use commands::{Run, Stop};
 pub use system::{Failure, Feedback};
 use serde::{Deserialize, Serialize};
+use ajar_core::uninstall::{self, Registration, Removal};
 use ajar_core::window_management::placement::{Anchor, Screen};
 use ajar_core::window_management::layouts::LiveDisplay;
 use ajar_core::window_management::Rect;
@@ -467,6 +468,21 @@ pub trait Platform: Send + Sync + 'static {
     ) -> Box<dyn Send>;
     /// Moves to the Recycle Bin, and fails rather than delete for good.
     fn recycle(&self, path: &str) -> Result<()>;
+    /// Where Windows keeps apps and what they leave behind.
+    fn app_folders(&self) -> uninstall::Folders;
+    /// What Installed apps in Settings lists, without the apps from the Store.
+    fn registrations(&self) -> Vec<Registration>;
+    /// An app from the Store, by its identity.
+    fn package(&self, identity: &str) -> Option<Registration>;
+    /// Whether it is there and whether this user may take it away. A link is judged as the link.
+    fn removal_facts(&self, path: &str) -> uninstall::Facts;
+    /// Where a shortcut leads.
+    fn link_target(&self, path: &str) -> Option<String>;
+    /// Runs the app's own uninstaller, or has Windows remove a package, and waits for the end.
+    /// False when the app is still registered then.
+    fn remove_app(&self, how: &Removal) -> Result<bool>;
+    /// The window with a file's properties.
+    fn show_properties(&self, path: &str) -> Result<()>;
     /// The width and height of every page, in points.
     fn pdf_pages(&self, path: &str) -> Option<Vec<(f64, f64)>>;
     /// One page as a PNG, `pixels` wide.

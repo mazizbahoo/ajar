@@ -353,6 +353,7 @@ impl Core {
         self.sync_rooms();
         self.sync_switcher();
         self.sync_menus();
+        self.sync_uninstall();
         let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
         self.sync_rates(card.as_ref());
         self.publish_palette(false);
@@ -574,7 +575,7 @@ impl Core {
             self.activate(self.selection());
         }
     }
-    fn activate(&mut self, i: usize) {
+    pub(crate) fn activate(&mut self, i: usize) {
         let s = self.screen();
         if (i < s.rows(self) || s.acts_without_rows(self)) && s.primary_enabled(self, i) {
             s.activate(self, i);
@@ -643,9 +644,15 @@ impl Core {
             "activate" => {
                 let i = index()?;
                 self.palette.selection = i;
-                if args["twice"] == true || !self.screen().click_selects(self, i) {
+                if args["twice"] == true {
+                    self.screen().double_click(self, i);
+                } else if !self.screen().click_selects(self, i) {
                     self.activate(i);
                 }
+            }
+            // The box alone toggles, and leaves the highlight where it is.
+            "check" => {
+                self.screen().secondary(self, index()?);
             }
             "refreshRates" => {
                 if let Some(r) = self.screen().live_answer(self) {

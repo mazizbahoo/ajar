@@ -23,5 +23,6 @@ pub mod settings;
 pub mod snippets;
 pub mod text;
 pub mod volume;
+pub mod uninstall;
 pub mod window_management;
 pub mod window_switcher;

@@ -95,6 +95,19 @@ function SectionHeader({ section, first, top }: { section: Section; first: boole
   );
 }
 
+/** Only the box itself ticks; the rest of the row selects. */
+function Box({ check, index }: { check: NonNullable<Row['check']>; index: number }) {
+  const click = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    void send('palette.check', { i: index });
+  };
+  return (
+    <span className="row-check" role="checkbox" aria-checked={check.on} aria-disabled={!!check.locked} title={check.locked} onClick={click}>
+      <Symbol name={check.locked ? 'lock.fill' : check.on ? 'checkmark.square.fill' : 'square'} />
+    </span>
+  );
+}
+
 const ResultRow = memo(
   function ResultRow({ row, index, top, selected }: { row: Row; index: number; top: number; selected: boolean }) {
     if (row.card) {
@@ -120,15 +133,20 @@ const ResultRow = memo(
             {row.place || ''}
           </span>
         )}
-        <span className="row-icon">
-          {row.icon && <IconView icon={row.icon} />}
-          {row.running && <i className="running-dot" />}
-        </span>
+        {row.check ? (
+          <Box check={row.check} index={index} />
+        ) : (
+          <span className="row-icon">
+            {row.icon && <IconView icon={row.icon} />}
+            {row.running && <i className="running-dot" />}
+          </span>
+        )}
         <span className="row-title">
           {row.prefix && <span className="row-prefix">{row.prefix}</span>}
           {row.style && OF_WINDOWS.includes(row.style) ? <Middle text={row.title} keep={14} /> : row.title}
         </span>
-        {row.subtitle && <span className="row-subtitle">{row.style === 'quicklink' || row.style === 'menu' ? <Middle text={row.subtitle} keep={14} /> : row.subtitle}</span>}
+        {row.subtitle && <span className="row-subtitle">{['quicklink', 'menu', 'file-check'].includes(row.style ?? '') ? <Middle text={row.subtitle} keep={14} /> : row.subtitle}</span>}
+        {row.note && <span className="row-note">{row.note}</span>}
         {row.alias && <span className="alias">{row.alias}</span>}
         <span className="spacer" />
         {row.badge && (
@@ -145,6 +163,11 @@ const ResultRow = memo(
             </span>
           )}
         </span>
+        {row.check && row.icon && (
+          <span className="row-icon">
+            <IconView icon={row.icon} />
+          </span>
+        )}
       </div>
     );
   },

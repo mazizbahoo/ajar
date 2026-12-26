@@ -42,9 +42,23 @@ pub struct Row {
     /// Dimmed, right before the title.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prefix: Option<String>,
+    /// A box in place of the icon.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub check: Option<Check>,
+    /// Dimmed, after the subtitle.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
     /// It can be carried into another app.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub drags: bool,
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug, Default)]
+pub struct Check {
+    pub on: bool,
+    /// Why it can't be ticked.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub locked: Option<String>,
 }
 
 /// What stands where rows would be: one line, or more where that explains itself better.

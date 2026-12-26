@@ -19,6 +19,7 @@ pub mod snippets;
 mod store;
 pub mod strip;
 pub mod system_actions;
+pub mod uninstall;
 pub mod view;
 pub mod window_layouts;
 pub mod window_management;
@@ -148,6 +149,7 @@ pub struct Core {
     pub rooms: window_rooms::Rooms,
     pub switcher: window_switcher::Switcher,
     pub menus: menu_search::MenuSearch,
+    pub uninstall: uninstall::Uninstall,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -227,6 +229,7 @@ impl App {
                 rooms: window_rooms::Rooms::new(data.path()),
                 switcher: Default::default(),
                 menus: Default::default(),
+                uninstall: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,

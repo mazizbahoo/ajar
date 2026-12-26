@@ -66,3 +66,13 @@ Nothing is bound until a preset is chosen or a shortcut is recorded.
 | ⌥⌘ with a key | Ctrl Alt with the same key | Spectacle: halves, center, maximize |
 | ⌃⌘ ← / → and ⌃⇧⌘ ← / → | Alt Win ← / → and Alt Shift Win ← / → | Spectacle: corners (Ctrl Win and an arrow switches desktops) |
 | ⇥ / ⇧⇥ in Switch Room | Tab / Shift Tab | Next or previous layout that fits |
+
+## Uninstall Application
+
+| Original | Ajar | Action |
+|---|---|---|
+| ↵ | Enter | Uninstall Application |
+| ⌘↵ | Ctrl Enter | Select or unselect the file |
+| ⌥⌘C | Ctrl Alt C | Copy Path |
+| ⇧⌘O | Ctrl Shift O | Show in Explorer |
+| ⇧⌘I | Ctrl Shift I | Show Properties |

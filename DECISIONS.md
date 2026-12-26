@@ -214,3 +214,12 @@ In its place Ctrl, Alt, Win and Shift go down for real, with a key that means no
 
 **Secure Input Compatibility.** There is no Secure Input on Windows, so the setting has no meaning and is not shown. While a
 window that runs as administrator is in front, Windows keeps its keys from us, and the Hyper Key is an ordinary key there.
+
+**How an app is uninstalled.** The original moves the app itself to the Trash. On Windows an installed app has an uninstaller,
+so that runs first and the question says it is final; its leftovers, and apps that were only copied there, go to the Recycle Bin.
+
+**Where leftovers are looked for.** Roaming, Local, LocalLow and ProgramData, a maker's own folder in them, and shortcuts that lead
+to the app. A name must match in full, and the user's own folder is never searched, as there.
+
+**Chords in the uninstall menu.** The original prints ⌥⌘C, ⇧⌘O and ⇧⌘I there without answering to them. Ours work:
+Ctrl Alt C, Ctrl Shift O and Ctrl Shift I. Get Info is the Properties window.

@@ -53,6 +53,15 @@ pub struct Fake {
     pub desk: Mutex<Desk>,
     /// Shown commands go on until they are stopped.
     pub endless: Mutex<bool>,
+    pub installed: Mutex<Vec<Registration>>,
+    /// Apps from the Store, by identity.
+    pub packages: Mutex<BTreeMap<String, Registration>>,
+    /// Only an administrator may move these.
+    pub guarded: Mutex<BTreeSet<String>>,
+    /// Uninstallers are closed before they did anything.
+    pub refuses_removal: Mutex<bool>,
+    /// Apps that stay open however often they are asked to quit.
+    pub stubborn: Mutex<HashSet<String>>,
 }
 /// The made-up desktop. Window 1 is in front, on the first of two displays.
 pub struct Desk {
@@ -362,7 +371,9 @@ impl Platform for Fake {
     }
     fn quit(&self, identity: &str, mode: QuitMode) -> Result<()> {
         // Told last, for whoever waits for the word goes on from there.
-        self.running.lock().unwrap().remove(identity);
+        if !self.stubborn.lock().unwrap().contains(identity) {
+            self.running.lock().unwrap().remove(identity);
+        }
         self.log(format!("quit {identity} {mode:?}"));
         Ok(())
     }
@@ -608,6 +619,56 @@ impl Platform for Fake {
         self.log(format!("recycle {path}"));
         let gone = if std::path::Path::new(path).is_dir() { std::fs::remove_dir_all(path) } else { std::fs::remove_file(path) };
         gone.map_err(|_| Error("It is no longer there.".into()))
+    }
+    fn app_folders(&self) -> uninstall::Folders {
+        let home = self.home_folder();
+        let at = |parts: &[&str]| parts.iter().fold(std::path::PathBuf::from(&home), |all, p| all.join(p)).to_string_lossy().into_owned();
+        uninstall::Folders {
+            data: vec![at(&["AppData", "Roaming"]), at(&["AppData", "Local"])],
+            shortcuts: vec![at(&["Desktop"]), at(&["Start Menu"])],
+            programs: vec![at(&["Program Files"])],
+            windows: at(&["Windows"]),
+            home,
+        }
+    }
+    fn registrations(&self) -> Vec<Registration> {
+        self.installed.lock().unwrap().clone()
+    }
+    fn package(&self, identity: &str) -> Option<Registration> {
+        self.packages.lock().unwrap().get(identity).cloned()
+    }
+    fn removal_facts(&self, path: &str) -> uninstall::Facts {
+        let Ok(found) = std::fs::symlink_metadata(path) else { return Default::default() };
+        uninstall::Facts {
+            exists: true,
+            is_link: found.is_symlink(),
+            is_directory: found.is_dir(),
+            is_system: uninstall::is_inside(path, &self.app_folders().windows),
+            is_read_only_drive: false,
+            may_delete: !self.guarded.lock().unwrap().contains(path),
+            bytes: found.len(),
+        }
+    }
+    /// A made-up shortcut is a text file that says where it leads.
+    fn link_target(&self, path: &str) -> Option<String> {
+        std::fs::read_to_string(path).ok()
+    }
+    fn remove_app(&self, how: &Removal) -> Result<bool> {
+        let (Removal::Uninstaller(app) | Removal::Package(app)) = how else { return Ok(true) };
+        self.log(format!("remove {} with {}", app.name, app.command().unwrap_or("Windows".into())));
+        if *self.refuses_removal.lock().unwrap() {
+            return Ok(false);
+        }
+        if let Some(folder) = &app.folder {
+            let _ = std::fs::remove_dir_all(folder);
+            self.apps.lock().unwrap().retain(|a| !a.identity.as_ref().is_some_and(|i| uninstall::is_inside(i, folder)));
+        }
+        self.installed.lock().unwrap().retain(|r| r.key != app.key);
+        Ok(true)
+    }
+    fn show_properties(&self, path: &str) -> Result<()> {
+        self.log(format!("properties {path}"));
+        Ok(())
     }
     fn pdf_pages(&self, _: &str) -> Option<Vec<(f64, f64)>> {
         None

@@ -24,6 +24,7 @@ mod region;
 mod settings;
 mod shell;
 mod system;
+mod uninstall;
 mod windows_of;
 
 use crate::*;
@@ -265,6 +266,37 @@ impl Platform for Windows {
     fn recycle(&self, path: &str) -> Result<()> {
         com();
         recycle::recycle(path)
+    }
+    fn app_folders(&self) -> ajar_core::uninstall::Folders {
+        uninstall::folders(self.home_folder())
+    }
+    fn registrations(&self) -> Vec<Registration> {
+        uninstall::registrations()
+    }
+    fn package(&self, identity: &str) -> Option<Registration> {
+        let identity = identity.to_owned();
+        std::thread::spawn(move || uninstall::package(&identity)).join().ok()?
+    }
+    fn removal_facts(&self, path: &str) -> ajar_core::uninstall::Facts {
+        uninstall::facts(path)
+    }
+    fn link_target(&self, path: &str) -> Option<String> {
+        com();
+        apps::program(path)
+    }
+    fn remove_app(&self, how: &Removal) -> Result<bool> {
+        let how = how.clone();
+        std::thread::spawn(move || match &how {
+            Removal::Uninstaller(app) => uninstall::run(app),
+            Removal::Package(app) => uninstall::remove_package(app),
+            Removal::Recycle => Ok(true),
+        })
+        .join()
+        .unwrap_or_else(|_| Err(Error("Windows could not remove the app.".into())))
+    }
+    fn show_properties(&self, path: &str) -> Result<()> {
+        com();
+        shell::properties(path)
     }
     fn pdf_pages(&self, path: &str) -> Option<Vec<(f64, f64)>> {
         let path = path.to_owned();

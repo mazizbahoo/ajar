@@ -423,6 +423,9 @@ pub enum Shortcut {
     Edit,
     Duplicate,
     ShowInFinder,
+    /// Only where a menu names them: the original prints these two chords and answers to neither.
+    RevealItem,
+    ItemInfo,
     Settings,
     ContinueInChat,
     Pin,
@@ -621,6 +624,8 @@ pub mod windows_keys {
         c(false, false, "y", QuickLook),
         c(false, false, "o", OpenInApp),
         c(false, false, "i", ShowDetails),
+        c(false, true, "o", RevealItem),
+        c(false, true, "i", ItemInfo),
         c(false, true, "f", ToggleFavorite),
         c(false, false, "f", ShowInFinder),
         c(false, true, "h", HideFromSearch),

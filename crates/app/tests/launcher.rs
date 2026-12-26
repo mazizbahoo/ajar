@@ -78,12 +78,12 @@ fn the_actions_menu_searches_runs_and_closes() {
     };
     assert_eq!(
         titles(&r),
-        ["Open Application", "Show in Explorer", "Add to Favorites", "Hide from Search", "Restart Application", "Quit Application", "Force Quit Application"]
+        ["Open Application", "Show in Explorer", "Add to Favorites", "Hide from Search", "Restart Application", "Quit Application", "Force Quit Application", "Uninstall Application"]
     );
     r.send("palette.menuQuery", json!({ "text": "quit" }));
     assert_eq!(titles(&r), ["Quit Application", "Force Quit Application"]);
     r.key("Escape");
-    assert_eq!(titles(&r).len(), 7);
+    assert_eq!(titles(&r).len(), 8);
     r.send("palette.menuQuery", json!({ "text": "quit" }));
     r.key("Enter");
     assert_eq!(r.calls(1), ["quit microsoft edge Polite"]);

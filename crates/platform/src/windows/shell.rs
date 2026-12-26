@@ -121,6 +121,13 @@ pub fn reveal(path: &str) -> Result<()> {
     }
 }
 
+pub fn properties(path: &str) -> Result<()> {
+    let name = wide(path);
+    unsafe { SHObjectProperties(None, SHOP_FILEPATH, PCWSTR(name.as_ptr()), None) }
+        .ok()
+        .map_err(|_| Error(format!("The properties of {} could not be shown.", short(path))))
+}
+
 pub fn facts(path: &str) -> FileFacts {
     let facts = FileFacts::read(path);
     if !facts.exists {

@@ -18,14 +18,15 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Memory asleep is not measured.
 
 ## Next step
-- Read the Windows run of the last push: taps test and step "shortcuts of one's own…", window step, room step (PNGs 70–75);
-  then mark the PARITY rows for hotkeys, window management, entering a room and its preview.
-- Stage 3 has window commands, layouts and rooms. Next: the window switcher, menu search, Hyper Key, app uninstaller.
+- Stage 3 is written: window commands, layouts, rooms, window switcher, menu search, Hyper Key, app uninstaller.
+- Read the Windows run of the last push: hyper key test, uninstall tests, steps "a menu item is found…" (76, 77),
+  "an app is uninstalled…" (78–80) and the room step (73–75). Then mark the rows that wait for it in PARITY.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
-  still open in PARITY, and the stage-2 review.
+  still open in PARITY, and one review each for stage 2 and stage 3.
+- Running a registered app's own uninstaller is proved by a platform test on Windows, not yet through the app's screen.
 - A quicklink with our own scheme is still handed to Windows; route it inside the app with the deeplinks of stage 4.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

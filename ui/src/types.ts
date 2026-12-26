@@ -26,6 +26,10 @@ export interface Row {
   prefix?: string;
   /** Its place among what was picked, from 1. Nothing picked is 0. */
   place?: number;
+  /** A box in place of the icon, and why it can't be ticked. */
+  check?: { on: boolean; locked?: string };
+  /** Dimmed, after the subtitle. */
+  note?: string;
   /** It can be carried into another app. */
   drags?: boolean;
 }

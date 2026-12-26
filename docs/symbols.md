@@ -87,6 +87,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `chevron.right` | ChevronRight |
 | `chevron.up` | ChevronUp |
 | `chevron.up.chevron.down` | ChevronsUpDown |
+| `circle` | Circle |
 | `circle.dashed` | CircleDashed |
 | `circle.lefthalf.filled` | Contrast |
 | `clipboard.fill` | Clipboard |
@@ -270,6 +271,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `speaker.wave.2` | Volume2 |
 | `speaker.wave.2.fill` | Volume2 |
 | `speaker.wave.3.fill` | Volume2 |
+| `square` | Square |
 | `square.2.layers.3d` | Workflow |
 | `square.2.layers.3d.fill` | Workflow |
 | `square.and.arrow.down.fill` | Download |

@@ -125,6 +125,20 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                 *fake.front.lock().unwrap() = front;
                 json!({ "ok": null })
             }
+            // One more app, at a path under the made-up home. `guarded` can't be moved.
+            "dev.app" => {
+                let text = |k: &str| args[k].as_str().unwrap_or_default().to_owned();
+                let id = text("path");
+                fake.guarded.lock().unwrap().insert(text("guarded"));
+                fake.apps.lock().unwrap().push(ajar_platform::AppInfo {
+                    target: id.clone(),
+                    identity: Some(id.clone()),
+                    name: text("name"),
+                    id,
+                    ..Default::default()
+                });
+                json!({ "ok": null })
+            }
             "dev.quicklinks" => {
                 let all = ajar_core::quicklinks::archive::decode(&args.to_string());
                 json!({ "ok": all.map(|all| app.with(|c| c.replace_quicklinks(&all))).ok() })

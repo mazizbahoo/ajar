@@ -49,10 +49,10 @@ macro_rules! tr {
 /// A number with its noun: `counted!(n, "%@ window", "%@ windows")`.
 #[macro_export]
 macro_rules! counted {
-    ($count:expr, $one:literal, $many:literal) => {{
+    ($count:expr, $one:literal, $many:literal $(, $more:expr)*) => {{
         let count = $count;
         let source = if count == 1 { $one } else { $many };
-        $crate::l10n::fill(source, &[count.to_string().as_str()])
+        $crate::l10n::fill(source, &[count.to_string().as_str() $(, AsRef::<str>::as_ref(&$more))*])
     }};
 }
 

@@ -107,12 +107,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-file-search-in-the-launcher | In the launcher | file-search | done | app/tests/files.rs; core/tests/files.rs |
 | F-file-search-invocation | Invocation | file-search | done | Windows run 51842500301; app/tests/files.rs |
 | F-hotkeys-persistence | Persistence | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs |
-| F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | partial | core/tests/hotkeys.rs; app/tests/hotkeys.rs; the Windows run is pending |
-| F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | partial | core/tests/hotkeys.rs; app/tests/hotkeys.rs; the Windows run is pending |
+| F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs; seen in Windows run 51918635879 |
+| F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs; seen in Windows run 51918635879 |
 | F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | partial | core/tests/hyper_key.rs, app/tests/hotkeys.rs; status and diagnostics come with Settings, and the hook is still to be seen on Windows |
-| F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | to do | – |
+| F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | partial | core/tests/hyper_key.rs; the test on Windows awaits a run |
 | F-hotkeys-per-keyboard-remapping | Per-keyboard remapping | hotkeys | to do | – |
-| F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | to do | – |
+| F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | partial | core/tests/hyper_key.rs; the test on Windows awaits a run |
 | F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | to do | – |
 | F-hotkeys-secure-input | Secure Input | hotkeys | impossible | Windows has no Secure Input: its secure desktop takes the keyboard away from every program |
 | F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
@@ -143,7 +143,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-the-empty-list | The empty list | launcher | to do | – |
 | F-launcher-suggestions | Suggestions | launcher | to do | – |
 | F-launcher-system-actions | System actions | launcher | partial | app tests in system_actions.rs; the Windows calls await a run |
-| F-launcher-window-commands | Window commands | launcher | partial | app/tests/window_management.rs; awaits a Windows run |
+| F-launcher-window-commands | Window commands | launcher | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-launcher-window-layouts | Window layouts | launcher | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
 | F-launcher-rooms | Rooms | launcher | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | F-launcher-quicklinks | Quicklinks | launcher | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
@@ -243,11 +243,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-snippets-text-delivery-and-pasteboard-safety | Text delivery and pasteboard safety | snippets | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
 | F-snippets-external-edits-and-conflicts | External edits and conflicts | snippets | done | app/tests/snippets.rs; shots snippet-* |
 | F-support-the-window | The window | support | to do | – |
-| F-uninstall-attribution | Attribution | uninstall | to do | – |
-| F-uninstall-roots | Roots | uninstall | to do | – |
-| F-uninstall-locking | Locking | uninstall | to do | – |
-| F-uninstall-sizing | Sizing | uninstall | to do | – |
-| F-uninstall-the-screen | The screen | uninstall | to do | – |
+| F-uninstall-attribution | Attribution | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
+| F-uninstall-roots | Roots | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
+| F-uninstall-locking | Locking | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
+| F-uninstall-sizing | Sizing | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
+| F-uninstall-the-screen | The screen | uninstall | partial | app/tests/uninstall.rs, scripts/ui/shots-uninstall.mjs; the Windows run is pending |
 | F-updates-the-pill | The pill | updates | to do | – |
 | F-updates-channel-and-version | Channel and version | updates | to do | – |
 | F-updates-checking | Checking | updates | to do | – |
@@ -263,13 +263,13 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-window-layouts-the-launch-wait | The launch wait | window-layouts | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
 | F-window-layouts-capture | Capture | window-layouts | partial | app/tests/window_layouts.rs; the editor comes with Settings |
 | F-window-layouts-the-editor | The editor | window-layouts | to do | – |
-| F-window-management-coordinate-space | Coordinate space | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
+| F-window-management-coordinate-space | Coordinate space | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-window-management-geometry | Geometry | window-management | done | core/tests/window_commands.rs, app/tests/window_management.rs |
 | F-window-management-custom-sizes | Custom sizes | window-management | partial | core/tests/window_sizes.rs, app/tests/window_management.rs; its editor comes with Settings |
 | F-window-management-cycling-and-restore | Cycling and Restore | window-management | done | core/tests/window_commands.rs, app/tests/window_management.rs |
-| F-window-management-choosing-a-target | Choosing a target | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
-| F-window-management-applying-a-placement | Applying a placement | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
-| F-window-management-leaving-fullscreen | Leaving fullscreen | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
+| F-window-management-choosing-a-target | Choosing a target | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
+| F-window-management-applying-a-placement | Applying a placement | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
+| F-window-management-leaving-fullscreen | Leaving fullscreen | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-window-management-switching-space | Switching Space | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
 | F-window-management-shortcut-presets | Shortcut presets | window-management | partial | core/tests/window_presets.rs, app/tests/window_management.rs; its menu comes with Settings |
 | F-window-rooms-layouts | Layouts | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
@@ -338,11 +338,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-navigationEnabled | navigationEnabled | – | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | S-menuSearchDisabledApps | menuSearchDisabledApps | – | done | crates/core/tests/menu_search.rs, crates/app/tests/menu_search.rs, scripts/ui/shots-rooms.mjs |
 | S-menuSearchShowsAppleMenu | menuSearchShowsAppleMenu | – | done | crates/core/tests/menu_search.rs, crates/app/tests/menu_search.rs, scripts/ui/shots-rooms.mjs |
-| S-windowManagementEnabled | windowManagementEnabled | – | to do | – |
-| S-windowManagementShowInLauncher | windowManagementShowInLauncher | – | to do | – |
-| S-windowGap | windowManagementGap | – | to do | – |
-| S-windowCycle | windowManagementCycleMode | – | to do | – |
-| S-windowWrapsDisplays | windowManagementWrapDisplays | – | to do | – |
+| S-windowManagementEnabled | windowManagementEnabled | – | done | app/tests/window_management.rs |
+| S-windowManagementShowInLauncher | windowManagementShowInLauncher | – | done | app/tests/window_management.rs |
+| S-windowGap | windowManagementGap | – | done | app/tests/window_management.rs |
+| S-windowCycle | windowManagementCycleMode | – | done | app/tests/window_management.rs |
+| S-windowWrapsDisplays | windowManagementWrapDisplays | – | done | app/tests/window_management.rs |
 | S-windowKeepsProportions | windowManagementKeepProportions | – | to do | – |
 | S-windowLayoutsShowInLauncher | windowLayoutsShowInLauncher | – | to do | – |
 | S-windowRoomsShowInLauncher | windowRoomsShowInLauncher | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
@@ -471,82 +471,82 @@ screenshot named in the last column. `win` in that column means it passed on Win
 
 | ID | Item | Note | Status | Proof or reason |
 |---|---|---|---|---|
-| A-lock-screen | Lock Screen | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-sleep | Sleep | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-sleep-displays | Sleep Displays | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-restart | Restart | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-shut-down | Shut Down | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-log-out | Log Out | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-show-screen-saver | Show Screen Saver | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-play-pause | Play / Pause | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-next-track | Next Track | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-previous-track | Previous Track | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-toggle-mute | Toggle Mute | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-toggle-microphone-mute | Toggle Microphone Mute | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-volume-up | Turn Volume Up | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-volume-down | Turn Volume Down | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-set-volume | Set Volume… | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-volume-0 | Set Volume to 0% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-volume-25 | Set Volume to 25% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-volume-50 | Set Volume to 50% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-volume-75 | Set Volume to 75% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-volume-100 | Set Volume to 100% | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-show-desktop | Show Desktop | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-toggle-system-appearance | Toggle System Appearance | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-lock-screen | Lock Screen | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-sleep | Sleep | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-sleep-displays | Sleep Displays | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-restart | Restart | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-shut-down | Shut Down | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-log-out | Log Out | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-show-screen-saver | Show Screen Saver | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-play-pause | Play / Pause | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-next-track | Next Track | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-previous-track | Previous Track | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-toggle-mute | Toggle Mute | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-toggle-microphone-mute | Toggle Microphone Mute | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-volume-up | Turn Volume Up | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-volume-down | Turn Volume Down | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-set-volume | Set Volume… | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-volume-0 | Set Volume to 0% | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-volume-25 | Set Volume to 25% | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-volume-50 | Set Volume to 50% | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-volume-75 | Set Volume to 75% | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-volume-100 | Set Volume to 100% | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-show-desktop | Show Desktop | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-toggle-system-appearance | Toggle System Appearance | – | done | app/tests/system_actions.rs; carried out in Windows run 51918635879 |
 | A-toggle-stage-manager | Toggle Stage Manager | – | impossible | Windows has no Stage Manager; hidden (DECISIONS) |
-| A-open-trash | Open Trash | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-empty-trash | Empty Trash | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-eject-all-disks | Eject All Disks | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-toggle-hidden-files | Toggle Hidden Files | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-hide-all-apps-except-frontmost | Hide All Apps Except Frontmost | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-unhide-all-hidden-apps | Unhide All Hidden Apps | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-quit-all-apps | Quit All Applications | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-dismiss-notifications | Dismiss Notifications | – | partial | app tests in system_actions.rs; the Windows calls await a run |
-| A-toggle-bluetooth | Toggle Bluetooth | – | partial | app tests in system_actions.rs; the Windows calls await a run |
+| A-open-trash | Open Trash | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-empty-trash | Empty Trash | – | done | app/tests/system_actions.rs; the question seen in Windows run 51918635879, the work in the tests of platform/windows |
+| A-eject-all-disks | Eject All Disks | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-toggle-hidden-files | Toggle Hidden Files | – | done | app/tests/system_actions.rs; carried out in Windows run 51918635879 |
+| A-hide-all-apps-except-frontmost | Hide All Apps Except Frontmost | – | done | app/tests/system_actions.rs; carried out in Windows run 51918635879 |
+| A-unhide-all-hidden-apps | Unhide All Hidden Apps | – | done | app/tests/system_actions.rs; carried out in Windows run 51918635879 |
+| A-quit-all-apps | Quit All Applications | – | done | app/tests/system_actions.rs; the question seen in Windows run 51918635879, the work in the tests of platform/windows |
+| A-dismiss-notifications | Dismiss Notifications | – | done | app/tests/system_actions.rs; carried out in Windows run 51918635879 |
+| A-toggle-bluetooth | Toggle Bluetooth | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
 
 ## Window commands
 
 | ID | Item | Note | Status | Proof or reason |
 |---|---|---|---|---|
-| W-left-half | Left Half | – | to do | – |
-| W-right-half | Right Half | – | to do | – |
-| W-top-half | Top Half | – | to do | – |
-| W-bottom-half | Bottom Half | – | to do | – |
-| W-top-left-quarter | Top Left Quarter | – | to do | – |
-| W-top-right-quarter | Top Right Quarter | – | to do | – |
-| W-bottom-left-quarter | Bottom Left Quarter | – | to do | – |
-| W-bottom-right-quarter | Bottom Right Quarter | – | to do | – |
-| W-first-three-fourths | First Three Fourths | – | to do | – |
-| W-last-three-fourths | Last Three Fourths | – | to do | – |
-| W-first-third | First Third | – | to do | – |
-| W-center-third | Center Third | – | to do | – |
-| W-last-third | Last Third | – | to do | – |
-| W-first-two-thirds | First Two Thirds | – | to do | – |
-| W-last-two-thirds | Last Two Thirds | – | to do | – |
-| W-maximize | Maximize | – | to do | – |
-| W-almost-maximize | Almost Maximize | – | to do | – |
-| W-reasonable-size | Reasonable Size | – | to do | – |
-| W-maximize-height | Maximize Height | – | to do | – |
-| W-maximize-width | Maximize Width | – | to do | – |
-| W-center | Center | – | to do | – |
-| W-center-half | Center Half | – | to do | – |
-| W-center-two-thirds | Center Two Thirds | – | to do | – |
-| W-make-larger | Make Larger | – | to do | – |
-| W-make-smaller | Make Smaller | – | to do | – |
-| W-restore | Restore Window | – | to do | – |
-| W-move-left | Move Left | – | to do | – |
-| W-move-right | Move Right | – | to do | – |
-| W-move-up | Move Up | – | to do | – |
-| W-move-down | Move Down | – | to do | – |
-| W-move-to-left-edge | Move to Left Edge | – | to do | – |
-| W-move-to-right-edge | Move to Right Edge | – | to do | – |
-| W-move-to-top-edge | Move to Top Edge | – | to do | – |
-| W-move-to-bottom-edge | Move to Bottom Edge | – | to do | – |
-| W-next-display | Move to Next Display | – | to do | – |
-| W-previous-display | Move to Previous Display | – | to do | – |
-| W-toggle-fullscreen | Toggle Fullscreen | – | to do | – |
-| W-previous-space | Switch to Previous Space | – | to do | – |
-| W-next-space | Switch to Next Space | – | to do | – |
+| W-left-half | Left Half | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-right-half | Right Half | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-top-half | Top Half | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-bottom-half | Bottom Half | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-top-left-quarter | Top Left Quarter | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-top-right-quarter | Top Right Quarter | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-bottom-left-quarter | Bottom Left Quarter | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-bottom-right-quarter | Bottom Right Quarter | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-first-three-fourths | First Three Fourths | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-last-three-fourths | Last Three Fourths | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-first-third | First Third | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-center-third | Center Third | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-last-third | Last Third | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-first-two-thirds | First Two Thirds | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-last-two-thirds | Last Two Thirds | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-maximize | Maximize | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-almost-maximize | Almost Maximize | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-reasonable-size | Reasonable Size | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-maximize-height | Maximize Height | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-maximize-width | Maximize Width | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-center | Center | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-center-half | Center Half | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-center-two-thirds | Center Two Thirds | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-make-larger | Make Larger | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-make-smaller | Make Smaller | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-restore | Restore Window | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-move-left | Move Left | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-move-right | Move Right | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-move-up | Move Up | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-move-down | Move Down | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-move-to-left-edge | Move to Left Edge | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-move-to-right-edge | Move to Right Edge | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-move-to-top-edge | Move to Top Edge | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-move-to-bottom-edge | Move to Bottom Edge | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-next-display | Move to Next Display | – | partial | app/tests/window_management.rs on two made-up displays; needs a check on real hardware, as the Windows runner has one display |
+| W-previous-display | Move to Previous Display | – | partial | app/tests/window_management.rs on two made-up displays; needs a check on real hardware, as the Windows runner has one display |
+| W-toggle-fullscreen | Toggle Fullscreen | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
+| W-previous-space | Switch to Previous Space | – | partial | app/tests/window_management.rs; needs a check on real hardware |
+| W-next-space | Switch to Next Space | – | partial | app/tests/window_management.rs; needs a check on real hardware |
 
 ## Shortcuts
 
@@ -636,11 +636,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-082 | Snippets: Create Snippet | ⌘N | done | app/tests/snippets.rs; shots snippet-* |
 | K-083 | Meeting card: Join Meeting | return | to do | – |
 | K-084 | Meeting card: Copy Meeting Link | ⌘return | to do | – |
-| K-085 | Uninstall: Uninstall Application | return | to do | – |
-| K-086 | Uninstall: Select / Unselect File | ⌘return | to do | – |
-| K-087 | Uninstall: Copy Path | ⌥⌘C | to do | – |
-| K-088 | Uninstall: Show in Finder | ⇧⌘O | to do | – |
-| K-089 | Uninstall: Show Info in Finder | ⇧⌘I | to do | – |
+| K-085 | Uninstall: Uninstall Application | return | done | app/tests/uninstall.rs; see docs/shortcuts.md |
+| K-086 | Uninstall: Select / Unselect File | ⌘return | done | app/tests/uninstall.rs; see docs/shortcuts.md |
+| K-087 | Uninstall: Copy Path | ⌥⌘C | done | app/tests/uninstall.rs; see docs/shortcuts.md |
+| K-088 | Uninstall: Show in Finder | ⇧⌘O | done | app/tests/uninstall.rs; see docs/shortcuts.md |
+| K-089 | Uninstall: Show Info in Finder | ⇧⌘I | done | app/tests/uninstall.rs; see docs/shortcuts.md |
 | K-090 | Notes window: Create a note | ⌘N | to do | – |
 | K-091 | Notes window: Open the switcher | ⌘P | to do | – |
 | K-092 | Notes window: Open the Notes folder | ⌘O | to do | – |

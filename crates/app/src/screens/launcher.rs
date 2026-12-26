@@ -543,6 +543,10 @@ impl Screen for Launcher {
             items
                 .push(MenuItem::new("Force Quit Application", "xmark.circle", act(Shortcut::ForceQuit)).key(Shortcut::ForceQuit));
         }
+        if e.kind == Kind::Application && e.bundle_id.is_some() {
+            let app = e.clone();
+            items.push(MenuItem::new(tr!("Uninstall Application"), "trash", move |c| c.begin_uninstall(&app)).section().destructive());
+        }
         if is_quicklink {
             items.push(
                 MenuItem::new(tr!("Copy Link"), "doc.on.clipboard", act(Shortcut::CopyPath)).section().key(Shortcut::CopyPath),
