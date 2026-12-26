@@ -27,20 +27,20 @@ dist/assets/Preview-BjLegpJD.css                             2.38 kB │ gzip:  
 dist/assets/Hud-q508CtUB.css                                 3.34 kB │ gzip:  1.06 kB
 dist/assets/Dialog-DALM6qQe.css                              5.19 kB │ gzip:  1.45 kB
 dist/assets/Palette-Bl_N_CAV.css                             6.82 kB │ gzip:  1.77 kB
-dist/assets/palette-CLNH018E.css                            23.28 kB │ gzip:  5.15 kB
+dist/assets/palette-BwIPu7g9.css                            23.79 kB │ gzip:  5.23 kB
 dist/assets/index-uA_1ayRb.css                              33.33 kB │ gzip:  7.39 kB
-dist/assets/Middle-DoAr49OD.js                               0.28 kB │ gzip:  0.21 kB
-dist/assets/IconView-CnBw-WUe.js                             1.33 kB │ gzip:  0.60 kB
-dist/assets/ScrollArea-Cl9oB12o.js                           1.89 kB │ gzip:  0.90 kB
+dist/assets/Middle-B-rnpyxH.js                               0.28 kB │ gzip:  0.21 kB
+dist/assets/IconView-ChwfWNWp.js                             1.33 kB │ gzip:  0.60 kB
+dist/assets/ScrollArea-DfiXbcYV.js                           1.89 kB │ gzip:  0.90 kB
 dist/assets/core-D4W7DOpt.js                                 1.90 kB │ gzip:  0.81 kB
-dist/assets/QuickLook-BFBtprvR.js                            2.05 kB │ gzip:  1.05 kB
-dist/assets/Hud-C2ovdTWV.js                                  2.45 kB │ gzip:  1.03 kB
-dist/assets/Preview-CoVbgHFw.js                              2.49 kB │ gzip:  1.18 kB
-dist/assets/palette-C1nbabpg.js                              2.64 kB │ gzip:  1.08 kB
-dist/assets/Dialog-D2zOyFpb.js                               4.55 kB │ gzip:  1.93 kB
-dist/assets/Output-CluHRAxa.js                               4.99 kB │ gzip:  2.14 kB
-dist/assets/Palette-DrgOa0zI.js                             27.74 kB │ gzip:  8.76 kB
-dist/assets/Symbol-BasLCzYh.js                              78.29 kB │ gzip: 23.98 kB
-dist/assets/index-6gVFIlpF.js                              224.13 kB │ gzip: 70.82 kB
+dist/assets/QuickLook-m1KHMMke.js                            2.05 kB │ gzip:  1.06 kB
+dist/assets/Hud-BjqTiLN7.js                                  2.45 kB │ gzip:  1.03 kB
+dist/assets/Preview-BgmX0c74.js                              2.49 kB │ gzip:  1.18 kB
+dist/assets/palette-uwvNqjUa.js                              2.64 kB │ gzip:  1.08 kB
+dist/assets/Dialog-BaZjWL-f.js                               4.55 kB │ gzip:  1.93 kB
+dist/assets/Output-Cib5OgdH.js                               4.99 kB │ gzip:  2.14 kB
+dist/assets/Palette-B8ptIsSY.js                             28.24 kB │ gzip:  8.90 kB
+dist/assets/Symbol-BCARnJpl.js                              78.41 kB │ gzip: 24.01 kB
+dist/assets/index-CnqWNUDz.js                              224.13 kB │ gzip: 70.83 kB
 
-[32m✓ built in 353ms[39m
+[32m✓ built in 339ms[39m
