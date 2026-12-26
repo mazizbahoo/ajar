@@ -4,15 +4,28 @@ pub mod layouts;
 pub mod memory;
 pub mod placement;
 pub mod presets;
+pub mod rooms;
 pub mod sizes;
 
 /// In the desktop's own coordinates: the origin is the main display's top left corner, and y grows downwards.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(from = "[[f64; 2]; 2]", into = "[[f64; 2]; 2]")]
 pub struct Rect {
     pub x: f64,
     pub y: f64,
     pub width: f64,
     pub height: f64,
+}
+impl From<[[f64; 2]; 2]> for Rect {
+    fn from([[x, y], [width, height]]: [[f64; 2]; 2]) -> Self {
+        Self { x, y, width, height }
+    }
+}
+/// Written the way the original writes one, so that its files read the same.
+impl From<Rect> for [[f64; 2]; 2] {
+    fn from(r: Rect) -> Self {
+        [[r.x, r.y], [r.width, r.height]]
+    }
 }
 impl Rect {
     pub const fn new(x: f64, y: f64, width: f64, height: f64) -> Self {
