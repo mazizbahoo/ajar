@@ -320,8 +320,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-paletteExpandedCenterDisplays | paletteExpandedCenterDisplays | – | to do | – |
 | S-fileSearchEnabled | fileSearchEnabled | – | done | Windows run 51842500301; app/tests/files.rs |
 | S-fileSearchScopes | fileSearchScopes | – | done | Windows run 51842500301; app/tests/files.rs |
-| S-fileSearchIgnorePatterns | fileSearchIgnorePatterns | – | to do | – |
-| S-fileSearchRemovedDefaultPatterns | fileSearchRemovedDefaultPatterns | – | to do | – |
+| S-fileSearchIgnorePatterns | fileSearchIgnorePatterns | – | done | app/tests/files.rs |
+| S-fileSearchRemovedDefaultPatterns | fileSearchRemovedDefaultPatterns | – | done | app/tests/files.rs |
 | S-fileSearchShowInLauncher | fileSearchShowInLauncher | – | done | app/tests/files.rs; core/tests/files.rs |
 | S-fileSearchIncludesHiddenFiles | fileSearchIncludesHiddenFiles | – | done | app/tests/files.rs; core/tests/files.rs |
 | S-notesEnabled | notesEnabled | – | to do | – |
@@ -595,7 +595,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-041 | Clipboard: Filter by type | ⌘P | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-042 | Clipboard: Pin / Unpin Entry | ⌘. | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-043 | Clipboard: Edit Entry | ⌘E | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
-| K-044 | Clipboard: Show in Finder | ⌘F | to do | – |
+| K-044 | Clipboard: Show in Finder | ⌘F | done | app/tests/clipboard.rs |
 | K-045 | Clipboard: Quick Look | ⌘Y | partial | The window works in Windows run 51844656623 from file search; not yet checked from the clipboard |
 | K-046 | Clipboard: Paste pinned entry 1 to 10 | ⌘1 … ⌘0 | done | app/tests/clipboard.rs |
 | K-047 | Clipboard: Delete Entry | ⌃X | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
@@ -610,7 +610,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-056 | Calculator History: Delete Entry | ⌃X | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-057 | Calculator History: Delete All Entries | ⌃⇧X | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-058 | File search: Open File / Open Folder | return | done | Windows run 51842500301; app/tests/files.rs |
-| K-059 | File search: Show in Finder | ⌘return | to do | – |
+| K-059 | File search: Show in Finder | ⌘return | done | app/tests/files.rs |
 | K-060 | File search: Quick Look | ⌘Y | done | Windows run 51842500301; app/tests/files.rs |
 | K-061 | File search: Filter by type | ⌘P | done | app/tests/files.rs; core/tests/files.rs |
 | K-062 | File search: Copy File | ⇧⌘C | done | app/tests/files.rs; core/tests/files.rs |
@@ -631,7 +631,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-077 | Quicklinks: Show in Finder | ⌘F | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | K-078 | Quicklinks: Delete Quicklink | ⌘delete | done | app/tests/quicklinks.rs: the code answers ⌃X, not ⌘delete; here Ctrl Alt X |
 | K-079 | Snippets: Paste Snippet | return | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
-| K-080 | Snippets: Show in Finder | ⌘return | to do | – |
+| K-080 | Snippets: Show in Finder | ⌘return | done | app/tests/snippets.rs |
 | K-081 | Snippets: Edit Snippet | ⌘E | done | app/tests/snippets.rs; shots snippet-* |
 | K-082 | Snippets: Create Snippet | ⌘N | done | app/tests/snippets.rs; shots snippet-* |
 | K-083 | Meeting card: Join Meeting | return | to do | – |

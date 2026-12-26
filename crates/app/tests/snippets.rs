@@ -281,3 +281,11 @@ fn a_failed_insertion_is_told() {
     r.key("Enter");
     told(&r, "runs as administrator");
 }
+#[test]
+fn ctrl_f_shows_the_snippets_file() {
+    let r = rig();
+    browse(&r);
+    r.send("palette.query", json!({ "text": "!q" }));
+    r.key("ctrl+f");
+    r.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c.starts_with("reveal ") && c.ends_with(".md")));
+}

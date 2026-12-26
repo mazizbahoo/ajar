@@ -385,3 +385,22 @@ fn sharing_lends_the_focus_once() {
     d.send("palette.blur", Value::Null);
     assert!(!d.view()["visible"].as_bool().unwrap());
 }
+#[test]
+fn ctrl_enter_shows_the_file_in_its_folder() {
+    let d = Disk::opened();
+    d.query("budget.txt");
+    d.finds(&["budget.txt"]);
+    d.fake.take_calls();
+    d.key("ctrl+Enter");
+    assert_eq!(d.calls(1), [format!("reveal {}", d.path("projects/boat/budget.txt"))]);
+}
+#[test]
+fn the_ignore_list_can_grow_and_give_up_its_defaults() {
+    let d = Disk::opened();
+    d.query("budget");
+    d.finds(&["budget.txt", "budget.zip"]);
+    d.set(Key::FileSearchRemovedDefaultPatterns, json!(["node_modules"]));
+    d.finds(&["budget.js", "budget.txt", "budget.zip"]);
+    d.set(Key::FileSearchIgnorePatterns, json!(["boat"]));
+    d.finds(&["budget.js"]);
+}

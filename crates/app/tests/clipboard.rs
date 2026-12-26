@@ -367,3 +367,12 @@ fn an_edit_finished_on_another_screen_leaves_that_screen_alone() {
     assert_eq!(r.app.with(|c| c.palette.mode()), PaletteMode::CalculatorHistory);
     assert!(texts(&r).contains(&"final".to_owned()));
 }
+#[test]
+fn ctrl_f_shows_a_copied_file_in_its_folder() {
+    let r = rig();
+    r.fake.files.lock().unwrap().insert("C:\\a.txt".into(), FileFacts { exists: true, ..Default::default() });
+    r.fake.copies(Copy { files: vec!["C:\\a.txt".into()], ..Default::default() }, false);
+    open(&r);
+    r.key("ctrl+f");
+    called(&r, "reveal C:\\a.txt");
+}
