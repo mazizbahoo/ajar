@@ -28,6 +28,7 @@ pub mod window_layouts;
 pub mod window_management;
 pub mod window_rooms;
 pub mod window_switcher;
+pub mod widgets;
 
 pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
 pub use store::DataDir;
@@ -169,6 +170,7 @@ pub struct Core {
     settings: settings::Settings,
     onboarding: onboarding::Onboarding,
     notes: notes::Notes,
+    widgets: widgets::Widgets,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -256,6 +258,7 @@ impl App {
                 settings: Default::default(),
                 onboarding: Default::default(),
                 notes: Default::default(),
+                widgets: Default::default(),
                 target: None,
                 holding: false,
                 lent: false,
@@ -355,6 +358,9 @@ impl App {
     pub fn picture(&self, key: &str, pixels: u32) -> Option<Vec<u8>> {
         if let Some(look) = key.strip_prefix("look:") {
             return self.look_picture(look, pixels);
+        }
+        if let Some(id) = key.strip_prefix("widget-art:") {
+            return self.lock().widgets.art(id);
         }
         let Some(id) = key.strip_prefix("clip:") else {
             return self.platform().icon(key, pixels);
@@ -492,6 +498,7 @@ impl Core {
             CommandId::Settings
             | CommandId::About
             | CommandId::Quit
+            | CommandId::ManageWidgets
             | CommandId::CalculatorHistory => true,
             CommandId::ClipboardHistory | CommandId::PasteSequentially => {
                 self.defaults.bool(Key::ClipboardEnabled)
@@ -654,6 +661,7 @@ impl Core {
             CommandId::Settings => self.open_settings(None),
             CommandId::About => self.open_settings(Some("about")),
             CommandId::Quit => self.quit(),
+            CommandId::ManageWidgets => self.open_settings(Some("widgets")),
             CommandId::CalculatorHistory => {
                 self.toggle_palette(Some(PaletteMode::CalculatorHistory))
             }

@@ -1,4 +1,5 @@
 import type { Icon } from '../types';
+import type { City, Sample } from './Widgets';
 
 /** Mirrors `crates/app/src/settings/mod.rs`. */
 export interface Option {
@@ -16,7 +17,7 @@ export interface Option {
   danger?: boolean;
 }
 export type Control = { id: string; off?: boolean } & (
-  | { k: 'toggle'; on: boolean; small?: boolean; hint?: string }
+  | { k: 'toggle'; on: boolean; small?: boolean; hint?: string; label?: string }
   | { k: 'check'; on: boolean; label: string; hint: string }
   | { k: 'pick'; value?: Option['value']; options: Option[]; title?: string; symbol?: string; prompt?: string; plain?: boolean }
   | { k: 'segments' | 'modes' | 'columns'; value: Option['value']; options: Option[] }
@@ -32,13 +33,21 @@ export type Control = { id: string; off?: boolean } & (
   | { k: 'draft'; prompt: string; label: string; title: string }
   | { k: 'recorder'; action: string; caps: string[] | null; prefix: string | null; refused: boolean }
   | { k: 'gap' }
+  | { k: 'city' }
+  /** A sentence under the line that leads elsewhere. */
+  | { k: 'hint'; text: string }
 );
 export interface Line {
   id: string;
   title: string;
   /** Its English title, where a search result can point at it. */
   name?: string;
-  kind?: 'note' | 'bar' | 'filter' | 'hero';
+  kind?: 'note' | 'bar' | 'filter' | 'hero' | 'strip' | 'gallery' | 'city';
+  cards?: Sample[];
+  city?: City;
+  strong?: boolean;
+  /** Dimmed, right after the title. */
+  beside?: string;
   hero?: { name: string; version: string; text: string };
   subtitle?: string;
   icon?: Icon;

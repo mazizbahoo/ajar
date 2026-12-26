@@ -1,14 +1,14 @@
 import { send } from '../bridge';
 import { Symbol } from '../Symbol';
-import type { CalcCard, Card, ColorCard, Runs } from '../types';
+import type { CalcCard, ColorCard, Runs } from '../types';
 
 /** A card is its padding and one line, with room for the badges and a gap to what follows. */
-export function cardHeight(card: Card, px: (n: number) => number): number {
+export function cardHeight(card: CalcCard | ColorCard, px: (n: number) => number): number {
   const badged = card.kind === 'color' || card.leftBadge || card.rightBadge;
   return 2 * px(28) + px(card.left ? 27 : 16) + (badged ? px(8) + px(13) + 2 * px(2) : 0) + px(4);
 }
 
-export function LeadCard({ card, index, top, selected }: { card: Card; index: number; top: number; selected: boolean }) {
+export function LeadCard({ card, index, top, selected }: { card: CalcCard | ColorCard; index: number; top: number; selected: boolean }) {
   return (
     <div
       className="lead-card"

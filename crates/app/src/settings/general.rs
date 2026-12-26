@@ -195,6 +195,9 @@ impl Page<'_> {
             ids.into_iter().map(option).collect::<Vec<_>>()
         };
         self.group("Compact Shortcuts");
+        if c.compact_shows_widgets() {
+            self.footer(tr!("Turn off “Show Widgets in Compact Mode” in Widgets to see these shortcuts."));
+        }
         for (i, id) in all.iter().copied().enumerate() {
             let others = CommandId::COMPACT_BAR.into_iter().filter(|o| *o == id || !all.contains(o)).collect();
             let swap = |to: isize| {

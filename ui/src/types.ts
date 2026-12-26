@@ -53,7 +53,7 @@ export interface ColorCard {
   leftBadge: string;
   css: string;
 }
-export type Card = CalcCard | ColorCard;
+export type Card = CalcCard | ColorCard | { kind: 'widgets' };
 
 export interface Section {
   title?: string;
@@ -160,6 +160,8 @@ export interface PaletteView {
   menu: Menu | null;
   bar: { id: string; title: string; symbol: string }[];
   barSelection: number | null;
+  /** The card that is lit in the row of widgets. */
+  widget?: string | null;
   draggable: boolean;
   bodyRev: number;
   body?: Body;

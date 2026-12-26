@@ -8,6 +8,7 @@ use ajar_core::launcher::CommandId;
 use ajar_core::emoji::Zoom;
 use ajar_core::palette::*;
 use ajar_core::settings::Key;
+use ajar_core::widgets::Navigation;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -86,7 +87,7 @@ impl Core {
             self.palette.mode(),
             self.palette.force_expanded,
             self.palette.query(),
-            false,
+            self.compact_shows_widgets(),
         )
     }
     pub(crate) fn collapsed(&self) -> bool {
@@ -234,7 +235,16 @@ impl Core {
 
     // ---- Menus
 
-    fn close_menus(&mut self) {
+    /// Whether Enter and the menu of actions have something to act on.
+    fn can_act(&self) -> bool {
+        match self.presentation() {
+            Presentation::Expanded => true,
+            Presentation::CompactBar => false,
+            Presentation::CompactWidgets => self.selected_widget().is_some(),
+        }
+    }
+    pub(crate) fn close_menus(&mut self) {
+        self.drop_widget_menu();
         self.ui.menu = None;
         self.ui.submenus.clear();
         self.palette.menu_open = false;
@@ -244,6 +254,9 @@ impl Core {
         self.close_menus();
         if menu != OpenMenu::Argument {
             self.focus_argument(None);
+        }
+        if menu == OpenMenu::Actions {
+            self.hold_widget_menu();
         }
         self.ui.menu = Some(menu);
         self.ui.menu_token += 1;
@@ -345,11 +358,15 @@ impl Core {
             self.ui.menu_selection = best.unwrap_or_else(|| menu.first_selectable());
         }
     }
+    pub(crate) fn open_actions(&mut self) {
+        self.close_menus();
+        self.toggle_actions();
+    }
     fn toggle_actions(&mut self) {
         let s = self.screen();
         let i = self.selection();
         let acts = s.rows(self) > 0 || s.acts_without_rows(self);
-        if !self.collapsed() && acts && s.has_actions(self, i) {
+        if self.can_act() && acts && s.has_actions(self, i) {
             self.toggle_menu(OpenMenu::Actions, 0);
         }
     }
@@ -384,6 +401,7 @@ impl Core {
         self.sync_switcher();
         self.sync_menus();
         self.sync_uninstall();
+        self.sync_widgets();
         let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
         self.sync_rates(card.as_ref());
         self.publish_palette(false);
@@ -483,13 +501,19 @@ impl Core {
                     }
                 } else if menu {
                     self.step_menu(delta);
+                } else if let Some(card) = self.selected_widget().filter(|_| k.ctrl && k.shift && !k.alt) {
+                    self.turn_widget(&card, delta);
                 } else if collapsed {
                     if delta > 0 && self.ui.bar.0.is_some() {
                         self.run_bar_command();
                     } else if delta > 0 {
                         self.palette.force_expanded = true;
                         self.palette.selection = self.screen().landing(self);
+                    } else {
+                        self.enter_widgets(&k);
                     }
+                } else if delta < 0 && self.selection() == 1 && !(k.bare() && !k.repeat) && !self.widget_slots().is_empty() {
+                    // A held key stops at the first result: the row is entered by a press of its own.
                 } else {
                     // The fields belong to the row being left.
                     self.focus_argument(None);
@@ -507,6 +531,9 @@ impl Core {
                 } else if self.presentation() == Presentation::CompactBar && k.bare() && self.palette.query().is_empty() {
                     let commands = self.bar_commands();
                     self.ui.bar.step(delta, &commands);
+                } else if let Some(card) = self.selected_widget().filter(|_| k.bare()) {
+                    self.palette.selected_widget = self.widget_layout().adjacent(&card, delta).cloned();
+                    self.palette.tokens.follow += 1;
                 } else if !collapsed && k.bare() && !self.step_argument(delta < 0) {
                     self.step(delta, true);
                 }
@@ -555,6 +582,7 @@ impl Core {
                     _ => Zoom::In,
                 });
             }
+            "=" | "+" | "-" if k.ctrl && !k.alt && !menu && self.resize_widget(if k.key == "-" { -1 } else { 1 }) => {}
             key => {
                 let Some(shortcut) = windows_keys::resolve(k.ctrl, k.alt, k.shift, key) else {
                     return;
@@ -565,6 +593,22 @@ impl Core {
                 self.shortcut(shortcut);
             }
         }
+    }
+    /// ↑ from the search field of the compact bar.
+    fn enter_widgets(&mut self, k: &KeyPress) {
+        let slots = self.widget_layout().visible().to_vec();
+        if !Navigation::can_enter(self.palette.query(), !slots.is_empty(), k.bare(), k.repeat, self.ui.bar.0.is_some()) {
+            return;
+        }
+        if self.presentation() == Presentation::CompactWidgets {
+            let first = slots.first().map(|s| s.kind.clone());
+            self.palette.selected_widget = self.palette.selected_widget.take().or(first);
+        } else {
+            self.palette.selected_widget = None;
+            self.palette.force_expanded = true;
+        }
+        self.palette.selection = 0;
+        self.palette.tokens.follow += 1;
     }
     pub fn shortcut(&mut self, shortcut: Shortcut) -> bool {
         let done = self.screen().perform(self, shortcut, self.selection());
@@ -579,8 +623,9 @@ impl Core {
         }
         match self.presentation() {
             Presentation::CompactBar if !k.ctrl && !k.alt => return self.run_bar_command(),
-            Presentation::Expanded => {}
-            _ => return,
+            Presentation::CompactBar => return,
+            _ if !self.can_act() => return,
+            _ => {}
         }
         let (s, i) = (self.screen(), self.selection());
         if k.ctrl {
@@ -663,6 +708,8 @@ impl Core {
             // A new webview has nothing yet.
             "ready" => {
                 self.restart_forms();
+                self.forget_widgets_told();
+                self.sync_widgets();
                 self.publish_palette(true)
             }
             "query" => {
@@ -701,6 +748,8 @@ impl Core {
                     self.start_drag(drag);
                 }
             }
+            "widget" => self.widget_intent(&args)?,
+            "widgetsSeen" => self.widgets_seen(args["on"].as_bool()?),
             "primary" => self.activate_selection(),
             "actions" => self.toggle_actions(),
             "appMenu" => self.toggle_menu(OpenMenu::App, 0),
@@ -841,6 +890,7 @@ impl Core {
                 .iter()
                 .map(|c| BarCommand { id: c.raw().into(), title: c.name().into(), symbol: c.symbol().into() })
                 .collect(),
+            widget: self.selected_widget().map(|w| w.raw()),
             draggable: self.defaults.bool(Key::PaletteDraggable),
             body_rev: self.ui.body_rev,
             body: None,

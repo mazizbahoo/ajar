@@ -33,6 +33,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `arrow.up` | ArrowUp |
 | `arrow.up.and.down` | MoveVertical |
 | `arrow.up.and.down.text.horizontal` | FoldVertical |
+| `arrow.up.arrow.down` | ArrowUpDown |
 | `arrow.up.arrow.down.circle.fill` | ArrowUpDown |
 | `arrow.up.circle` | CircleArrowUp |
 | `arrow.up.forward.app` | SquareArrowOutUpRight |
@@ -45,6 +46,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `arrowshape.turn.up.backward.fill` | Undo2 |
 | `at` | AtSign |
 | `backward.end.fill` | SkipBack |
+| `backward.fill` | Rewind |
 | `banknote.fill` | Banknote |
 | `battery.100` | BatteryFull |
 | `bell.fill` | Bell |
@@ -98,7 +100,16 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `clock.arrow.circlepath` | History |
 | `clock.arrow.trianglehead.2.counterclockwise.rotate.90` | History |
 | `cloud` | Cloud |
+| `cloud.bolt.rain.fill` | CloudLightning |
+| `cloud.fill` | Cloud |
+| `cloud.fog.fill` | CloudFog |
+| `cloud.moon.fill` | CloudMoon |
+| `cloud.rain.fill` | CloudRain |
+| `cloud.sleet.fill` | CloudHail |
+| `cloud.snow.fill` | CloudSnow |
+| `cloud.sun.fill` | CloudSun |
 | `command` | Command |
+| `cpu` | Cpu |
 | `cpu.fill` | Cpu |
 | `creditcard` | CreditCard |
 | `cube` | Box |
@@ -150,8 +161,10 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `folder.fill` | Folder |
 | `fork.knife` | Utensils |
 | `forward.end.fill` | SkipForward |
+| `forward.fill` | FastForward |
 | `gamecontroller` | Gamepad2 |
 | `gamecontroller.fill` | Gamepad2 |
+| `gauge.with.dots.needle.67percent` | Gauge |
 | `gearshape` | Settings |
 | `gearshape.fill` | Settings |
 | `gift.fill` | Gift |
@@ -197,6 +210,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `magnifyingglass` | Search |
 | `map` | Map |
 | `mappin.and.ellipse` | MapPin |
+| `memorychip` | MemoryStick |
 | `memorychip.fill` | MemoryStick |
 | `menubar.rectangle` | PanelTop |
 | `message` | MessageCircle |
@@ -209,6 +223,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `minus.rectangle` | SquareMinus |
 | `moon` | Moon |
 | `moon.fill` | Moon |
+| `moon.stars.fill` | MoonStar |
 | `moon.zzz.fill` | MoonStar |
 | `music.note` | Music |
 | `network` | Network |
@@ -236,6 +251,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `pin.slash` | PinOff |
 | `pizza.slice` | Pizza |
 | `play` | Play |
+| `play.circle.fill` | CirclePlay |
 | `play.fill` | Play |
 | `play.rectangle` | SquarePlay |
 | `playpause.fill` | Play |

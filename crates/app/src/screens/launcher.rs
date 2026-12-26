@@ -17,11 +17,14 @@ use ajar_core::palette::Shortcut;
 use ajar_core::quicklinks::destination::Destination;
 use ajar_core::snippets::Stored;
 use ajar_core::tr;
+use ajar_core::widgets::Navigation;
 use ajar_platform::QuitMode;
 use std::sync::Arc;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Row {
+    /// The row of widgets, one line whatever stands in it.
+    Widgets,
     Calc(CalcResult),
     Color(ColorValue),
     Entry(AppEntry),
@@ -32,6 +35,7 @@ pub enum Row {
 impl Row {
     fn id(&self) -> String {
         match self {
+            Row::Widgets => "launcher-widgets".into(),
             Row::Calc(_) => "calc-card".into(),
             Row::Color(_) => "color-card".into(),
             Row::Entry(e) => e.id.clone(),
@@ -110,6 +114,10 @@ fn build(c: &Core) -> Rows {
         out.rows.push(Row::Entry(asking));
         add_fallbacks(c, query, &mut out);
         return out;
+    }
+    if !c.widget_slots().is_empty() {
+        out.sections.push((String::new(), 0, false));
+        out.rows.push(Row::Widgets);
     }
     let r = ordered(c);
     // The answer to what was typed leads, whatever else matches it.
@@ -306,6 +314,10 @@ impl Screen for Launcher {
     fn rows(&self, c: &Core) -> usize {
         rows(c).rows.len()
     }
+    /// The row of widgets is one step up from here.
+    fn landing(&self, c: &Core) -> usize {
+        Navigation::landing(!c.widget_slots().is_empty(), rows(c).rows.len())
+    }
 
     fn body(&self, c: &Core) -> Body {
         let made = rows(c);
@@ -314,6 +326,7 @@ impl Screen for Launcher {
                 return RowView { slot: made.favorite(i).and_then(favorite_digit), ..files::row(f, true) };
             }
             let card = match row {
+                Row::Widgets => Some(serde_json::json!({ "kind": "widgets" })),
                 Row::Calc(r) => Some(c.calc_card(r)),
                 Row::Color(v) => Some(color_card(v)),
                 _ => None,
@@ -344,7 +357,7 @@ impl Screen for Launcher {
             .map(|(n, (title, start, configure))| {
                 let end = made.sections.get(n + 1).map_or(made.rows.len(), |s| s.1).min(SENT);
                 Section {
-                    title: Some(title.clone()),
+                    title: Some(title.clone()).filter(|t| !t.is_empty()),
                     subtitle: None,
                     configure: configure.then(|| "Configure Fallbacks…".into()),
                     rows: made.rows[*start..end].iter().enumerate().map(|(i, r)| view(start + i, r)).collect(),
@@ -356,6 +369,7 @@ impl Screen for Launcher {
 
     fn primary(&self, c: &Core, i: usize) -> Option<String> {
         Some(match rows(c).rows.get(i) {
+            Some(Row::Widgets) => c.widget_title(&c.selected_widget()?),
             Some(Row::Calc(r)) if !r.is_actionable() => return None,
             Some(Row::Calc(_)) => tr!("Copy Answer"),
             Some(Row::Color(_)) => tr!("Copy Color"),
@@ -369,6 +383,11 @@ impl Screen for Launcher {
 
     fn activate(&self, c: &mut Core, i: usize) {
         match rows(c).rows.get(i).cloned() {
+            Some(Row::Widgets) => {
+                if let Some(kind) = c.selected_widget() {
+                    c.activate_widget(&kind);
+                }
+            }
             Some(Row::Calc(r)) => c.copy_answer(&r),
             Some(Row::Color(v)) => c.copy(&ColorFormat::primary(&v).write(&v)),
             Some(Row::Entry(e)) => c.launch(&e),
@@ -466,6 +485,7 @@ impl Screen for Launcher {
     fn actions(&self, c: &Core, i: usize) -> Option<Menu> {
         let made = rows(c);
         let e = match made.rows.get(i)? {
+            Row::Widgets => return c.widget_menu(),
             Row::Calc(r) => return r.is_actionable().then(|| c.calc_menu(r)),
             Row::Color(v) => return Some(color_menu(v)),
             Row::Entry(e) => e.clone(),

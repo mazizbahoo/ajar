@@ -56,4 +56,7 @@ SOFTWARE.
 - **Currency and region names**, from the Unicode CLDR, Copyright Unicode, Inc., Unicode License v3.
 - **Ingredient weights**, grams per cup from USDA FoodData Central, public domain (CC0 1.0).
 
+Weather in the launcher's widget comes from [MET Norway](https://api.met.no/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+and the search for its city from [Open-Meteo](https://open-meteo.com/) with data by [GeoNames](https://www.geonames.org/), CC BY 4.0. Both are
+asked only when that widget is used.
 Exchange rates come from Coinbase's public rate table when a calculation needs them, and are not redistributed.

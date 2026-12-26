@@ -885,3 +885,100 @@
   animation: none;
   transition: none;
 }
+
+/* ---- Widgets */
+.settings-line[data-strong] .settings-title,
+.settings-gallery-name strong {
+  font-weight: 500;
+}
+.settings-line[data-tone='accent'] > .settings-icon,
+.settings-gallery-name > .symbol {
+  color: var(--focus-edge, var(--color-primary-action));
+}
+.settings-title > small {
+  display: inline;
+  margin-left: 8px;
+}
+.settings .settings-hint {
+  flex-basis: 100%;
+  color: var(--focus-edge, var(--color-primary-action));
+  font: 400 11px / 14px var(--font);
+  text-align: start;
+}
+.settings-hint:hover {
+  text-decoration: underline;
+}
+.settings-line:has(.settings-hint) > .settings-controls {
+  display: contents;
+}
+.settings-line[data-kind='strip'][data-faint] {
+  opacity: 0.55;
+}
+.settings .widget-card {
+  height: 64px;
+  background: var(--color-control-surface);
+  pointer-events: none;
+}
+.settings .widget-card[data-added] {
+  box-shadow: inset 0 0 0 1px var(--focus-edge, var(--color-primary-action));
+}
+.widget-strip {
+  width: 100%;
+}
+.settings-line[data-kind='gallery'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 16px 12px;
+  padding: 12px 10px;
+}
+.settings-line[data-kind='gallery'] > section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.settings-gallery-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+.settings-gallery-name strong {
+  flex: 1;
+}
+.settings-line[data-kind='gallery'] section > small {
+  min-height: 28px;
+  color: var(--color-text-secondary);
+  font: 400 11px / 14px var(--font);
+}
+.settings-line[data-kind='cities'] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.settings .settings-line[data-kind='cities'] button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--radius-menu);
+  text-align: start;
+}
+.settings-line[data-kind='cities'] strong {
+  font-weight: 500;
+}
+.settings-line[data-kind='cities'] :is(span, .symbol) {
+  color: var(--color-text-secondary);
+}
+.settings-line[data-kind='cities'] span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-line[data-kind='cities'] button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--focus-edge, var(--color-primary-action)) 12%, transparent);
+}
+.settings-group > p {
+  white-space: pre-line;
+}

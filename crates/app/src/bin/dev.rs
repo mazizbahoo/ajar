@@ -149,6 +149,31 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                 });
                 json!({ "ok": null })
             }
+            // What is playing, and the weather anywhere.
+            "dev.widgets" => {
+                use ajar_core::widgets::{city, request, Place, Session};
+                *fake.playing.lock().unwrap() = Some(Session {
+                    app: "Music".into(),
+                    app_name: "Music".into(),
+                    title: "Nocturne in E-flat major".into(),
+                    artist: "Frédéric Chopin".into(),
+                    playing: true,
+                    position: Some(83.0),
+                    duration: Some(271.0),
+                    can_play: true,
+                    can_pause: true,
+                    can_toggle: true,
+                    can_next: true,
+                    can_previous: true,
+                    ..Default::default()
+                });
+                if let Some(at) = Place::from_value(&args["place"]).and_then(|p| request(&p, None)) {
+                    fake.pages.lock().unwrap().insert(at.url, forecast());
+                }
+                let cities = args["cities"].to_string().into_bytes();
+                fake.pages.lock().unwrap().insert(city::address(args["query"].as_str().unwrap_or_default(), "en"), cities);
+                json!({ "ok": null })
+            }
             "dev.quicklinks" => {
                 let all = ajar_core::quicklinks::archive::decode(&args.to_string());
                 json!({ "ok": all.map(|all| app.with(|c| c.replace_quicklinks(&all))).ok() })
@@ -197,7 +222,7 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
         return respond(stream, "application/json", answer.to_string().as_bytes());
     }
     let ours = |kind: &str| path.strip_prefix("/icon/")?.split_once(&format!("/{kind}%3A")).map(|(n, id)| (n, format!("{kind}:{}", id.replace("%3A", ":"))));
-    if let Some((pixels, key)) = ours("clip").or_else(|| ours("look")) {
+    if let Some((pixels, key)) = ours("clip").or_else(|| ours("look")).or_else(|| ours("widget-art")) {
         return match app.picture(&key, pixels.parse().unwrap_or(64)) {
             Some(png) => respond(stream, "image/png", &png),
             None => missing(stream),
@@ -232,6 +257,22 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
         Ok(bytes) => respond(stream, kind, &bytes),
         Err(_) => missing(stream),
     }
+}
+
+fn now() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())
+}
+/// A day of weather from this hour on, as the weather service writes it.
+fn forecast() -> Vec<u8> {
+    let start = (now() / 3600.0).floor() * 3600.0;
+    let skies = ["clearsky_day", "partlycloudy_day", "cloudy", "rain", "heavyrainandthunder", "fog", "snow", "clearsky_night"];
+    let hours = (0..24).map(|h| {
+        let at = ajar_app::calculator::instant(start + f64::from(h) * 3600.0).to_string();
+        json!({ "time": at, "data": {
+            "instant": { "details": { "air_temperature": 14.0 + f64::from(h % 9) } },
+            "next_1_hours": { "summary": { "symbol_code": skies[h as usize % skies.len()] } } } })
+    });
+    json!({ "properties": { "timeseries": hours.collect::<Vec<_>>() } }).to_string().into_bytes()
 }
 
 fn missing(mut stream: TcpStream) -> std::io::Result<()> {

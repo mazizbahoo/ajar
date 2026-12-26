@@ -1,0 +1,95 @@
+// The row of widgets and its settings page, used as a person would: node scripts/ui/shots-widgets.mjs <out-dir>
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { shots } from './harness.mjs';
+
+const slots = (...all) => ({ slots: all.map(([kind, span]) => ({ kind, span })), hidden: false, hideTitles: false, zones: ['Europe/London', 'Asia/Tokyo', 'America/New_York', 'Asia/Dhaka'] });
+const place = { city: 'Dhaka', latitude: 23.71, longitude: 90.407, zone: 'Asia/Dhaka' };
+const town = (name, admin1, country, timezone, latitude) => ({ name, admin1, country, timezone, latitude, longitude: 10, feature_code: 'PPLA' });
+
+await shots(4885, async ({ page, call, shot, press, type, open, out }) => {
+  await call('dev.widgets', { place, query: 'dha', cities: { results: [town('Dhaka', 'Dhaka Division', 'Bangladesh', 'Asia/Dhaka', 23.71), town('Dharwad', 'Karnataka', 'India', 'Asia/Kolkata', 15.45)] } });
+  const set = (key, value) => call('settings.set', { key, value });
+  const card = () => page.evaluate(() => document.querySelector('.widget-card[data-selected]')?.dataset.kind ?? null);
+  const selected = () => page.evaluate(() => document.querySelector('[role=option][aria-selected=true]')?.id ?? null);
+  await set('animationsEnabled', false);
+  await set('compactMode', false);
+  await set('widgetLayout', slots(['weather', 6], ['worldClocks', 6]));
+  await set('weatherPlace', place);
+  await call('dev.show');
+  await page.waitForSelector('.widget-weather');
+  assert.equal(await selected(), 'row-1', 'the first result is where the highlight lands');
+  await shot('widgets-weather-clocks');
+  await press('ArrowUp');
+  assert.equal(await card(), 'weather');
+  await press('ArrowRight');
+  assert.equal(await card(), 'worldClocks');
+  await press('Control+Shift+ArrowDown');
+  await shot('widgets-clocks-page');
+  await press('ArrowLeft');
+  await press('Control+Equal');
+  await shot('widgets-weather-wider');
+  await press('Control+k');
+  await shot('widgets-actions');
+  await press('Escape');
+
+  await set('widgetLayout', slots(['nowPlaying', 6], ['cpu', 3], ['network', 3]));
+  await page.waitForSelector('.widget-track');
+  await page.waitForTimeout(6000);
+  await shot('widgets-player-graphs');
+  await set('widgetLayout', slots(['nowPlaying', 3], ['notes', 3], ['memory', 6]));
+  await page.waitForTimeout(500);
+  await shot('widgets-narrow-player');
+  await set('notesEnabled', true);
+  await set('widgetLayout', slots(['notes', 4], ['nowPlaying', 4], ['cpu', 4]));
+  await page.waitForTimeout(500);
+  await shot('widgets-thirds');
+  await type('no');
+  assert.equal(await page.locator('.widget-row').count(), 0, 'a search has the list to itself');
+  await type('');
+  await press('Backspace');
+
+  await set('compactMode', true);
+  await set('showWidgetsInCompactMode', true);
+  await set('widgetLayout', slots(['weather', 4], ['nowPlaying', 4], ['memory', 4]));
+  await call('dev.show');
+  await call('dev.show');
+  await page.waitForSelector('[data-presentation=compactWidgets]');
+  assert.equal(await card(), null);
+  await shot('widgets-compact');
+  await press('ArrowUp');
+  assert.equal(await card(), 'weather');
+  await press('Control+k');
+  await shot('widgets-compact-actions');
+  await press('Escape');
+  await press('ArrowDown');
+  await page.waitForSelector('[data-presentation=expanded]');
+  await set('appearance', 'light');
+  await shot('widgets-light');
+  await set('appearance', 'dark');
+
+  const w = await open('settings', 900, 700);
+  const settings = (command, args = {}) => w.evaluate(([c, a]) => fetch(`/invoke/settings/settings.${c}`, { method: 'POST', body: JSON.stringify(a) }), [command, args]);
+  await settings('select', { tab: 'widgets' });
+  await w.waitForSelector('.widget-strip');
+  const picture = async (name) => {
+    await w.waitForTimeout(400);
+    await w.screenshot({ path: join(out, `${name}.png`) });
+  };
+  await picture('widgets-settings');
+  await w.locator('.settings-group[data-name=Weather] .settings-button').first().click();
+  await w.waitForFunction(() => document.activeElement?.placeholder === 'Search cities');
+  await w.keyboard.type('dha');
+  await w.waitForSelector('[data-kind=cities] button');
+  await picture('widgets-settings-city');
+  await w.keyboard.press('ArrowDown');
+  await w.keyboard.press('Enter');
+  await w.waitForFunction(() => document.querySelector('.settings-group[data-name=Weather]').textContent.includes('Dharwad'));
+  await w.locator('[data-kind=gallery] section', { hasText: 'World Clocks' }).locator('button.settings-button').last().click();
+  await w.waitForSelector('.settings-group[data-name="World Clocks"]');
+  await w.getByText('Add Clock').click();
+  await picture('widgets-settings-clocks');
+  await w.keyboard.press('Escape');
+  await w.locator('.settings-page .scroller').evaluate((s) => (s.scrollTop = s.scrollHeight));
+  await picture('widgets-settings-gallery');
+});

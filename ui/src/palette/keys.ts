@@ -51,6 +51,7 @@ function belongsToField(e: KeyboardEvent, view: PaletteView): boolean {
     case 'ArrowLeft':
     case 'ArrowRight':
       if (e.ctrlKey || e.shiftKey || e.altKey) return !e.altKey;
+      if (view.widget && !view.menu) return false;
       if (view.menu) return !(view.menu.depth > 0 || view.menu.items[view.menu.selection]?.submenu);
       if (view.presentation === 'compactBar') return view.query !== '' || view.bar.length === 0;
       return view.body?.kind !== 'grid';

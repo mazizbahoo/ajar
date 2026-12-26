@@ -70,6 +70,13 @@ struct Switcher {
     focus: u64,
 }
 
+/// The folder, and what the notes themselves know of it once they were opened.
+#[derive(Clone, PartialEq)]
+pub(crate) struct NotesSource {
+    pub folder: PathBuf,
+    pub all: Option<Vec<Summary>>,
+}
+
 #[derive(Default)]
 pub struct Notes {
     folder: PathBuf,
@@ -110,7 +117,7 @@ fn repository<'a>(folder: &Path, p: &'a dyn Platform) -> Repository<'a> {
 }
 
 impl Core {
-    pub(crate) fn notes_folder(&self) -> PathBuf {
+    pub fn notes_folder(&self) -> PathBuf {
         let Some(chosen) = self.defaults.opt_str(Key::NotesFolder) else { return self.data.join("Notes") };
         match chosen.strip_prefix('~') {
             Some(rest) => PathBuf::from(self.cx.platform.home_folder()).join(rest.trim_start_matches(['/', '\\'])),
@@ -148,6 +155,14 @@ impl Core {
         if self.notes.busy.as_ref() != Some(&job) && !self.notes.jobs.contains(&job) {
             self.note_job(job);
         }
+    }
+    /// A note by its name, in the editor.
+    pub(crate) fn open_note(&mut self, id: &str) {
+        if !self.notes.is_open {
+            self.note_job(Job::Open(Want::Editor));
+        }
+        self.note_job(Job::Select(id.into()));
+        self.show_notes();
     }
     fn close_notes(&mut self) {
         self.notes.jobs.retain(|j| !matches!(j, Job::Open(Want::Editor | Want::Search)));
@@ -202,6 +217,9 @@ impl Core {
 
     // ---- The disk, one job at a time
 
+    pub(crate) fn notes_source(&self) -> NotesSource {
+        NotesSource { folder: self.notes_folder(), all: self.notes.is_loaded.then(|| self.notes.all.clone()) }
+    }
     fn note_job(&mut self, job: Job) {
         self.notes.jobs.push_back(job);
         self.next_note_job();

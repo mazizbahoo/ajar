@@ -6,6 +6,7 @@ mod editor;
 mod features;
 mod general;
 mod launcher;
+mod widgets;
 
 use crate::{Core, Window};
 use ajar_core::hotkeys::{Capture, Captured, HotKeyAction, HotKeyBinding, ModifierKey, Modifiers};
@@ -295,7 +296,7 @@ impl Core {
         matches!(
             tab,
             General | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
-                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Permissions | About
+                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Permissions | About
         )
     }
     /// What the sidebar's search finds, without what a page can't show on this PC.
@@ -317,6 +318,7 @@ impl Core {
         self.settings.filter.clear();
         self.settings.reveal = None;
         self.settings.editor = None;
+        self.end_city_search();
         self.stop_recording();
         self.look_for_places();
     }
@@ -339,6 +341,7 @@ impl Core {
             FileSearch => p.file_search(),
             WindowManagement => p.window_management(),
             Navigation => p.navigation(),
+            Widgets => p.widgets(),
             Notes => p.notes(),
             Emoji => p.emoji(),
             Permissions => p.permissions(),
@@ -403,6 +406,8 @@ impl Core {
             }
             "closed" => {
                 self.stop_recording();
+                self.end_city_search();
+                self.widgets.undo = None;
                 let history = History::new(self.settings.history.current());
                 let recording = self.settings.recording.take();
                 self.settings = Settings { recording, history, looked: self.settings.looked + 1, ..Settings::default() };

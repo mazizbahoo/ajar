@@ -6,6 +6,7 @@ import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { Empty, PaletteView, Row, Section } from '../types';
 import { Middle } from '../Middle';
+import { WidgetRow } from '../widgets/WidgetRow';
 import { cardHeight, LeadCard } from './LeadCard';
 import { useWindowed } from './useWindowed';
 
@@ -20,12 +21,14 @@ function layout(sections: Section[], scale: number): { lines: Line[]; height: nu
   let top = 0;
   for (const section of sections) {
     if (section.title) {
-      const height = px(lines.length ? 12 : 4) + px(14) + px(4);
-      lines.push({ top, height, header: section, first: !lines.length });
+      // The row of widgets above it leaves the first one first.
+      const first = !lines.some((l) => 'header' in l || l.row.card?.kind !== 'widgets');
+      const height = px(first ? 4 : 12) + px(14) + px(4);
+      lines.push({ top, height, header: section, first });
       top += height;
     }
     for (const row of section.rows) {
-      const height = row.card ? cardHeight(row.card, px) : px(row.style === 'quicklink' || row.style === 'room' ? 46 : 38);
+      const height = row.card?.kind === 'widgets' ? px(64) + px(4) : row.card ? cardHeight(row.card, px) : px(row.style === 'quicklink' || row.style === 'room' ? 46 : 38);
       rowLine.push(lines.length);
       lines.push({ top, height, row, index: rowLine.length - 1 });
       top += height;
@@ -45,7 +48,9 @@ export function Results({ view, sections, empty, scale }: { view: PaletteView; s
     <ScrollArea scroller={scroller} dissolve={{ top: px(78), bottom: px(80) }}>
       <div className="results" role="listbox" id="results" style={{ height: height + insets.top + insets.bottom }}>
         {shown.map((l) =>
-          'row' in l ? (
+          'row' in l && l.row.card?.kind === 'widgets' ? (
+            <WidgetRow key="widgets" top={l.top + insets.top} selected={view.widget ?? undefined} />
+          ) : 'row' in l ? (
             <ResultRow key={`${l.index}-${l.row.id}`} row={l.row} index={l.index} top={l.top + insets.top} selected={l.index === view.selection} />
           ) : (
             <SectionHeader key={`h-${l.top}`} section={l.header} first={l.first} top={l.top + insets.top} />
@@ -110,7 +115,7 @@ function Box({ check, index }: { check: NonNullable<Row['check']>; index: number
 
 const ResultRow = memo(
   function ResultRow({ row, index, top, selected }: { row: Row; index: number; top: number; selected: boolean }) {
-    if (row.card) {
+    if (row.card && row.card.kind !== 'widgets') {
       return <LeadCard card={row.card} index={index} top={top} selected={selected} />;
     }
     return (

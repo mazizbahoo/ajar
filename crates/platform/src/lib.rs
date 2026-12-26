@@ -9,6 +9,7 @@ pub mod system;
 #[cfg(windows)]
 pub mod windows;
 
+use ajar_core::widgets::{Command, Counters, Session, Track, Widget};
 use ajar_core::calc::DateStyle;
 use ajar_core::clipboard::capture::{Copied, ImageData};
 use ajar_core::snippets::keywords;
@@ -104,6 +105,8 @@ pub struct Region {
     pub pm: String,
     /// As `volume::percentage` numbers the ways to write one.
     pub percent: u8,
+    /// Two letters, such as `IT`.
+    pub country: String,
 }
 impl Default for Region {
     fn default() -> Self {
@@ -121,6 +124,7 @@ impl Default for Region {
             am: "AM".into(),
             pm: "PM".into(),
             percent: 1,
+            country: "US".into(),
         }
     }
 }
@@ -134,6 +138,29 @@ pub enum NetError {
     Failed,
     /// The server answered with this instead of 200.
     Status(u16),
+}
+
+/// Seconds on a clock that is never set back.
+pub(crate) fn clock() -> f64 {
+    static START: std::sync::LazyLock<std::time::Instant> = std::sync::LazyLock::new(std::time::Instant::now);
+    START.elapsed().as_secs_f64()
+}
+
+/// A request to a service that is told who asks.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Fetch {
+    pub url: String,
+    pub agent: String,
+    pub if_modified_since: Option<String>,
+    pub timeout: std::time::Duration,
+}
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Reply {
+    /// 200 to 399. Any other is a `NetError`.
+    pub status: u16,
+    pub body: Vec<u8>,
+    pub expires: Option<String>,
+    pub last_modified: Option<String>,
 }
 
 /// The app whose window has the focus, when that is not one of our own.
@@ -535,6 +562,15 @@ pub trait Platform: Send + Sync + 'static {
         url: &str,
         timeout: std::time::Duration,
     ) -> std::result::Result<Vec<u8>, NetError>;
+    fn fetch(&self, request: &Fetch) -> std::result::Result<Reply, NetError>;
+    /// Reads only the counters of these widgets.
+    fn counters(&self, of: &BTreeSet<Widget>) -> Counters;
+    /// What Windows' own media controls show, if anything.
+    fn media_session(&self) -> Option<Session>;
+    /// The cover of what plays, as the picture file the player gave.
+    fn media_artwork(&self) -> Option<Vec<u8>>;
+    /// Does nothing when something else plays by now.
+    fn control_media(&self, track: &Track, command: Command) -> Result<()>;
     /// Unix seconds.
     fn now(&self) -> f64 {
         std::time::SystemTime::now()

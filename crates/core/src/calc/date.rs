@@ -14,6 +14,18 @@ pub struct Zone {
     pub id: String,
     tz: TimeZone,
 }
+/// The places of the zone table, without its aliases by country and offset.
+pub fn known_zones() -> Vec<Zone> {
+    let regions = ["Africa", "America", "Antarctica", "Arctic", "Asia", "Atlantic", "Australia", "Europe", "Indian", "Pacific"];
+    let mut all: Vec<Zone> = ZONES
+        .available()
+        .filter(|n| n.as_str().split_once('/').is_some_and(|(r, _)| regions.contains(&r)))
+        .filter_map(|n| Zone::get(n.as_str()))
+        .collect();
+    all.sort_by_cached_key(|z| (z.id.split('/').next().unwrap_or_default().to_owned(), z.label().to_lowercase()));
+    all.dedup_by_key(|z| (z.id.split('/').next().unwrap_or_default().to_owned(), z.label()));
+    all
+}
 impl Zone {
     pub fn get(id: &str) -> Option<Self> {
         let tz = match id.strip_prefix("GMT").filter(|r| r.len() == 5) {

@@ -292,3 +292,12 @@ hr {
     transition-delay: 0s !important;
   }
 }
+
+.symbol[data-symbol='progress.indicator'] {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}

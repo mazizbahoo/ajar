@@ -90,7 +90,7 @@ pub struct PaletteState {
     pub launching_entry: Option<String>,
     restored: Option<(usize, Option<String>)>,
     pub selection: usize,
-    pub selected_widget: Option<String>,
+    pub selected_widget: Option<crate::widgets::Widget>,
     /// The filter a screen's header menu holds, by its raw value; empty means all.
     filter: String,
     /// The emoji grid's columns after a zoom, for as long as that screen stays open.

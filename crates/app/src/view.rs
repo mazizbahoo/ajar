@@ -186,6 +186,8 @@ pub struct PaletteView {
     pub primary: Option<Primary>,
     pub actions: bool,
     pub menu: Option<MenuView>,
+    /// The card that is lit in the row of widgets.
+    pub widget: Option<String>,
     pub bar: Vec<BarCommand>,
     pub bar_selection: Option<usize>,
     pub draggable: bool,

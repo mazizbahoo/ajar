@@ -721,6 +721,11 @@
   border-bottom-right-radius: calc(var(--size-menu-button) / 2);
   transform-origin: 100% 100%;
 }
+.menu[data-anchor='under'] {
+  right: var(--space-md);
+  top: calc(100% + var(--space-sm));
+  transform-origin: 100% 0;
+}
 .menu[data-anchor='app'] {
   left: var(--space-md);
   bottom: var(--space-md);
@@ -961,14 +966,6 @@
   color: var(--color-text-secondary);
 }
 [data-refreshing] .symbol,
-.card-message .symbol[data-symbol='progress.indicator'] {
-  animation: spin 1s linear infinite;
-}
-@keyframes spin {
-  to {
-    rotate: 1turn;
-  }
-}
 .card-rates {
   position: absolute;
   right: var(--space-lg);

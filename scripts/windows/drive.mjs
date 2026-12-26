@@ -1041,6 +1041,39 @@ try {
     await ask('press ctrl+w');
     await until('the window to go', async () => !notes());
   });
+  await step('widgets read this PC, the clock and the weather', async () => {
+    const layout = (...slots) => ({ slots: slots.map(([kind, span]) => ({ kind, span })), hidden: false, hideTitles: false, zones: ['Europe/London', 'Asia/Tokyo', 'America/New_York'] });
+    await set('weatherPlace', { city: 'London', latitude: 51.507, longitude: -0.128, zone: 'Europe/London' });
+    await set('compactMode', false);
+    await set('widgetLayout', layout(['cpu', 3], ['memory', 3], ['network', 3], ['nowPlaying', 3]));
+    await ask('press alt+space');
+    await until('the palette', visible);
+    const text = (kind) => page.evaluate((k) => document.querySelector(`.widget-card[data-kind="${k}"]`)?.textContent ?? '', kind);
+    await until('the processor', async () => /\d/.test(await text('cpu')), 15000);
+    await until('the memory', async () => /[1-9].*B/.test(await text('memory')));
+    await until('the network', async () => /\d.*\/s.*\/s/.test(await text('network')), 15000);
+    await until('the player', async () => (await text('nowPlaying')).includes('Nothing playing'), 15000);
+    await wait(5000);
+    await shot('97-widgets');
+    await ask('press up');
+    await until('the first card', () => page.evaluate(() => document.querySelector('.widget-card[data-selected]')?.dataset.kind === 'cpu'));
+    await ask('press right');
+    await until('the next card', () => page.evaluate(() => document.querySelector('.widget-card[data-selected]')?.dataset.kind === 'memory'));
+    await set('widgetLayout', layout(['weather', 6], ['worldClocks', 6]));
+    await until('the clocks', async () => /Tokyo/.test(await text('worldClocks')));
+    await until('the weather', async () => /\d+°[CF]/.test(await text('weather')), 30000);
+    await shot('98-widgets-weather');
+    await ask('press escape');
+    await set('compactMode', true);
+    await set('showWidgetsInCompactMode', true);
+    await ask('press alt+space');
+    await until('the palette', visible);
+    await wait(500);
+    await shot('99-widgets-compact');
+    await ask('press escape');
+    await set('showWidgetsInCompactMode', false);
+    await set('widgetLayout', layout());
+  });
   await step('an app is uninstalled with what it leaves behind', async () => {
     await leave();
     // An app that was only copied here: a folder among the programs, a shortcut, and settings of its own.

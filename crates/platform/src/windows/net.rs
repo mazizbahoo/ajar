@@ -1,6 +1,6 @@
 //! Requests to the internet, over Windows' own TLS and its certificates.
 
-use crate::NetError;
+use crate::{Fetch, NetError, Reply};
 use std::sync::LazyLock;
 use std::time::Duration;
 use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
@@ -14,6 +14,17 @@ static AGENT: LazyLock<Agent> = LazyLock::new(|| {
 pub fn download(url: &str, timeout: Duration) -> Result<Vec<u8>, NetError> {
     let mut reply = AGENT.get(url).config().timeout_global(Some(timeout)).build().call().map_err(why)?;
     reply.body_mut().read_to_vec().map_err(why)
+}
+pub fn fetch(f: &Fetch) -> Result<Reply, NetError> {
+    let mut call = AGENT.get(&f.url).config().timeout_global(Some(f.timeout)).build().header("User-Agent", &f.agent);
+    if let Some(since) = &f.if_modified_since {
+        call = call.header("If-Modified-Since", since);
+    }
+    let mut reply = call.call().map_err(why)?;
+    let header = |name| reply.headers().get(name).and_then(|v| v.to_str().ok()).map(str::to_owned);
+    let (expires, last_modified) = (header("Expires"), header("Last-Modified"));
+    let body = reply.body_mut().read_to_vec().map_err(why)?;
+    Ok(Reply { status: reply.status().as_u16(), body, expires, last_modified })
 }
 fn why(e: ureq::Error) -> NetError {
     match e {

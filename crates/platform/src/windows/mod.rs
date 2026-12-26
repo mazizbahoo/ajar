@@ -7,6 +7,7 @@ mod caret;
 mod clipboard;
 mod commands;
 mod console;
+mod counters;
 mod dialogs;
 mod eject;
 mod folders;
@@ -17,6 +18,7 @@ mod insert;
 mod keys;
 mod layouts;
 mod login;
+mod media;
 mod menus;
 mod net;
 mod ocr;
@@ -103,6 +105,21 @@ impl Platform for Windows {
         timeout: std::time::Duration,
     ) -> std::result::Result<Vec<u8>, NetError> {
         net::download(url, timeout)
+    }
+    fn fetch(&self, request: &Fetch) -> std::result::Result<Reply, NetError> {
+        net::fetch(request)
+    }
+    fn counters(&self, of: &BTreeSet<Widget>) -> Counters {
+        counters::read(of)
+    }
+    fn media_session(&self) -> Option<Session> {
+        media::session()
+    }
+    fn media_artwork(&self) -> Option<Vec<u8>> {
+        media::artwork()
+    }
+    fn control_media(&self, track: &Track, command: Command) -> Result<()> {
+        media::control(track, command)
     }
     fn settings_pages(&self) -> Vec<AppInfo> {
         settings::pages()

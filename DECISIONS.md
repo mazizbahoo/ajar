@@ -282,3 +282,20 @@ where the original opens popovers of their own.
 **Titles of notes.** Characters Windows forbids in file names are replaced, and a removed note goes to the Recycle Bin.
 
 **Note shortcuts.** The keys with ⌘⌥ keep their letter or digit with Ctrl Alt, and AltGr never triggers them, so it still types its own characters.
+
+**Finding a city for the weather.** Apple Maps is replaced by Open-Meteo's place search (GeoNames), asked only while someone types in
+Settings › Widgets. It sees the letters typed and the language, nothing else.
+
+**Weather requests.** The forecast comes from MET Norway as in the original, with the place rounded to about a hundred metres. The request
+names the app and its version and no address to write to; MET Norway recommends adding one, which is left to the maintainer.
+
+**Flight Tracker.** Hidden: its flights come from a server run for the original alone. An imported layout keeps the card's place unseen.
+
+**Now Playing.** Windows' own media controls answer for whatever plays, so there is no choice of player and no permission to ask for.
+With nothing playing the card opens Windows' media player, and a player that can't be paused from outside is opened instead.
+
+**Graphs.** They open the Task Manager in place of Activity Monitor. Temperatures follow the country set in Windows.
+
+**Agenda, AI usage and chat cards.** They join the gallery with the calendar and AI pages they depend on.
+
+**Adding a clock.** One menu with a search field and a heading per region, where the original opens a menu inside a menu.

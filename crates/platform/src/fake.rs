@@ -1,5 +1,6 @@
 //! A made-up computer: fixed apps, recorded calls. Tests and the browser preview run on it.
 
+use ajar_core::widgets::{Command, Counters, CpuTicks, Link, Memory, Session, Track, Widget};
 use ajar_core::custom_commands::shell::{Launch, Outcome, Termination};
 use ajar_core::window_management::layouts::Display;
 use crate::*;
@@ -16,6 +17,10 @@ pub struct Fake {
     pub region: Mutex<Region>,
     /// What each address answers; any other one is offline.
     pub pages: Mutex<std::collections::HashMap<String, Vec<u8>>>,
+    /// Answers with their headers; a page in `pages` answers without any.
+    pub replies: Mutex<std::collections::HashMap<String, Reply>>,
+    pub playing: Mutex<Option<Session>>,
+    pub cover: Mutex<Option<Vec<u8>>>,
     /// What the window in front has on its menu bar.
     pub menus: Mutex<Vec<Node>>,
     /// The modifiers someone is holding down.
@@ -743,6 +748,44 @@ impl Platform for Fake {
     fn download(&self, url: &str, _: std::time::Duration) -> std::result::Result<Vec<u8>, NetError> {
         self.log(format!("download {url}"));
         self.pages.lock().unwrap().get(url).cloned().ok_or(NetError::Offline)
+    }
+    fn fetch(&self, f: &Fetch) -> std::result::Result<Reply, NetError> {
+        self.log(format!("fetch {}{}", f.url, f.if_modified_since.as_ref().map(|s| format!(" since {s}")).unwrap_or_default()));
+        if let Some(reply) = self.replies.lock().unwrap().get(&f.url) {
+            return Ok(reply.clone());
+        }
+        let page = self.pages.lock().unwrap().get(&f.url).cloned();
+        page.map(|body| Reply { status: 200, body, ..Default::default() }).ok_or(NetError::Offline)
+    }
+    fn counters(&self, of: &BTreeSet<Widget>) -> Counters {
+        self.log(format!("counters {}", of.iter().map(Widget::raw).collect::<Vec<_>>().join(" ")));
+        let time = crate::clock();
+        // Something for the graphs to draw.
+        let (tick, wave) = ((time * 1000.0) as u32, (time / 3.0).sin() * 0.3 + 0.4);
+        Counters {
+            time,
+            cpu: of.contains(&Widget::Cpu).then(|| CpuTicks { user: tick / 4, system: tick / 8, idle: tick / 8 * 5 }),
+            memory: of.contains(&Widget::Memory).then(|| Memory { used: (wave * 16e9) as u64, total: 16 << 30 }),
+            links: of.contains(&Widget::Network).then(|| {
+                let link = Link { received: (time * 900_000.0) as u64, sent: (time * 120_000.0) as u64 };
+                [(1, link)].into()
+            }),
+        }
+    }
+    fn media_session(&self) -> Option<Session> {
+        self.log("media session");
+        self.playing.lock().unwrap().clone()
+    }
+    fn media_artwork(&self) -> Option<Vec<u8>> {
+        self.log("media artwork");
+        self.cover.lock().unwrap().clone()
+    }
+    fn control_media(&self, track: &Track, command: Command) -> Result<()> {
+        self.log(format!("media {command:?} {}", track.title));
+        if let Some(s) = self.playing.lock().unwrap().as_mut().filter(|_| command == Command::Toggle) {
+            s.playing = !s.playing;
+        }
+        Ok(())
     }
     fn now(&self) -> f64 {
         self.clock.lock().unwrap().unwrap_or_else(|| {

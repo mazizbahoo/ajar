@@ -8,7 +8,7 @@ import { Symbol } from '../Symbol';
 import type { Menu } from '../types';
 
 /** Holds a closed menu for the length of its exit, so it leaves instead of vanishing. */
-export function MenuLayer({ menu, scale }: { menu: Menu | null; scale: number }) {
+export function MenuLayer({ menu, scale, below }: { menu: Menu | null; scale: number; below: boolean }) {
   const [shown, setShown] = useState(menu);
   if (menu && menu !== shown) setShown(menu);
   useEffect(() => {
@@ -21,7 +21,7 @@ export function MenuLayer({ menu, scale }: { menu: Menu | null; scale: number })
   return (
     <>
       {menu && <div className="menu-catcher" onPointerDown={() => send('palette.menuClose')} onContextMenu={(e) => e.preventDefault()} />}
-      <PopoverMenu key={shown.token} menu={shown} closing={!menu} scale={scale} />
+      <PopoverMenu key={shown.token} menu={shown} closing={!menu} scale={scale} under={below && shown.anchor === 'actions'} />
     </>
   );
 }
@@ -29,7 +29,8 @@ export function MenuLayer({ menu, scale }: { menu: Menu | null; scale: number })
 /** Those that hang from a form's own control. */
 const CONTROL_MENUS = new Set(['placeholders', 'icon', 'application']);
 
-function PopoverMenu({ menu, closing, scale }: { menu: Menu; closing: boolean; scale: number }) {
+/** `under` the whole compact panel, which has no room for it. */
+function PopoverMenu({ menu, closing, scale, under }: { menu: Menu; closing: boolean; scale: number; under: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -85,7 +86,7 @@ function PopoverMenu({ menu, closing, scale }: { menu: Menu; closing: boolean; s
   }, [menu.selection, menu.items.length]);
 
   const onControl = CONTROL_MENUS.has(menu.anchor);
-  const below = menu.anchor !== 'actions' && menu.anchor !== 'app';
+  const below = under || (menu.anchor !== 'actions' && menu.anchor !== 'app');
   const search = (
     <input
       ref={field}
@@ -111,7 +112,7 @@ function PopoverMenu({ menu, closing, scale }: { menu: Menu; closing: boolean; s
     </div>
   );
   return (
-    <div ref={box} className="menu" style={spot} data-wide={menu.anchor === 'argument' || undefined} data-anchor={onControl ? 'control' : below ? 'header' : menu.anchor} data-closing={closing || undefined} role="menu">
+    <div ref={box} className="menu" style={spot} data-wide={menu.anchor === 'argument' || undefined} data-anchor={under ? 'under' : onControl ? 'control' : below ? 'header' : menu.anchor} data-closing={closing || undefined} role="menu">
       {below && search}
       {below && <hr />}
       {menu.items.length ? (

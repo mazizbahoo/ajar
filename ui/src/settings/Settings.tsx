@@ -10,6 +10,7 @@ import { act, Controls, Words } from './Controls';
 import { Editor, type Editing } from './Editor';
 import { Recorder, useRecording } from './Recorder';
 import type { Group, Line, Page, Recording, Tab, Way } from './types';
+import { CityPicker, Gallery, Strip } from './Widgets';
 import './settings.css';
 
 export function Settings(_: { look: Look }) {
@@ -256,6 +257,9 @@ function Section({ group }: { group: Group }) {
 
 function LineView({ line: l }: { line: Line }) {
   if (l.kind === 'filter') return <Filter line={l} />;
+  if (l.kind === 'strip') return <Strip line={l} />;
+  if (l.kind === 'gallery') return <Gallery line={l} />;
+  if (l.kind === 'city') return <CityPicker line={l} />;
   if (l.kind === 'note') {
     return (
       <div className="settings-line" data-kind="note" data-middle={l.middle}>
@@ -287,6 +291,7 @@ function LineView({ line: l }: { line: Line }) {
       data-top={l.top}
       data-stacked={l.stacked}
       data-tone={l.tone}
+      data-strong={l.strong}
       inert={l.off}
     >
       {l.icon && (
@@ -298,6 +303,7 @@ function LineView({ line: l }: { line: Line }) {
         <span className="settings-words" onClick={flip}>
           <span className="settings-title">
             <span className="settings-name">{l.path ? <Middle text={l.title} /> : l.title}</span>
+            {l.beside && <small>{l.beside}</small>}
           </span>
           {l.subtitle && (
             <small title={l.wrap ? undefined : l.subtitle} data-wrap={l.wrap || Boolean(l.name) || undefined}>

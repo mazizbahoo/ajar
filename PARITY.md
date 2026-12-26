@@ -156,7 +156,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-pane-owned-commands | Pane-owned commands | launcher | to do | – |
 | F-launcher-navigation-commands | Navigation commands | launcher | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-launcher-favorites | Favorites | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
-| F-launcher-widgets-and-the-start-of-the-results | Widgets and the start of the results | launcher | to do | – |
+| F-launcher-widgets-and-the-start-of-the-results | Widgets and the start of the results | launcher | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | F-launcher-digit-slots | ⌘-digit slots | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-hiding-one-result | Hiding one result | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-reveal-in-finder | Reveal in Finder | launcher | done | app launcher.rs |
@@ -256,11 +256,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-updates-checking | Checking | updates | to do | – |
 | F-updates-installing | Installing | updates | to do | – |
 | F-updates-releasing-into-it | Releasing into it | updates | to do | – |
-| F-widgets-arrange-a-row | Arrange a row | widgets | to do | – |
-| F-widgets-keyboard-and-pointer | Keyboard and pointer | widgets | to do | – |
-| F-widgets-sources-and-lifetimes | Sources and lifetimes | widgets | to do | – |
-| F-widgets-extension-lists-in-tinycast-dev | Extension lists in Tinycast Dev | widgets | to do | – |
-| F-widgets-flight-tracker | Flight Tracker | widgets | to do | – |
+| F-widgets-arrange-a-row | Arrange a row | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
+| F-widgets-keyboard-and-pointer | Keyboard and pointer | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
+| F-widgets-sources-and-lifetimes | Sources and lifetimes | widgets | partial | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs; agenda, AI usage and chats come with stage 6 |
+| F-widgets-extension-lists-in-tinycast-dev | Extension lists in Tinycast Dev | widgets | impossible | Only the original's development builds have it |
+| F-widgets-flight-tracker | Flight Tracker | widgets | impossible | Its flights come from a server run for the original alone (DECISIONS.md) |
 | F-window-layouts-geometry | Geometry | window-layouts | done | core/tests/window_layouts.rs |
 | F-window-layouts-running | Running | window-layouts | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
 | F-window-layouts-the-launch-wait | The launch wait | window-layouts | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
@@ -306,11 +306,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-calcNumberStyle | calculatorNumberStyle | – | to do | – |
 | S-interfaceSize | interfaceSize | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-compactMode | compactMode | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
-| S-showWidgetsInCompactMode | showWidgetsInCompactMode | – | to do | – |
+| S-showWidgetsInCompactMode | showWidgetsInCompactMode | – | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | S-compactBarCommands | compactBarCommands | – | done | app/tests/settings.rs; core hotkeys/capture.rs; shots-settings.mjs |
-| S-widgetLayout | widgetLayout | – | to do | – |
-| S-weatherPlace | weatherPlace | – | to do | – |
-| S-widgetFlight | widgetFlight | – | to do | – |
+| S-widgetLayout | widgetLayout | – | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
+| S-weatherPlace | weatherPlace | – | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
+| S-widgetFlight | widgetFlight | – | impossible | Its flights come from a server run for the original alone (DECISIONS.md) |
 | S-searchScopes | launcherSearchScopes | – | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
 | S-launcherShowsSuggestions | launcherShowsSuggestions | – | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
 | S-rootSearchSensitivity | rootSearchSensitivity | – | to do | – |
@@ -464,7 +464,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-import-settings | Import Backup | – | to do | – |
 | C-import-from-raycast | Import from Raycast | – | to do | – |
 | C-check-for-updates | Check for Updates | – | to do | – |
-| C-manage-widgets | Manage Widgets | – | to do | – |
+| C-manage-widgets | Manage Widgets | – | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | C-settings | Ajar Settings | – | to do | – |
 | C-about | About Ajar | – | done | app/tests/settings.rs; shots-settings.mjs |
 | C-support | Support Ajar | – | to do | – |
@@ -578,11 +578,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-021 | Launcher: Edit Quicklink, Snippet or Custom Command | ⌘E | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | K-022 | Launcher: Put Answer in Search Bar (calculator) | ⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | K-023 | Launcher: Copy Calculation, on a calculator card | ⇧⌘return | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
-| K-024 | Widgets: Previous or next widget | ← / → | to do | – |
-| K-025 | Widgets: Return to the first result | ↓ | to do | – |
-| K-026 | Widgets: Previous page of the selected widget | ⇧⌘↑ | to do | – |
-| K-027 | Widgets: Next page of the selected widget | ⇧⌘↓ | to do | – |
-| K-028 | Widgets: Widen or narrow a widget in a row of 2 or 3 | ⌘+ / ⌘− | to do | – |
+| K-024 | Widgets: Previous or next widget | ← / → | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
+| K-025 | Widgets: Return to the first result | ↓ | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
+| K-026 | Widgets: Previous page of the selected widget | ⇧⌘↑ | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
+| K-027 | Widgets: Next page of the selected widget | ⇧⌘↓ | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
+| K-028 | Widgets: Widen or narrow a widget in a row of 2 or 3 | ⌘+ / ⌘− | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | K-029 | Quick AI: Send, or stop a reply that's streaming | return | to do | – |
 | K-030 | Quick AI: Attach an image, PDF or text file | ⌘V | to do | – |
 | K-031 | Quick AI: In an empty message box, remove the last attachment | delete | to do | – |

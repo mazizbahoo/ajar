@@ -25,11 +25,11 @@ export function Controls({ line }: { line: Line }) {
   );
 }
 
-function One({ control: c, line }: { control: Control; line: Line }) {
+export function One({ control: c, line }: { control: Control; line: Line }) {
   switch (c.k) {
     case 'toggle':
       return (
-        <button className="settings-switch" role="switch" aria-checked={c.on} aria-label={line.title} title={c.hint} disabled={c.off} data-small={c.small} onClick={() => act(c, !c.on)}>
+        <button className="settings-switch" role="switch" aria-checked={c.on} aria-label={c.label ?? line.title} title={c.hint} disabled={c.off} data-small={c.small} onClick={() => act(c, !c.on)}>
           <i />
         </button>
       );
@@ -112,6 +112,14 @@ function One({ control: c, line }: { control: Control; line: Line }) {
       return <Draft control={c} />;
     case 'recorder':
       return <RecorderField control={c} />;
+    case 'hint':
+      return (
+        <button className="settings-hint" onClick={() => act(c)}>
+          {c.text}
+        </button>
+      );
+    case 'city':
+      return null;
     case 'gap':
       return <span className="spacer" />;
   }

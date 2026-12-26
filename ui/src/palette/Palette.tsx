@@ -12,6 +12,8 @@ import { MenuLayer } from './PopoverMenu';
 import { Form } from './Form';
 import { Grid } from './Grid';
 import { Results } from './Results';
+import { setWidgets, WidgetRow } from '../widgets/WidgetRow';
+import type { WidgetCard } from '../widgets/types';
 import './palette.css';
 
 export function Palette({ look }: { look: Look }) {
@@ -22,6 +24,7 @@ export function Palette({ look }: { look: Look }) {
     let body: Body | undefined;
     let detail: Detail | null = null;
     const stop = bridge.listen((event, payload) => {
+      if (event === 'widgets') setWidgets((payload as { cards: WidgetCard[] }).cards);
       if (event !== 'palette') return;
       const next = payload as PaletteView;
       if (latest.current && next.rev < latest.current.rev) return;
@@ -47,6 +50,7 @@ export function Palette({ look }: { look: Look }) {
     <div className="outside" onPointerDown={() => send('palette.blur')} />
     <main className="panel" data-presentation={view.presentation} data-visible={view.visible || undefined} data-mode={view.mode} onMouseDown={keepFocus}>
       {view.presentation === 'compactBar' ? <CompactBar view={view} /> : <div className="panel-ground" />}
+      {view.presentation === 'compactWidgets' && <WidgetRow selected={view.widget ?? undefined} />}
       {!compact && view.body?.kind === 'list' && (
         <div className="content" data-split={view.detail ? true : undefined}>
           <Results view={view} sections={view.body.sections} empty={view.body.empty} scale={look.scale} />
@@ -65,7 +69,7 @@ export function Palette({ look }: { look: Look }) {
       )}
       <Header view={view} compact={compact} />
       {!compact && <BottomBar view={view} />}
-      <MenuLayer menu={view.menu} scale={look.scale} />
+      <MenuLayer menu={view.menu} scale={look.scale} below={view.presentation === 'compactWidgets'} />
       <div className="dimming" data-on={view.dimmed || undefined} />
     </main>
     </>
