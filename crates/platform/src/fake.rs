@@ -787,6 +787,10 @@ impl Platform for Fake {
     }
     fn ask(&self, ask: &crate::web::Ask, stop: &Stop, heard: &mut dyn FnMut(&crate::web::Head, &[u8]) -> bool) -> std::result::Result<crate::web::Head, NetError> {
         self.asked.lock().unwrap().push(ask.clone());
+        // A stand-in that a test started really runs.
+        if ask.url.starts_with("http://127.0.0.1:") && !self.answers.lock().unwrap().contains_key(&ask.url) {
+            return crate::web::ask(&crate::web::local_agent(), ask, stop, heard);
+        }
         let answer = {
             let mut all = self.answers.lock().unwrap();
             let left = all.get_mut(&ask.url).ok_or(NetError::Unreachable)?;

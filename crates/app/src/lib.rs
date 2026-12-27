@@ -11,6 +11,7 @@ pub mod dialog;
 pub mod extensions;
 pub mod files;
 pub mod hotkeys;
+pub mod mcp;
 pub mod media;
 pub mod menu;
 pub mod menu_search;

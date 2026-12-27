@@ -164,6 +164,11 @@ pub fn resource(address: &str) -> Result<String> {
 pub fn same_origin(one: &Url, other: &Url) -> bool {
     one.scheme() == other.scheme() && one.host_str() == other.host_str() && one.port_or_known_default() == other.port_or_known_default()
 }
+/// Where a redirect leads, when a credential may go along.
+pub fn redirected(from: &str, to: &str) -> Option<String> {
+    let from = Url::parse(from).ok()?;
+    from.join(to).ok().filter(|to| same_origin(&from, to)).map(Into::into)
+}
 pub fn resource_covers(resource: &str, address: &str) -> Result<bool> {
     let (parent, child) = (endpoint(resource)?, endpoint(address)?);
     let slashed = |url: &Url| format!("{}/", url.path().trim_end_matches('/'));
