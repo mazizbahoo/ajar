@@ -1,6 +1,6 @@
 ok    starts
-FAIL  the first start shows the guide, whose shortcut opens the launcher: the opening never happened
-      responds: True, threads: 1 Executive, 8 UserRequest, 9 EventPairLow, 6 Unknown
+FAIL  the first start shows the guide, whose shortcut opens the launcher: the opening never came
+      responds: True, threads: 1 Executive, 7 UserRequest, 9 EventPairLow, 6 Unknown
 ok    rests hidden
 ok    Alt+Space shows the compact bar with the focus
 ok    Alt+Space again hides it
@@ -44,53 +44,49 @@ ok    light, background translucent, transparency off
 ok    light, background solid, transparency on
 ok    light, background solid, transparency off
 ok    a second start shows the running one
-FAIL  shortcuts of one's own open screens and apps: the emoji by two taps never happened
-      responds: True, threads: 1 Executive, 70 UserRequest, 26 EventPairLow, 54 Unknown
+ok    shortcuts of one's own open screens and apps
 ok    windows are halved, maximized, covered and put back
 ok    a menu item is found and pressed, and windows are switched
 ok    the palette is dragged, remembered and put back home
-FAIL  settings opens, records a shortcut, turns its switches and closes: stuck at: hiding
-      responds: True, threads: 1 Executive, 71 UserRequest, 12 EventPairLow, 7 Unknown
-FAIL  a note is made, typed, saved, found and put away: stuck at: shot D:\a\ajar\ajar\ci-out\fail-3.png
-      responds: True, threads: 1 Executive, 71 UserRequest, 7 EventPairLow, 7 Unknown
-FAIL  a backup is saved and read back, and settings.json follows both ways: stuck at: shot D:\a\ajar\ajar\ci-out\fail-4.png
-      responds: True, threads: 1 Executive, 71 UserRequest, 7 EventPairLow, 7 Unknown
+ok    settings opens, records a shortcut, turns its switches and closes
+ok    a note is made, typed, saved, found and put away
+ok    a backup is saved and read back, and settings.json follows both ways
+FAIL  folder sync fills a shared folder and takes what another PC wrote: the other note here never happened
+      responds: True, threads: 1 Executive, 75 UserRequest, 22 EventPairLow, 48 Unknown
 ok    links open screens, and ask before they do more
-FAIL  widgets read this PC, the clock and the weather: the processor never happened
-      responds: True, threads: 1 Executive, 80 UserRequest, 8 EventPairLow, 15 Unknown
+ok    widgets read this PC, the clock and the weather
 ok    an app is uninstalled with what it leaves behind
 ok    a room is picked, seen before it is entered, and left again
 ok    memory is measured warm
-[1227/065035.163:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1412
 ok    another language comes with a relaunch
 {
   "warmShowMs": {
-    "median": 62,
-    "worst": 65,
+    "median": 25,
+    "worst": 52,
     "all": [
+      22,
+      22,
       23,
       23,
       23,
-      24,
-      24,
-      62,
-      62,
-      62,
-      63,
-      65
+      25,
+      25,
+      25,
+      50,
+      52
     ]
   },
-  "apps": 9,
+  "apps": 6,
   "keystrokeMs": {
-    "median": 11.4,
-    "worst": 19.1
+    "median": 11.1,
+    "worst": 18.3
   },
-  "currencyCard": "100 USDUS Dollar93.39 EUREuroUpdated today at 6:42 AM",
-  "timeCard": "6:42 AMUTC3:42 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.39 EUREuroUpdated today at 11:01 AM",
+  "timeCard": "11:01 AMUTC8:01 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 6:42:54 AM"
+    "Copied": "Today at 11:01:38 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -98,11 +94,11 @@ ok    another language comes with a relaunch
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 6:43:03 AM"
+    "Copied": "Today at 11:01:47 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 59,
+    "ms": 76,
     "items": 62
   },
   "fileDetails": {
@@ -110,14 +106,16 @@ ok    another language comes with a relaunch
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 6:43 AM",
-    "Modified": "Today at 6:43 AM"
+    "Created": "Today at 11:02 AM",
+    "Modified": "Today at 11:02 AM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
   "eject": "No Disks to Eject",
   "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
+  "tapTries": 1,
+  "hotkeyOwner": "Windows or another app",
   "menus": [
     "New",
     "New Window",
@@ -139,16 +137,37 @@ ok    another language comes with a relaunch
   ],
   "windows": [
     "Untitled  | - Notepad | Notepad",
+    "low tide.tx | t - Notepad | Notepad",
+    "tide notes.t | xt - Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
     "LICENSE - |  Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
-    "tide notes.t | xt - Notepad | Notepad",
-    "low tide.tx | t - Notepad | Notepad",
-    "pier - Fil | e Explorer | Windows Software Development Kit",
-    "Defa | ult | Terminal"
+    "Defa | ult | Terminal",
+    "pier - Fil | e Explorer | Windows Software Development Kit"
   ],
-  "switchedTo": "*Untitled - Notepad",
+  "switchedTo": "low tide.txt - Notepad",
   "layouts": "None",
+  "noteFrames": {
+    "low": [
+      299,
+      270,
+      442,
+      182
+    ],
+    "high": [
+      299,
+      270,
+      442,
+      260
+    ],
+    "corner": [
+      535,
+      40,
+      442,
+      260
+    ]
+  },
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798369425.7202005,\"isDeleted\":false}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -158,61 +177,55 @@ ok    another language comes with a relaunch
   ],
   "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
   "roomWindows": [
-    "*Untitled - Notepad",
+    "low tide.txt - Notepad",
     "Untitled - Notepad",
-    "pier - File Explorer",
     "Default",
-    "LICENSE - Notepad",
-    "*Untitled - Notepad",
     "tide notes.txt - Notepad",
-    "low tide.txt - Notepad"
+    "pier - File Explorer",
+    "*Untitled - Notepad",
+    "LICENSE - Notepad",
+    "*Untitled - Notepad"
   ],
   "room": {
+    "zoomed": false,
     "display": [
       0,
       0,
       1024,
       768
     ],
-    "area": [
-      0,
-      0,
-      1024,
-      720
-    ],
-    "zoomed": false,
     "frame": [
       0,
       0,
       512,
       720
+    ],
+    "area": [
+      0,
+      0,
+      1024,
+      720
     ]
   },
   "memoryWarmMB": {
-    "total": 196.4,
+    "total": 230.1,
     "parts": [
-      "ajar:23.6",
-      "msedgewebview2:29.6",
-      "notepad:1.8",
-      "notepad:1.9",
+      "ajar:48.8",
+      "msedgewebview2:35.5",
+      "notepad:2.4",
+      "notepad:2.6",
       "msedgewebview2:1.8",
-      "msedgewebview2:8.5",
-      "msedgewebview2:4.2",
+      "msedgewebview2:8.7",
+      "msedgewebview2:7",
       "msedgewebview2:2.1",
-      "msedgewebview2:65.7",
-      "msedgewebview2:12.6",
-      "msedgewebview2:7.6",
-      "msedgewebview2:19.5",
-      "msedgewebview2:17.5"
+      "msedgewebview2:81.1",
+      "msedgewebview2:18.3",
+      "msedgewebview2:21.8"
     ]
   },
   "failures": [
     "the first start shows the guide, whose shortcut opens the launcher",
-    "shortcuts of one's own open screens and apps",
-    "settings opens, records a shortcut, turns its switches and closes",
-    "a note is made, typed, saved, found and put away",
-    "a backup is saved and read back, and settings.json follows both ways",
-    "widgets read this PC, the clock and the weather"
+    "folder sync fills a shared folder and takes what another PC wrote"
   ]
 }
 left behind: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'
