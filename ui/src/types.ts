@@ -158,7 +158,7 @@ export interface PaletteView {
   hidesField: boolean;
   quickAiHint: boolean;
   strip: Strip | null;
-  header: { id: string; title: string; icon: Icon; help: string; open: boolean }[];
+  header: { id: string; title: string; icon: Icon | null; help: string; open: boolean }[];
   primary: { title: string; caps: string[]; enabled: boolean; destructive: boolean } | null;
   actions: boolean;
   menu: Menu | null;

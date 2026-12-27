@@ -184,7 +184,7 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
       {!compact &&
         view.header.map((b) => (
           <button key={b.id} className="bar-button header-menu" title={b.help} data-open={b.open || undefined} tabIndex={-1} onClick={() => send('palette.header', { id: b.id })}>
-            <IconView icon={b.icon} points={14} />
+            {b.icon && <IconView icon={b.icon} points={14} />}
             <span>{b.title}</span>
             <span className="chevron">
               <Symbol name="chevron.down" weight={2.6} />

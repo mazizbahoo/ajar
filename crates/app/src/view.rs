@@ -145,7 +145,7 @@ pub struct MenuView {
 pub struct HeaderButton {
     pub id: &'static str,
     pub title: String,
-    pub icon: Icon,
+    pub icon: Option<Icon>,
     pub help: String,
     pub open: bool,
 }

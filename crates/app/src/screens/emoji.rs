@@ -122,7 +122,7 @@ impl Screen for EmojiGrid {
         vec![HeaderButton {
             id: FILTER,
             title: filter.title(),
-            icon: Icon::symbol(filter.symbol()),
+            icon: Some(Icon::symbol(filter.symbol())),
             help: tr!("Filter by category  Ctrl P"),
             open: c.header_is_open(FILTER),
         }]

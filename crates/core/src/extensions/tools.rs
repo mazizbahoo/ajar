@@ -72,6 +72,9 @@ pub fn build_words(entries: &[String], to: &str) -> Vec<String> {
     let fixed = [
         "--bundle", "--platform=node", "--format=cjs", "--target=node20", "--minify-syntax", "--log-level=warning", "--external:react",
         "--external:react/jsx-runtime", "--external:react/jsx-dev-runtime", "--external:@raycast/api", "--jsx=automatic",
+        // Parts in another language have a program of their own, which only Raycast's tool builds. Asked for as the rest is, for the
+        // host to say so once one is used.
+        "--external:swift:*", "--external:rust:*", "--supported:dynamic-import=false",
     ];
     entries.iter().cloned().chain(fixed.map(String::from)).chain([format!("--outdir={to}")]).collect()
 }

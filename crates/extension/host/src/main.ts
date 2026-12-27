@@ -1,5 +1,7 @@
 // Runs one command of one extension. The app starts it, says what to run, and hears back what to draw.
+import { readFileSync } from 'node:fs';
 import Module from 'node:module';
+import { dirname } from 'node:path';
 import * as React from 'react';
 import * as jsx from 'react/jsx-runtime';
 import { api, useRendered } from './api';
@@ -20,7 +22,24 @@ const own: Record<string, unknown> = {
 };
 const loader = Module as any;
 const load = loader._load;
-loader._load = (name: string, ...rest: unknown[]) => own[name] ?? load(name, ...rest);
+loader._load = (name: string, ...rest: unknown[]) => own[name] ?? foreign(name) ?? load(name, ...rest);
+/** A built command is always in the older module format, whatever the extension's package.json says of its sources. */
+function commandOf(file: string) {
+  const module = new loader(file, null);
+  module.filename = file;
+  module.paths = loader._nodeModulePaths(dirname(file));
+  module._compile(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''), file, 'commonjs');
+  return module.exports;
+}
+/** A part in Swift or Rust that the build left out. The rest of the extension works; only using it fails. */
+function foreign(name: string) {
+  const language = /^(swift|rust):/.exec(name)?.[1];
+  if (!language) return undefined;
+  const missing = async () => {
+    throw new Error(language === 'swift' ? 'This part is written in Swift and only runs on macOS.' : "This part is written in Rust and wasn't built. Install the extension from the store instead.");
+  };
+  return new Proxy({ __esModule: true } as Record<string, unknown>, { get: (o, k) => (k in o || typeof k === 'symbol' || k === 'then' ? o[k as string] : missing) });
+}
 
 const root: Root = { children: [], changed: () => draw() };
 let isWaiting = false;
@@ -122,7 +141,7 @@ function start(l: Launch) {
     fallbackText: l.fallbackText,
   };
   try {
-    const module = load(l.file, null, true);
+    const module = commandOf(l.file);
     const command = module?.default ?? module;
     if (typeof command !== 'function' && !useRendered.element) throw new Error('This command has nothing to run.');
     if (l.mode === 'no-view') {

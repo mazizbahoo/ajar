@@ -240,7 +240,7 @@ impl Screen for Command {
         vec![HeaderButton {
             id: FILTER,
             title: now.title.clone(),
-            icon: picture(&now.icon).unwrap_or_else(|| Icon::plain("line.3.horizontal.decrease")),
+            icon: picture(&now.icon),
             help: format!("{}  Ctrl P", if tip.is_empty() { tr!("Filter") } else { tip }),
             open: c.header_is_open(FILTER),
         }]

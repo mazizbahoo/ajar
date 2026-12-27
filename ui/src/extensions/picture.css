@@ -91,3 +91,10 @@
 .drawn[data-mask='roundedrectangle'] {
   border-radius: 20%;
 }
+/* Raycast draws these full. */
+.drawn > :is([data-glyph='dot'], [data-glyph='circle-filled'], [data-glyph='star-filled'], [data-glyph='play-filled'], [data-glyph='pause-filled'], [data-glyph='rewind-filled'], [data-glyph='forward-filled'], [data-glyph='airplane-filled']) {
+  fill: currentColor;
+}
+.drawn > [data-glyph='dot'] {
+  transform: scale(2.6);
+}

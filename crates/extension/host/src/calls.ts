@@ -66,6 +66,8 @@ export class Cache {
     this.#folder = options?.directory ?? launch.cache;
     if (options?.namespace) this.#folder = join(this.#folder, createHash('sha1').update(options.namespace).digest('hex'));
     this.#capacity = options?.capacity ?? Cache.DEFAULT_CAPACITY;
+    // Handed around on their own, as `useSyncExternalStore(cache.subscribe, …)` does.
+    for (const name of ['get', 'has', 'set', 'remove', 'clear', 'subscribe'] as const) (this as any)[name] = (this[name] as any).bind(this);
   }
   get storageDirectory() {
     return this.#folder;

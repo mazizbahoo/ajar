@@ -242,6 +242,11 @@ test('pictures of every sort', async (t) => {
   ]);
 });
 
+test('the parts of a cache work on their own too', async (t) => {
+  const r = await host(t, `module.exports.default = () => { const c = new api.Cache(); const { subscribe, set, get } = c; let n = 0; const stop = subscribe(() => n++); set('k', 'v'); stop(); set('k', 'w'); console.log(n, get('k')); };`, { mode: 'no-view' });
+  assert.equal((await r.next('log')).text, '1 w');
+});
+
 test('the cache answers at once and stays', async (t) => {
   const r = await host(
     t,
@@ -284,4 +289,15 @@ test('the host goes when the app does', async (t) => {
   const r = await host(t, `module.exports.default = () => h(api.Detail, { markdown: 'x' }); setInterval(() => {}, 100);`);
   await r.screen();
   assert.ok(existsSync(r.home));
+});
+
+test('sources in the newer module format change nothing for the built command', async (t) => {
+  const r = await host(t, `require('node:fs'); module.exports.default = () => console.log('ran', typeof __dirname);`, { mode: 'no-view' }, {}, { 'package.json': '{ "type": "module" }' });
+  assert.equal((await r.next('log')).text, 'ran string');
+});
+
+test('a part in Swift fails only when it is used', async (t) => {
+  const r = await host(t, `const { measure } = require('swift:../../swift'); module.exports.default = async () => { console.log('before'); await measure(); };`, { mode: 'no-view' });
+  assert.equal((await r.next('log')).text, 'before');
+  assert.match((await r.next('failed')).message, /Swift and only runs on macOS/);
 });

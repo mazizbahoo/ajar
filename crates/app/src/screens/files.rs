@@ -168,7 +168,7 @@ impl Screen for Files {
         vec![HeaderButton {
             id: FILTER,
             title: filter.title(),
-            icon: Icon::symbol(filter.symbol()),
+            icon: Some(Icon::symbol(filter.symbol())),
             help: tr!("Filter by type  Ctrl P"),
             open: c.header_is_open(FILTER),
         }]

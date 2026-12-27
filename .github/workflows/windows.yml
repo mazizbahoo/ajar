@@ -35,7 +35,7 @@ jobs:
           set -o pipefail
           node scripts/brand.mjs --check
           npm run build:ui 2>&1 | tee ci-out/ui.log
-          node --test ui/tests/notes.test.ts 2>&1 | tee ci-out/ui-tests.log
+          npm run test:ui 2>&1 | tee ci-out/ui-tests.log
       - name: Build and test the extension host
         shell: bash
         run: |
@@ -59,6 +59,13 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright-core@1 2>&1 | Select-Object -Last 2
           node scripts/windows/drive.mjs 2>&1 | Tee-Object -FilePath ci-out/drive.log
+          exit $LASTEXITCODE
+      - name: Install and run real extensions
+        if: always()
+        shell: pwsh
+        timeout-minutes: 14
+        run: |
+          node scripts/windows/extensions.mjs 2>&1 | Tee-Object -FilePath ci-out/extensions.log
           exit $LASTEXITCODE
       - name: Look for texts without a translation
         if: always()

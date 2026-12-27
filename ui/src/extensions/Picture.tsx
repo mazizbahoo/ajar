@@ -49,7 +49,7 @@ export function Picture({ picture: p, points, tile, fills }: Props) {
     const Glyph = icons[name];
     return (
       <span {...common} data-tile={(tile && !tint) || undefined}>
-        {number ? <b>{+number}</b> : Glyph && <Glyph className="symbol" strokeWidth={2.2} aria-hidden />}
+        {number ? <b>{+number}</b> : Glyph && <Glyph className="symbol" data-glyph={name} strokeWidth={2.2} aria-hidden />}
       </span>
     );
   }

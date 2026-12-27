@@ -7,11 +7,12 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 const HOST = fileURLToPath(new URL('../dist/host.cjs', import.meta.url));
-export async function host(t, source, launch = {}, answers = {}) {
+export async function host(t, source, launch = {}, answers = {}, files = {}) {
   const home = mkdtempSync(join(tmpdir(), 'ajar-host-'));
   for (const f of ['assets', 'support', 'cache']) mkdirSync(join(home, f));
   const file = join(home, 'command.js');
   writeFileSync(file, `const React = require('react'); const h = React.createElement; const api = require('@raycast/api');\n${source}`);
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(home, name), text);
   const child = spawn(process.execPath, [HOST], { stdio: ['pipe', 'pipe', 'inherit'] });
   const heard = [];
   const waiting = [];
