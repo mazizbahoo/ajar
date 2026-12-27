@@ -1,0 +1,218 @@
+//! Programs that work for us: one that is talked to line by line, and one that runs to its end.
+
+use std::ffi::OsStr;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+fn command(program: &Path, folder: &Path) -> Command {
+    let mut c = Command::new(program);
+    c.current_dir(folder);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // No console window of its own.
+        c.creation_flags(0x0800_0000);
+    }
+    c
+}
+
+/// A program that is up until it is dropped.
+pub struct Talk {
+    lines: Option<Sender<String>>,
+    child: Arc<Mutex<Child>>,
+}
+impl Talk {
+    /// `heard` gets every line it prints and then None, on a thread of its own.
+    pub fn start(program: &Path, words: &[&OsStr], folder: &Path, mut heard: impl FnMut(Option<String>) + Send + 'static) -> std::io::Result<Self> {
+        let mut c = command(program, folder);
+        let mut child = c.args(words).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn()?;
+        let (mut input, output) = (child.stdin.take().unwrap(), child.stdout.take().unwrap());
+        let (lines, waiting) = channel::<String>();
+        // Written elsewhere, for a program that is busy doesn't read and must not hold us up.
+        std::thread::spawn(move || {
+            for line in waiting {
+                if input.write_all(line.as_bytes()).and_then(|()| input.write_all(b"\n")).is_err() {
+                    break;
+                }
+            }
+        });
+        std::thread::spawn(move || {
+            let mut output = BufReader::new(output);
+            let mut line = vec![];
+            while matches!(output.read_until(b'\n', &mut line), Ok(n) if n > 0) {
+                let text = String::from_utf8_lossy(&line).trim_end().to_owned();
+                line.clear();
+                if !text.is_empty() {
+                    heard(Some(text));
+                }
+            }
+            heard(None);
+        });
+        Ok(Self { lines: Some(lines), child: Arc::new(Mutex::new(child)) })
+    }
+    pub fn say(&self, line: String) {
+        if let Some(lines) = &self.lines {
+            let _ = lines.send(line);
+        }
+    }
+    pub fn id(&self) -> u32 {
+        self.child.lock().unwrap().id()
+    }
+}
+impl Drop for Talk {
+    /// It is told by the end of its input, and made to go when it doesn't.
+    fn drop(&mut self) {
+        self.lines = None;
+        let child = self.child.clone();
+        std::thread::spawn(move || {
+            for _ in 0..20 {
+                if !matches!(child.lock().unwrap().try_wait(), Ok(None)) {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            let mut child = child.lock().unwrap();
+            let _ = child.kill();
+            let _ = child.wait();
+        });
+    }
+}
+
+/// Runs a program and everything it starts to the end, or until `stop` is set. Answers whether it went well and what it
+/// printed last.
+pub fn run(program: &Path, words: &[&OsStr], folder: &Path, stop: &AtomicBool) -> std::io::Result<(bool, String)> {
+    let mut c = command(program, folder);
+    // Some of these ask questions, which nobody would see.
+    c.args(words).env("CI", "1").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    // What the program needs beside itself, such as the Node next to npm.
+    if let Some(own) = program.parent() {
+        let path = std::env::var_os("PATH").unwrap_or_default();
+        let all = std::iter::once(own.to_path_buf()).chain(std::env::split_paths(&path));
+        if let Ok(all) = std::env::join_paths(all) {
+            c.env("PATH", all);
+        }
+    }
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut c, 0);
+    let mut child = c.spawn()?;
+    #[cfg(windows)]
+    let _job = crate::windows::job::Job::of(&child);
+    let tail = Arc::new(Mutex::new(Vec::<u8>::new()));
+    let read = |mut from: Box<dyn Read + Send>| {
+        let tail = tail.clone();
+        std::thread::spawn(move || {
+            let mut part = [0; 8192];
+            while let Ok(n @ 1..) = from.read(&mut part) {
+                let mut tail = tail.lock().unwrap();
+                tail.extend(&part[..n]);
+                let over = tail.len().saturating_sub(16_384);
+                tail.drain(..over);
+            }
+        })
+    };
+    let readers = [read(Box::new(child.stdout.take().unwrap())), read(Box::new(child.stderr.take().unwrap()))];
+    let status = loop {
+        if let Some(status) = child.try_wait()? {
+            break status;
+        }
+        if stop.load(Ordering::SeqCst) {
+            #[cfg(unix)]
+            let _ = Command::new("kill").args(["-9", "--", &format!("-{}", child.id())]).status();
+            #[cfg(windows)]
+            drop(_job);
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(std::io::ErrorKind::Interrupted.into());
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    };
+    readers.into_iter().for_each(|r| drop(r.join()));
+    let text = String::from_utf8_lossy(&tail.lock().unwrap()).trim().to_owned();
+    Ok((status.success(), text))
+}
+
+/// Where a tool is. `folders` are looked through first, then the PATH, then where installers put such tools.
+pub fn find(name: &str, folders: &[String]) -> Option<PathBuf> {
+    let env = |name: &str| std::env::var_os(name).map(PathBuf::from);
+    let home = env("USERPROFILE").or_else(|| env("HOME")).unwrap_or_default();
+    let own = folders.iter().map(|f| match f.strip_prefix('~') {
+        Some(rest) => home.join(rest.trim_start_matches(['/', '\\'])),
+        None => f.into(),
+    });
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let usual = [
+        ("ProgramFiles", "nodejs"),
+        ("ProgramFiles", "Volta"),
+        ("ProgramFiles", "Yarn\\bin"),
+        ("ProgramData", "chocolatey\\bin"),
+        ("NVM_SYMLINK", ""),
+        ("APPDATA", "npm"),
+        ("PNPM_HOME", ""),
+        ("LOCALAPPDATA", "pnpm"),
+        ("LOCALAPPDATA", "Volta\\bin"),
+        ("LOCALAPPDATA", "Yarn\\bin"),
+        ("LOCALAPPDATA", "mise\\shims"),
+        ("LOCALAPPDATA", "Microsoft\\WinGet\\Links"),
+        ("USERPROFILE", ".bun\\bin"),
+        ("USERPROFILE", ".volta\\bin"),
+        ("USERPROFILE", "scoop\\shims"),
+        ("USERPROFILE", ".asdf\\shims"),
+        ("USERPROFILE", "AppData\\Roaming\\fnm\\aliases\\default"),
+    ];
+    let usual = usual.iter().filter_map(|(base, rest)| Some(if rest.is_empty() { env(base)? } else { env(base)?.join(rest) }));
+    let names: Vec<String> = if cfg!(windows) { ["exe", "cmd", "bat"].map(|e| format!("{name}.{e}")).into() } else { vec![name.into()] };
+    let all = own.chain(std::env::split_paths(&path)).chain(usual);
+    // A relative folder would be looked for wherever we happen to run.
+    all.filter(|f| f.is_absolute()).flat_map(|f| names.iter().map(move |n| f.join(n)).collect::<Vec<_>>()).find(|p| p.is_file())
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::time::Instant;
+
+    fn words<'a>(all: &'a [&'a str]) -> Vec<&'a OsStr> {
+        all.iter().map(OsStr::new).collect()
+    }
+    #[test]
+    fn a_program_is_talked_to_and_goes_when_we_do() {
+        let (told, heard) = channel();
+        let sh = find("sh", &[]).unwrap();
+        let talk = Talk::start(&sh, &words(&["-c", "while read l; do echo \"got $l\"; done; echo bye"]), Path::new("/"), move |l| drop(told.send(l))).unwrap();
+        talk.say("one".into());
+        assert_eq!(heard.recv().unwrap().as_deref(), Some("got one"));
+        drop(talk);
+        assert_eq!(heard.recv().unwrap().as_deref(), Some("bye"));
+        assert_eq!(heard.recv().unwrap(), None);
+    }
+    #[test]
+    fn a_program_that_will_not_go_is_ended() {
+        let (told, heard) = channel();
+        let talk = Talk::start(&find("sleep", &[]).unwrap(), &words(&["60"]), Path::new("/"), move |l| drop(told.send(l))).unwrap();
+        drop(talk);
+        assert_eq!(heard.recv_timeout(Duration::from_secs(10)).unwrap(), None);
+    }
+    #[test]
+    fn a_run_tells_how_it_went_and_can_be_stopped() {
+        let sh = find("sh", &[]).unwrap();
+        let never = AtomicBool::new(false);
+        assert_eq!(run(&sh, &words(&["-c", "echo out; echo err >&2"]), Path::new("/"), &never).unwrap().0, true);
+        assert_eq!(run(&sh, &words(&["-c", "echo no; exit 3"]), Path::new("/"), &never).unwrap(), (false, "no".into()));
+        let (stop, start) = (AtomicBool::new(true), Instant::now());
+        // The one it started goes with it, or its output would keep us waiting.
+        assert!(run(&sh, &words(&["-c", "sleep 60 & wait"]), Path::new("/"), &stop).is_err());
+        assert!(start.elapsed() < Duration::from_secs(5));
+    }
+    #[test]
+    fn a_folder_of_ones_own_is_looked_through_first() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("sh"), "").unwrap();
+        assert_eq!(find("sh", &[dir.path().to_str().unwrap().into()]), Some(dir.path().join("sh")));
+        assert_eq!(find("no-such-tool-anywhere", &["relative".into()]), None);
+    }
+}

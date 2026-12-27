@@ -4,6 +4,7 @@ pub mod commands;
 pub mod disk;
 pub mod fake;
 pub mod file_index;
+pub mod process;
 pub mod scopes;
 pub mod system;
 #[cfg(windows)]
@@ -268,6 +269,22 @@ pub enum Clip {
     },
     /// The file itself, and its path for a text field.
     File(String),
+    /// Formatted, with the plain words for what doesn't read that.
+    Html {
+        html: String,
+        text: String,
+    },
+}
+
+/// The form in which Windows' clipboard holds HTML: where the parts start stands before them, in bytes.
+pub fn html_format(html: &str) -> String {
+    let (before, after) = ("<html><body>\r\n<!--StartFragment-->", "<!--EndFragment-->\r\n</body></html>");
+    let head = |a: usize, b: usize, c: usize, d: usize| {
+        format!("Version:0.9\r\nStartHTML:{a:010}\r\nEndHTML:{b:010}\r\nStartFragment:{c:010}\r\nEndFragment:{d:010}\r\n")
+    };
+    let start = head(0, 0, 0, 0).len();
+    let (from, to) = (start + before.len(), start + before.len() + html.len());
+    format!("{}{before}{html}{after}", head(start, to + after.len(), from, to))
 }
 
 /// What the disk says about a path.
@@ -573,6 +590,21 @@ pub trait Platform: Send + Sync + 'static {
         timeout: std::time::Duration,
     ) -> std::result::Result<Vec<u8>, NetError>;
     fn fetch(&self, request: &Fetch) -> std::result::Result<Reply, NetError>;
+    /// Reads one large file, but no more than `most` bytes, and gives up once `stop` is set.
+    fn fetch_file(&self, url: &str, most: u64, stop: &std::sync::atomic::AtomicBool) -> std::result::Result<Vec<u8>, NetError>;
+    /// A password or a sign-in that Windows keeps for us.
+    fn secret(&self, name: &str) -> Option<String>;
+    fn set_secret(&self, name: &str, secret: Option<&str>) -> Result<()>;
+    /// The program with this name, as `process::find` looks for it.
+    fn tool(&self, name: &str, folders: &[String]) -> Option<PathBuf> {
+        process::find(name, folders)
+    }
+    /// The paths selected in the app, when it is File Explorer.
+    fn selected_files(&self, app: &FrontApp) -> Option<Vec<String>>;
+    /// The program that opens this file, and what it is called.
+    fn opener(&self, path: &str) -> Option<(String, String)>;
+    /// Takes links that start with `scheme`, but only while no other program does, or gives them back.
+    fn borrow_links(&self, scheme: &str, name: &str, on: bool) -> Result<()>;
     /// Reads only the counters of these widgets.
     fn counters(&self, of: &BTreeSet<Widget>) -> Counters;
     /// What Windows' own media controls show, if anything.
@@ -586,5 +618,16 @@ pub trait Platform: Send + Sync + 'static {
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0.0, |d| d.as_secs_f64())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn copied_html_says_where_it_starts_and_ends() {
+        let made = super::html_format("<b>é</b>");
+        let at = |name: &str| made.split_once(name).unwrap().1[..10].parse::<usize>().unwrap();
+        assert_eq!(&made[at("StartFragment:")..at("EndFragment:")], "<b>é</b>");
+        assert!(made[at("StartHTML:")..].starts_with("<html>") && at("EndHTML:") == made.len());
     }
 }

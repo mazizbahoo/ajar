@@ -185,6 +185,10 @@ pub fn write(clip: &Clip, marked: bool) -> Result<u32> {
                 put(CF_HDROP.0 as u32, &drop_list(&[path]))?;
                 put(CF_UNICODETEXT.0 as u32, &units(path))?;
             }
+            Clip::Html { html, text } => {
+                put(CF_UNICODETEXT.0 as u32, &units(&lines(text)))?;
+                put(format("HTML Format"), crate::html_format(html).as_bytes())?;
+            }
         }
         if marked {
             put(format(OWN), &[1])?;

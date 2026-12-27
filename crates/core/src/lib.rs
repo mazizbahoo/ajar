@@ -14,6 +14,7 @@ pub mod custom_commands;
 pub mod date_format;
 pub mod deeplink;
 pub mod emoji;
+pub mod extensions;
 pub mod files;
 pub mod grid;
 pub mod hotkeys;

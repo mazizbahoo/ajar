@@ -26,6 +26,21 @@ pub fn fetch(f: &Fetch) -> Result<Reply, NetError> {
     let body = reply.body_mut().read_to_vec().map_err(why)?;
     Ok(Reply { status: reply.status().as_u16(), body, expires, last_modified })
 }
+pub fn fetch_file(url: &str, most: u64, stop: &std::sync::atomic::AtomicBool) -> Result<Vec<u8>, NetError> {
+    let mut reply = AGENT.get(url).config().timeout_connect(Some(Duration::from_secs(20))).build().call().map_err(why)?;
+    let mut from = reply.body_mut().with_config().limit(most).reader();
+    let (mut all, mut part) = (vec![], vec![0; 64 * 1024]);
+    loop {
+        if stop.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err(NetError::Failed);
+        }
+        match std::io::Read::read(&mut from, &mut part) {
+            Ok(0) => return Ok(all),
+            Ok(n) => all.extend(&part[..n]),
+            Err(_) => return Err(NetError::Failed),
+        }
+    }
+}
 fn why(e: ureq::Error) -> NetError {
     match e {
         ureq::Error::StatusCode(code) => NetError::Status(code),

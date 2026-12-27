@@ -10,10 +10,12 @@ mod console;
 mod counters;
 mod dialogs;
 mod eject;
+mod explorer;
 mod folders;
 mod hotkeys;
 mod icons;
 mod input;
+pub(crate) mod job;
 mod insert;
 mod keys;
 mod layouts;
@@ -27,6 +29,7 @@ mod pdf;
 mod placing;
 mod recycle;
 mod region;
+mod secrets;
 mod settings;
 mod shell;
 mod system;
@@ -118,6 +121,24 @@ impl Platform for Windows {
     }
     fn fetch(&self, request: &Fetch) -> std::result::Result<Reply, NetError> {
         net::fetch(request)
+    }
+    fn fetch_file(&self, url: &str, most: u64, stop: &std::sync::atomic::AtomicBool) -> std::result::Result<Vec<u8>, NetError> {
+        net::fetch_file(url, most, stop)
+    }
+    fn secret(&self, name: &str) -> Option<String> {
+        secrets::read(name)
+    }
+    fn set_secret(&self, name: &str, secret: Option<&str>) -> Result<()> {
+        secrets::write(name, secret)
+    }
+    fn selected_files(&self, app: &FrontApp) -> Option<Vec<String>> {
+        explorer::selection(app.window)
+    }
+    fn opener(&self, path: &str) -> Option<(String, String)> {
+        explorer::opener(path)
+    }
+    fn borrow_links(&self, scheme: &str, name: &str, on: bool) -> Result<()> {
+        links::borrow(scheme, name, on)
     }
     fn counters(&self, of: &BTreeSet<Widget>) -> Counters {
         counters::read(of)

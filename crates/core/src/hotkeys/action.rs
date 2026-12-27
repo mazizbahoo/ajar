@@ -1,4 +1,5 @@
 use crate::custom_commands::CustomCommand;
+use crate::extensions::CommandRef;
 use crate::launcher::{AppEntry, CommandId, Kind, SystemAction, WindowCommand};
 use crate::quicklinks::Quicklink;
 use crate::snippets::Stored;
@@ -25,6 +26,7 @@ pub enum HotKeyAction {
     Quicklink(Uuid),
     /// By its file.
     Snippet(String),
+    ExtensionCommand(CommandRef),
 }
 const PREFIX: &str = "hotkey.";
 const PALETTE: &str = "togglePalette";
@@ -45,6 +47,7 @@ impl HotKeyAction {
             Self::WindowRoom(id) => format!("windowRoom.{id}"),
             Self::Quicklink(id) => format!("quicklink.{id}"),
             Self::Snippet(id) => format!("snippet.{id}"),
+            Self::ExtensionCommand(id) => format!("extensionCommand.{}", id.path()),
         };
         format!("{PREFIX}{rest}")
     }
@@ -69,6 +72,7 @@ impl HotKeyAction {
             "windowRoom" => uuid().map(Self::WindowRoom),
             "quicklink" => uuid().map(Self::Quicklink),
             "snippet" => Some(Self::Snippet(id.into())),
+            "extensionCommand" => CommandRef::from_path(id).map(Self::ExtensionCommand),
             _ => None,
         }
     }
@@ -89,6 +93,7 @@ impl HotKeyAction {
             .or_else(|| CustomCommand::id_of(id).map(Self::CustomCommand))
             .or_else(|| Quicklink::id_of(id).map(Self::Quicklink))
             .or_else(|| Stored::from_entry_id(id).map(|s| Self::Snippet(s.into())))
+            .or_else(|| CommandRef::from_entry_id(id).map(Self::ExtensionCommand))
     }
     pub fn from_entry(e: &AppEntry) -> Option<Self> {
         match e.kind {

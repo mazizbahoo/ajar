@@ -78,6 +78,11 @@ pub struct Fake {
     pub stubborn: Mutex<HashSet<String>>,
     /// Apps that run without a window.
     pub background: Mutex<HashSet<String>>,
+    pub secrets: Mutex<BTreeMap<String, String>>,
+    /// Where these tools are, or that they are nowhere. Any other is looked for on this computer.
+    pub tools: Mutex<BTreeMap<String, Option<PathBuf>>>,
+    /// What is selected in File Explorer, when that is in front.
+    pub selected: Mutex<Option<Vec<String>>>,
 }
 /// The made-up desktop. Window 1 is in front, on the first of two displays.
 pub struct Desk {
@@ -564,6 +569,10 @@ impl Platform for Fake {
                 self.log(format!("{mark} an image of {} bytes", png.len()));
                 Copy { image: Some(ImageData::Png(png.clone())), ..Default::default() }
             }
+            Clip::Html { html, text } => {
+                self.log(format!("{mark} html {html}"));
+                Copy { text: Some(text.clone()), html: Some(html.clone()), ..Default::default() }
+            }
             Clip::File(f) => {
                 self.log(format!("{mark} the file {f}"));
                 Copy { files: vec![f.clone()], ..Default::default() }
@@ -749,6 +758,37 @@ impl Platform for Fake {
     }
     fn register_links(&self, _: &str, _: &str) -> Result<()> {
         Ok(())
+    }
+    fn borrow_links(&self, scheme: &str, _: &str, on: bool) -> Result<()> {
+        self.log(format!("borrow {scheme} {on}"));
+        Ok(())
+    }
+    fn fetch_file(&self, url: &str, _: u64, _: &std::sync::atomic::AtomicBool) -> std::result::Result<Vec<u8>, NetError> {
+        self.log(format!("fetch file {url}"));
+        self.pages.lock().unwrap().get(url).cloned().ok_or(NetError::Offline)
+    }
+    fn secret(&self, name: &str) -> Option<String> {
+        self.secrets.lock().unwrap().get(name).cloned()
+    }
+    fn set_secret(&self, name: &str, secret: Option<&str>) -> Result<()> {
+        let mut all = self.secrets.lock().unwrap();
+        match secret {
+            Some(s) => drop(all.insert(name.into(), s.into())),
+            None => drop(all.remove(name)),
+        }
+        Ok(())
+    }
+    fn tool(&self, name: &str, folders: &[String]) -> Option<PathBuf> {
+        match self.tools.lock().unwrap().get(name) {
+            Some(known) => known.clone(),
+            None => process::find(name, folders),
+        }
+    }
+    fn selected_files(&self, _: &FrontApp) -> Option<Vec<String>> {
+        self.selected.lock().unwrap().clone()
+    }
+    fn opener(&self, path: &str) -> Option<(String, String)> {
+        path.ends_with(".txt").then(|| ("C:\\Windows\\notepad.exe".into(), "Notepad".into()))
     }
     fn set_starts_at_login(&self, on: bool) -> Result<()> {
         if self.login_is_locked.load(std::sync::atomic::Ordering::SeqCst) {

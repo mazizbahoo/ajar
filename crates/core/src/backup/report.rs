@@ -32,6 +32,7 @@ impl SetupFeature {
             HotKeyAction::SystemAction(_) => SettingsTab::SystemActions,
             HotKeyAction::Quicklink(_) => SettingsTab::Quicklinks,
             HotKeyAction::Snippet(_) => SettingsTab::Snippets,
+            HotKeyAction::ExtensionCommand(_) => SettingsTab::Extensions,
         }))
     }
     pub fn needs_setup(self, d: &Defaults) -> bool {

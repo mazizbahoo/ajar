@@ -269,6 +269,7 @@ pub fn asks(action: &HotKeyAction, input: &Input) -> bool {
             | HotKeyAction::WindowLayout(_)
             | HotKeyAction::WindowRoom(_)
             | HotKeyAction::Quicklink(_)
+            | HotKeyAction::ExtensionCommand(_)
             | HotKeyAction::Snippet(_) => true,
         }
 }
@@ -313,6 +314,7 @@ impl HotKeyAction {
             Self::CustomCommand(id) => format!("{}{id}", crate::custom_commands::ENTRY_PREFIX),
             Self::Quicklink(id) => format!("{}{id}", crate::quicklinks::ENTRY_PREFIX),
             Self::Snippet(id) => format!("{}{id}", crate::snippets::Stored::PREFIX),
+            Self::ExtensionCommand(id) => id.entry_id(),
         })
     }
 }
@@ -321,7 +323,7 @@ impl HotKeyAction {
 
 const IN_PATH: &str = "!$&'()*+,/:=@";
 
-fn encoded(text: &str, also: &str) -> String {
+pub(crate) fn encoded(text: &str, also: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for b in text.bytes() {
         if b.is_ascii_alphanumeric() || b"-._~".contains(&b) || also.as_bytes().contains(&b) {
@@ -333,7 +335,7 @@ fn encoded(text: &str, also: &str) -> String {
     out
 }
 /// None for what is no text. A lone `%` stands for itself.
-fn decoded(text: &str) -> Option<String> {
+pub(crate) fn decoded(text: &str) -> Option<String> {
     let (b, mut out, mut i) = (text.as_bytes(), vec![], 0);
     while i < b.len() {
         let hex = b.get(i + 1..i + 3).filter(|h| b[i] == b'%' && h.iter().all(u8::is_ascii_hexdigit));
