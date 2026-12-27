@@ -1,20 +1,215 @@
-node:events:497
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: spawn D:\a\ajar\ajar\target\release\ajar.exe ENOENT
-    at ChildProcess._handle.onexit (node:internal/child_process:285:19)
-    at onErrorNT (node:internal/child_process:483:16)
-    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
-Emitted 'error' event on ChildProcess instance at:
-    at ChildProcess._handle.onexit (node:internal/child_process:291:12)
-    at onErrorNT (node:internal/child_process:483:16)
-    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
-  errno: -4058,
-  code: 'ENOENT',
-  syscall: 'spawn D:\\a\\ajar\\ajar\\target\\release\\ajar.exe',
-  path: 'D:\\a\\ajar\\ajar\\target\\release\\ajar.exe',
-  spawnargs: [ '--background' ]
+ok    starts
+ok    the first start shows the guide, whose shortcut opens the launcher
+ok    rests hidden
+ok    Alt+Space shows the compact bar with the focus
+ok    Alt+Space again hides it
+ok    warm show is measured
+ok    lists real apps with icons
+ok    finds, opens and learns an app
+ok    actions menu quits it
+ok    a click elsewhere dismisses it
+ok    keystrokes are measured
+ok    a sum is answered, copied and kept
+ok    money converts with live rates
+ok    the clock follows this PC
+ok    clearing the history asks first
+ok    copies reach the history and secrets do not
+ok    an entry is pasted into the app behind
+ok    Alt Enter pastes and keeps the palette
+ok    a picture is kept, drawn, pasted and read
+ok    a file shows what it is and can be dragged out
+ok    sequential paste walks back through the copies
+ok    emoji are drawn, found and pasted
+ok    typed keywords become snippets
+ok    a snippet is chosen and reads the selection
+ok    the home folder is indexed
+ok    files are found, looked at and opened
+ok    a copied PDF is found by its words and opens in Quick Look
+ok    the disk is followed and the Recycle Bin used
+FAIL  quicklinks open apps, pages and files: the note never happened
+      responds: True, threads: 1 Executive, 52 UserRequest, 15 EventPairLow, 101 Unknown
+ok    quicklinks are saved to a file Windows asks about
+ok    commands run, ask first and show what they print
+ok    system actions ask, act and tell
+ok    dark, background followWindows, transparency on
+ok    dark, background followWindows, transparency off
+ok    dark, background translucent, transparency on
+ok    dark, background translucent, transparency off
+ok    dark, background solid, transparency on
+ok    dark, background solid, transparency off
+ok    light, background followWindows, transparency on
+ok    light, background followWindows, transparency off
+ok    light, background translucent, transparency on
+ok    light, background translucent, transparency off
+ok    light, background solid, transparency on
+ok    light, background solid, transparency off
+ok    a second start shows the running one
+ok    shortcuts of one's own open screens and apps
+ok    windows are halved, maximized, covered and put back
+ok    a menu item is found and pressed, and windows are switched
+ok    the palette is dragged, remembered and put back home
+FAIL  settings opens, records a shortcut, turns its switches and closes: stuck at: hiding
+      responds: True, threads: 1 Executive, 71 UserRequest, 11 EventPairLow, 7 Unknown
+FAIL  a note is made, typed, saved, found and put away: stuck at: shot D:\a\ajar\ajar\ci-out\fail-2.png
+      responds: True, threads: 1 Executive, 71 UserRequest, 8 EventPairLow, 7 Unknown
+FAIL  a backup is saved and read back, and settings.json follows both ways: stuck at: shot D:\a\ajar\ajar\ci-out\fail-3.png
+      responds: True, threads: 1 Executive, 71 UserRequest, 8 EventPairLow, 7 Unknown
+FAIL  folder sync fills a shared folder and takes what another PC wrote: stuck at: shot D:\a\ajar\ajar\ci-out\fail-4.png
+      responds: True, threads: 1 Executive, 70 UserRequest, 5 EventPairLow, 7 Unknown
+ok    links open screens, and ask before they do more
+ok    widgets read this PC, the clock and the weather
+ok    an app is uninstalled with what it leaves behind
+ok    a room is picked, seen before it is entered, and left again
+ok    memory is measured warm
+[1227/192201.587:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1412
+ok    another language comes with a relaunch
+{
+  "warmShowMs": {
+    "median": 33,
+    "worst": 34,
+    "all": [
+      24,
+      27,
+      31,
+      31,
+      32,
+      33,
+      34,
+      34,
+      34,
+      34
+    ]
+  },
+  "apps": 8,
+  "keystrokeMs": {
+    "median": 12.3,
+    "worst": 21.4
+  },
+  "currencyCard": "100 USDUS Dollar93.47 EUREuroUpdated today at 7:12 PM",
+  "timeCard": "7:12 PMUTC4:12 AM (tomorrow)Tokyo",
+  "clipFacts": {
+    "Source": "Notepad",
+    "Type": "Color",
+    "Copied": "Today at 7:12:38 PM"
+  },
+  "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
+  "fileFacts": {
+    "Source": "Notepad",
+    "Type": "File",
+    "Path": "D:\\a\\ajar\\ajar\\LICENSE",
+    "Size": "34.1 KB",
+    "Copied": "Today at 7:12:47 PM"
+  },
+  "dropTitle": "LICENSE - Notepad",
+  "fileIndex": {
+    "ms": 82,
+    "items": 62
+  },
+  "fileDetails": {
+    "Name": "tide notes.txt",
+    "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
+    "Type": "Text Document",
+    "Size": "20 bytes",
+    "Created": "Today at 7:13 PM",
+    "Modified": "Today at 7:13 PM"
+  },
+  "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
+  "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
+  "eject": "No Disks to Eject",
+  "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
+  "notifications": "No Notifications",
+  "tapTries": 3,
+  "hotkeyOwner": "Windows or another app",
+  "menus": [
+    "New",
+    "New Window",
+    "Open...",
+    "Save",
+    "Save As...",
+    "Page Setup...",
+    "Print...",
+    "Exit",
+    "Undo",
+    "Find...",
+    "Find Next",
+    "Find Previous",
+    "Replace...",
+    "Go To...",
+    "Select All",
+    "Time/Date",
+    "Word Wrap"
+  ],
+  "windows": [
+    "Untitled  | - Notepad | Notepad",
+    "*Untitled  | - Notepad | Notepad",
+    "LICENSE - |  Notepad | Notepad",
+    "*Untitled  | - Notepad | Notepad",
+    "tide notes.t | xt - Notepad | Notepad",
+    "Defa | ult | Terminal"
+  ],
+  "switchedTo": "*Untitled - Notepad",
+  "layouts": "None",
+  "thawed": 4,
+  "uninstall": [
+    "4 of 4 files selected · 298 KB",
+    "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
+    "Tidewater | ~\\AppDat | a\\Local | matched by name | 4.88 KB",
+    "Tidewater.lnk | ~\\AppData\\Roaming\\Microsoft\\Windows\\Start |  Menu\\Programs | shortcut | 1.18 KB",
+    "Tidewater | ~\\AppData | \\Roaming | matched by name | 4.88 KB"
+  ],
+  "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
+  "roomWindows": [
+    "*Untitled - Notepad",
+    "Untitled - Notepad",
+    "Default",
+    "LICENSE - Notepad",
+    "*Untitled - Notepad",
+    "tide notes.txt - Notepad"
+  ],
+  "room": {
+    "display": [
+      0,
+      0,
+      1024,
+      768
+    ],
+    "zoomed": false,
+    "frame": [
+      0,
+      0,
+      512,
+      720
+    ],
+    "area": [
+      0,
+      0,
+      1024,
+      720
+    ]
+  },
+  "memoryWarmMB": {
+    "total": 208.8,
+    "parts": [
+      "ajar:22.8",
+      "msedgewebview2:27.9",
+      "msedgewebview2:1.8",
+      "msedgewebview2:4.3",
+      "msedgewebview2:8",
+      "msedgewebview2:2.2",
+      "msedgewebview2:64.1",
+      "msedgewebview2:12.8",
+      "msedgewebview2:9",
+      "notepad:1.7",
+      "msedgewebview2:30.3",
+      "msedgewebview2:23.9"
+    ]
+  },
+  "failures": [
+    "quicklinks open apps, pages and files",
+    "settings opens, records a shortcut, turns its switches and closes",
+    "a note is made, typed, saved, found and put away",
+    "a backup is saved and read back, and settings.json follows both ways",
+    "folder sync fills a shared folder and takes what another PC wrote"
+  ]
 }
-
-Node.js v22.24.0
+left behind: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'

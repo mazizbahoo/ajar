@@ -1,130 +1,170 @@
+
+> test:ui
+> node --test ui/tests/*.test.ts
+
 TAP version 13
-# Subtest: line ranges tile the source
-ok 1 - line ranges tile the source
+# Subtest: images keep their own words and inline code is left alone
+ok 1 - images keep their own words and inline code is left alone
   ---
-  duration_ms: 5.0382
+  duration_ms: 29.3562
+  type: 'test'
+  ...
+# Subtest: a badge stays with the text but an illustration gets its own row
+ok 2 - a badge stays with the text but an illustration gets its own row
+  ---
+  duration_ms: 8.1788
+  type: 'test'
+  ...
+# Subtest: image tags are limited to pictures
+ok 3 - image tags are limited to pictures
+  ---
+  duration_ms: 0.3942
+  type: 'test'
+  ...
+# Subtest: an address carries a size and a tint
+ok 4 - an address carries a size and a tint
+  ---
+  duration_ms: 0.2687
+  type: 'test'
+  ...
+# Subtest: documents know underlines, indented code and references outside fences
+ok 5 - documents know underlines, indented code and references outside fences
+  ---
+  duration_ms: 1.8679
+  type: 'test'
+  ...
+# Subtest: only web and mail addresses are links
+ok 6 - only web and mail addresses are links
+  ---
+  duration_ms: 0.3853
+  type: 'test'
+  ...
+# Subtest: line ranges tile the source
+ok 7 - line ranges tile the source
+  ---
+  duration_ms: 6.9006
   type: 'test'
   ...
 # Subtest: block syntax
-ok 2 - block syntax
+ok 8 - block syntax
   ---
-  duration_ms: 1.2921
+  duration_ms: 1.3812
   type: 'test'
   ...
 # Subtest: inline syntax
-ok 3 - inline syntax
+ok 9 - inline syntax
   ---
-  duration_ms: 3.0655
+  duration_ms: 3.0886
   type: 'test'
   ...
 # Subtest: markers, contents and checkboxes
-ok 4 - markers, contents and checkboxes
+ok 10 - markers, contents and checkboxes
   ---
-  duration_ms: 0.5136
+  duration_ms: 0.537
   type: 'test'
   ...
 # Subtest: nesting follows indentation and paragraph breaks
-ok 5 - nesting follows indentation and paragraph breaks
+ok 11 - nesting follows indentation and paragraph breaks
   ---
-  duration_ms: 0.3667
+  duration_ms: 0.2966
   type: 'test'
   ...
 # Subtest: fences know their bounds
-ok 6 - fences know their bounds
+ok 12 - fences know their bounds
   ---
-  duration_ms: 0.2026
+  duration_ms: 0.2044
   type: 'test'
   ...
 # Subtest: lines by offset and by selection
-ok 7 - lines by offset and by selection
+ok 13 - lines by offset and by selection
   ---
-  duration_ms: 0.4127
+  duration_ms: 0.496
   type: 'test'
   ...
 # Subtest: return continues or leaves a list or quote
-ok 8 - return continues or leaves a list or quote
+ok 14 - return continues or leaves a list or quote
   ---
-  duration_ms: 2.0051
+  duration_ms: 2.0078
   type: 'test'
   ...
 # Subtest: backspace at the content start outdents or removes the marker
-ok 9 - backspace at the content start outdents or removes the marker
+ok 15 - backspace at the content start outdents or removes the marker
   ---
-  duration_ms: 0.6421
+  duration_ms: 0.6617
   type: 'test'
   ...
 # Subtest: tab nests under an item, shift+tab takes one step back
-ok 10 - tab nests under an item, shift+tab takes one step back
+ok 16 - tab nests under an item, shift+tab takes one step back
   ---
-  duration_ms: 1.6589
+  duration_ms: 1.7079
   type: 'test'
   ...
 # Subtest: only the numbers of the touched list change
-ok 11 - only the numbers of the touched list change
+ok 17 - only the numbers of the touched list change
   ---
-  duration_ms: 0.7872
+  duration_ms: 0.7426
   type: 'test'
   ...
 # Subtest: inline styles keep the selection and the other styles
-ok 12 - inline styles keep the selection and the other styles
+ok 18 - inline styles keep the selection and the other styles
   ---
-  duration_ms: 1.0896
+  duration_ms: 1.1421
   type: 'test'
   ...
 # Subtest: links, headings and lists
-ok 13 - links, headings and lists
+ok 19 - links, headings and lists
   ---
-  duration_ms: 1.354
+  duration_ms: 1.2996
   type: 'test'
   ...
 # Subtest: tasks are ticked in place and made by [] and a space
-ok 14 - tasks are ticked in place and made by [] and a space
+ok 20 - tasks are ticked in place and made by [] and a space
   ---
-  duration_ms: 0.296
+  duration_ms: 0.3697
   type: 'test'
   ...
 # Subtest: an address is pasted over text as a link
-ok 15 - an address is pasted over text as a link
+ok 21 - an address is pasted over text as a link
   ---
-  duration_ms: 0.3476
+  duration_ms: 0.3821
   type: 'test'
   ...
 # Subtest: code blocks and quotes wrap whole lines
-ok 16 - code blocks and quotes wrap whole lines
+ok 22 - code blocks and quotes wrap whole lines
   ---
-  duration_ms: 0.8914
+  duration_ms: 0.837
   type: 'test'
   ...
 # Subtest: formatting is told only where all of the selection has it
-ok 17 - formatting is told only where all of the selection has it
+ok 23 - formatting is told only where all of the selection has it
   ---
-  duration_ms: 1.246
+  duration_ms: 1.3277
   type: 'test'
   ...
 # Subtest: a lit button takes syntax away and an unlit one adds it
-ok 18 - a lit button takes syntax away and an unlit one adds it
+ok 24 - a lit button takes syntax away and an unlit one adds it
   ---
-  duration_ms: 1.3209
+  duration_ms: 1.3192
   type: 'test'
   ...
 # Subtest: the lines touched are revealed, and whole code blocks
-ok 19 - the lines touched are revealed, and whole code blocks
+ok 25 - the lines touched are revealed, and whole code blocks
   ---
-  duration_ms: 0.403
+  duration_ms: 0.4023
   type: 'test'
   ...
 # Subtest: the caret never rests in hidden syntax
-ok 20 - the caret never rests in hidden syntax
+ok 26 - the caret never rests in hidden syntax
   ---
-  duration_ms: 0.4996
+  duration_ms: 0.4637
   type: 'test'
   ...
-1..20
-# tests 20
+1..26
+# tests 26
 # suites 0
-# pass 20
+# pass 26
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 200.2912
+# duration_ms 248.6259
