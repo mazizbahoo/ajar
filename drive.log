@@ -1,102 +1,226 @@
 ok    starts
-FAIL  the first start shows the guide, whose shortcut opens the launcher: the old one never happened
-      responds: True, threads: 1 Executive, 8 UserRequest, 9 EventPairLow, 6 Unknown
+ok    the first start shows the guide, whose shortcut opens the launcher
 ok    rests hidden
-FAIL  Alt+Space shows the compact bar with the focus: the palette never happened
-      responds: True, threads: 1 Executive, 7 UserRequest, 9 EventPairLow, 6 Unknown
-FAIL  Alt+Space again hides it: it kept the focus
-      responds: True, threads: 1 Executive, 7 UserRequest, 9 EventPairLow, 6 Unknown
-FAIL  warm show is measured: stuck at: press alt+space
-      responds: True, threads: 1 Executive, 6 UserRequest, 6 EventPairLow, 6 Unknown
+ok    Alt+Space shows the compact bar with the focus
+ok    Alt+Space again hides it
+ok    warm show is measured
 ok    lists real apps with icons
 ok    finds, opens and learns an app
-FAIL  actions menu quits it: the palette never happened
-      responds: True, threads: 1 Executive, 11 UserRequest, 9 EventPairLow, 24 Unknown
-FAIL  a click elsewhere dismisses it: the palette never happened
-      responds: True, threads: 1 Executive, 11 UserRequest, 9 EventPairLow, 6 Unknown
-FAIL  keystrokes are measured: the palette never happened
-      responds: True, threads: 1 Executive, 11 UserRequest, 9 EventPairLow, 6 Unknown
-FAIL  a sum is answered, copied and kept: the palette never happened
-      responds: True, threads: 1 Executive, 7 UserRequest, 12 EventPairLow, 6 Unknown
-FAIL  money converts with live rates: the palette never happened
-      responds: True, threads: 1 Executive, 7 UserRequest, 12 EventPairLow, 6 Unknown
-FAIL  the clock follows this PC: the palette never happened
-      responds: True, threads: 1 Executive, 7 UserRequest, 9 EventPairLow, 6 Unknown
-FAIL  clearing the history asks first: the palette never happened
-      responds: True, threads: 1 Executive, 7 UserRequest, 9 EventPairLow, 6 Unknown
-FAIL  copies reach the history and secrets do not: the palette never happened
-      responds: True, threads: 1 Executive, 7 UserRequest, 8 EventPairLow, 6 Unknown
-FAIL  an entry is pasted into the app behind: Notepad holds "hunter2"
-      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
-FAIL  Alt Enter pastes and keeps the palette: the palette never happened
-      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
-FAIL  a picture is kept, drawn, pasted and read: the palette never happened
-      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
-FAIL  a file shows what it is and can be dragged out: the palette never happened
-      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
-FAIL  sequential paste walks back through the copies: the palette never happened
-      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
-FAIL  emoji are drawn, found and pasted: the palette never happened
-      responds: True, threads: 1 Executive, 8 UserRequest, 8 EventPairLow, 6 Unknown
-FAIL  typed keywords become snippets: Notepad holds "newer"
-      responds: True, threads: 1 Executive, 12 UserRequest, 9 EventPairLow, 7 Unknown
-FAIL  a snippet is chosen and reads the selection: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 9 EventPairLow, 7 Unknown
+ok    actions menu quits it
+ok    a click elsewhere dismisses it
+ok    keystrokes are measured
+ok    a sum is answered, copied and kept
+ok    money converts with live rates
+ok    the clock follows this PC
+ok    clearing the history asks first
+ok    copies reach the history and secrets do not
+ok    an entry is pasted into the app behind
+ok    Alt Enter pastes and keeps the palette
+ok    a picture is kept, drawn, pasted and read
+ok    a file shows what it is and can be dragged out
+ok    sequential paste walks back through the copies
+ok    emoji are drawn, found and pasted
+ok    typed keywords become snippets
+ok    a snippet is chosen and reads the selection
 ok    the home folder is indexed
-FAIL  files are found, looked at and opened: the palette never happened
-      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  a copied PDF is found by its words and opens in Quick Look: the palette never happened
-      responds: True, threads: 1 Executive, 18 UserRequest, 15 EventPairLow, 7 Unknown
-FAIL  the disk is followed and the Recycle Bin used: the palette never happened
-      responds: True, threads: 1 Executive, 18 UserRequest, 15 EventPairLow, 7 Unknown
-FAIL  quicklinks open apps, pages and files: the palette never happened
-      responds: True, threads: 1 Executive, 18 UserRequest, 16 EventPairLow, 7 Unknown
-FAIL  quicklinks are saved to a file Windows asks about: the palette never happened
-      responds: True, threads: 1 Executive, 16 UserRequest, 17 EventPairLow, 7 Unknown
-FAIL  commands run, ask first and show what they print: the palette never happened
-      responds: True, threads: 1 Executive, 16 UserRequest, 17 EventPairLow, 7 Unknown
-FAIL  system actions ask, act and tell: the palette never happened
-      responds: True, threads: 1 Executive, 16 UserRequest, 17 EventPairLow, 7 Unknown
-FAIL  dark, background followWindows, transparency on: the palette never happened
-      responds: True, threads: 1 Executive, 16 UserRequest, 14 EventPairLow, 7 Unknown
-FAIL  dark, background followWindows, transparency off: the palette never happened
-      responds: True, threads: 1 Executive, 16 UserRequest, 14 EventPairLow, 7 Unknown
-FAIL  dark, background translucent, transparency on: the palette never happened
-      responds: True, threads: 1 Executive, 16 UserRequest, 14 EventPairLow, 7 Unknown
-FAIL  dark, background translucent, transparency off: the palette never happened
-      responds: True, threads: 1 Executive, 16 UserRequest, 14 EventPairLow, 7 Unknown
-FAIL  dark, background solid, transparency on: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 14 EventPairLow, 7 Unknown
-FAIL  dark, background solid, transparency off: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 14 EventPairLow, 7 Unknown
-FAIL  light, background followWindows, transparency on: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 14 EventPairLow, 7 Unknown
-FAIL  light, background followWindows, transparency off: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 14 EventPairLow, 7 Unknown
-FAIL  light, background translucent, transparency on: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 10 EventPairLow, 7 Unknown
-FAIL  light, background translucent, transparency off: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  light, background solid, transparency on: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  light, background solid, transparency off: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  a second start shows the running one: the palette never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  shortcuts of one's own open screens and apps: the emoji never happened
-      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  windows are halved, maximized, covered and put back: the left half: {"area":[0,0,1024,720],"display":[0,0,1024,768],"frame":[33,26,754,512],"zoomed":false} instead of 0,0,512,720
-      responds: True, threads: 1 Executive, 13 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  a menu item is found and pressed, and windows are switched: the palette never happened
-      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  the palette is dragged, remembered and put back home: the palette never happened
-      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  settings opens, records a shortcut, turns its switches and closes: the palette never happened
-      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
-FAIL  a note is made, typed, saved, found and put away: the palette never happened
-      responds: True, threads: 1 Executive, 12 UserRequest, 6 EventPairLow, 7 Unknown
+ok    files are found, looked at and opened
+ok    a copied PDF is found by its words and opens in Quick Look
+ok    the disk is followed and the Recycle Bin used
+ok    quicklinks open apps, pages and files
+ok    quicklinks are saved to a file Windows asks about
+ok    commands run, ask first and show what they print
+ok    system actions ask, act and tell
+ok    dark, background followWindows, transparency on
+ok    dark, background followWindows, transparency off
+ok    dark, background translucent, transparency on
+ok    dark, background translucent, transparency off
+ok    dark, background solid, transparency on
+ok    dark, background solid, transparency off
+ok    light, background followWindows, transparency on
+ok    light, background followWindows, transparency off
+ok    light, background translucent, transparency on
+ok    light, background translucent, transparency off
+ok    light, background solid, transparency on
+ok    light, background solid, transparency off
+ok    a second start shows the running one
+ok    shortcuts of one's own open screens and apps
+ok    windows are halved, maximized, covered and put back
+ok    a menu item is found and pressed, and windows are switched
+ok    the palette is dragged, remembered and put back home
+ok    settings opens, records a shortcut, turns its switches and closes
+ok    a note is made, typed, saved, found and put away
+FAIL  a backup is saved and read back, and settings.json follows both ways: the file in the settings never happened
+      responds: True, threads: 1 Executive, 85 UserRequest, 21 EventPairLow, 73 Unknown
 ok    links open screens, and ask before they do more
-FAIL  widgets read this PC, the clock and the weather: stuck at: the palette
-      responds: True, threads: 1 Executive, 14 UserRequest, 10 EventPairLow, 7 Unknown
-FAIL  an app is uninstalled with what it leaves behind: stuck at: shot D:\a\ajar\ajar\ci-out\fail-47.png
-      responds: True, threads: 1 Executive, 14 UserRequest, 6 EventPairLow, 7 Unknown
+ok    widgets read this PC, the clock and the weather
+ok    an app is uninstalled with what it leaves behind
+ok    a room is picked, seen before it is entered, and left again
+ok    memory is measured warm
+{
+  "warmShowMs": {
+    "median": 24,
+    "worst": 63,
+    "all": [
+      20,
+      21,
+      21,
+      22,
+      23,
+      24,
+      59,
+      59,
+      60,
+      63
+    ]
+  },
+  "apps": 10,
+  "keystrokeMs": {
+    "median": 12.5,
+    "worst": 20.1
+  },
+  "currencyCard": "100 USDUS Dollar93.39 EUREuroUpdated today at 6:06 AM",
+  "timeCard": "6:06 AMUTC3:06 PMTokyo",
+  "clipFacts": {
+    "Source": "Notepad",
+    "Type": "Color",
+    "Copied": "Today at 6:06:22 AM"
+  },
+  "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
+  "fileFacts": {
+    "Source": "Notepad",
+    "Type": "File",
+    "Path": "D:\\a\\ajar\\ajar\\LICENSE",
+    "Size": "34.1 KB",
+    "Copied": "Today at 6:06:31 AM"
+  },
+  "dropTitle": "LICENSE - Notepad",
+  "fileIndex": {
+    "ms": 62,
+    "items": 62
+  },
+  "fileDetails": {
+    "Name": "tide notes.txt",
+    "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
+    "Type": "Text Document",
+    "Size": "20 bytes",
+    "Created": "Today at 6:07 AM",
+    "Modified": "Today at 6:07 AM"
+  },
+  "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
+  "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
+  "eject": "No Disks to Eject",
+  "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
+  "notifications": "No Notifications",
+  "hotkeyOwner": "Windows or another app",
+  "menus": [
+    "New",
+    "New Window",
+    "Open...",
+    "Save",
+    "Save As...",
+    "Page Setup...",
+    "Print...",
+    "Exit",
+    "Undo",
+    "Find...",
+    "Find Next",
+    "Find Previous",
+    "Replace...",
+    "Go To...",
+    "Select All",
+    "Time/Date",
+    "Word Wrap"
+  ],
+  "windows": [
+    "Untitled  | - Notepad | Notepad",
+    "*Untitled  | - Notepad | Notepad",
+    "LICENSE - |  Notepad | Notepad",
+    "tide notes.t | xt - Notepad | Notepad",
+    "*Untitled  | - Notepad | Notepad",
+    "low tide.tx | t - Notepad | Notepad",
+    "pier - Fil | e Explorer | Windows Software Development Kit",
+    "Defa | ult | Terminal"
+  ],
+  "switchedTo": "*Untitled - Notepad",
+  "layouts": "None",
+  "noteFrames": {
+    "low": [
+      299,
+      270,
+      442,
+      182
+    ],
+    "high": [
+      299,
+      270,
+      442,
+      260
+    ],
+    "corner": [
+      535,
+      40,
+      442,
+      260
+    ]
+  },
+  "uninstall": [
+    "4 of 4 files selected · 298 KB",
+    "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
+    "Tidewater | ~\\AppDat | a\\Local | matched by name | 4.88 KB",
+    "Tidewater.lnk | ~\\AppData\\Roaming\\Microsoft\\Windows\\Start |  Menu\\Programs | shortcut | 1.18 KB",
+    "Tidewater | ~\\AppData | \\Roaming | matched by name | 4.88 KB"
+  ],
+  "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
+  "roomWindows": [
+    "*Untitled - Notepad",
+    "Untitled - Notepad",
+    "pier - File Explorer",
+    "Default",
+    "LICENSE - Notepad",
+    "tide notes.txt - Notepad",
+    "*Untitled - Notepad",
+    "low tide.txt - Notepad"
+  ],
+  "room": {
+    "frame": [
+      0,
+      0,
+      512,
+      720
+    ],
+    "area": [
+      0,
+      0,
+      1024,
+      720
+    ],
+    "display": [
+      0,
+      0,
+      1024,
+      768
+    ],
+    "zoomed": false
+  },
+  "memoryWarmMB": {
+    "total": 286.8,
+    "parts": [
+      "ajar:52.2",
+      "msedgewebview2:36.3",
+      "notepad:2.5",
+      "notepad:2.5",
+      "msedgewebview2:1.8",
+      "msedgewebview2:6.8",
+      "msedgewebview2:10.4",
+      "msedgewebview2:2.2",
+      "msedgewebview2:103.2",
+      "msedgewebview2:20.7",
+      "msedgewebview2:19.6",
+      "msedgewebview2:28.6"
+    ]
+  },
+  "failures": [
+    "a backup is saved and read back, and settings.json follows both ways"
+  ]
+}
+left behind: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'
