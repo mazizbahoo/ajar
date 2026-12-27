@@ -1,5 +1,6 @@
 //! Ajar's state and behaviour. One `Core` behind one lock; the shells only pass events in and views out.
 
+pub mod ai;
 mod backup;
 pub mod calculator;
 pub mod clipboard;

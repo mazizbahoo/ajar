@@ -1,5 +1,7 @@
 //! Requests to the internet, over Windows' own TLS and its certificates.
 
+use crate::commands::Stop;
+use crate::web::{self, why, Ask, Head};
 use crate::{Fetch, NetError, Reply};
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -41,12 +43,9 @@ pub fn fetch_file(url: &str, most: u64, stop: &std::sync::atomic::AtomicBool) ->
         }
     }
 }
-fn why(e: ureq::Error) -> NetError {
-    match e {
-        ureq::Error::StatusCode(code) => NetError::Status(code),
-        ureq::Error::Timeout(_) => NetError::TimedOut,
-        // With no connection, a name can't even be looked up.
-        ureq::Error::HostNotFound => NetError::Offline,
-        _ => NetError::Failed,
-    }
+pub fn ask(ask: &Ask, stop: &Stop, heard: &mut dyn FnMut(&Head, &[u8]) -> bool) -> Result<Head, NetError> {
+    static LOCAL: LazyLock<Agent> = LazyLock::new(web::local_agent);
+    // The other agent refuses plain HTTP by itself.
+    let is_plain = ask.url.starts_with("http:") && ajar_core::ai::is_loopback(&ask.url);
+    web::ask(if is_plain { &LOCAL } else { &AGENT }, ask, stop, heard)
 }

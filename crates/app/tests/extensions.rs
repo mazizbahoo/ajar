@@ -409,7 +409,8 @@ fn one_from_github_is_built_and_only_the_build_is_kept() {
     r.until(|_| r.last("editor").to_string().contains("tree/HEAD"));
     r.app.with(|c| c.set_setting(Key::ExtensionPackageManager, "npm".into()));
     r.act("", "Install", Value::Null);
-    r.until(|_| r.said("Installed TIDES"));
+    // It is really built, by a tool that is started for it, which takes Windows a while.
+    r.until_within(60, |_| r.said("Installed TIDES"));
     let folder = r._dir.path().join("extensions/sam.tides/package");
     let mut kept: Vec<_> = std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).collect();
     kept.sort();

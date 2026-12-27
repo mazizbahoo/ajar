@@ -6,6 +6,20 @@ use ajar_core::window_management::layouts::Display;
 use crate::*;
 use std::sync::{Arc, Mutex};
 
+/// One answer of a server: its status, its headers and its pieces.
+#[derive(Clone, Default)]
+pub struct Answer {
+    pub status: u16,
+    pub headers: Vec<(String, String)>,
+    pub pieces: Vec<String>,
+    /// Says no more after that, and doesn't end.
+    pub hangs: bool,
+}
+impl Answer {
+    pub fn new(status: u16, pieces: &[&str]) -> Self {
+        Self { status, pieces: pieces.iter().map(|p| p.to_string()).collect(), ..Self::default() }
+    }
+}
 #[derive(Default)]
 pub struct Fake {
     /// Every side effect in order, such as `open notepad`.
@@ -79,6 +93,10 @@ pub struct Fake {
     /// Apps that run without a window.
     pub background: Mutex<HashSet<String>>,
     pub secrets: Mutex<BTreeMap<String, String>>,
+    /// What was asked of servers, in order.
+    pub asked: Mutex<Vec<crate::web::Ask>>,
+    /// What each address answers next; its last answer stays.
+    pub answers: Mutex<BTreeMap<String, Vec<Answer>>>,
     /// Where these tools are, or that they are nowhere. Any other is looked for on this computer.
     pub tools: Mutex<BTreeMap<String, Option<PathBuf>>>,
     /// What is selected in File Explorer, when that is in front.
@@ -766,6 +784,23 @@ impl Platform for Fake {
     fn fetch_file(&self, url: &str, _: u64, _: &std::sync::atomic::AtomicBool) -> std::result::Result<Vec<u8>, NetError> {
         self.log(format!("fetch file {url}"));
         self.pages.lock().unwrap().get(url).cloned().ok_or(NetError::Offline)
+    }
+    fn ask(&self, ask: &crate::web::Ask, stop: &Stop, heard: &mut dyn FnMut(&crate::web::Head, &[u8]) -> bool) -> std::result::Result<crate::web::Head, NetError> {
+        self.asked.lock().unwrap().push(ask.clone());
+        let answer = {
+            let mut all = self.answers.lock().unwrap();
+            let left = all.get_mut(&ask.url).ok_or(NetError::Unreachable)?;
+            if left.len() > 1 { left.remove(0) } else { left.first().cloned().ok_or(NetError::Unreachable)? }
+        };
+        let head = crate::web::Head { status: answer.status, headers: answer.headers };
+        let mut is_wanted = heard(&head, &[]);
+        for piece in &answer.pieces {
+            is_wanted = is_wanted && !stop.is_set() && heard(&head, piece.as_bytes());
+        }
+        while answer.hangs && is_wanted && !stop.is_set() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        if stop.is_set() { Err(NetError::Failed) } else { Ok(head) }
     }
     fn secret(&self, name: &str) -> Option<String> {
         self.secrets.lock().unwrap().get(name).cloned()

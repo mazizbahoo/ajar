@@ -7,6 +7,7 @@ pub mod file_index;
 pub mod process;
 pub mod scopes;
 pub mod system;
+pub mod web;
 #[cfg(windows)]
 pub mod windows;
 
@@ -137,6 +138,10 @@ pub enum NetError {
     Offline,
     TimedOut,
     Failed,
+    /// Nobody answers at that address.
+    Unreachable,
+    /// It broke off in the middle.
+    Lost,
     /// The server answered with this instead of 200.
     Status(u16),
 }
@@ -592,6 +597,9 @@ pub trait Platform: Send + Sync + 'static {
     fn fetch(&self, request: &Fetch) -> std::result::Result<Reply, NetError>;
     /// Reads one large file, but no more than `most` bytes, and gives up once `stop` is set.
     fn fetch_file(&self, url: &str, most: u64, stop: &std::sync::atomic::AtomicBool) -> std::result::Result<Vec<u8>, NetError>;
+    /// Asks a server and hands on its answer as it comes, as `web::ask` tells. Only a server on this PC may be asked
+    /// without TLS.
+    fn ask(&self, ask: &web::Ask, stop: &commands::Stop, heard: &mut dyn FnMut(&web::Head, &[u8]) -> bool) -> std::result::Result<web::Head, NetError>;
     /// A password or a sign-in that Windows keeps for us.
     fn secret(&self, name: &str) -> Option<String>;
     fn set_secret(&self, name: &str, secret: Option<&str>) -> Result<()>;

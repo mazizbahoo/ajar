@@ -113,18 +113,19 @@ let why;
 let page;
 /** Edge may freeze a page nobody sees, and a frozen one answers nothing until it is shown. The app never waits for one. */
 async function keepAwake() {
-  const session = await page.context().newCDPSession(page);
   for (const name of ['evaluate', '$', '$$']) {
     const plain = page[name].bind(page);
     page[name] = async (...args) => {
-      const timer = setTimeout(() => {
+      // More than once, for it may freeze again, or the first word may get lost.
+      const timer = setInterval(async () => {
         results.thawed = (results.thawed ?? 0) + 1;
-        session.send('Page.setWebLifecycleState', { state: 'active' }).catch(() => {});
+        const session = await page.context().newCDPSession(page).catch(() => null);
+        await session?.send('Page.setWebLifecycleState', { state: 'active' }).catch(() => {});
       }, 3000);
       try {
         return await plain(...args);
       } finally {
-        clearTimeout(timer);
+        clearInterval(timer);
       }
     };
   }

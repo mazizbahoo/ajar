@@ -125,6 +125,9 @@ impl Platform for Windows {
     fn fetch_file(&self, url: &str, most: u64, stop: &std::sync::atomic::AtomicBool) -> std::result::Result<Vec<u8>, NetError> {
         net::fetch_file(url, most, stop)
     }
+    fn ask(&self, ask: &crate::web::Ask, stop: &Stop, heard: &mut dyn FnMut(&crate::web::Head, &[u8]) -> bool) -> std::result::Result<crate::web::Head, NetError> {
+        net::ask(ask, stop, heard)
+    }
     fn secret(&self, name: &str) -> Option<String> {
         secrets::read(name)
     }

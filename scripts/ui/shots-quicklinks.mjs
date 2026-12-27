@@ -38,6 +38,16 @@ await shots(4874, async ({ page, call, shot, press, type, top }) => {
   await shot('launcher-arguments-filled');
   await press('Escape');
   await expect(at(), 'search');
+  // Letters struck right after Tab belong to the field it leads to, however long the way there takes.
+  await type('search g');
+  await top('Search GitHub');
+  await page.keyboard.press('Control+A');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type(' low tide');
+  await page.waitForTimeout(300);
+  await expect(page.evaluate(() => [document.querySelector('.search').value, document.activeElement.value]), ['search g', 'ajar low tide']);
+  await press('Escape');
   await type('example.com/docs');
   await top('Open in Browser');
   await shot('open-in-browser');

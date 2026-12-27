@@ -21,10 +21,40 @@ fn command(program: &Path, folder: &Path) -> Command {
     c
 }
 
+/// How to start a program that is talked to.
+#[derive(Clone, Debug, Default)]
+pub struct Start {
+    pub program: PathBuf,
+    pub words: Vec<String>,
+    pub folder: PathBuf,
+    /// Variables beside those we have ourselves.
+    pub variables: Vec<(String, String)>,
+    pub without: Vec<String>,
+}
+#[derive(Clone, Debug, PartialEq)]
+pub enum Heard {
+    Line(String),
+    /// A line without an end. The program is made to go.
+    TooLong,
+    /// Its status, if it has one, and what it said last on the side.
+    Ended { status: Option<i32>, said: String },
+}
+/// No line of any protocol we speak is longer.
+const MOST_IN_A_LINE: u64 = 8 * 1024 * 1024;
+
+/// What the program needs beside itself, such as the Node next to npm.
+fn path_with(program: &Path) -> Option<std::ffi::OsString> {
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let all = std::iter::once(program.parent()?.to_path_buf()).chain(std::env::split_paths(&path));
+    std::env::join_paths(all).ok()
+}
+
 /// A program that is up until it is dropped.
 pub struct Talk {
     lines: Option<Arc<Sender<String>>>,
     child: Arc<Mutex<Child>>,
+    #[cfg(windows)]
+    job: Option<crate::windows::job::Job>,
 }
 /// Speaks to the program without keeping it up.
 #[derive(Clone)]
@@ -40,8 +70,45 @@ impl Talk {
     /// `heard` gets every line it prints and then None, on a thread of its own.
     pub fn start(program: &Path, words: &[&OsStr], folder: &Path, mut heard: impl FnMut(Option<String>, &Voice) + Send + 'static) -> std::io::Result<Self> {
         let mut c = command(program, folder);
-        let mut child = c.args(words).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn()?;
+        Self::of(c.args(words), move |what, voice| match what {
+            Heard::Line(line) => heard(Some(line), voice),
+            Heard::TooLong => {}
+            Heard::Ended { .. } => heard(None, voice),
+        })
+    }
+    /// The same with its own variables, and with how it ended.
+    pub fn open(start: &Start, heard: impl FnMut(Heard, &Voice) + Send + 'static) -> std::io::Result<Self> {
+        let mut c = command(&start.program, &start.folder);
+        c.args(&start.words);
+        c.envs(path_with(&start.program).map(|path| ("PATH", path)));
+        c.envs(start.variables.iter().map(|(name, value)| (name, value)));
+        start.without.iter().for_each(|name| _ = c.env_remove(name));
+        Self::of(&mut c, heard)
+    }
+    fn of(c: &mut Command, mut heard: impl FnMut(Heard, &Voice) + Send + 'static) -> std::io::Result<Self> {
+        #[cfg(unix)]
+        std::os::unix::process::CommandExt::process_group(c, 0);
+        let mut child = c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+        #[cfg(windows)]
+        let job = crate::windows::job::Job::of(&child);
         let (mut input, output) = (child.stdin.take().unwrap(), child.stdout.take().unwrap());
+        let mut aside = child.stderr.take().unwrap();
+        let said = Arc::new(Mutex::new(Vec::<u8>::new()));
+        let saying = said.clone();
+        let (whole, all_said) = channel::<()>();
+        std::thread::spawn(move || {
+            // Gone with this thread, which tells that all is read.
+            let _whole = whole;
+            let mut part = [0; 4096];
+            while let Ok(n @ 1..) = aside.read(&mut part) {
+                let mut said = saying.lock().unwrap();
+                said.extend(&part[..n]);
+                let over = said.len().saturating_sub(16_384);
+                said.drain(..over);
+            }
+        });
+        let child = Arc::new(Mutex::new(child));
+        let ending = child.clone();
         let (lines, waiting) = channel::<String>();
         let lines = Arc::new(lines);
         let voice = Voice(Arc::downgrade(&lines));
@@ -56,21 +123,51 @@ impl Talk {
         std::thread::spawn(move || {
             let mut output = BufReader::new(output);
             let mut line = vec![];
-            while matches!(output.read_until(b'\n', &mut line), Ok(n) if n > 0) {
+            while matches!((&mut output).take(MOST_IN_A_LINE).read_until(b'\n', &mut line), Ok(n) if n > 0) {
+                if line.len() as u64 == MOST_IN_A_LINE && !line.ends_with(b"\n") {
+                    let _ = ending.lock().unwrap().kill();
+                    heard(Heard::TooLong, &voice);
+                    break;
+                }
                 let text = String::from_utf8_lossy(&line).trim_end().to_owned();
                 line.clear();
                 if !text.is_empty() {
-                    heard(Some(text), &voice);
+                    heard(Heard::Line(text), &voice);
                 }
             }
-            heard(None, &voice);
+            drop(output);
+            // Its output is closed; it goes by itself in a moment, or when we are dropped.
+            let status = loop {
+                match ending.lock().unwrap().try_wait() {
+                    Ok(None) => {}
+                    Ok(Some(status)) => break status.code(),
+                    Err(_) => break None,
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            };
+            // Something it left behind may hold this open for good, so not for ever.
+            let _ = all_said.recv_timeout(Duration::from_millis(500));
+            let said = String::from_utf8_lossy(&said.lock().unwrap()).trim().to_owned();
+            heard(Heard::Ended { status, said }, &voice);
         });
-        Ok(Self { lines: Some(lines), child: Arc::new(Mutex::new(child)) })
+        Ok(Self {
+            lines: Some(lines),
+            child,
+            #[cfg(windows)]
+            job,
+        })
     }
     pub fn say(&self, line: String) {
         if let Some(lines) = &self.lines {
             let _ = lines.send(line);
         }
+    }
+    /// Nothing more is said. It goes on until it is done.
+    pub fn finish(&mut self) {
+        self.lines = None;
+    }
+    pub fn voice(&self) -> Voice {
+        Voice(self.lines.as_ref().map(Arc::downgrade).unwrap_or_default())
     }
     pub fn id(&self) -> u32 {
         self.child.lock().unwrap().id()
@@ -81,7 +178,12 @@ impl Drop for Talk {
     fn drop(&mut self) {
         self.lines = None;
         let child = self.child.clone();
+        #[cfg(windows)]
+        let _job = self.job.take();
         std::thread::spawn(move || {
+            // What it started goes with it.
+            #[cfg(windows)]
+            let _job = _job;
             for _ in 0..20 {
                 if !matches!(child.lock().unwrap().try_wait(), Ok(None)) {
                     return;
@@ -89,6 +191,8 @@ impl Drop for Talk {
                 std::thread::sleep(Duration::from_millis(50));
             }
             let mut child = child.lock().unwrap();
+            #[cfg(unix)]
+            let _ = Command::new("kill").args(["-9", "--", &format!("-{}", child.id())]).status();
             let _ = child.kill();
             let _ = child.wait();
         });
@@ -101,14 +205,7 @@ pub fn run(program: &Path, words: &[&OsStr], folder: &Path, stop: &AtomicBool) -
     let mut c = command(program, folder);
     // Some of these ask questions, which nobody would see.
     c.args(words).env("CI", "1").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
-    // What the program needs beside itself, such as the Node next to npm.
-    if let Some(own) = program.parent() {
-        let path = std::env::var_os("PATH").unwrap_or_default();
-        let all = std::iter::once(own.to_path_buf()).chain(std::env::split_paths(&path));
-        if let Ok(all) = std::env::join_paths(all) {
-            c.env("PATH", all);
-        }
-    }
+    c.envs(path_with(program).map(|path| ("PATH", path)));
     #[cfg(unix)]
     std::os::unix::process::CommandExt::process_group(&mut c, 0);
     let mut child = c.spawn()?;
@@ -201,6 +298,20 @@ mod tests {
         drop(talk);
         assert_eq!(heard.recv().unwrap().as_deref(), Some("bye"));
         assert_eq!(heard.recv().unwrap(), None);
+    }
+    #[test]
+    fn a_program_has_its_variables_and_tells_how_it_ended() {
+        let (told, heard) = channel();
+        let start = Start {
+            program: find("sh", &[]).unwrap(),
+            words: ["-c", "echo $OWN; echo oh no >&2; exit 3"].map(String::from).into(),
+            folder: "/".into(),
+            variables: vec![("OWN".into(), "mine".into())],
+            without: vec![],
+        };
+        let _talk = Talk::open(&start, move |what, _| drop(told.send(what))).unwrap();
+        assert_eq!(heard.recv().unwrap(), Heard::Line("mine".into()));
+        assert_eq!(heard.recv().unwrap(), Heard::Ended { status: Some(3), said: "oh no".into() });
     }
     #[test]
     fn a_program_that_will_not_go_is_ended() {

@@ -77,6 +77,18 @@ export function installKeys(current: () => PaletteView | null) {
   const root = document.documentElement;
   let timer = 0;
   let chorded = false;
+  // Keys struck while Tab is on its way to another field. They are for that field, so they wait for it.
+  let held: (() => void)[] | null = null;
+  const follow = async (sent: Promise<unknown>) => {
+    if (held) return;
+    held = [];
+    const from = document.activeElement;
+    await sent;
+    for (let i = 0; i < 10 && document.activeElement === from; i++) await new Promise((r) => setTimeout(r, 10));
+    const all: (() => void)[] = held;
+    held = null;
+    all.forEach((strike) => strike());
+  };
   const release = () => {
     clearTimeout(timer);
     chorded = false;
@@ -98,10 +110,15 @@ export function installKeys(current: () => PaletteView | null) {
     const step = view && leavesField(e, view);
     if (step) {
       pressed.preventDefault();
-      void send('palette.key', { key: 'Tab', ctrl: false, alt: false, shift: step === 'back', repeat: false });
+      void follow(send('palette.key', { key: 'Tab', ctrl: false, alt: false, shift: step === 'back', repeat: false }));
       return;
     }
     if (!view || MODIFIERS.has(e.key)) return;
+    if (held && !e.isComposing && !e.ctrlKey && !e.altKey && e.key.length === 1) {
+      pressed.preventDefault();
+      held.push(() => document.execCommand('insertText', false, e.key));
+      return;
+    }
     if (belongsToField(e, view)) {
       if (arrow) moveCaret(e.target, e.key);
       return;
@@ -109,7 +126,10 @@ export function installKeys(current: () => PaletteView | null) {
     pressed.preventDefault();
     // A held key repeats for moving, never for acting.
     if (e.repeat && !e.key.startsWith('Arrow') && e.key !== 'Backspace') return;
-    void send('palette.key', { key: latin(e), ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, repeat: e.repeat });
+    const strike = () => send('palette.key', { key: latin(e), ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, repeat: e.repeat });
+    if (held) held.push(() => void strike());
+    else if (e.key === 'Tab') void follow(strike());
+    else void strike();
   };
   const up = (e: KeyboardEvent) => {
     if (e.key === 'Control') release();

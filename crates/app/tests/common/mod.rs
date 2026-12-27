@@ -106,9 +106,13 @@ impl Rig {
     }
     #[track_caller]
     pub fn until(&self, f: impl Fn(&Self) -> bool) {
+        self.until_within(5, f);
+    }
+    #[track_caller]
+    pub fn until_within(&self, seconds: u64, f: impl Fn(&Self) -> bool) {
         let start = Instant::now();
         while !f(self) {
-            assert!(start.elapsed() < Duration::from_secs(5), "waited too long");
+            assert!(start.elapsed() < Duration::from_secs(seconds), "waited too long");
             std::thread::sleep(Duration::from_millis(5));
         }
     }

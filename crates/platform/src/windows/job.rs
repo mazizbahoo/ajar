@@ -5,6 +5,9 @@ use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::System::JobObjects::*;
 
 pub struct Job(HANDLE);
+// A handle is only a number for Windows, whichever thread uses it.
+unsafe impl Send for Job {}
+unsafe impl Sync for Job {}
 impl Job {
     pub fn of(child: &std::process::Child) -> Option<Self> {
         unsafe {

@@ -61,3 +61,13 @@ fn block(document: &Document) -> Option<String> {
 pub fn sanitized(name: &str) -> String {
     name.chars().filter(|c| !c.is_control() && !matches!(c, '\u{2028}' | '\u{2029}')).take(64).collect()
 }
+
+/// What a picture of this kind is called, for tools that read it from the name.
+pub fn extension_of(mime: &str) -> &'static str {
+    match mime {
+        "image/jpeg" => "jpg",
+        "image/gif" => "gif",
+        "image/webp" => "webp",
+        _ => "png",
+    }
+}

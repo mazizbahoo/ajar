@@ -20,6 +20,9 @@ pub struct Document {
     pub name: String,
 }
 
+pub fn base64(data: &[u8]) -> String {
+    BASE64_STANDARD.encode(data)
+}
 pub fn data_url(mime: &str, data: &[u8]) -> String {
     format!("data:{mime};base64,{}", BASE64_STANDARD.encode(data))
 }
