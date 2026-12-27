@@ -182,6 +182,8 @@ try {
     const answer = await fetch(url).then(async (r) => `${r.status}\n${await r.text()}`, String);
     writeFileSync(`${out}/${name}.txt`, answer.slice(0, 20000));
   }
+  // Whether what the extension asks for is there at all.
+  console.log(`svgl.app answers ${await fetch('https://api.svgl.app').then((r) => r.status, String)}`);
   let isFirst = true;
   for (const [id, title, typed, expected] of ALL) {
     if (Date.now() - begun > MOST) break;

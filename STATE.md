@@ -30,21 +30,23 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - The welcome guide with the Raycast import and the opening animation; all nine interface languages (`scripts/languages.mjs check` finds texts
   that lack one, `scripts/ui/texts.mjs` finds texts that never pass the translator). The languages ran on Windows, the opening not yet.
 
+- Stage 5: extensions. The host, sessions, store, GitHub builds, sign-in, menu bar commands and Settings page. 32 of 35 real extensions work on
+  Windows (`docs/extensions.md`).
+
+- AI, so far: providers, streams, chats and their store in `ajar-core::ai`; replies over HTTP, from Claude Code, OpenCode, Grok and Cursor, and
+  from Codex' server in `crates/app/src/ai`, tested against stand-ins (`crates/app/tests/ai_engines.rs`). No screen uses them yet.
+
 ## Half done
-- A few sentences the Windows side builds itself may still be English.
-- Settings: no AI or extension pages yet.
+- A few sentences the Windows side builds itself may still be English. The AI texts are not translated yet.
 - Folder sync: tested here with two PCs and in Chrome (`shots-sync.mjs`); its Windows step (shot 104) has not passed yet.
-- Stage 1: Check for Updates and Support in the tray; launcher tests for launcher files and the settings file.
+- Stage 1: Check for Updates in the tray (stage 7).
 - Memory asleep is not measured.
 
 ## Next step
-- Read the next Windows run: the opening (animations are now switched on there), folder sync (shot 104). The run for `a0032d0` proved the
-  backup, links, two taps of Ctrl and the relaunch into German.
-- Stage 5: the host (`npm run build:host`, needed before cargo), `ajar-core::extensions`, the app's sessions, installs, trays and Settings page
-  exist and pass `crates/app/tests/extensions.rs`, which runs real Node processes. Still to do: the interface (`ui/src/extensions`, the panel
-  over Settings), translations of the new texts, 20 real extensions, `docs/extensions.md`, PARITY rows, a Windows step, the review.
-- Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
-  still open in PARITY.
+- Read the Windows run for this commit: the drive steps Settings, note, backup and folder sync hung there, for the hidden page had been frozen.
+- Stage 6: MCP servers (`ajar-core::ai::mcp`, `crates/app/src/ai/mcp.rs`), then the chat state and coordinator, Quick AI, the chat window, the AI
+  settings pages, Markdown and maths, plan usage, Quick Actions, dictation, calendar, camera, dictionary. `src-tauri/src/main.rs` still needs
+  `--mcp-relay` (see `servers::relayed`).
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
