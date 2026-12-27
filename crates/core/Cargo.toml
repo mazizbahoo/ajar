@@ -23,6 +23,9 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 aes-gcm = "0.10"
 scrypt = { version = "0.11", default-features = false }
 flate2 = "1"
+url = "2"
+regex-lite = "0.1"
+base64 = "0.22"
 
 [dev-dependencies]
 tempfile = "3"
