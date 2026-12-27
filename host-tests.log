@@ -1,0 +1,146 @@
+
+> test:host
+> npm test -w crates/extension/host
+
+
+> ajar-extension-host@0.1.0 test
+> node build.mjs && node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: a list with sections, accessories, details and actions
+ok 1 - a list with sections, accessories, details and actions
+  ---
+  duration_ms: 145.849
+  type: 'test'
+  ...
+# Subtest: only what changed is sent again
+ok 2 - only what changed is sent again
+  ---
+  duration_ms: 104.8514
+  type: 'test'
+  ...
+# Subtest: screens are pushed and popped, and keep their state
+ok 3 - screens are pushed and popped, and keep their state
+  ---
+  duration_ms: 101.1662
+  type: 'test'
+  ...
+# Subtest: a form holds what is typed, follows its extension, and sends it all
+ok 4 - a form holds what is typed, follows its extension, and sends it all
+  ---
+  duration_ms: 99.9274
+  type: 'test'
+  ...
+# Subtest: a dropdown in the search bar tells where it stands and is kept
+ok 5 - a dropdown in the search bar tells where it stands and is kept
+  ---
+  duration_ms: 222.268
+  type: 'test'
+  ...
+# Subtest: typing is told with its number, and the echo carries it
+ok 6 - typing is told with its number, and the echo carries it
+  ---
+  duration_ms: 94.2094
+  type: 'test'
+  ...
+# Subtest: a command without a view runs and ends, or says why not
+not ok 7 - a command without a view runs and ends, or says why not
+  ---
+  duration_ms: 169.9073
+  type: 'test'
+  location: 'D:\\a\\ajar\\ajar\\crates\\extension\\host\\tests\\host.test.mjs:173:1'
+  failureType: 'hookFailed'
+  error: "EBUSY: resource busy or locked, rmdir 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ajar-host-Hla9NH\\support'"
+  code: 'EBUSY'
+  stack: |-
+    rmdirSync (node:fs:1193:11)
+    _rmdirSync (node:internal/fs/rimraf:236:5)
+    rimrafSync (node:internal/fs/rimraf:194:7)
+    node:internal/fs/rimraf:254:9
+    Array.forEach (<anonymous>)
+    _rmdirSync (node:internal/fs/rimraf:251:7)
+    rimrafSync (node:internal/fs/rimraf:194:7)
+    rmSync (node:fs:1239:10)
+    TestContext.<anonymous> (file:///D:/a/ajar/ajar/crates/extension/host/tests/host.mjs:54:5)
+    TestHook.runInAsyncScope (node:async_hooks:214:14)
+  ...
+# Subtest: what goes wrong while drawing ends the command, and in a handler it does not
+not ok 8 - what goes wrong while drawing ends the command, and in a handler it does not
+  ---
+  duration_ms: 313.97
+  type: 'test'
+  location: 'D:\\a\\ajar\\ajar\\crates\\extension\\host\\tests\\host.test.mjs:188:1'
+  failureType: 'hookFailed'
+  error: "EBUSY: resource busy or locked, rmdir 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ajar-host-ADpF9T\\support'"
+  code: 'EBUSY'
+  stack: |-
+    rmdirSync (node:fs:1193:11)
+    _rmdirSync (node:internal/fs/rimraf:236:5)
+    rimrafSync (node:internal/fs/rimraf:194:7)
+    node:internal/fs/rimraf:254:9
+    Array.forEach (<anonymous>)
+    _rmdirSync (node:internal/fs/rimraf:251:7)
+    rimrafSync (node:internal/fs/rimraf:194:7)
+    rmSync (node:fs:1239:10)
+    TestContext.<anonymous> (file:///D:/a/ajar/ajar/crates/extension/host/tests/host.mjs:54:5)
+    TestHook.runInAsyncScope (node:async_hooks:214:14)
+  ...
+# Subtest: a menu ends once it is loaded, and runs what was chosen
+not ok 9 - a menu ends once it is loaded, and runs what was chosen
+  ---
+  duration_ms: 497.1451
+  type: 'test'
+  location: 'D:\\a\\ajar\\ajar\\crates\\extension\\host\\tests\\host.test.mjs:202:1'
+  failureType: 'hookFailed'
+  error: "EBUSY: resource busy or locked, rmdir 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ajar-host-R6vnaI\\support'"
+  code: 'EBUSY'
+  stack: |-
+    rmdirSync (node:fs:1193:11)
+    _rmdirSync (node:internal/fs/rimraf:236:5)
+    rimrafSync (node:internal/fs/rimraf:194:7)
+    node:internal/fs/rimraf:254:9
+    Array.forEach (<anonymous>)
+    _rmdirSync (node:internal/fs/rimraf:251:7)
+    rimrafSync (node:internal/fs/rimraf:194:7)
+    rmSync (node:fs:1239:10)
+    TestContext.<anonymous> (file:///D:/a/ajar/ajar/crates/extension/host/tests/host.mjs:54:5)
+    TestHook.runInAsyncScope (node:async_hooks:214:14)
+  ...
+# Subtest: pictures of every sort
+ok 10 - pictures of every sort
+  ---
+  duration_ms: 99.1111
+  type: 'test'
+  ...
+# Subtest: the cache answers at once and stays
+ok 11 - the cache answers at once and stays
+  ---
+  duration_ms: 110.2697
+  type: 'test'
+  ...
+# Subtest: older names, the environment and what Raycast alone has
+not ok 12 - older names, the environment and what Raycast alone has
+  ---
+  duration_ms: 5080.066
+  type: 'test'
+  location: 'D:\\a\\ajar\\ajar\\crates\\extension\\host\\tests\\host.test.mjs:255:1'
+  failureType: 'testCodeFailure'
+  error: 'no trash; heard [{"method":"failed","params":{"message":"File URL path must be absolute","stack":"TypeError [ERR_INVALID_FILE_URL_PATH]: File URL path must be absolute\\n    at getPathFromURLWin32 (node:internal/url:1483:11)\\n    at fileURLToPath (node:internal/url:1608:35)\\n    at pathOf (D:\\\\a\\\\ajar\\\\ajar\\\\crates\\\\extension\\\\host\\\\dist\\\\host.cjs:15:18682)\\n    at D:\\\\a\\\\ajar\\\\ajar\\\\crates\\\\extension\\\\host\\\\dist\\\\host.cjs:15:23692\\n    at Array.map (<anonymous>)\\n    at Object.trash (D:\\\\a\\\\ajar\\\\ajar\\\\crates\\\\extension\\\\host\\\\dist\\\\host.cjs:15:23685)\\n    at module.exports.default (C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\ajar-host-Nk4Qkk\\\\command.js:4:83)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"}}]'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Timeout._onTimeout (file:///D:/a/ajar/ajar/crates/extension/host/tests/host.mjs:48:41)
+    listOnTimeout (node:internal/timers:585:17)
+    process.processTimers (node:internal/timers:521:7)
+  ...
+# Subtest: signing in with a browser, and its tokens
+ok 13 - signing in with a browser, and its tokens
+  ---
+  duration_ms: 92.7478
+  type: 'test'
+  ...
+# Subtest: the host goes when the app does
+ok 14 - the host goes when the app does
+  ---
+  duration_ms: 102.924
+  type: 'test'
+  ...

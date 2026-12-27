@@ -1,0 +1,8 @@
+
+> build:host
+> npm run build -w crates/extension/host
+
+
+> ajar-extension-host@0.1.0 build
+> node build.mjs
+
