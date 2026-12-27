@@ -20,6 +20,7 @@ pub mod files;
 pub mod grid;
 pub mod hotkeys;
 pub mod launcher;
+pub mod mcp;
 pub mod menu_search;
 pub mod notes;
 pub mod palette;
