@@ -33,7 +33,7 @@ pub struct Calculator {
     pub calendar: Calendar,
     pub(crate) region: Region,
     pub(crate) region_revision: u64,
-    pub(crate) system: NumberFormat,
+    pub system: NumberFormat,
     /// The interface's names of months and days.
     words: DateStyle,
     memo: RefCell<Option<(Key_, Option<CalcResult>)>>,

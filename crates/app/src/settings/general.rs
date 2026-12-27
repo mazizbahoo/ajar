@@ -83,7 +83,6 @@ impl Page<'_> {
             named([("system", tr!("System")), ("light", tr!("Light")), ("dark", tr!("Dark"))]),
         ));
         self.background()
-            .line(Line::new("Icon style").choice(c, Key::IconStyle, named([("system", tr!("System")), ("colorful", tr!("Colorful"))])))
             .line(Line::new("Show animations").switch(c, Key::AnimationsEnabled));
         let sizes = [("standard", tr!("Default"), 11), ("large", tr!("Large"), 14), ("larger", tr!("Larger"), 17)]
             .map(|(value, title, points)| json!({ "value": value, "title": title, "text": "Aa", "points": points }));

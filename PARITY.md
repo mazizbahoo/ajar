@@ -111,13 +111,13 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs; seen in Windows run 51918635879 |
 | F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | partial | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; the diagnostics' Windows run is pending |
 | F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | done | core/tests/hyper_key.rs; platform test caps_lock_holds_the_chord… in Windows run 51991718953 |
-| F-hotkeys-per-keyboard-remapping | Per-keyboard remapping | hotkeys | to do | – |
+| F-hotkeys-per-keyboard-remapping | Per-keyboard remapping | hotkeys | impossible | The hook swallows the key itself, so no keyboard is remapped and nothing has to be restored |
 | F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | done | core/tests/hyper_key.rs; platform test caps_lock_holds_the_chord… in Windows run 51991718953 |
 | F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | partial | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; the diagnostics' Windows run is pending |
 | F-hotkeys-secure-input | Secure Input | hotkeys | impossible | Windows has no Secure Input: its secure desktop takes the keyboard away from every program |
 | F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
 | F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
-| F-hotkeys-lifecycle | Lifecycle | hotkeys | to do | – |
+| F-hotkeys-lifecycle | Lifecycle | hotkeys | partial | core/tests/hyper_key.rs, app/tests/hotkeys.rs; the hook coming back after the lock screen needs a check on real hardware |
 | F-hotkeys-recorder | Recorder | hotkeys | done | app/tests/settings.rs; core hotkeys/capture.rs; shots-settings.mjs |
 | F-icloud-sync-setup-on-a-new-mac | Setup on a new Mac | icloud-sync | done | app/tests/folder_sync.rs, shots-sync.mjs |
 | F-icloud-sync-what-syncs | What syncs | icloud-sync | done | app/tests/folder_sync.rs, shots-sync.mjs |
@@ -153,7 +153,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-custom-commands | Custom commands | launcher | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-launcher-quick-actions | Quick Actions | launcher | to do | – |
 | F-launcher-notes-commands | Notes commands | launcher | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
-| F-launcher-pane-owned-commands | Pane-owned commands | launcher | to do | – |
+| F-launcher-pane-owned-commands | Pane-owned commands | launcher | done | app/tests/choices.rs |
 | F-launcher-navigation-commands | Navigation commands | launcher | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-launcher-favorites | Favorites | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-widgets-and-the-start-of-the-results | Widgets and the start of the results | launcher | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
@@ -197,11 +197,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-palette-drag-to-reposition | Drag to reposition | palette | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
 | F-palette-drop-guides-and-snapping | Drop guides and snapping | palette | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
 | F-palette-remembering-where-it-was-left | Remembering where it was left | palette | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
-| F-palette-search-field-layout | Search field layout | palette | to do | – |
+| F-palette-search-field-layout | Search field layout | palette | done | scripts/ui/shots-field.mjs: same line at each size, with and without fields |
 | F-palette-ime-composition | IME composition | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
 | F-palette-text-cursor | Text cursor | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
 | F-palette-one-menu-at-a-time | One menu at a time | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
-| F-palette-the-menu-s-own-window | The menu's own window | palette | to do | – |
+| F-palette-the-menu-s-own-window | The menu's own window | palette | done | drawn inside the palette's own window (DECISIONS); app/tests/launcher.rs the_actions_menu_searches_runs_and_closes, shots |
 | F-palette-menu-open-input-freeze | Menu-open input freeze | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
 | F-palette-never-commits-the-search-field | ↵ never commits the search field | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
 | F-palette-the-query-is-one-line | The query is one line | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
@@ -241,11 +241,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-snippets-launcher-and-automatic-keywords | Launcher and automatic keywords | snippets | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
 | F-snippets-search-snippets | Search Snippets | snippets | done | app/tests/snippets.rs; shots snippet-* |
 | F-snippets-launcher-editor | Launcher editor | snippets | done | app/tests/snippets.rs; shots snippet-* |
-| F-snippets-shortcuts | Shortcuts | snippets | to do | – |
+| F-snippets-shortcuts | Shortcuts | snippets | done | app/tests/choices.rs a_snippets_shortcut_types_it_while_both_are_on; keycaps in shots snippet-* |
 | F-snippets-confirmation-hud | Confirmation HUD | snippets | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
 | F-snippets-text-delivery-and-pasteboard-safety | Text delivery and pasteboard safety | snippets | done | Windows run 51842500301 (keywords, selection, clipboard kept); app/tests/snippets.rs |
 | F-snippets-external-edits-and-conflicts | External edits and conflicts | snippets | done | app/tests/snippets.rs; shots snippet-* |
-| F-support-the-window | The window | support | to do | – |
+| F-support-the-window | The window | support | impossible | It asks for money for the original; hidden (DECISIONS) |
 | F-uninstall-attribution | Attribution | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
 | F-uninstall-roots | Roots | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
 | F-uninstall-locking | Locking | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
@@ -265,7 +265,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-window-layouts-running | Running | window-layouts | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
 | F-window-layouts-the-launch-wait | The launch wait | window-layouts | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
 | F-window-layouts-capture | Capture | window-layouts | done | app/tests/window_layouts.rs, settings.rs; core/tests/window_layout_draft.rs; shots-settings.mjs |
-| F-window-layouts-the-editor | The editor | window-layouts | to do | – |
+| F-window-layouts-the-editor | The editor | window-layouts | done | scripts/ui/shots-settings.mjs layout-editor*; app/tests/settings.rs a_layout_is_put_together_in_its_editor |
 | F-window-management-coordinate-space | Coordinate space | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-window-management-geometry | Geometry | window-management | done | core/tests/window_commands.rs, app/tests/window_management.rs |
 | F-window-management-custom-sizes | Custom sizes | window-management | done | core/tests/window_sizes.rs, app/tests/window_management.rs, settings.rs; shots-settings.mjs |
@@ -303,7 +303,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-escapeKeyBehavior | escapeKeyBehavior | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-appearance | appearance | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-language | AppleLanguages | – | done | core/tests/language.rs, app/tests/language.rs; shots-language.mjs (de, fr, ja, ru) |
-| S-calcNumberStyle | calculatorNumberStyle | – | to do | – |
+| S-calcNumberStyle | calculatorNumberStyle | – | done | app/tests/choices.rs |
 | S-interfaceSize | interfaceSize | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-compactMode | compactMode | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-showWidgetsInCompactMode | showWidgetsInCompactMode | – | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
@@ -313,12 +313,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-widgetFlight | widgetFlight | – | impossible | Its flights come from a server run for the original alone (DECISIONS.md) |
 | S-searchScopes | launcherSearchScopes | – | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
 | S-launcherShowsSuggestions | launcherShowsSuggestions | – | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
-| S-rootSearchSensitivity | rootSearchSensitivity | – | to do | – |
+| S-rootSearchSensitivity | rootSearchSensitivity | – | done | app/tests/choices.rs |
 | S-openOnCursorScreen | openOnCursorScreen | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-autoSwitchInputSource | autoSwitchInputSource | – | partial | app/tests/settings.rs; the Windows run is pending |
 | S-paletteDraggable | paletteDraggable | – | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
-| S-animationsEnabled | animationsEnabled | – | to do | – |
-| S-iconStyle | iconStyle | – | to do | – |
+| S-animationsEnabled | animationsEnabled | – | done | app/tests/choices.rs |
+| S-iconStyle | iconStyle | – | impossible | Windows has no icon and widget style to follow; hidden (DECISIONS) |
 | S-palettePosition | palettePosition | – | done | Windows run 51991718953 steps 81–82; app/tests/settings.rs, keys.rs |
 | S-paletteExpandedCenterDisplays | paletteExpandedCenterDisplays | – | partial | app/tests/keys.rs, launcher.rs; its control comes with Settings |
 | S-fileSearchEnabled | fileSearchEnabled | – | done | Windows run 51842500301; app/tests/files.rs |
@@ -330,7 +330,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-notesEnabled | notesEnabled | – | done | crates/app/tests/notes.rs, crates/app/tests/settings.rs |
 | S-notesRendersMarkdown | notesRendersMarkdown | – | done | crates/app/tests/notes.rs (the_window_follows_the_settings_of_its_text), scripts/ui/shots-notes.mjs: plain, bar |
 | S-notesShowsFormattingBar | notesShowsFormattingBar | – | done | crates/app/tests/notes.rs (the_window_follows_the_settings_of_its_text), scripts/ui/shots-notes.mjs: plain, bar |
-| S-notesShowsInMenuBar | notesShowsInMenuBar | – | to do | – |
+| S-notesShowsInMenuBar | notesShowsInMenuBar | – | done | app/tests/choices.rs |
 | S-notesFolder | notesFolder | – | done | crates/app/tests/notes.rs, crates/app/tests/settings.rs |
 | S-customCommandsEnabled | customCommandsEnabled | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | S-customCommandsShowInLauncher | customCommandsShowInLauncher | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
@@ -346,8 +346,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-windowGap | windowManagementGap | – | done | app/tests/window_management.rs |
 | S-windowCycle | windowManagementCycleMode | – | done | app/tests/window_management.rs |
 | S-windowWrapsDisplays | windowManagementWrapDisplays | – | done | app/tests/window_management.rs |
-| S-windowKeepsProportions | windowManagementKeepProportions | – | to do | – |
-| S-windowLayoutsShowInLauncher | windowLayoutsShowInLauncher | – | to do | – |
+| S-windowKeepsProportions | windowManagementKeepProportions | – | done | app/tests/window_management.rs |
+| S-windowLayoutsShowInLauncher | windowLayoutsShowInLauncher | – | done | app/tests/window_layouts.rs a_deleted_layout_takes_its_shortcut_along_and_the_switches_hide_them_all |
 | S-windowRoomsShowInLauncher | windowRoomsShowInLauncher | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | S-quicklinksEnabled | quicklinksEnabled | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-quicklinksShowInLauncher | quicklinksShowInLauncher | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
@@ -408,7 +408,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-dictationPlaysSounds | dictationPlaysSounds | – | to do | – |
 | S-dictationIdleRelease | dictationIdleReleaseMinutes | – | to do | – |
 | S-dictationLanguage | dictationLanguage | – | to do | – |
-| S-supportReminders | supportReminders | – | to do | – |
+| S-supportReminders | supportReminders | – | impossible | It asks for money for the original; hidden (DECISIONS) |
 | S-settingsFileEnabled | settingsFileEnabled | – | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
 | S-iCloudSyncEnabled | iCloudSyncEnabled | – | done | app/tests/folder_sync.rs, shots-sync.mjs |
 | S-iCloudSyncDisabledCategories | iCloudSyncDisabledCategories | – | done | app/tests/folder_sync.rs, shots-sync.mjs |
@@ -435,7 +435,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-switch-windows | Switch Windows | – | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | C-switch-windows-backwards | Switch Windows Backwards | – | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | C-open-camera | Open Camera | – | to do | – |
-| C-open-in-browser | Open in Browser | – | to do | – |
+| C-open-in-browser | Open in Browser | – | done | app/tests/launcher.rs a_typed_address_leads_and_opens_in_the_browser |
 | C-run-shell-command | Run Shell Command | – | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
 | C-create-custom-command | Create Custom Command | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | C-search-custom-commands | Search Custom Commands | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
@@ -465,10 +465,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-import-from-raycast | Import from Raycast | – | done | app/tests/backup.rs |
 | C-check-for-updates | Check for Updates | – | to do | – |
 | C-manage-widgets | Manage Widgets | – | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
-| C-settings | Ajar Settings | – | to do | – |
+| C-settings | Ajar Settings | – | done | app/tests/choices.rs |
 | C-about | About Ajar | – | done | app/tests/settings.rs; shots-settings.mjs |
-| C-support | Support Ajar | – | to do | – |
-| C-quit | Quit Ajar | – | to do | – |
+| C-support | Support Ajar | – | impossible | It asks for money for the original; hidden (DECISIONS) |
+| C-quit | Quit Ajar | – | done | app/tests/choices.rs |
 
 ## System actions
 
@@ -556,7 +556,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | ID | Item | Original keys | Status | Proof or reason |
 |---|---|---|---|---|
 | K-001 | Everywhere in the palette: Main action | return | done | app launcher.rs |
-| K-002 | Everywhere in the palette: Second action | ⌘return | to do | – |
+| K-002 | Everywhere in the palette: Second action | ⌘return | done | app/tests/launcher.rs ctrl_enter_chains_the_answer_and_a_clock_does_not_chain; every screen's own row below |
 | K-003 | Everywhere in the palette: Actions menu | ⌘K | done | app launcher.rs |
 | K-004 | Everywhere in the palette: Move the selection | ↑ ↓ | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
 | K-005 | Everywhere in the palette: Same as ↓ / ↑ | ⌃N / ⌃P | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
@@ -644,12 +644,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-087 | Uninstall: Copy Path | ⌥⌘C | done | app/tests/uninstall.rs; see docs/shortcuts.md |
 | K-088 | Uninstall: Show in Finder | ⇧⌘O | done | app/tests/uninstall.rs; see docs/shortcuts.md |
 | K-089 | Uninstall: Show Info in Finder | ⇧⌘I | done | app/tests/uninstall.rs; see docs/shortcuts.md |
-| K-090 | Notes window: Create a note | ⌘N | to do | – |
+| K-090 | Notes window: Create a note | ⌘N | done | scripts/ui/shots-notes.mjs presses it; app/tests/notes.rs |
 | K-091 | Notes window: Open the switcher | ⌘P | done | crates/app/tests/notes.rs; pressed in the Windows run of b8f4242 |
-| K-092 | Notes window: Open the Notes folder | ⌘O | to do | – |
+| K-092 | Notes window: Open the Notes folder | ⌘O | done | scripts/ui/shots-notes.mjs presses it; app/tests/notes.rs |
 | K-093 | Notes window: Hide the window | ⌘W | done | crates/app/tests/notes.rs; pressed in the Windows run of b8f4242 |
 | K-094 | Notes window: Close the switcher, then hide | esc | done | crates/app/tests/notes.rs; pressed in the Windows run of b8f4242 |
-| K-095 | Notes window: Move the selected note to Trash | ⌘delete | to do | – |
+| K-095 | Notes window: Move the selected note to Trash | ⌘delete | done | scripts/ui/shots-notes.mjs presses it; app/tests/notes.rs |
 | K-096 | Switch Room: Enter the room | return | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | K-097 | Switch Room: Next or previous layout that fits | tab / ⇧tab | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | K-098 | Switch Room: Room actions | ⌘K | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
@@ -659,4 +659,4 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-102 | Custom commands: Create Custom Command | ⌘N | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |
 | K-103 | Custom commands: Edit Custom Command | ⌘E | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |
 | K-104 | Custom commands: Delete Custom Command | ⌃X | done | app/tests/custom_commands.rs the_screens_keys_run_edit_create_and_delete |
-| K-105 | Window layout editor: Save | ⌘return | to do | – |
+| K-105 | Window layout editor: Save | ⌘return | done | scripts/ui/shots-settings.mjs layout-editor*; app/tests/settings.rs a_layout_is_put_together_in_its_editor |

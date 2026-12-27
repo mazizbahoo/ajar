@@ -336,3 +336,9 @@ original's rules. The items are not encrypted, which the page says; passwords, A
 
 **Sync pages.** The Mac's "Setup on a new Mac" and the list of computers are kept, worded for PCs. Kinds that need AI or dictation stay
 hidden until those are built.
+
+**Icon style.** macOS restyles icons by a system setting that Windows does not have, so the choice is left out. settings.json still accepts the key.
+
+**Support window.** The original's asks for money for its author. We neither copy its links nor collect any, so window, command and reminders are hidden.
+
+**Menus.** The original gives each menu a window of its own, for its blur. Ours are drawn in the palette's window, which is large enough for the longest.

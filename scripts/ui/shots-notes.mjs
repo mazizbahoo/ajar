@@ -210,4 +210,16 @@ await shots(4884, async ({ call, open, out, data }) => {
   await w.getByRole('button', { name: 'Heading' }).click();
   await shot('headings-over-a-short-note');
   await press('Escape');
+
+  // The keys of the window: a new note, its folder, and one to the Recycle Bin, which asks.
+  const sent = [];
+  w.on('request', (r) => sent.push(r.url().split('notes.').at(-1)));
+  await press('Control+N');
+  await w.waitForFunction(() => document.querySelector('.note-text')?.textContent === '');
+  await press('Control+O');
+  await press('Control+P');
+  await w.getByPlaceholder('Search notes…').waitFor();
+  await press('Control+Backspace');
+  await w.waitForTimeout(200);
+  for (const one of ['create', 'folder', 'recycle']) assert.ok(sent.includes(one), `${one} in ${sent}`);
 });

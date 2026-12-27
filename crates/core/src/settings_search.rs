@@ -145,7 +145,6 @@ catalog! {
         "General": row "Welcome guide" ["onboarding" "welcome" "setup" "first run" "intro" "tour"];
         "Appearance": row "Appearance" ["dark" "light" "mode" "theme"];
         "Appearance": row "Background" ["translucent" "transparency" "acrylic" "solid" "blur" "opaque" "glass"];
-        "Appearance": row "Icon style" ["icons" "colorful" "clear" "tinted" "dark" "widget" "theme"];
         "Appearance": row "Show animations" ["motion" "transitions" "reduce motion" "effects" "instant"];
         "Appearance": row "Interface size" ["text size" "font size" "scale" "zoom" "bigger" "larger" "legible"];
         "Appearance": row "Window mode" ["compact" "expanded" "slim" "search bar" "small"];
