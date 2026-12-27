@@ -6,157 +6,157 @@ TAP version 13
 # Subtest: images keep their own words and inline code is left alone
 ok 1 - images keep their own words and inline code is left alone
   ---
-  duration_ms: 29.3562
+  duration_ms: 27.66
   type: 'test'
   ...
 # Subtest: a badge stays with the text but an illustration gets its own row
 ok 2 - a badge stays with the text but an illustration gets its own row
   ---
-  duration_ms: 8.1788
+  duration_ms: 10.0381
   type: 'test'
   ...
 # Subtest: image tags are limited to pictures
 ok 3 - image tags are limited to pictures
   ---
-  duration_ms: 0.3942
+  duration_ms: 0.3599
   type: 'test'
   ...
 # Subtest: an address carries a size and a tint
 ok 4 - an address carries a size and a tint
   ---
-  duration_ms: 0.2687
+  duration_ms: 0.2784
   type: 'test'
   ...
 # Subtest: documents know underlines, indented code and references outside fences
 ok 5 - documents know underlines, indented code and references outside fences
   ---
-  duration_ms: 1.8679
+  duration_ms: 2.0736
   type: 'test'
   ...
 # Subtest: only web and mail addresses are links
 ok 6 - only web and mail addresses are links
   ---
-  duration_ms: 0.3853
+  duration_ms: 0.346
   type: 'test'
   ...
 # Subtest: line ranges tile the source
 ok 7 - line ranges tile the source
   ---
-  duration_ms: 6.9006
+  duration_ms: 4.2705
   type: 'test'
   ...
 # Subtest: block syntax
 ok 8 - block syntax
   ---
-  duration_ms: 1.3812
+  duration_ms: 1.3219
   type: 'test'
   ...
 # Subtest: inline syntax
 ok 9 - inline syntax
   ---
-  duration_ms: 3.0886
+  duration_ms: 3.0261
   type: 'test'
   ...
 # Subtest: markers, contents and checkboxes
 ok 10 - markers, contents and checkboxes
   ---
-  duration_ms: 0.537
+  duration_ms: 0.5735
   type: 'test'
   ...
 # Subtest: nesting follows indentation and paragraph breaks
 ok 11 - nesting follows indentation and paragraph breaks
   ---
-  duration_ms: 0.2966
+  duration_ms: 0.3293
   type: 'test'
   ...
 # Subtest: fences know their bounds
 ok 12 - fences know their bounds
   ---
-  duration_ms: 0.2044
+  duration_ms: 0.208
   type: 'test'
   ...
 # Subtest: lines by offset and by selection
 ok 13 - lines by offset and by selection
   ---
-  duration_ms: 0.496
+  duration_ms: 0.4171
   type: 'test'
   ...
 # Subtest: return continues or leaves a list or quote
 ok 14 - return continues or leaves a list or quote
   ---
-  duration_ms: 2.0078
+  duration_ms: 1.9766
   type: 'test'
   ...
 # Subtest: backspace at the content start outdents or removes the marker
 ok 15 - backspace at the content start outdents or removes the marker
   ---
-  duration_ms: 0.6617
+  duration_ms: 0.7223
   type: 'test'
   ...
 # Subtest: tab nests under an item, shift+tab takes one step back
 ok 16 - tab nests under an item, shift+tab takes one step back
   ---
-  duration_ms: 1.7079
+  duration_ms: 1.5737
   type: 'test'
   ...
 # Subtest: only the numbers of the touched list change
 ok 17 - only the numbers of the touched list change
   ---
-  duration_ms: 0.7426
+  duration_ms: 0.7914
   type: 'test'
   ...
 # Subtest: inline styles keep the selection and the other styles
 ok 18 - inline styles keep the selection and the other styles
   ---
-  duration_ms: 1.1421
+  duration_ms: 1.0738
   type: 'test'
   ...
 # Subtest: links, headings and lists
 ok 19 - links, headings and lists
   ---
-  duration_ms: 1.2996
+  duration_ms: 1.3535
   type: 'test'
   ...
 # Subtest: tasks are ticked in place and made by [] and a space
 ok 20 - tasks are ticked in place and made by [] and a space
   ---
-  duration_ms: 0.3697
+  duration_ms: 0.2949
   type: 'test'
   ...
 # Subtest: an address is pasted over text as a link
 ok 21 - an address is pasted over text as a link
   ---
-  duration_ms: 0.3821
+  duration_ms: 0.3488
   type: 'test'
   ...
 # Subtest: code blocks and quotes wrap whole lines
 ok 22 - code blocks and quotes wrap whole lines
   ---
-  duration_ms: 0.837
+  duration_ms: 0.8975
   type: 'test'
   ...
 # Subtest: formatting is told only where all of the selection has it
 ok 23 - formatting is told only where all of the selection has it
   ---
-  duration_ms: 1.3277
+  duration_ms: 1.2912
   type: 'test'
   ...
 # Subtest: a lit button takes syntax away and an unlit one adds it
 ok 24 - a lit button takes syntax away and an unlit one adds it
   ---
-  duration_ms: 1.3192
+  duration_ms: 1.2452
   type: 'test'
   ...
 # Subtest: the lines touched are revealed, and whole code blocks
 ok 25 - the lines touched are revealed, and whole code blocks
   ---
-  duration_ms: 0.4023
+  duration_ms: 0.4376
   type: 'test'
   ...
 # Subtest: the caret never rests in hidden syntax
 ok 26 - the caret never rests in hidden syntax
   ---
-  duration_ms: 0.4637
+  duration_ms: 0.5099
   type: 'test'
   ...
 1..26
@@ -167,4 +167,4 @@ ok 26 - the caret never rests in hidden syntax
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 248.6259
+# duration_ms 250.5798

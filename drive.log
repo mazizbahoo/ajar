@@ -26,8 +26,7 @@ ok    the home folder is indexed
 ok    files are found, looked at and opened
 ok    a copied PDF is found by its words and opens in Quick Look
 ok    the disk is followed and the Recycle Bin used
-FAIL  quicklinks open apps, pages and files: the note never happened
-      responds: True, threads: 1 Executive, 52 UserRequest, 15 EventPairLow, 101 Unknown
+ok    quicklinks open apps, pages and files
 ok    quicklinks are saved to a file Windows asks about
 ok    commands run, ask first and show what they print
 ok    system actions ask, act and tell
@@ -48,49 +47,44 @@ ok    shortcuts of one's own open screens and apps
 ok    windows are halved, maximized, covered and put back
 ok    a menu item is found and pressed, and windows are switched
 ok    the palette is dragged, remembered and put back home
-FAIL  settings opens, records a shortcut, turns its switches and closes: stuck at: hiding
-      responds: True, threads: 1 Executive, 71 UserRequest, 11 EventPairLow, 7 Unknown
-FAIL  a note is made, typed, saved, found and put away: stuck at: shot D:\a\ajar\ajar\ci-out\fail-2.png
-      responds: True, threads: 1 Executive, 71 UserRequest, 8 EventPairLow, 7 Unknown
-FAIL  a backup is saved and read back, and settings.json follows both ways: stuck at: shot D:\a\ajar\ajar\ci-out\fail-3.png
-      responds: True, threads: 1 Executive, 71 UserRequest, 8 EventPairLow, 7 Unknown
-FAIL  folder sync fills a shared folder and takes what another PC wrote: stuck at: shot D:\a\ajar\ajar\ci-out\fail-4.png
-      responds: True, threads: 1 Executive, 70 UserRequest, 5 EventPairLow, 7 Unknown
+ok    settings opens, records a shortcut, turns its switches and closes
+ok    a note is made, typed, saved, found and put away
+ok    a backup is saved and read back, and settings.json follows both ways
+ok    folder sync fills a shared folder and takes what another PC wrote
 ok    links open screens, and ask before they do more
 ok    widgets read this PC, the clock and the weather
 ok    an app is uninstalled with what it leaves behind
 ok    a room is picked, seen before it is entered, and left again
 ok    memory is measured warm
-[1227/192201.587:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1412
 ok    another language comes with a relaunch
 {
   "warmShowMs": {
-    "median": 33,
-    "worst": 34,
+    "median": 28,
+    "worst": 37,
     "all": [
-      24,
-      27,
-      31,
-      31,
+      20,
+      21,
+      22,
+      23,
+      23,
+      28,
+      30,
       32,
-      33,
-      34,
-      34,
-      34,
-      34
+      32,
+      37
     ]
   },
-  "apps": 8,
+  "apps": 6,
   "keystrokeMs": {
-    "median": 12.3,
-    "worst": 21.4
+    "median": 12.7,
+    "worst": 20.8
   },
-  "currencyCard": "100 USDUS Dollar93.47 EUREuroUpdated today at 7:12 PM",
-  "timeCard": "7:12 PMUTC4:12 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.46 EUREuroUpdated today at 7:49 PM",
+  "timeCard": "7:49 PMUTC4:49 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 7:12:38 PM"
+    "Copied": "Today at 7:49:31 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -98,11 +92,11 @@ ok    another language comes with a relaunch
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 7:12:47 PM"
+    "Copied": "Today at 7:49:40 PM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 82,
+    "ms": 83,
     "items": 62
   },
   "fileDetails": {
@@ -110,15 +104,15 @@ ok    another language comes with a relaunch
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 7:13 PM",
-    "Modified": "Today at 7:13 PM"
+    "Created": "Today at 7:50 PM",
+    "Modified": "Today at 7:50 PM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
   "eject": "No Disks to Eject",
   "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
-  "tapTries": 3,
+  "tapTries": 2,
   "hotkeyOwner": "Windows or another app",
   "menus": [
     "New",
@@ -145,11 +139,33 @@ ok    another language comes with a relaunch
     "LICENSE - |  Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
     "tide notes.t | xt - Notepad | Notepad",
+    "low tide.tx | t - Notepad | Notepad",
+    "pier - Fil | e Explorer | Windows Software Development Kit",
     "Defa | ult | Terminal"
   ],
   "switchedTo": "*Untitled - Notepad",
   "layouts": "None",
-  "thawed": 4,
+  "noteFrames": {
+    "low": [
+      299,
+      270,
+      442,
+      182
+    ],
+    "high": [
+      299,
+      270,
+      442,
+      260
+    ],
+    "corner": [
+      406,
+      166,
+      442,
+      260
+    ]
+  },
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798401095.8938322,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -161,55 +177,52 @@ ok    another language comes with a relaunch
   "roomWindows": [
     "*Untitled - Notepad",
     "Untitled - Notepad",
+    "pier - File Explorer",
     "Default",
     "LICENSE - Notepad",
     "*Untitled - Notepad",
-    "tide notes.txt - Notepad"
+    "tide notes.txt - Notepad",
+    "low tide.txt - Notepad"
   ],
   "room": {
-    "display": [
-      0,
-      0,
-      1024,
-      768
-    ],
-    "zoomed": false,
     "frame": [
       0,
       0,
       512,
       720
     ],
+    "zoomed": false,
     "area": [
       0,
       0,
       1024,
       720
+    ],
+    "display": [
+      0,
+      0,
+      1024,
+      768
     ]
   },
   "memoryWarmMB": {
-    "total": 208.8,
+    "total": 281.5,
     "parts": [
-      "ajar:22.8",
-      "msedgewebview2:27.9",
+      "ajar:46.3",
+      "msedgewebview2:34.8",
       "msedgewebview2:1.8",
-      "msedgewebview2:4.3",
-      "msedgewebview2:8",
+      "msedgewebview2:9.7",
+      "msedgewebview2:6.7",
       "msedgewebview2:2.2",
-      "msedgewebview2:64.1",
-      "msedgewebview2:12.8",
-      "msedgewebview2:9",
-      "notepad:1.7",
-      "msedgewebview2:30.3",
-      "msedgewebview2:23.9"
+      "msedgewebview2:90.4",
+      "msedgewebview2:21.5",
+      "msedgewebview2:19.9",
+      "notepad:2.5",
+      "notepad:2.5",
+      "msedgewebview2:19",
+      "msedgewebview2:24.2"
     ]
   },
-  "failures": [
-    "quicklinks open apps, pages and files",
-    "settings opens, records a shortcut, turns its switches and closes",
-    "a note is made, typed, saved, found and put away",
-    "a backup is saved and read back, and settings.json follows both ways",
-    "folder sync fills a shared folder and takes what another PC wrote"
-  ]
+  "failures": []
 }
 left behind: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'

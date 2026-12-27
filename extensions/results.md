@@ -25,7 +25,7 @@
 | litomore/simple-icons | Search Brand Icons | works |  |
 | 1weiho/svgl | Search SVG Logos | fails | No Results All |
 | marinsokol/phosphor-icons | Search Phosphor Icons | works |  |
-| pomdtr/tldr | Search TLDR Pages | works |  |
+| pomdtr/tldr | Search TLDR Pages | fails | This command failed  The command ended unexpectedly. |
 | destiner/cheatsheets | Show Cheatsheets | works |  |
 | maggie/xkcd | Explore xkcd Comics | works |  |
 | destiner/json-format | Format JSON | works |  |
