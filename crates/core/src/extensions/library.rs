@@ -162,11 +162,11 @@ impl Library {
         let (place, old) = (folder.join("package"), self.0.join(format!("{LEAVING}{id}-{}", now as u64)));
         let had = place.exists();
         if had {
-            std::fs::rename(&place, &old)?;
+            moved(&place, &old)?;
         }
-        if let Err(e) = std::fs::rename(package, &place) {
+        if let Err(e) = moved(package, &place) {
             if had {
-                let _ = std::fs::rename(&old, &place);
+                let _ = moved(&old, &place);
             }
             return Err(e);
         }
@@ -179,7 +179,7 @@ impl Library {
     /// Out of the way at once, for deleting takes a while and can fail halfway.
     pub fn remove(&self, id: &str, now: f64) -> std::io::Result<()> {
         let old = self.0.join(format!("{LEAVING}{id}-{}", now as u64));
-        std::fs::rename(self.0.join(id), &old)?;
+        moved(&self.0.join(id), &old)?;
         let _ = std::fs::remove_dir_all(old);
         Ok(())
     }
@@ -187,6 +187,18 @@ impl Library {
     pub fn leftovers(&self) -> Vec<PathBuf> {
         let is_left = |n: &str| n.starts_with(MAKING) || n.starts_with(LEAVING);
         std::fs::read_dir(&self.0).into_iter().flatten().flatten().filter(|e| e.file_name().to_str().is_some_and(is_left)).map(|e| e.path()).collect()
+    }
+}
+/// Windows moves no folder that a program still stands in or reads from, and one that was just told to stop needs a moment.
+fn moved(from: &Path, to: &Path) -> std::io::Result<()> {
+    let start = std::time::Instant::now();
+    loop {
+        match std::fs::rename(from, to) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound && cfg!(windows) && start.elapsed().as_secs() < 3 => {
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            done => return done,
+        }
     }
 }
 /// How much a folder holds.

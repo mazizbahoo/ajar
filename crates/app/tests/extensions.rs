@@ -277,6 +277,19 @@ fn installs_from_a_folder_updates_and_uninstalls() {
     assert!(!folder.exists());
 }
 
+#[test]
+fn one_that_runs_can_be_uninstalled() {
+    let r = On::with(json!([one("list", "List Boats", "view")]), &[("list", "module.exports.default = () => h(Detail, { markdown: 'Afloat' }); setInterval(() => {}, 10);")]);
+    r.open("List Boats");
+    r.until(|_| r.body()["detail"]["markdown"] == "Afloat");
+    let folder = r._dir.path().join("extensions/jane.boats");
+    settings(&r);
+    r.act("Boats", "Uninstall Boats", Value::Null);
+    r.answer("Uninstall Boats?", 0);
+    r.until(|_| r.said("Uninstalled Boats"));
+    assert!(!folder.exists());
+}
+
 // ---- The store, GitHub and Raycast
 
 const STORE: &str = "https://backend.raycast.com/api/v1";

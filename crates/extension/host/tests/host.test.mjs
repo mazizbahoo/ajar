@@ -257,7 +257,7 @@ test('older names, the environment and what Raycast alone has', async (t) => {
     t,
     `module.exports.default = async () => { const out = [api.preferences.k.value, api.getPreferenceValues().k, api.environment.canAccess(api.AI), api.environment.theme, api.Color.Red, api.Keyboard.Shortcut.Common.Copy.key, typeof api.AI.Model.Anything,
       api.FormTagPickerItem === api.Form.TagPicker.Item, api.ActionPanel.Item === api.Action, api.unknown];
-      try { await api.AI.ask('x'); } catch (e) { out.push(e.message); } await api.trash(['/a', new URL('file:///b')]); await api.launchCommand({ name: 'other', type: 'background' }); console.log(JSON.stringify(out)); };`,
+      try { await api.AI.ask('x'); } catch (e) { out.push(e.message); } await api.trash(['/a', new URL('file:///c:/b')]); await api.launchCommand({ name: 'other', type: 'background' }); console.log(JSON.stringify(out)); };`,
     { mode: 'no-view', preferences: { k: 'v' } },
   );
   assert.deepEqual((await r.next('trash')).paths.length, 2);

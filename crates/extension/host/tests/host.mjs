@@ -49,9 +49,12 @@ export async function host(t, source, launch = {}, answers = {}) {
       waiting.push({ fits: (m) => m.method === method && fits(m.params), yes: (m) => yes(m.params), timer });
       look();
     });
-  t.after(() => {
+  const ended = new Promise((yes) => child.on('exit', yes));
+  t.after(async () => {
     child.kill();
-    rmSync(home, { recursive: true, force: true });
+    // Windows keeps a folder that a program still stands in.
+    await ended;
+    rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   });
   const start = {
     file, mode: 'view', name: 'command', extension: 'test', title: 'Command', owner: 'someone', assets: join(home, 'assets'),
