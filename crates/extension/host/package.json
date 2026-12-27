@@ -1,0 +1,21 @@
+{
+  "name": "ajar-extension-host",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node build.mjs && node --test tests/*.test.mjs"
+  },
+  "version": "0.1.0",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-reconciler": "^0.34.1",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-reconciler": "^0.34.0",
+    "typescript": "^7.1.2"
+  }
+}
