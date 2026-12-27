@@ -2,13 +2,18 @@
 //! Running one is `ajar-app`'s job and that of the Node program under `crates/extension/host`.
 
 pub mod compat;
+pub mod library;
 pub mod manifest;
+pub mod package;
 pub mod refresh;
 pub mod screen;
 pub mod source;
+pub mod storage;
 pub mod store_page;
+pub mod tools;
 
-pub use manifest::{Argument, Command, Manifest, Mode, Preference, PreferenceKind};
+pub use library::Installed;
+pub use manifest::{Argument, Command, Manifest, Mode, Preference, PreferenceKind, Values};
 
 pub const ENTRY_PREFIX: &str = "extension-command:";
 
@@ -45,7 +50,7 @@ pub fn is_name(name: &str) -> bool {
         && !name.ends_with('.')
         && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
 }
-fn is_id(id: &str) -> bool {
+pub fn is_id(id: &str) -> bool {
     is_name(id) && id.contains('.')
 }
 /// Whose it is and what it is called, which together no other extension has.

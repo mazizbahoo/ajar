@@ -189,6 +189,10 @@ pub enum Icon {
         key: String,
         symbol: String,
     },
+    /// As an extension described it.
+    Drawn {
+        picture: serde_json::Value,
+    },
 }
 
 impl Icon {

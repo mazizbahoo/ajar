@@ -1,8 +1,10 @@
 //! Whether an extension can work on Windows. Most were written for a Mac, and few of them say what they need.
 
 use super::Manifest;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Fit {
     /// It says that it runs on Windows.
     Made,

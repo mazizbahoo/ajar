@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 pub enum Source {
     /// `version` is the store's own mark of what was built.
     Store { version: String },
-    /// Copied from Raycast; newer ones come from the store.
+    /// Copied from Raycast; newer ones come from the store. Until one did, `version` is `@` and when Raycast got it.
     Raycast {
         #[serde(default)]
         version: String,

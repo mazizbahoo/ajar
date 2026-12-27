@@ -189,7 +189,7 @@ impl Core {
     }
 }
 impl Line {
-    fn busy(mut self) -> Self {
+    pub(super) fn busy(mut self) -> Self {
         self.controls.push(super::Control { view: super::object(json!({ "k": "busy" })), act: None });
         self
     }

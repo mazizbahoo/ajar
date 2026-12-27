@@ -26,6 +26,8 @@ pub struct Field {
     pub options: Vec<String>,
     /// Never missed: leaving it empty is an answer.
     pub is_optional: bool,
+    /// Not to be read over a shoulder.
+    pub is_secret: bool,
 }
 
 #[derive(Serialize, Clone, PartialEq, Debug)]
@@ -46,6 +48,8 @@ struct FieldView {
     value: String,
     choice: bool,
     optional: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    secret: bool,
 }
 
 impl Strip {
@@ -56,6 +60,7 @@ impl Strip {
             title: d.name,
             options: d.options,
             is_optional: d.is_optional,
+            is_secret: false,
         };
         let fields: Vec<Field> = declared_arguments(template).into_iter().map(field).collect();
         (!fields.is_empty()).then_some(Self { entry, icon, after_query, fields })
@@ -171,6 +176,7 @@ impl Core {
             value: self.argument_value(&s, &f.id).into(),
             choice: !f.options.is_empty(),
             optional: f.is_optional,
+            secret: f.is_secret,
         };
         let fields = s.fields.iter().map(field).collect();
         Some(StripView { fields, focus: self.ui.argument.clone(), entry: s.entry, icon: s.icon, after_query: s.after_query })

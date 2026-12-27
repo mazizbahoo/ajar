@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { flushed, call, tell } from './wire';
 import { launch } from './launch';
 import { image } from './image';
+import { keysOf } from './shortcut';
 
 export type PathLike = string | Buffer | URL;
 export const pathOf = (p: PathLike) => (p instanceof URL ? fileURLToPath(p) : String(p));
@@ -204,7 +205,7 @@ export class Toast {
     });
   }
   #send() {
-    const act = (a?: ToastAction) => a && { title: a.title, shortcut: a.shortcut, callback: keep(() => a.onAction(this)) };
+    const act = (a?: ToastAction) => a && { title: a.title, shortcut: keysOf(a.shortcut), callback: keep(() => a.onAction(this)) };
     const { title, message, style, primaryAction, secondaryAction } = this.#is;
     return call('toast', {
       id: this.#id,

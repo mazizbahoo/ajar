@@ -469,6 +469,7 @@ pub(crate) fn command_strip(c: &CustomCommand, icon: Icon, after_query: bool) ->
         title: a.name.clone(),
         options: vec![],
         is_optional: a.is_optional,
+        is_secret: false,
     };
     let fields: Vec<Field> = c.arguments.iter().enumerate().map(field).collect();
     (!fields.is_empty()).then(|| Strip { entry: c.entry_id(), icon: Some(icon), after_query, fields })

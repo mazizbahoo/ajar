@@ -138,6 +138,9 @@ settings! {
     QuickActionLanguage = "quickActionLanguage", "\"\"";
     ExtensionsEnabled = "extensionsEnabled", "false";
     ExtensionDeveloperMode = "extensionDeveloperMode", "false";
+    ExtensionsShowInLauncher = "extensionsShowInLauncher", "true";
+    ExtensionPackageManager = "extensionPackageManager", "\"automatic\"";
+    ExtensionSearchPaths = "extensionSearchPaths", "\"\"";
     DictationEnabled = "dictationEnabled", "false";
     DictationMode = "dictationMode", "\"toggle\"";
     DictationModel = "dictationModel", "\"base\"";

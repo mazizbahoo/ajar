@@ -189,6 +189,7 @@ impl Core {
                     && self.defaults.bool(Key::WindowManagementEnabled)
                     && self.rooms.store.get(*id).is_some()
             }
+            HotKeyAction::ExtensionCommand(id) => self.allows_extension(id, visible),
             HotKeyAction::WindowCommand(_) | HotKeyAction::CustomWindowSize(_) => {
                 visible.is_kind_enabled(Kind::WindowCommand) && self.defaults.bool(Key::WindowManagementEnabled)
             }
@@ -245,6 +246,7 @@ impl Core {
             HotKeyAction::CustomWindowSize(id) => self.run_window_size(id),
             HotKeyAction::WindowLayout(id) => self.run_window_layout(id),
             HotKeyAction::WindowRoom(id) => self.enter_room(id),
+            HotKeyAction::ExtensionCommand(id) => self.run_extension_from_outside(&id, Default::default()),
         }
     }
     /// Brings the app forward, puts it away when it is in front already, or starts it.
@@ -321,6 +323,7 @@ impl Core {
             HotKeyAction::CustomWindowSize(id) => self.windows.sizes.get(*id).map_or_else(|| tr!("Custom Size"), |s| s.name.clone()),
             HotKeyAction::WindowLayout(id) => self.window_layout_name(*id),
             HotKeyAction::WindowRoom(id) => self.room_name(*id),
+            HotKeyAction::ExtensionCommand(id) => self.extension_command_name(id),
             HotKeyAction::CustomCommand(id) => self.custom_command(*id).map_or_else(|| tr!("Custom Command"), |c| c.name.clone()),
             HotKeyAction::Quicklink(id) => self.quicklink(*id).map_or_else(|| tr!("Quicklink"), |q| q.name.clone()),
             HotKeyAction::Snippet(id) => self.snippet(id).map_or_else(|| tr!("Snippet"), |s| s.snippet.name.clone()),

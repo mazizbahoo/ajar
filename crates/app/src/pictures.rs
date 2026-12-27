@@ -101,6 +101,27 @@ pub fn small(blob: &Path, pixels: u32) -> Option<Vec<u8>> {
     Some(png)
 }
 
+/// What a browser has to be told these bytes are. Everything of our own is PNG; an extension's picture can be more.
+pub fn mime(bytes: &[u8]) -> &'static str {
+    let starts = |with: &[u8]| bytes.starts_with(with);
+    match bytes {
+        _ if starts(b"\xff\xd8\xff") => "image/jpeg",
+        _ if starts(b"GIF8") => "image/gif",
+        _ if starts(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") => "image/webp",
+        _ if starts(&[0, 0, 1, 0]) => "image/x-icon",
+        _ if starts(b"BM") => "image/bmp",
+        _ if bytes.get(4..12).is_some_and(|b| b == b"ftypavif" || b == b"ftypavis") => "image/avif",
+        _ if String::from_utf8_lossy(&bytes[..bytes.len().min(1024)]).contains("<svg") => "image/svg+xml",
+        _ => "image/png",
+    }
+}
+/// A picture's points, for where Windows wants them: red, green, blue and alpha, with the width and the height.
+pub fn points(path: &Path, size: u32) -> Option<(Vec<u8>, u32, u32)> {
+    let image = image::load_from_memory(&std::fs::read(path).ok()?).ok()?.thumbnail(size, size).into_rgba8();
+    let (w, h) = image.dimensions();
+    Some((image.into_raw(), w, h))
+}
+
 pub fn dimensions(path: &Path) -> Option<(u32, u32)> {
     image::image_dimensions(path).ok()
 }

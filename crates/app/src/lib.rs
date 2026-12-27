@@ -7,6 +7,7 @@ pub mod custom_commands;
 pub mod emoji;
 pub mod deep_links;
 pub mod dialog;
+pub mod extensions;
 pub mod files;
 pub mod hotkeys;
 pub mod media;
@@ -76,6 +77,8 @@ pub trait Host: Send + Sync + 'static {
     fn show_tray(&self, on: bool);
     /// The same for the icon of the notes.
     fn show_notes_tray(&self, on: bool);
+    /// The icons of extension commands there, all of them each time.
+    fn show_command_trays(&self, items: Vec<extensions::TrayItem>);
     /// Gives the note's window the height of its text, or its own where there is none, but never less than `room`.
     fn fit_notes(&self, height: Option<f64>, room: f64);
     /// Moves it to the top right corner of its display.
@@ -198,6 +201,7 @@ pub struct Core {
     notes: notes::Notes,
     widgets: widgets::Widgets,
     links: deep_links::Links,
+    pub(crate) extensions: extensions::Extensions,
     mirror: settings_file::Mirror,
     pub(crate) sync: sync::Sync,
     pub(crate) backup: backup::Backup,
@@ -277,6 +281,7 @@ impl App {
                 is_apart: data.is_apart,
                 mirror: settings_file::Mirror::new(&defaults),
                 backup: Default::default(),
+                extensions: extensions::Extensions::new(data.path()),
                 sync: Default::default(),
                 defaults,
                 ranking,
@@ -335,6 +340,10 @@ impl App {
             c.apply_custom_commands_enabled();
             c.windows.sizes = SizeStore::load(&mut c.defaults);
             c.windows.layouts = LayoutStore::load(&mut c.defaults);
+            if c.extensions_are_on() {
+                c.apply_extensions_enabled();
+                c.borrow_raycast_links();
+            }
             c.publish_window_commands();
             c.publish_window_layouts();
             c.rooms.store = RoomStore::load(&mut c.defaults);
@@ -408,6 +417,9 @@ impl App {
         }
         if let Some(id) = key.strip_prefix("widget-art:") {
             return self.lock().widgets.art(id);
+        }
+        if let Some(picture) = self.extension_picture(key, pixels) {
+            return picture;
         }
         let Some(id) = key.strip_prefix("clip:") else {
             return self.platform().icon(key, pixels);
@@ -682,6 +694,8 @@ impl Core {
             self.open_quicklink(id, false, self.typed_arguments(&e.id));
         } else if let Some(id) = CustomCommand::id_of(&e.id) {
             self.run_custom_command(id, self.typed_arguments(&e.id));
+        } else if let Some(command) = ajar_core::extensions::CommandRef::from_entry_id(&e.id) {
+            self.launch_extension(&command);
         } else if matches!(e.kind, Kind::Application | Kind::SystemSettings) {
             // The opened app takes the focus itself.
             self.hide_palette(false);
@@ -931,6 +945,10 @@ impl Core {
                 Value::Null
             }
             "look" => json!(self.look()),
+            "hud.action" => {
+                self.press_extension_toast(None);
+                Value::Null
+            }
             "hotkeys.get" => self.hotkeys_view(),
             "hotkeys.set" => self.change_hotkey(&args).ok_or_else(bad)?,
             "snippets.enable" => {
@@ -1000,6 +1018,7 @@ impl Core {
         self.custom_commands_setting_changed(key);
         self.notes_setting_changed(key);
         self.sync_setting_changed(key);
+        self.extensions_setting_changed(key);
         if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
             self.publish_window_commands();
         }

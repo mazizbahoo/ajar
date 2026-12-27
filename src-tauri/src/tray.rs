@@ -1,11 +1,13 @@
 use crate::art::{TRAY_DARK, TRAY_LIGHT};
 use crate::shell::Shell;
+use ajar_app::extensions::{TrayItem, TrayMenu};
 use ajar_core::brand;
 use ajar_core::l10n::{self, tr};
 use ajar_core::launcher::CommandId;
+use std::collections::HashMap;
 use std::sync::Arc;
 use tauri::image::Image;
-use tauri::menu::{MenuBuilder, MenuItemBuilder};
+use tauri::menu::{IsMenuItem, Menu, MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::AppHandle;
 
@@ -35,6 +37,10 @@ pub fn create(app: &AppHandle, shell: &Arc<Shell>, taskbar_dark: bool) -> tauri:
         // Windows habit: a click opens, a right click offers the menu.
         .show_menu_on_left_click(false)
         .on_menu_event(move |_, event| {
+            if let Some((id, path)) = event.id().as_ref().strip_prefix(CHOSEN).and_then(|c| c.split_once('#')) {
+                let (id, path) = (id.to_owned(), path.split('.').filter_map(|n| n.parse().ok()).collect::<Vec<usize>>());
+                return on_menu.later(move |app| app.with(|c| c.tray_chosen(&id, &path)));
+            }
             let command = match event.id().as_ref() {
                 "notes.create" => CommandId::CreateNote,
                 "notes.search" => CommandId::SearchNotes,
@@ -78,4 +84,89 @@ pub fn notes_icon(taskbar_dark: bool) -> Image<'static> {
 
 pub fn follow_taskbar(tray: &TrayIcon, taskbar_dark: bool) {
     let _ = tray.set_icon(Some(icon(taskbar_dark)));
+}
+
+// ---- Extension commands
+
+/// Before the command's id, `#` and the places of the item in its menu.
+const CHOSEN: &str = "command:";
+/// By the item's id, with what each shows.
+pub type Commands = HashMap<String, (TrayIcon, TrayItem)>;
+
+/// Without a picture that Windows can draw, a plain dot stands there.
+fn command_icon(item: &TrayItem) -> Image<'static> {
+    let drawn = item.icon.as_ref().and_then(|file| ajar_app::pictures::points(file, 32));
+    let (points, w, h) = drawn.unwrap_or_else(|| {
+        let inside = |i: i32| (i % 32 - 16).pow(2) + (i / 32 - 16).pow(2) <= 100;
+        ((0..32 * 32).flat_map(|i| [0x8e, 0x8e, 0x93, if inside(i) { 255 } else { 0 }]).collect(), 32, 32)
+    });
+    Image::new_owned(points, w, h)
+}
+fn command_menu(app: &AppHandle, item: &TrayItem) -> tauri::Result<Menu<tauri::Wry>> {
+    let made = item.menu.iter().map(|m| command_item(app, &item.id, m)).collect::<tauri::Result<Vec<_>>>()?;
+    let refs: Vec<&dyn IsMenuItem<tauri::Wry>> = made.iter().map(|m| &**m).collect();
+    MenuBuilder::new(app).items(&refs).build()
+}
+fn command_item(app: &AppHandle, id: &str, m: &TrayMenu) -> tauri::Result<Box<dyn IsMenuItem<tauri::Wry>>> {
+    // An ampersand would underline the letter after it.
+    let plain = |t: &str| t.replace('&', "&&");
+    Ok(match m {
+        TrayMenu::Heading(title) => Box::new(MenuItemBuilder::new(plain(title)).enabled(false).build(app)?),
+        TrayMenu::Separator => Box::new(PredefinedMenuItem::separator(app)?),
+        TrayMenu::Item { title, caps, enabled, path } => {
+            let places: Vec<String> = path.iter().map(usize::to_string).collect();
+            let title = if caps.is_empty() { plain(title) } else { format!("{}\t{caps}", plain(title)) };
+            Box::new(MenuItemBuilder::with_id(format!("{CHOSEN}{id}#{}", places.join(".")), title).enabled(*enabled).build(app)?)
+        }
+        TrayMenu::Submenu { title, items } => {
+            let made = items.iter().map(|m| command_item(app, id, m)).collect::<tauri::Result<Vec<_>>>()?;
+            let refs: Vec<&dyn IsMenuItem<tauri::Wry>> = made.iter().map(|m| &**m).collect();
+            Box::new(SubmenuBuilder::new(app, plain(title)).items(&refs).build()?)
+        }
+    })
+}
+/// Any click opens the menu as it was last drawn, and the command draws it anew.
+fn create_command(app: &AppHandle, shell: &Arc<Shell>, item: &TrayItem) -> tauri::Result<TrayIcon> {
+    let (on_click, id) = (shell.clone(), item.id.clone());
+    TrayIconBuilder::with_id(format!("{CHOSEN}{}", item.id))
+        .icon(command_icon(item))
+        .tooltip(&item.tip)
+        .menu(&command_menu(app, item)?)
+        .show_menu_on_left_click(true)
+        .on_tray_icon_event(move |_, event| {
+            if let TrayIconEvent::Click { button_state: MouseButtonState::Down, .. } = event {
+                let id = id.clone();
+                on_click.later(move |app| app.with(|c| c.tray_opened(&id)));
+            }
+        })
+        .build(app)
+}
+pub fn sync_commands(app: &AppHandle, shell: &Arc<Shell>, now: &mut Commands, items: &[TrayItem]) {
+    now.retain(|id, _| {
+        let stays = items.iter().any(|i| i.id == *id);
+        if !stays {
+            app.remove_tray_by_id(&format!("{CHOSEN}{id}"));
+        }
+        stays
+    });
+    for item in items {
+        let done = match now.get_mut(&item.id) {
+            Some((_, shown)) if shown == item => Ok(()),
+            Some((icon, shown)) => (|| {
+                if shown.icon != item.icon {
+                    icon.set_icon(Some(command_icon(item)))?;
+                }
+                icon.set_tooltip(Some(&item.tip))?;
+                if shown.menu != item.menu {
+                    icon.set_menu(Some(command_menu(app, item)?))?;
+                }
+                *shown = item.clone();
+                Ok(())
+            })(),
+            None => create_command(app, shell, item).map(|icon| drop(now.insert(item.id.clone(), (icon, item.clone())))),
+        };
+        if let Err(e) = done {
+            eprintln!("command tray: {e}");
+        }
+    }
 }

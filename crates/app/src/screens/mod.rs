@@ -4,6 +4,7 @@ pub mod calculator_history;
 pub mod clipboard;
 pub mod custom_commands;
 pub mod emoji;
+pub mod extension;
 pub mod files;
 pub mod launcher;
 pub mod menus;
@@ -159,6 +160,7 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::CustomCommandEditor => &custom_commands::Editor,
         PaletteMode::QuicklinkEditor => &quicklinks::Editor,
         PaletteMode::SnippetEditor => &snippets::Editor,
+        PaletteMode::ExtensionCommand => &extension::Command,
         _ => &Missing,
     }
 }

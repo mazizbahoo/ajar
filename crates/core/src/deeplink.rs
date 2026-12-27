@@ -70,7 +70,14 @@ impl DeepLink {
                 _ => None,
             },
             (_, true) => None,
-            _ => HotKeyAction::from_entry_id(&format!("{host}:{path}")).map(|a| Self::Entry(a, input)),
+            _ => {
+                let action = HotKeyAction::from_entry_id(&format!("{host}:{path}"))?;
+                // Somebody else's program gets what this link can say and no more, so anything extra spoils it.
+                let is_strict = matches!(action, HotKeyAction::ExtensionCommand(_));
+                let named = |item: &str| ["fallbacktext", "arguments"].contains(&item.split('=').next().unwrap_or_default().to_lowercase().as_str());
+                let is_plain = query.is_empty() || !query.contains('&') && named(query);
+                (!is_strict || is_plain).then_some(Self::Entry(action, input))
+            }
         }
     }
 
@@ -323,7 +330,7 @@ impl HotKeyAction {
 
 const IN_PATH: &str = "!$&'()*+,/:=@";
 
-pub(crate) fn encoded(text: &str, also: &str) -> String {
+pub fn encoded(text: &str, also: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for b in text.bytes() {
         if b.is_ascii_alphanumeric() || b"-._~".contains(&b) || also.as_bytes().contains(&b) {
@@ -335,7 +342,7 @@ pub(crate) fn encoded(text: &str, also: &str) -> String {
     out
 }
 /// None for what is no text. A lone `%` stands for itself.
-pub(crate) fn decoded(text: &str) -> Option<String> {
+pub fn decoded(text: &str) -> Option<String> {
     let (b, mut out, mut i) = (text.as_bytes(), vec![], 0);
     while i < b.len() {
         let hex = b.get(i + 1..i + 3).filter(|h| b[i] == b'%' && h.iter().all(u8::is_ascii_hexdigit));

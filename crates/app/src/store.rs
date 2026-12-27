@@ -86,6 +86,10 @@ impl Saver {
         self.pending.0.lock().unwrap().files.insert(name.into(), text);
         self.pending.1.notify_all();
     }
+    /// What waits for a folder that goes must not bring it back.
+    pub fn forget(&self, folder: &str) {
+        self.pending.0.lock().unwrap().files.retain(|name, _| !name.starts_with(folder));
+    }
     pub fn flush(&self) {
         let (lock, wake) = &*self.pending;
         let p = lock.lock().unwrap();

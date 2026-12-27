@@ -4,6 +4,7 @@
 mod advanced;
 pub(crate) mod backup;
 mod editor;
+pub(crate) mod extensions;
 mod features;
 mod folder_sync;
 mod general;
@@ -221,6 +222,11 @@ impl Page<'_> {
         }
         self
     }
+    /// A command's group, under the name its extension gave it.
+    pub(super) fn command_group(&mut self, name: &str, title: &str) -> &mut Self {
+        self.untitled(&format!("command {name}"));
+        self.set("title", title)
+    }
     pub fn footer(&mut self, text: impl Into<String>) -> &mut Self {
         self.set("footer", text.into())
     }
@@ -301,7 +307,7 @@ impl Core {
         matches!(
             tab,
             General | FolderSync | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
-                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Permissions | Backup | About
+                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Extensions | Permissions | Backup | About
         )
     }
     /// What the sidebar's search finds, without what a page can't show on this PC.
@@ -322,6 +328,7 @@ impl Core {
     }
     fn page_changed(&mut self) {
         self.leave_backup();
+        self.leave_extension_panel();
         self.settings.filter.clear();
         self.settings.reveal = None;
         self.settings.editor = None;
@@ -330,6 +337,9 @@ impl Core {
         self.look_for_places();
         if self.settings.history.current() == SettingsTab::FolderSync {
             self.refresh_sync();
+        }
+        if self.settings.history.current() == SettingsTab::Extensions {
+            self.look_after_extensions();
         }
     }
     fn light_up(&mut self, target: Option<settings_search::Entry>) {
@@ -357,6 +367,7 @@ impl Core {
             Permissions => p.permissions(),
             Backup => p.backup(),
             FolderSync => p.folder_sync(),
+            Extensions => p.extensions(),
             About => p.about(),
             _ => {}
         }
@@ -424,8 +435,12 @@ impl Core {
                 if self.settings.history.current() == SettingsTab::FolderSync {
                     self.refresh_sync();
                 }
+                if self.settings.history.current() == SettingsTab::Extensions {
+                    self.look_after_extensions();
+                }
             }
             "closed" => {
+                self.leave_extension_panel();
                 self.stop_recording();
                 self.end_city_search();
                 self.leave_backup();
@@ -439,6 +454,9 @@ impl Core {
             "focused" => {
                 self.look_for_places();
                 self.look_for_displays();
+                if self.settings.history.current() == SettingsTab::Extensions && self.extensions_are_on() {
+                    self.look_at_raycast();
+                }
             }
             "blurred" => self.stop_recording(),
             "select" => self.show_page(SettingsTab::from_slug(args["tab"].as_str()?).filter(|t| self.has_page(*t))?),
@@ -457,7 +475,9 @@ impl Core {
             }
             "act" => {
                 // The page may have changed since the click; what is gone does nothing.
-                let act = self.settings_page(self.settings.history.current()).1.remove(args["id"].as_str()?);
+                let id = args["id"].as_str()?;
+                let act = self.extension_panel().1.remove(id);
+                let act = act.or_else(|| self.settings_page(self.settings.history.current()).1.remove(id));
                 if let Some(act) = act {
                     act(self, &args["value"]);
                 }

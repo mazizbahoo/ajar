@@ -275,6 +275,8 @@ export const mainOf = (root: Node) => [...walk(root, (c) => SCREENS.has(c.type))
 let sent = { screen: 0, items: new Map<number, string>() };
 export const resend = () => void (sent = { screen: 0, items: new Map() });
 export function screen(root: Node, depth: number): string {
+  // The app forgets a screen's rows with the next screen, whatever that one shows.
+  if (sent.screen !== root.id) sent = { screen: root.id, items: new Map() };
   const n = mainOf(root);
   const base = { screen: root.id, depth, kind: n?.type ?? 'blank', key: n?.id };
   if (!n) return JSON.stringify(base);
@@ -289,7 +291,6 @@ export function screen(root: Node, depth: number): string {
     return JSON.stringify({ ...head, fields, link: link && { text: text(link.text), target: text(link.target) } });
   }
   const { items, all } = rows(n);
-  if (sent.screen !== root.id) sent = { screen: root.id, items: new Map() };
   const fresh: string[] = [];
   const kept = new Map<number, string>();
   for (const [id, json] of Object.entries(items)) {

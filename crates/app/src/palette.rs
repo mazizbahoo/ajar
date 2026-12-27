@@ -32,7 +32,7 @@ pub enum OpenMenu {
 
 /// The menu under a form's text, opened like a header control's.
 pub const PLACEHOLDERS: &str = "placeholders";
-const FORM_MENUS: [&str; 3] = [PLACEHOLDERS, crate::screens::quicklinks::ICON_MENU, crate::screens::quicklinks::APP_MENU];
+const FORM_MENUS: [&str; 4] = [crate::screens::extension::FIELD_MENU, PLACEHOLDERS, crate::screens::quicklinks::ICON_MENU, crate::screens::quicklinks::APP_MENU];
 
 /// What only the palette's own drawing needs, beside `PaletteState`.
 #[derive(Default)]
@@ -117,7 +117,7 @@ impl Core {
     pub fn show_palette(&mut self, mode: PaletteMode, restore_any: bool, seed: Option<&str>) {
         let visible = self.palette.is_visible();
         let timeout = self.defaults.int(Key::PopToRootTimeout) as f64;
-        let preserved = !visible && !self.palette.is_popped_to_root() && self.now() - self.ui.hidden_at < timeout;
+        let preserved = !visible && !self.palette.is_popped_to_root() && (self.now() - self.ui.hidden_at < timeout || self.extension_waits());
         if !visible && !preserved && !self.palette.is_popped_to_root() {
             self.palette.prepare(PaletteMode::Launcher);
         }
@@ -201,7 +201,7 @@ impl Core {
         self.ui.hidden_at = self.now();
         self.cx.host.hide_palette(restore_focus);
         self.give_layout_back();
-        if self.defaults.int(Key::PopToRootTimeout) == 0 {
+        if self.defaults.int(Key::PopToRootTimeout) == 0 && !self.extension_waits() {
             self.palette.prepare(PaletteMode::Launcher);
         }
     }
@@ -328,6 +328,8 @@ impl Core {
             return false;
         };
         self.ui.submenus.push(at);
+        // For a row with a menu of its own, what it does is hear that this opened.
+        (item.action)(self);
         self.palette.menu_query.clear();
         self.ui.menu_token += 1;
         self.ui.menu_selection = self.menu_content().map_or(0, |(m, _)| m.first_selectable());
@@ -404,6 +406,7 @@ impl Core {
         self.sync_menus();
         self.sync_uninstall();
         self.sync_widgets();
+        self.sync_extension();
         let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
         self.sync_rates(card.as_ref());
         self.publish_palette(false);
@@ -563,7 +566,9 @@ impl Core {
             // It never closes: with nowhere to go back to it does nothing.
             "Backspace" if k.bare() && !menu => {
                 let quiet = self.palette.query().is_empty() && !self.palette.editing_field;
-                if quiet && !self.palette.pop(false) && self.palette.mode() != PaletteMode::Launcher {
+                if quiet && self.palette.mode() == PaletteMode::ExtensionCommand {
+                    self.go_back();
+                } else if quiet && !self.palette.pop(false) && self.palette.mode() != PaletteMode::Launcher {
                     self.palette.prepare(PaletteMode::Launcher);
                 }
             }
@@ -585,6 +590,7 @@ impl Core {
                 });
             }
             "=" | "+" | "-" if k.ctrl && !k.alt && !menu && self.resize_widget(if k.key == "-" { -1 } else { 1 }) => {}
+            _ if !menu && self.extension_chord(&k) => {}
             key => {
                 let Some(shortcut) = windows_keys::resolve(k.ctrl, k.alt, k.shift, key) else {
                     return;
@@ -695,6 +701,9 @@ impl Core {
             self.cx.host.show_palette(self.frame());
             self.palette.tokens.focus += 1;
         }
+    }
+    pub(crate) fn open_header(&mut self, id: &'static str) {
+        self.press_header(id);
     }
     fn press_header(&mut self, id: &'static str) {
         if let Some((_, light)) = self.screen().header_menu(self, id) {

@@ -56,7 +56,7 @@ impl Page<'_> {
         self.line(Line::item("filter", "").with("kind", "filter").with("prompt", prompt).with("value", filter));
     }
     /// One item of the launcher. Every page with such lines has them the same.
-    fn item_line(&self, e: &AppEntry, is_on: bool) -> Line {
+    pub(super) fn item_line(&self, e: &AppEntry, is_on: bool) -> Line {
         let (c, key) = (self.c, e.preference_key());
         let is_listed = Visibility::load(&c.defaults).is_item_visible(key);
         let name = if e.id.starts_with("command:") { e.name.clone() } else { e.name.clone() };

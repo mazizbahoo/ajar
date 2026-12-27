@@ -131,7 +131,8 @@ fn the_commands_carry_one_pc_to_another() {
     assert!(message.contains("1 custom commands and 1 global shortcuts"), "{message}");
     assert_ne!(new.setting(Key::PopToRootTimeout), json!(30), "nothing before the answer");
     new.answer(0);
-    new.until(|_| new.file("Notes/Plans.md").is_file());
+    // The file is there a moment before its words are.
+    new.until(|_| std::fs::read_to_string(new.file("Notes/Plans.md")).is_ok_and(|t| !t.is_empty()));
     new.until(|_| new.app.with(|c| c.commands.store.all().len()) == 1);
     let binding = new.app.with(|c| {
         let id = c.commands.store.all()[0].id;

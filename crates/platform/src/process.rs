@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
 fn command(program: &Path, folder: &Path) -> Command {
@@ -23,16 +23,28 @@ fn command(program: &Path, folder: &Path) -> Command {
 
 /// A program that is up until it is dropped.
 pub struct Talk {
-    lines: Option<Sender<String>>,
+    lines: Option<Arc<Sender<String>>>,
     child: Arc<Mutex<Child>>,
+}
+/// Speaks to the program without keeping it up.
+#[derive(Clone)]
+pub struct Voice(Weak<Sender<String>>);
+impl Voice {
+    pub fn say(&self, line: String) {
+        if let Some(lines) = self.0.upgrade() {
+            let _ = lines.send(line);
+        }
+    }
 }
 impl Talk {
     /// `heard` gets every line it prints and then None, on a thread of its own.
-    pub fn start(program: &Path, words: &[&OsStr], folder: &Path, mut heard: impl FnMut(Option<String>) + Send + 'static) -> std::io::Result<Self> {
+    pub fn start(program: &Path, words: &[&OsStr], folder: &Path, mut heard: impl FnMut(Option<String>, &Voice) + Send + 'static) -> std::io::Result<Self> {
         let mut c = command(program, folder);
         let mut child = c.args(words).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn()?;
         let (mut input, output) = (child.stdin.take().unwrap(), child.stdout.take().unwrap());
         let (lines, waiting) = channel::<String>();
+        let lines = Arc::new(lines);
+        let voice = Voice(Arc::downgrade(&lines));
         // Written elsewhere, for a program that is busy doesn't read and must not hold us up.
         std::thread::spawn(move || {
             for line in waiting {
@@ -48,10 +60,10 @@ impl Talk {
                 let text = String::from_utf8_lossy(&line).trim_end().to_owned();
                 line.clear();
                 if !text.is_empty() {
-                    heard(Some(text));
+                    heard(Some(text), &voice);
                 }
             }
-            heard(None);
+            heard(None, &voice);
         });
         Ok(Self { lines: Some(lines), child: Arc::new(Mutex::new(child)) })
     }
@@ -183,7 +195,7 @@ mod tests {
     fn a_program_is_talked_to_and_goes_when_we_do() {
         let (told, heard) = channel();
         let sh = find("sh", &[]).unwrap();
-        let talk = Talk::start(&sh, &words(&["-c", "while read l; do echo \"got $l\"; done; echo bye"]), Path::new("/"), move |l| drop(told.send(l))).unwrap();
+        let talk = Talk::start(&sh, &words(&["-c", "while read l; do echo \"got $l\"; done; echo bye"]), Path::new("/"), move |l, _| drop(told.send(l))).unwrap();
         talk.say("one".into());
         assert_eq!(heard.recv().unwrap().as_deref(), Some("got one"));
         drop(talk);
@@ -193,7 +205,7 @@ mod tests {
     #[test]
     fn a_program_that_will_not_go_is_ended() {
         let (told, heard) = channel();
-        let talk = Talk::start(&find("sleep", &[]).unwrap(), &words(&["60"]), Path::new("/"), move |l| drop(told.send(l))).unwrap();
+        let talk = Talk::start(&find("sleep", &[]).unwrap(), &words(&["60"]), Path::new("/"), move |l, _| drop(told.send(l))).unwrap();
         drop(talk);
         assert_eq!(heard.recv_timeout(Duration::from_secs(10)).unwrap(), None);
     }

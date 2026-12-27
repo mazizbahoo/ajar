@@ -161,9 +161,10 @@ while ($true) {
         $all = Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name
         $ids = @([int]$rest); $i = 0
         while ($i -lt $ids.Count) { $all | Where-Object { $_.ParentProcessId -eq $ids[$i] } | ForEach-Object { $ids += [int]$_.ProcessId }; $i++ }
-        $parts = foreach ($id in $ids) {
-          $p = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "IDProcess=$id"
-          if ($p) { "$($p.Name -replace '#.*', ''):$([math]::Round($p.WorkingSetPrivate / 1MB, 1))" }
+        # Once for all of them: every question on its own takes many seconds. The raw figure needs no second look.
+        $held = Get-CimInstance Win32_PerfRawData_PerfProc_Process -Property IDProcess, Name, WorkingSetPrivate
+        $parts = $held | Where-Object { $ids -contains [int]$_.IDProcess } | ForEach-Object {
+          "$($_.Name -replace '#.*', ''):$([math]::Round($_.WorkingSetPrivate / 1MB, 1).ToString([cultureinfo]::InvariantCulture))"
         }
         $answer = $parts -join ','
       }

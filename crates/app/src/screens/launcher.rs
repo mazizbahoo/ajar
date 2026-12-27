@@ -169,7 +169,11 @@ fn build(c: &Core) -> Rows {
 }
 /// The row a shortcut opened root search for, while its name is what is typed.
 fn asking(c: &Core) -> Option<AppEntry> {
-    let command = c.custom_command_of(c.palette.argument_entry.as_deref()?)?;
+    let entry = c.palette.argument_entry.as_deref()?;
+    if let Some(command) = ajar_core::extensions::CommandRef::from_entry_id(entry) {
+        return c.extension_entry(&command).filter(|e| e.name == c.palette.query());
+    }
+    let command = c.custom_command_of(entry)?;
     (command.name == c.palette.query()).then(|| command_entry(command))
 }
 fn add_fallbacks(c: &Core, query: &str, out: &mut Rows) {
@@ -298,6 +302,9 @@ impl Screen for Launcher {
         if let Some(command) = c.custom_command_of(&e.id) {
             return command_strip(command, e.icon.clone(), true);
         }
+        if e.kind == Kind::ExtensionCommand {
+            return c.extension_strip(&e);
+        }
         let q = c.quicklink_of(&e)?;
         Strip::of_template(e.id.clone(), &q.link, Some(e.icon.clone()), true)
     }
@@ -346,6 +353,7 @@ impl Screen for Launcher {
                 slot: made.favorite(i).and_then(favorite_digit),
                 running: is_entry && c.is_running(e),
                 drags: is_entry && dragged(e).is_some(),
+                badge: c.extension_badge(e),
                 ..Default::default()
             }
         };
@@ -574,6 +582,7 @@ impl Screen for Launcher {
             );
             items.push(MenuItem::new(tr!("Edit Quicklink"), "pencil", act(Shortcut::Edit)).key(Shortcut::Edit));
         }
+        items.extend(c.extension_menu_items(&e));
         Some(Menu::new(e.name.clone(), items))
     }
 }

@@ -2,6 +2,7 @@
 
 use super::compat::Fit;
 use super::is_name;
+use super::source::Source;
 use serde_json::Value;
 
 pub const STORE: &str = "https://backend.raycast.com/api/v1";
@@ -18,6 +19,8 @@ pub struct Listing {
     pub downloads: u64,
     pub commands: usize,
     pub version: String,
+    /// Unix seconds.
+    pub updated: f64,
     /// The built extension, zipped.
     pub download: String,
     pub fit: Fit,
@@ -25,6 +28,17 @@ pub struct Listing {
 impl Listing {
     pub fn id(&self) -> String {
         super::id_of(&self.owner, &self.name)
+    }
+    /// Whether it is newer than what was installed.
+    pub fn updates(&self, source: &Source) -> bool {
+        match source.version() {
+            None | Some("") => false,
+            // Copied from Raycast, which doesn't say which build it has: only when it was put there.
+            Some(v) => match v.strip_prefix('@').map(|t| t.parse().unwrap_or(f64::MAX)) {
+                Some(then) => self.updated > then,
+                None => !self.version.is_empty() && self.version != v,
+            },
+        }
     }
     pub fn parse(v: &Value) -> Option<Self> {
         let text = |v: &Value| v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned);
@@ -41,6 +55,7 @@ impl Listing {
             downloads: v["download_count"].as_u64().unwrap_or_default(),
             commands: v["commands"].as_array().map_or(0, Vec::len),
             version: text(&v["commit_sha"]).or_else(|| v["updated_at"].as_u64().map(|n| n.to_string())).unwrap_or_default(),
+            updated: v["updated_at"].as_f64().unwrap_or_default(),
             download: https(&v["download_url"])?,
             fit: Fit::of_platforms(platforms.as_deref()),
             owner,

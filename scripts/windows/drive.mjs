@@ -1154,10 +1154,12 @@ try {
     await set('folderSyncPath', shared);
     await set('folderSyncEnabled', true);
     const items = `${shared}/Ajar Sync/Items`;
-    const all = () => (existsSync(items) ? readdirSync(items).map((n) => readFileSync(`${items}/${n}`, 'utf8')) : []);
+    // Those being written have another name until they are whole.
+    const names = () => (existsSync(items) ? readdirSync(items).filter((n) => n.endsWith('.item')) : []);
+    const all = () => names().map((n) => readFileSync(`${items}/${n}`, 'utf8'));
     await until('this PC and its note in the folder', async () => all().some((t) => t.includes('"device"')) && all().some((t) => t.includes('Harbour list')), 20000);
     // A note as another PC would have written it.
-    const mine = readdirSync(items).find((n) => readFileSync(`${items}/${n}`, 'utf8').includes('Harbour list'));
+    const mine = names().find((n) => readFileSync(`${items}/${n}`, 'utf8').includes('Harbour list'));
     const [head] = readFileSync(`${items}/${mine}`, 'utf8').split('\n');
     const theirs = { ...JSON.parse(head), modifiedAt: Date.now() / 1000, holds: createHash('sha256').update('High at noon').digest('hex') };
     theirs.key = theirs.key.replace('Untitled', 'Tide');

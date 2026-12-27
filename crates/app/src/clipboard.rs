@@ -307,6 +307,10 @@ impl Core {
         let write = move |p: &dyn Platform| p.write_clipboard(&Clip::Text(text), true).map_or_else(Written::Failed, Written::Done);
         self.paste_in_place(write, |_| {});
     }
+    pub(crate) fn paste_clip_in_place(&mut self, write: impl FnOnce(&dyn Platform) -> Result<u32, Error> + Send + 'static, then: impl FnOnce(&mut Core) + Send + 'static) {
+        self.paste_in_place(move |p| write(p).map_or_else(Written::Failed, Written::Done), |_| {});
+        then(self);
+    }
     fn paste_in_place(
         &mut self,
         write: impl FnOnce(&dyn Platform) -> Written + Send + 'static,

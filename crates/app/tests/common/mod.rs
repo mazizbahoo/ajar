@@ -54,6 +54,9 @@ impl Host for Shell {
     fn show_notes_tray(&self, on: bool) {
         self.0.lock().unwrap().push(format!("notes tray {on}"));
     }
+    fn show_command_trays(&self, items: Vec<ajar_app::extensions::TrayItem>) {
+        self.0.lock().unwrap().push(format!("command trays {items:?}"));
+    }
     fn fit_notes(&self, height: Option<f64>, room: f64) {
         self.0.lock().unwrap().push(format!("fit {height:?} {room}"));
     }
@@ -101,6 +104,7 @@ impl Rig {
         r.app.toggle_palette();
         r
     }
+    #[track_caller]
     pub fn until(&self, f: impl Fn(&Self) -> bool) {
         let start = Instant::now();
         while !f(self) {

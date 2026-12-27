@@ -40,8 +40,9 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 ## Next step
 - Read the next Windows run: the opening (animations are now switched on there), folder sync (shot 104). The run for `a0032d0` proved the
   backup, links, two taps of Ctrl and the relaunch into German.
-- Stage 5, begun in `crates/extension/host`: the Node side (`@raycast/api` of our own, renderer, wire). Then `ajar-core::extensions`, the app's
-  sessions and screens, the store, `docs/extensions.md`.
+- Stage 5: the host (`npm run build:host`, needed before cargo), `ajar-core::extensions`, the app's sessions, installs, trays and Settings page
+  exist and pass `crates/app/tests/extensions.rs`, which runs real Node processes. Still to do: the interface (`ui/src/extensions`, the panel
+  over Settings), translations of the new texts, 20 real extensions, `docs/extensions.md`, PARITY rows, a Windows step, the review.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.
 

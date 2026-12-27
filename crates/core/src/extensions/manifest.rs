@@ -1,5 +1,6 @@
 //! An extension's `package.json`.
 
+use crate::deeplink::{Arguments, Input};
 use super::is_name;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
@@ -179,7 +180,48 @@ impl Manifest {
         all
     }
 }
+impl Argument {
+    /// What the extension gets for these words. A choice is known by its title or its value.
+    fn value(&self, text: &str) -> Option<String> {
+        if text.trim().is_empty() {
+            return None;
+        }
+        match self.options.is_empty() {
+            true => Some(text.into()),
+            false => self.options.iter().find(|(title, value)| title == text || value == text).map(|(_, v)| v.clone()),
+        }
+    }
+}
 impl Command {
+    /// What a link may hand over: only declared fields that aren't secret, and nothing at all when one of them is wrong.
+    /// Plain text goes to the one field one types in, if there is just one.
+    pub fn arguments_of(&self, input: &Input) -> Option<BTreeMap<String, String>> {
+        if input.context.is_some() {
+            return None;
+        }
+        match (&input.arguments, &input.fallback_text) {
+            (None, None) => Some(BTreeMap::new()),
+            (Some(Arguments::Named(values)), None) => {
+                let own = |(name, text): (&String, &String)| {
+                    let field = self.arguments.iter().find(|a| a.name == *name && !a.is_password)?;
+                    let value = if field.options.is_empty() { text.clone() } else { field.value(text)? };
+                    Some((name.clone(), value))
+                };
+                values.iter().map(own).collect()
+            }
+            (None, Some(text)) => {
+                let mut typed = self.arguments.iter().filter(|a| a.options.is_empty() && !a.is_password);
+                let field = typed.next().filter(|_| typed.next().is_none())?;
+                Some([(field.name.clone(), text.clone())].into())
+            }
+            _ => None,
+        }
+    }
+    /// Of what is typed in its fields, what a copied link carries.
+    pub fn link_arguments(&self, typed: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+        let own = |a: &Argument| Some((a.name.clone(), typed.get(&a.name).filter(|t| !a.is_password && a.value(t).is_some())?.clone()));
+        self.arguments.iter().filter_map(own).collect()
+    }
     fn parse(v: &Value) -> Option<Self> {
         let name = text(&v["name"]).filter(|n| is_name(n))?;
         let mode = match v["mode"].as_str() {

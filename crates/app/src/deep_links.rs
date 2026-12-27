@@ -4,7 +4,9 @@ use crate::dialog::{Button, Dialog, Role, Tone};
 use crate::{App, Core};
 use ajar_core::brand;
 use ajar_core::custom_commands::{Argument, MAX_ARGUMENTS};
-use ajar_core::deeplink::{asks, consent_key, consent_parts, has_scheme, Context, DeepLink, Input, Source, SEARCH_HOST, WINDOW_SIZE_HOST};
+use ajar_core::deeplink::{asks, Arguments, consent_key, consent_parts, has_scheme, Context, DeepLink, Input, Source, SEARCH_HOST, WINDOW_SIZE_HOST};
+use ajar_core::extensions::source::{Given, RAYCAST_SCHEMES};
+use ajar_core::extensions::CommandRef;
 use ajar_core::hotkeys::HotKeyAction;
 use ajar_core::launcher::{AppEntry, CommandId, SystemAction, Visibility};
 use ajar_core::palette::PaletteMode;
@@ -34,7 +36,7 @@ impl App {
 }
 /// The link among the words a program was started with.
 pub fn link_in(args: &[String]) -> Option<&String> {
-    args.iter().find(|a| has_scheme(a, brand::SCHEME))
+    args.iter().find(|a| has_scheme(a, brand::SCHEME) || RAYCAST_SCHEMES.iter().any(|s| has_scheme(a, s)))
 }
 
 impl Core {
@@ -46,6 +48,9 @@ impl Core {
         }
     }
     pub(crate) fn open_link(&mut self, link: &str, source: Source) {
+        if self.open_raycast_link(link, source == Source::Own) {
+            return;
+        }
         match DeepLink::parse(link, brand::SCHEME) {
             None => self.unknown_link(),
             Some(DeepLink::Launcher(None)) => self.show_launcher(),
@@ -97,7 +102,7 @@ impl Core {
         }
         let Some(entry) = action.entry_id() else { return };
         // Before any question: asking about a row that isn't there would teach a page what is.
-        if !self.link_target_exists(&action) || !takes(&input, &action) {
+        if !self.link_target_exists(&action) || !self.takes(&input, &action) {
             return self.unknown_link();
         }
         if !self.link_may_run(&action) {
@@ -119,8 +124,25 @@ impl Core {
             HotKeyAction::CustomWindowSize(id) => self.windows.sizes.get(*id).is_some(),
             HotKeyAction::WindowLayout(id) => self.windows.layouts.get(*id).is_some(),
             HotKeyAction::WindowRoom(id) => self.rooms.store.get(*id).is_some(),
+            HotKeyAction::ExtensionCommand(id) => self.extensions.get(id).is_some(),
             _ => true,
         }
+    }
+    /// The same, from a `raycast://` link, whose input is written another way.
+    pub(crate) fn run_linked_extension(&mut self, command: CommandRef, given: Given) {
+        let input = Input {
+            fallback_text: given.fallback_text.clone(),
+            arguments: (!given.arguments.is_empty()).then(|| Arguments::Named(given.arguments.clone())),
+            // Its words are only for the question, which shows as much of them as it does of any other link's.
+            context: given.context.as_ref().map(|c| Context::Fields([("context".to_string(), c.to_string())].into())),
+        };
+        let action = HotKeyAction::ExtensionCommand(command.clone());
+        if !self.link_may_run(&action) {
+            return;
+        }
+        let name = self.hotkey_name(&action);
+        let key = consent_key(&command.entry_id(), &input);
+        self.after_consent(name, &input, key, true, Source::Outside, move |c| c.run_extension_from_outside(&command, given));
     }
 
     // ---- Asking
@@ -201,6 +223,11 @@ impl Core {
                 let names: Vec<&str> = command.arguments.iter().map(|a| a.name.as_str()).collect();
                 let values = input.field_values(&names, Argument::field_id);
                 self.run_custom_command(*id, values);
+                true
+            }
+            HotKeyAction::ExtensionCommand(id) => {
+                let Some(arguments) = self.extensions.get(id).and_then(|(_, command)| command.arguments_of(input)) else { return false };
+                self.run_extension_from_outside(id, Given { arguments, fallback_text: input.fallback_text.clone(), ..Given::default() });
                 true
             }
             HotKeyAction::SystemAction(SystemAction::SetVolume) => match typed_volume(input).and_then(|v| volume::from_percent(&v)) {
@@ -285,11 +312,23 @@ impl Core {
         true
     }
 
+    fn takes(&self, input: &Input, action: &HotKeyAction) -> bool {
+        match action {
+            HotKeyAction::SystemAction(SystemAction::SetVolume) => typed_volume(input).is_none_or(|v| volume::from_percent(&v).is_some()),
+            HotKeyAction::ExtensionCommand(id) => self.extensions.get(id).is_some_and(|(_, c)| c.arguments_of(input).is_some()),
+            _ => true,
+        }
+    }
+
     // ---- Copying them
 
     /// With what is typed in the row's fields, so that the link fills them as they were.
     pub fn deep_link(&self, e: &AppEntry) -> Option<String> {
-        DeepLink::of_entry(&e.id, brand::SCHEME, &typed_input(&e.id, self.typed_arguments(&e.id)))
+        let mut typed = self.typed_arguments(&e.id);
+        if let Some(id) = CommandRef::from_entry_id(&e.id) {
+            typed = self.extensions.get(&id)?.1.link_arguments(&typed);
+        }
+        DeepLink::of_entry(&e.id, brand::SCHEME, &typed_input(&e.id, typed))
     }
     pub(crate) fn link_of_action(&self, action: &HotKeyAction) -> Option<String> {
         DeepLink::of_entry(&action.entry_id()?, brand::SCHEME, &Input::default())
@@ -320,9 +359,6 @@ fn typed_input(entry: &str, values: Values) -> Input {
     let mut ordered: Vec<String> = (0..MAX_ARGUMENTS).map(|i| typed.get(&Argument::field_id(i)).cloned().unwrap_or_default()).collect();
     ordered.truncate(ordered.iter().rposition(|v| !v.is_empty()).map_or(0, |i| i + 1));
     Input::positional(ordered)
-}
-fn takes(input: &Input, action: &HotKeyAction) -> bool {
-    *action != HotKeyAction::SystemAction(SystemAction::SetVolume) || typed_volume(input).is_none_or(|v| volume::from_percent(&v).is_some())
 }
 /// By name, in order or as the plain text.
 fn typed_volume(input: &Input) -> Option<String> {

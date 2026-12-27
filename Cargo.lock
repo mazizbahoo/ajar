@@ -75,6 +75,7 @@ version = "0.1.0"
 dependencies = [
  "aes-gcm",
  "ajar-core",
+ "ajar-extension",
  "ajar-platform",
  "flate2",
  "image",
@@ -82,6 +83,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "uuid",
+ "zip",
 ]
 
 [[package]]

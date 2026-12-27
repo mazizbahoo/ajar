@@ -58,7 +58,7 @@ impl Panel {
             None => None,
         })
     }
-    fn parse(v: &Value) -> Option<Self> {
+    pub fn read(v: &Value) -> Option<Self> {
         let sections = v["sections"].as_array()?.iter();
         Some(Self {
             title: text(&v["title"]),
@@ -74,15 +74,15 @@ impl Action {
             icon: v["icon"].clone(),
             is_destructive: v["destructive"] == true,
             submits: v["submits"] == true,
-            keys: Keys::parse(&v["shortcut"]),
-            submenu: v["submenu"].is_array().then(|| Panel::parse(&json!({ "sections": v["submenu"] }))).flatten(),
+            keys: Keys::read(&v["shortcut"]),
+            submenu: v["submenu"].is_array().then(|| Panel::read(&json!({ "sections": v["submenu"] }))).flatten(),
             is_loading: v["loading"] == true,
             hears_opening: v["opens"] == true,
         })
     }
 }
 impl Keys {
-    fn parse(v: &Value) -> Option<Self> {
+    pub fn read(v: &Value) -> Option<Self> {
         let has = |m: &str| array(&v["modifiers"]).any(|x| x == m);
         Some(Self { ctrl: has("ctrl"), alt: has("alt"), shift: has("shift"), win: has("win"), key: v["key"].as_str()?.to_lowercase() })
     }
@@ -145,7 +145,7 @@ impl Item {
         let mut fields = vec![SearchAlias::name(&title)];
         fields.extend(text(&v["subtitle"]).iter().map(|s| SearchAlias::owner(s)));
         fields.extend(array(&v["keywords"]).filter_map(Value::as_str).map(SearchAlias::owner));
-        let actions = Panel::parse(&v["actions"]);
+        let actions = Panel::read(&v["actions"]);
         let all = v.as_object_mut()?;
         let detail = all.remove("detail").unwrap_or_default();
         all.remove("actions");
@@ -211,7 +211,7 @@ impl Screen {
         self.key = v["key"].as_u64();
         self.title = text(&v["title"]);
         self.is_loading = v["loading"] == true;
-        self.actions = Panel::parse(&v["actions"]);
+        self.actions = Panel::read(&v["actions"]);
         self.sections = array(&v["sections"])
             .map(|s| ShownSection {
                 title: text(&s["title"]),

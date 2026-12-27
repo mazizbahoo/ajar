@@ -1,4 +1,4 @@
-//! Links, with the original's cases. Those of extension commands come with the extensions.
+//! Links, with the original's cases.
 
 use ajar_core::deeplink::*;
 use ajar_core::hotkeys::HotKeyAction;
@@ -316,4 +316,80 @@ fn a_grant_covers_its_exact_input_and_no_other() {
     assert_ne!(key, consent_key(ROW, &Input::text("~/")));
     assert_eq!(consent_parts(&key), Some((ROW.into(), downloads())));
     assert_eq!(consent_parts("system-action:lock-screen"), Some(("system-action:lock-screen".into(), Input::default())));
+}
+
+// ---- Extension commands
+
+mod extension_commands {
+    use ajar_core::deeplink::{Arguments, Context, DeepLink, Input, MOST_BYTES};
+    use ajar_core::extensions::{Command, CommandRef, Manifest};
+    use ajar_core::hotkeys::HotKeyAction;
+    use serde_json::json;
+    use std::collections::BTreeMap;
+
+    fn command(arguments: serde_json::Value) -> Command {
+        let m = json!({ "name": "example", "title": "Example", "author": "jane", "commands": [{ "name": "search", "title": "Search", "mode": "view", "arguments": arguments }] });
+        Manifest::parse(&m.to_string()).unwrap().commands.remove(0)
+    }
+    fn search() -> Command {
+        command(json!([
+            { "name": "query", "placeholder": "Query", "type": "text", "required": true },
+            { "name": "mode", "placeholder": "Mode", "type": "dropdown", "data": [{ "title": "All", "value": "all" }, { "title": "Exact", "value": "exact" }] },
+            { "name": "token", "placeholder": "Token", "type": "password", "required": true }
+        ]))
+    }
+    fn map(all: &[(&str, &str)]) -> BTreeMap<String, String> {
+        all.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+    }
+    fn id() -> CommandRef {
+        CommandRef::new("jane.example", "search")
+    }
+
+    #[test]
+    fn links_carry_only_the_declared_public_values() {
+        let draft = map(&[("query", " C++ & café "), ("mode", "Exact"), ("token", "secret"), ("other", "private")]);
+        let values = search().link_arguments(&draft);
+        assert_eq!(values, map(&[("query", " C++ & café "), ("mode", "Exact")]));
+        assert!(search().link_arguments(&map(&[("query", "  "), ("token", "secret")])).is_empty());
+        let input = Input::named(values);
+        let url = DeepLink::of_entry(&id().entry_id(), "ajar", &input).unwrap();
+        assert_eq!(DeepLink::parse(&url, "ajar"), Some(DeepLink::Entry(HotKeyAction::ExtensionCommand(id()), input.clone())));
+        // The extension hears the choice's value.
+        assert_eq!(search().arguments_of(&input), Some(map(&[("query", " C++ & café "), ("mode", "exact")])));
+        assert_eq!(search().arguments_of(&Input::default()), Some(map(&[])));
+    }
+    #[test]
+    fn copied_arguments_respect_the_size_of_the_whole_parameter() {
+        let text = "a".repeat(MOST_BYTES - r#"{"query":""}"#.len());
+        let full = Input::named([("query", text.as_str())]);
+        let url = DeepLink::of_entry(&id().entry_id(), "ajar", &full).unwrap();
+        assert_eq!(DeepLink::parse(&url, "ajar"), Some(DeepLink::Entry(HotKeyAction::ExtensionCommand(id()), full)));
+        assert_eq!(DeepLink::of_entry(&id().entry_id(), "ajar", &Input::named([("query", text + "a")])), None);
+    }
+    #[test]
+    fn plain_text_fills_only_the_one_text_field() {
+        let input = Input::text("C++ & café");
+        assert_eq!(search().arguments_of(&input), Some(map(&[("query", "C++ & café")])));
+        let two = command(json!([{ "name": "query", "type": "text" }, { "name": "next", "type": "text" }]));
+        let none = command(json!([{ "name": "token", "type": "password" }]));
+        assert_eq!((two.arguments_of(&input), none.arguments_of(&input)), (None, None));
+    }
+    #[test]
+    fn one_wrong_value_spoils_the_whole_input() {
+        for bad in [&[("other", "x")][..], &[("query", "ok"), ("token", "secret")], &[("token", "")], &[("mode", "invalid")], &[("mode", "")]] {
+            assert_eq!(search().arguments_of(&Input::named(bad.iter().copied())), None, "{bad:?}");
+        }
+    }
+    #[test]
+    fn a_link_smuggles_nothing_in() {
+        for query in ["fallbackText=first&fallbackText=second", "arguments=%7B%7D&other=value", "context=%7B%7D", "fallbackText=x&arguments=%7B%7D", "launchType=background"] {
+            assert_eq!(DeepLink::parse(&format!("ajar://extension-command/jane.example/search?{query}"), "ajar"), None, "{query}");
+        }
+    }
+    #[test]
+    fn nothing_positional_and_no_private_context() {
+        let positional = Input { arguments: Some(Arguments::Positional(vec!["value".into()])), ..Input::default() };
+        let context = Input { context: Some(Context::Fields(map(&[("query", "private")]))), ..Input::default() };
+        assert_eq!((search().arguments_of(&positional), search().arguments_of(&context)), (None, None));
+    }
 }

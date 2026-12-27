@@ -190,6 +190,10 @@ impl PaletteState {
             self.pending_argument_entry = None;
         }
     }
+    /// Here, or somewhere behind it.
+    pub fn holds(&self, mode: PaletteMode) -> bool {
+        self.mode == mode || self.back.iter().any(|f| f.mode == mode)
+    }
     pub fn can_go_back(&self) -> bool {
         !self.back.is_empty()
     }

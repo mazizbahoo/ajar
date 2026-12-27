@@ -1,0 +1,365 @@
+//! Extensions from their files to the palette, run by the real host in a real Node.
+
+mod common;
+use ajar_core::settings::Key;
+use common::Rig;
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+
+const HEAD: &str = "const React = require('react'); const h = React.createElement; const api = require('@raycast/api');\
+                    const { List, Grid, Detail, Form, ActionPanel, Action, MenuBarExtra } = api;\n";
+
+fn write(folder: &Path, manifest: Value, commands: &[(&str, &str)]) {
+    std::fs::create_dir_all(folder.join("assets")).unwrap();
+    std::fs::write(folder.join("package.json"), manifest.to_string()).unwrap();
+    for (name, source) in commands {
+        std::fs::write(folder.join(format!("{name}.js")), format!("{HEAD}{source}")).unwrap();
+    }
+}
+struct On(Rig);
+impl std::ops::Deref for On {
+    type Target = Rig;
+    fn deref(&self) -> &Rig {
+        &self.0
+    }
+}
+impl On {
+    /// With one extension, `jane.boats`, whose commands these are.
+    fn with(commands: Value, sources: &[(&str, &str)]) -> Self {
+        Self::whole(json!({ "commands": commands }), sources)
+    }
+    fn whole(more: Value, sources: &[(&str, &str)]) -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let mut m = json!({ "name": "boats", "title": "Boats", "author": "jane", "description": "All about boats" });
+        m.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        write(&dir.path().join("extensions/jane.boats/package"), m, sources);
+        let r = Self(Rig::on(dir));
+        r.app.with(|c| c.set_setting(Key::CompactMode, false.into()));
+        r.app.with(|c| c.set_setting(Key::ExtensionsEnabled, true.into()));
+        r.until(|r| r.app.with(|c| c.index.entries().iter().any(|e| e.id.starts_with("extension-command:jane.boats"))));
+        r.app.toggle_palette();
+        r
+    }
+    fn last(&self, event: &str) -> Value {
+        let prefix = format!("{event} ");
+        let all = self.shell.0.lock().unwrap();
+        all.iter().rev().find_map(|e| e.strip_prefix(&prefix).map(|p| serde_json::from_str(p).unwrap())).unwrap_or_default()
+    }
+    fn said(&self, text: &str) -> bool {
+        self.shell.0.lock().unwrap().iter().any(|e| e.contains(text))
+    }
+    fn body(&self) -> Value {
+        self.shell.2.lock().unwrap()["data"].clone()
+    }
+    fn items(&self) -> Vec<String> {
+        let body = self.body();
+        let all = body["sections"].as_array().cloned().unwrap_or_default();
+        all.iter().flat_map(|s| s["items"].as_array().unwrap().clone()).map(|i| i["title"].as_str().unwrap_or_default().to_owned()).collect()
+    }
+    fn query(&self, text: &str) {
+        self.send("palette.query", json!({ "text": text }));
+    }
+    /// Finds it in the launcher and presses Enter.
+    fn open(&self, title: &str) {
+        self.query(title);
+        self.until(|r| r.titles().first().is_some_and(|t| t == title));
+        self.key("Enter");
+    }
+    fn answer(&self, title: &str, i: usize) {
+        self.until(|_| self.last("dialog")["title"] == title);
+        let id = self.last("dialog")["id"].clone();
+        self.app.handle("dialog", "dialog.choose", json!({ "id": id, "i": i })).unwrap();
+    }
+    fn act(&self, group: &str, label: &str, value: Value) {
+        let id = self.find(|l, c| (l.contains(group)) && c["k"] != "busy" && (c["k"] == "toggle" || [&c["title"], &c["label"]].iter().any(|t| **t == *label)));
+        self.app.handle("settings", "settings.act", json!({ "id": id, "value": value })).unwrap();
+    }
+    /// The control of a line of the page or of the panel over it.
+    fn find(&self, fits: impl Fn(&str, &Value) -> bool) -> Value {
+        let lines = |v: &Value| -> Vec<Value> {
+            v["groups"].as_array().into_iter().flatten().flat_map(|g| g["lines"].as_array().cloned().unwrap_or_default()).collect()
+        };
+        let all = lines(&self.last("editor")).into_iter().chain(lines(&self.last("page")));
+        for l in all {
+            let title = l["title"].as_str().unwrap_or_default().to_owned();
+            if let Some(c) = l["controls"].as_array().into_iter().flatten().find(|c| fits(&title, c)) {
+                return c["id"].clone();
+            }
+        }
+        panic!("not there; page {} editor {}", self.last("page"), self.last("editor"));
+    }
+}
+fn one(name: &str, title: &str, mode: &str) -> Value {
+    json!({ "name": name, "title": title, "mode": mode })
+}
+
+#[test]
+fn nothing_is_there_until_extensions_are_turned_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let place = dir.path().join("extensions/jane.boats/package");
+    write(&place, json!({ "name": "boats", "title": "Boats", "author": "jane", "commands": [one("list", "List Boats", "view")] }), &[("list", "")]);
+    let r = On(Rig::on(dir));
+    let has = |r: &On| r.app.with(|c| c.index.entries().iter().any(|e| e.id == "extension-command:jane.boats/list"));
+    assert!(!has(&r));
+    r.app.with(|c| c.open_settings(Some("extensions")));
+    r.app.handle("settings", "settings.ready", json!({})).unwrap();
+    // It asks first, and a no leaves it off.
+    r.act("Enable Extensions", "Enable Extensions", true.into());
+    r.answer("Turn on extensions?", 1);
+    assert!(!r.app.with(|c| c.defaults.bool(Key::ExtensionsEnabled)));
+    r.act("Enable Extensions", "Enable Extensions", true.into());
+    r.answer("Turn on extensions?", 0);
+    r.until(|_| has(&r));
+    r.app.with(|c| c.set_setting(Key::ExtensionsShowInLauncher, false.into()));
+    assert!(!has(&r));
+    r.app.with(|c| c.set_setting(Key::ExtensionsShowInLauncher, true.into()));
+    r.app.with(|c| c.set_setting(Key::ExtensionsEnabled, false.into()));
+    assert!(!has(&r));
+}
+
+#[test]
+fn a_list_is_searched_acted_on_and_left() {
+    let source = "const Row = (p) => { const nav = api.useNavigation();
+        return h(List.Item, { title: p.title, actions: h(ActionPanel, null,
+          h(Action, { title: 'Open Boat', onAction: () => nav.push(h(Detail, { markdown: '# ' + p.title })) }),
+          h(Action.CopyToClipboard, { content: p.title }),
+          h(Action, { title: 'Sink', shortcut: { modifiers: ['cmd'], key: 's' }, onAction: () => api.showHUD('Sunk ' + p.title) })) }); };
+      module.exports.default = () => h(List, { searchBarPlaceholder: 'Find a boat' }, ['Gull', 'Tern', 'Puffin'].map((t) => h(Row, { key: t, title: t })));";
+    let r = On::with(json!([one("list", "List Boats", "view")]), &[("list", source)]);
+    r.open("List Boats");
+    r.until(|_| r.items() == ["Gull", "Tern", "Puffin"]);
+    let view = r.view();
+    assert_eq!((&view["placeholder"], &view["query"]), (&json!("Find a boat"), &json!("")));
+    r.query("ter");
+    r.until(|_| r.items() == ["Tern"]);
+    // Into the next screen and back, where everything stands as it stood.
+    r.key("Enter");
+    r.until(|_| r.body()["kind"] == "detail");
+    assert_eq!(r.body()["detail"]["markdown"], "# Tern");
+    r.key("Escape");
+    r.until(|_| r.items() == ["Tern"]);
+    assert_eq!(r.view()["query"], "ter");
+    r.key("ctrl+Enter");
+    r.until(|r| r.fake.calls.lock().unwrap().iter().any(|c| c.contains("Tern")));
+    // The palette closed with the copy; the command is still there with its chord.
+    r.app.toggle_palette();
+    r.open("List Boats");
+    r.until(|_| r.items().len() == 3);
+    r.key("ArrowDown");
+    r.key("ctrl+s");
+    r.until(|_| r.said("Sunk Tern"));
+}
+
+#[test]
+fn a_command_that_fails_says_so_and_runs_again() {
+    let source = "module.exports.default = () => { throw new Error('The harbour is closed'); };";
+    let r = On::with(json!([one("list", "List Boats", "view"), one("go", "Go Sailing", "no-view")]), &[("list", source), ("go", "module.exports.default = async () => { throw new Error('No wind'); };")]);
+    r.open("List Boats");
+    r.until(|_| r.body()["kind"] == "failed");
+    assert!(r.body()["message"].as_str().unwrap().contains("The harbour is closed"));
+    assert_eq!(r.view()["primary"]["title"], "Run Again", "{}", r.view());
+    r.key("Escape");
+    r.open("Go Sailing");
+    r.until(|_| r.said("“Go Sailing” failed: No wind"));
+}
+
+#[test]
+fn arguments_preferences_and_storage_reach_the_command() {
+    let source = "module.exports.default = async (p) => { const v = api.getPreferenceValues();
+        const n = Number((await api.LocalStorage.getItem('runs')) ?? 0) + 1; await api.LocalStorage.setItem('runs', n);
+        await api.showHUD(JSON.stringify([p.arguments, v.token, v.loud, n])); };";
+    let m = json!({
+        "preferences": [{ "name": "token", "type": "password", "required": true, "title": "Token" }, { "name": "loud", "type": "checkbox", "label": "Loud", "default": true }],
+        "commands": [{ "name": "go", "title": "Go Sailing", "mode": "no-view", "arguments": [{ "name": "to", "type": "text", "placeholder": "Harbour", "required": true }, { "name": "by", "type": "text", "placeholder": "Route" }] }],
+    });
+    let r = On::whole(m, &[("go", source)]);
+    r.query("Go Sailing");
+    r.until(|r| r.titles().first().is_some_and(|t| t == "Go Sailing"));
+    // What is required takes the caret first.
+    r.key("Enter");
+    assert!(r.last("dialog").is_null());
+    r.send("palette.argument", json!({ "field": "to", "value": "Kiel" }));
+    r.key("Enter");
+    r.answer("Set up “Go Sailing” first", 0);
+    r.app.handle("settings", "settings.ready", json!({})).unwrap();
+    r.until(|_| r.last("editor")["title"] == "Boats");
+    r.act("Token", "Token", "s3cret".into());
+    r.app.handle("settings", "settings.edit", json!({ "what": "save" })).unwrap();
+    r.until(|r| r.fake.secrets.lock().unwrap().values().any(|v| v == "s3cret"));
+    let kept = r._dir.path().join("extensions/jane.boats/preferences.json");
+    r.until(|_| kept.exists());
+    assert!(!std::fs::read_to_string(&kept).unwrap().contains("s3cret"), "a password is no file's business");
+    r.app.start(true);
+    r.app.with(|c| c.dismiss_dialog());
+    for n in 1..=2 {
+        ajar_app::App::open_link(&r.app, "ajar://extension-command/jane.boats/go?arguments=%7B%22to%22%3A%22Kiel%22%7D");
+        if n == 1 {
+            r.until(|_| r.last("dialog")["title"].as_str().is_some_and(|t| t.contains("Go Sailing") && !t.contains("first")));
+            r.answer(r.last("dialog")["title"].as_str().unwrap(), 0);
+        }
+        let words = format!(r#"[{{\"by\":\"\",\"to\":\"Kiel\"}},\"s3cret\",true,{n}]"#);
+        r.until(|_| r.said(&words));
+    }
+}
+
+#[test]
+fn a_form_keeps_its_fields_and_hands_them_over() {
+    let source = "module.exports.default = () => h(Form, { actions: h(ActionPanel, null, h(Action.SubmitForm, { title: 'Save', onSubmit: (v) => api.showHUD(JSON.stringify(v)) })) },
+        h(Form.TextField, { id: 'name', title: 'Name' }), h(Form.Checkbox, { id: 'sails', label: 'Has sails' }),
+        h(Form.TagPicker, { id: 'seas', title: 'Seas' }, h(Form.TagPicker.Item, { value: 'n', title: 'North' }), h(Form.TagPicker.Item, { value: 'b', title: 'Baltic' })),
+        h(Form.Dropdown, { id: 'kind', title: 'Kind' }, h(Form.Dropdown.Item, { value: 's', title: 'Sloop' }), h(Form.Dropdown.Item, { value: 'k', title: 'Ketch' })));";
+    let r = On::with(json!([one("new", "New Boat", "view")]), &[("new", source)]);
+    r.open("New Boat");
+    r.until(|_| r.body()["kind"] == "form");
+    let node = |id: &str| r.body()["fields"].as_array().unwrap().iter().find(|f| f["id"] == id).unwrap()["key"].clone();
+    let form = |what: &str, value: Value| r.send("palette.form", json!({ "field": what, "value": value }));
+    form("change", json!({ "node": node("name"), "value": "Gull" }));
+    form("change", json!({ "node": node("sails"), "value": true }));
+    for (id, pick) in [("seas", "Baltic"), ("seas", "North"), ("kind", "Ketch")] {
+        form("menu", json!({ "node": node(id) }));
+        let menu = r.view()["menu"].clone();
+        let at = menu["items"].as_array().unwrap_or_else(|| panic!("{menu}")).iter().position(|i| i["title"] == pick).unwrap();
+        r.send("palette.menuRun", json!({ "i": at }));
+        r.until(|_| r.body()["fields"].as_array().unwrap().iter().any(|f| f["id"] == id && !f["value"].is_null() && f["value"].to_string().contains(if pick == "Ketch" { "k" } else if pick == "Baltic" { "b" } else { "n" })));
+    }
+    r.key("ctrl+Enter");
+    r.until(|_| r.said(r#"{\"name\":\"Gull\",\"sails\":true,\"seas\":[\"b\",\"n\"],\"kind\":\"k\"}"#));
+}
+
+#[test]
+fn a_menu_stands_in_the_notification_area_after_its_first_run() {
+    let source = "module.exports.default = () => h(MenuBarExtra, { title: '3 boats', tooltip: 'Harbour' },
+        h(MenuBarExtra.Section, { title: 'Boats' }, h(MenuBarExtra.Item, { title: 'Gull', onAction: () => api.showHUD('Hello Gull') }), h(MenuBarExtra.Separator), h(MenuBarExtra.Item, { title: 'Tern', onAction: () => api.showHUD('Hello Tern') })));";
+    let r = On::with(json!([{ "name": "menu", "title": "Harbour Menu", "mode": "menu-bar", "interval": "5m" }]), &[("menu", source)]);
+    assert!(!r.said("command trays [TrayItem"));
+    r.open("Harbour Menu");
+    r.until(|_| r.said(r#"title: "Tern""#));
+    assert!(r.said("Harbour Menu · 3 boats · Harbour"));
+    r.app.with(|c| c.tray_chosen("jane.boats/menu", &[2]));
+    r.until(|_| r.said("Hello Tern"));
+    assert!(!r.said("Hello Gull"));
+    // It is there again before anything of it runs.
+    r.app.flush();
+    let Rig { app, _dir, .. } = r.0;
+    drop(app);
+    let again = On(Rig::on(_dir));
+    again.until(|_| again.said(r#"title: "Tern""#));
+}
+
+#[test]
+fn installs_from_a_folder_updates_and_uninstalls() {
+    let r = On::with(json!([one("list", "List Boats", "view")]), &[("list", "")]);
+    let from = tempfile::tempdir().unwrap();
+    let tides = |v: &str| json!({ "name": "tides", "title": "Tides", "author": "sam", "description": v, "commands": [one("show", "Show Tides", "no-view")] });
+    write(from.path(), tides("one"), &[("show", "module.exports.default = () => api.showHUD('High tide');")]);
+    *r.fake.chosen.lock().unwrap() = Some(from.path().to_string_lossy().into_owned());
+    r.app.with(|c| c.open_settings(Some("extensions")));
+    r.app.handle("settings", "settings.ready", json!({})).unwrap();
+    r.act("Add from folder", "Choose…", Value::Null);
+    r.until(|_| r.said("Installed Tides"));
+    r.until(|_| r.last("page").to_string().contains("Added from a folder"));
+    let folder: PathBuf = r._dir.path().join("extensions/sam.tides");
+    r.until(|_| folder.join("record.json").exists());
+    r.act("Tides", "Uninstall Tides", Value::Null);
+    r.until(|_| r.last("dialog")["title"].as_str().is_some_and(|t| t.contains("Tides")));
+    let title = r.last("dialog")["title"].as_str().unwrap().to_owned();
+    r.answer(&title, 0);
+    r.until(|_| !folder.exists());
+    // Files written late don't bring it back.
+    r.app.flush();
+    assert!(!folder.exists());
+}
+
+// ---- The store, GitHub and Raycast
+
+const STORE: &str = "https://backend.raycast.com/api/v1";
+fn zipped(m: Value, source: &str) -> Vec<u8> {
+    use std::io::Write;
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+    for (name, text) in [("package.json", m.to_string()), ("show.js", format!("{HEAD}{source}"))] {
+        z.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        z.write_all(text.as_bytes()).unwrap();
+    }
+    z.finish().unwrap().into_inner()
+}
+fn listing(name: &str, commit: &str, platforms: Value) -> Value {
+    json!({ "name": name, "title": name.to_uppercase(), "description": "From the store", "author": { "handle": "sam", "name": "Sam" }, "owner": { "handle": "sam" },
+            "commit_sha": commit, "updated_at": 1_700_000_000, "download_count": 12, "commands": [{}], "platforms": platforms,
+            "download_url": format!("https://files.example/{name}-{commit}.zip") })
+}
+fn store_manifest(name: &str, about: &str) -> Value {
+    json!({ "name": name, "title": name.to_uppercase(), "author": "sam", "description": about, "commands": [one("show", "Show Tides", "no-view")] })
+}
+fn page(r: &On, url: &str, body: Vec<u8>) {
+    r.fake.pages.lock().unwrap().insert(url.into(), body);
+}
+fn settings(r: &On) {
+    r.app.with(|c| c.open_settings(Some("extensions")));
+    r.app.handle("settings", "settings.ready", json!({})).unwrap();
+}
+
+#[test]
+fn the_store_installs_and_updates_and_marks_what_needs_a_mac() {
+    let r = On::with(json!([one("list", "List Boats", "view")]), &[("list", "")]);
+    let all = json!({ "data": [listing("tides", "aaa", json!(["macOS", "Windows"])), listing("dock", "aaa", json!(["macOS"]))] });
+    page(&r, &format!("{STORE}/store_listings?page=1&per_page=50&include_native=false"), all.to_string().into_bytes());
+    page(&r, "https://files.example/tides-aaa.zip", zipped(store_manifest("tides", "one"), "module.exports.default = () => api.showHUD('High');"));
+    settings(&r);
+    r.act("Search extensions", "Search…", Value::Null);
+    r.until(|_| r.last("editor").to_string().contains("TIDES"));
+    let dock = r.last("editor")["groups"][1]["lines"][1].clone();
+    assert!(dock.to_string().contains("Made for macOS"), "{dock}");
+    // One for a Mac is installed only after a question.
+    r.act("DOCK", "Install", Value::Null);
+    r.answer("DOCK is made for macOS", 1);
+    r.act("TIDES", "Install", Value::Null);
+    r.until(|_| r.said("Installed TIDES"));
+    let folder = r._dir.path().join("extensions/sam.tides");
+    r.until(|_| folder.join("record.json").exists());
+    std::fs::write(folder.join("support-kept"), "").unwrap();
+    assert!(!r._dir.path().join("extensions/sam.dock").exists());
+
+    page(&r, &format!("{STORE}/extensions/sam/tides"), listing("tides", "bbb", Value::Null).to_string().into_bytes());
+    page(&r, "https://files.example/tides-bbb.zip", zipped(store_manifest("tides", "two"), ""));
+    r.app.handle("settings", "settings.edit", json!({ "what": "cancel" })).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    for tab in ["general", "extensions"] {
+        r.app.handle("settings", "settings.select", json!({ "tab": tab })).unwrap();
+    }
+    r.until(|_| r.last("page").to_string().contains("1 update"));
+    r.act("TIDES", "Update", Value::Null);
+    r.until(|_| r.said("Updated TIDES"));
+    assert!(std::fs::read_to_string(folder.join("package/package.json")).unwrap().contains("two") && folder.join("support-kept").exists());
+}
+#[test]
+fn a_damaged_or_swapped_download_leaves_nothing() {
+    let r = On::with(json!([one("list", "List Boats", "view")]), &[("list", "")]);
+    let all = json!({ "data": [listing("tides", "aaa", Value::Null), listing("other", "aaa", Value::Null)] });
+    page(&r, &format!("{STORE}/store_listings?page=1&per_page=50&include_native=false"), all.to_string().into_bytes());
+    page(&r, "https://files.example/tides-aaa.zip", b"nonsense".to_vec());
+    page(&r, "https://files.example/other-aaa.zip", zipped(store_manifest("tides", "swapped"), ""));
+    settings(&r);
+    r.act("Search extensions", "Search…", Value::Null);
+    r.until(|_| r.last("editor").to_string().contains("TIDES"));
+    for name in ["TIDES", "OTHER"] {
+        r.act(name, "Install", Value::Null);
+        r.answer(&format!("{name} couldn’t be installed."), 0);
+    }
+    let left: Vec<_> = std::fs::read_dir(r._dir.path().join("extensions")).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).filter(|n| n.contains("tides") || n.contains("other")).collect();
+    assert!(left.is_empty(), "{left:?}");
+}
+#[test]
+fn raycasts_own_are_offered_once_and_copied() {
+    let r = On::with(json!([one("list", "List Boats", "view")]), &[("list", "")]);
+    let home = tempfile::tempdir().unwrap();
+    *r.fake.home.lock().unwrap() = home.path().to_string_lossy().into_owned();
+    write(&home.path().join(".config/raycast/extensions/abc"), store_manifest("tides", "one"), &[("show", "")]);
+    settings(&r);
+    r.until(|_| r.last("page").to_string().contains("Raycast has 1 extension that isn’t here."));
+    r.act("Import from Raycast", "Import…", Value::Null);
+    r.until(|_| r.last("editor").to_string().contains("TIDES"));
+    r.act("TIDES", "Import", Value::Null);
+    r.until(|_| r.said("Installed TIDES"));
+    r.until(|_| r.last("page").to_string().contains("Everything Raycast has is here."));
+    assert!(home.path().join(".config/raycast/extensions/abc/show.js").exists());
+}

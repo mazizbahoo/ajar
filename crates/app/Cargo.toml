@@ -9,6 +9,7 @@ repository.workspace = true
 [dependencies]
 ajar-core = { path = "../core" }
 ajar-platform = { path = "../platform" }
+ajar-extension = { path = "../extension" }
 serde.workspace = true
 serde_json.workspace = true
 uuid = { version = "1", features = ["v4"] }
@@ -19,6 +20,8 @@ tempfile = "3"
 # Seal a made-up Raycast export for the tests.
 aes-gcm = "0.10"
 flate2 = "1"
+# Pack extensions as the store does.
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [[bin]]
 name = "ajar-dev"

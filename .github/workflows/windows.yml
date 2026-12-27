@@ -34,9 +34,14 @@ jobs:
         run: |
           set -o pipefail
           node scripts/brand.mjs --check
-          node scripts/languages.mjs check
           npm run build:ui 2>&1 | tee ci-out/ui.log
           node --test ui/tests/notes.test.ts 2>&1 | tee ci-out/ui-tests.log
+      - name: Build and test the extension host
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run build:host 2>&1 | tee ci-out/host.log
+          npm run test:host 2>&1 | tee ci-out/host-tests.log
       - name: Build the app
         shell: bash
         run: |
@@ -55,6 +60,12 @@ jobs:
           npm install --no-save --no-package-lock playwright-core@1 2>&1 | Select-Object -Last 2
           node scripts/windows/drive.mjs 2>&1 | Tee-Object -FilePath ci-out/drive.log
           exit $LASTEXITCODE
+      - name: Look for texts without a translation
+        if: always()
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/languages.mjs check 2>&1 | tee ci-out/languages.log
       # Logs can't be read from everywhere, so what happened is also kept on a branch of its own.
       - name: Keep the results
         if: always()

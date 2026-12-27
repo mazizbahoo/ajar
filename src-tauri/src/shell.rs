@@ -4,6 +4,7 @@
 use crate::windows_::{Dialog, Hud, Overlay, Palette, Preview};
 use crate::notes::NotesWindow;
 use crate::{drag, drop, framed, intro, tray};
+use ajar_app::extensions::TrayItem;
 use ajar_app::deep_links::link_in;
 use ajar_app::view::Look;
 use ajar_app::{App, DataDir, Drag, Host, Intro, PaletteFrame, Window};
@@ -57,6 +58,8 @@ thread_local! {
     static QUICK_LOOK: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
     static NOTES: RefCell<Option<NotesWindow>> = const { RefCell::new(None) };
+    /// Of extension commands, by the item's id, with what each shows.
+    static COMMAND_TRAYS: RefCell<tray::Commands> = RefCell::default();
     static NOTES_TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
 }
 
@@ -266,6 +269,9 @@ impl Host for Bridge {
                 NOTES_TRAY.with(|t| t.borrow_mut().take());
             }
         });
+    }
+    fn show_command_trays(&self, items: Vec<TrayItem>) {
+        self.0.on_main(move |s| COMMAND_TRAYS.with(|t| tray::sync_commands(&s.handle, s, &mut t.borrow_mut(), &items)));
     }
     fn fit_notes(&self, height: Option<f64>, room: f64) {
         self.0.on_main(move |s| fit_notes(s, height, room));
@@ -538,7 +544,13 @@ fn icon(app: Option<&Arc<App>>, path: &str) -> Response<Vec<u8>> {
     let found = path.split_once('/').and_then(|(pixels, key)| app?.picture(key, pixels.parse().ok()?));
     let response = Response::builder().header("Access-Control-Allow-Origin", "http://tauri.localhost");
     match found {
-        Some(png) => response.header("Content-Type", "image/png").header("Cache-Control", "max-age=3600").body(png),
+        Some(picture) => response
+            .header("Content-Type", ajar_app::pictures::mime(&picture))
+            // A picture made of code can load and run nothing.
+            .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+            .header("X-Content-Type-Options", "nosniff")
+            .header("Cache-Control", "max-age=3600")
+            .body(picture),
         None => response.status(404).body(vec![]),
     }
     .expect("a plain response")

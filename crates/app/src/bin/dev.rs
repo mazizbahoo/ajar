@@ -34,6 +34,7 @@ impl Host for Browser {
     fn look_changed(&self, _: &Look, _: &Appearance) {}
     fn show_tray(&self, _: bool) {}
     fn show_notes_tray(&self, _: bool) {}
+    fn show_command_trays(&self, _: Vec<ajar_app::extensions::TrayItem>) {}
     fn fit_notes(&self, height: Option<f64>, room: f64) {
         self.emit("notes", "fit", json!({ "height": height, "room": room }));
     }
@@ -233,10 +234,10 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
         };
         return respond(stream, "application/json", answer.to_string().as_bytes());
     }
-    let ours = |kind: &str| path.strip_prefix("/icon/")?.split_once(&format!("/{kind}%3A")).map(|(n, id)| (n, format!("{kind}:{}", id.replace("%3A", ":"))));
-    if let Some((pixels, key)) = ours("clip").or_else(|| ours("look")).or_else(|| ours("widget-art")) {
+    let ours = |kind: &str| path.strip_prefix("/icon/")?.split_once(&format!("/{kind}%3A")).map(|(n, id)| (n, format!("{kind}:{}", ajar_core::deeplink::decoded(id).unwrap_or_default())));
+    if let Some((pixels, key)) = ours("clip").or_else(|| ours("look")).or_else(|| ours("widget-art")).or_else(|| ours("ext-icon")).or_else(|| ours("ext-store")).or_else(|| ours("ext")) {
         return match app.picture(&key, pixels.parse().unwrap_or(64)) {
-            Some(png) => respond(stream, "image/png", &png),
+            Some(picture) => respond(stream, ajar_app::pictures::mime(&picture), &picture),
             None => missing(stream),
         };
     }
