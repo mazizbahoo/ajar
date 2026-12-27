@@ -5,6 +5,7 @@
   "one": "%@ (%@ elemento)",
   "other": "%@ (%@ elementos)"
  },
+ "%@ (Conflict)": "%@ (conflicto)",
  "%@ (This PC)": "%@ (Este PC)",
  "%@ (optional)": "%@ (opcional)",
  "%@ AI is off": "IA de %@ desactivada",
@@ -140,6 +141,7 @@
   "other": "%@ registros de aprendizaje"
  },
  "%@ learns what you pick on each PC, so ranking stays there.": "%@ aprende lo que eliges en cada PC, así que la clasificación se queda en él.",
+ "%@ more characters aren't shown.": "No se muestran %@ caracteres más.",
  "%@ notes": {
   "many": "%@ notas",
   "one": "%@ nota",
@@ -493,7 +495,6 @@
  "Close window and pop to root": "Cerrar la ventana y volver a la búsqueda principal",
  "Code Block": "Bloque de código",
  "Color": "Color",
- "Colorful": "Colorido",
  "Colors Only": "Solo colores",
  "Column Count": "Número de columnas",
  "Columns": "Columnas",
@@ -834,7 +835,6 @@
  "Hours, Minutes, Seconds": "Horas, minutos, segundos",
  "Hyper Key": "Hyper Key",
  "Hyper Key Diagnostics": "Diagnóstico de Hyper Key",
- "Icon style": "Estilo de iconos",
  "If this is a shell alias or function, turn on Load Shell Environment for this command.": "Si es un alias o una función de shell, activa Cargar entorno del shell para este comando.",
  "Ignore Patterns": "Patrones que ignorar",
  "Image": "Imagen",

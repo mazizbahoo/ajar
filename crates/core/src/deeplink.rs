@@ -175,16 +175,25 @@ impl Input {
             Context::Fields(v) => json(serde_json::to_string(v)),
             Context::List(v) => json(serde_json::to_string(v)),
         });
-        let all = [("fallbackText", self.fallback_text.clone()), ("arguments", arguments), ("context", context)];
+        let all = [("arguments", arguments), ("fallbackText", self.fallback_text.clone()), ("context", context)];
         all.into_iter().filter_map(|(name, v)| Some((name, v?)))
     }
     /// Reads back as the same input, whoever hands the link on.
     pub fn query(&self) -> String {
         self.values().map(|(name, v)| format!("{name}={}", encoded(&v, ""))).collect::<Vec<_>>().join("&")
     }
+    /// How much of it `summary` leaves out.
+    pub fn unshown(&self) -> usize {
+        self.full().chars().count().saturating_sub(SUMMARY)
+    }
+    /// What wins over the rest comes first. A long gap would push something out of sight, so there is none.
+    fn full(&self) -> String {
+        let all = self.values().map(|(_, v)| v).collect::<Vec<_>>().join(" · ");
+        all.split_whitespace().collect::<Vec<_>>().join(" ")
+    }
     /// For someone to check before they let it run.
     pub fn summary(&self) -> String {
-        let full = self.values().map(|(_, v)| v).collect::<Vec<_>>().join(" · ");
+        let full = self.full();
         let mut cut: String = full.chars().take(SUMMARY).collect();
         if cut.len() < full.len() {
             cut.push('…');

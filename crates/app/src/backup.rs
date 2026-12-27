@@ -93,15 +93,29 @@ impl Raycast {
 /// Whose choices are meant.
 pub(crate) type At = fn(&mut Core) -> &mut Raycast;
 
+/// An unpacked backup. Thousands of pictures take a while to delete, and whoever lets go of it holds the app up.
+pub(crate) struct Unpacked(Option<Bundle>);
+impl std::ops::Deref for Unpacked {
+    type Target = Bundle;
+    fn deref(&self) -> &Bundle {
+        self.0.as_ref().expect("only its end empties it")
+    }
+}
+impl Drop for Unpacked {
+    fn drop(&mut self) {
+        let bundle = self.0.take();
+        std::thread::spawn(move || drop(bundle));
+    }
+}
 /// An opened backup, and how much in it could run something.
 pub(crate) struct Preview {
-    pub bundle: Bundle,
+    pub bundle: Unpacked,
     commands: usize,
     shortcuts: usize,
 }
 impl Preview {
     fn open(file: &Path, data: &Path) -> Result<Self, BackupError> {
-        let bundle = Bundle::open(file, data)?;
+        let bundle = Unpacked(Some(Bundle::open(file, data)?));
         let has = bundle.categories().contains(&Category::CustomCommands);
         let part = has.then(|| SettingsBackup::read(Category::CustomCommands, &bundle)).flatten().unwrap_or_default();
         let shortcuts = part.hotkeys.and_then(|h| h.custom_commands).map_or(0, |all| all.len());

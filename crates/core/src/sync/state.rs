@@ -61,12 +61,14 @@ impl State {
 pub struct StateStore {
     pub state: State,
     folder: PathBuf,
+    /// Records that were read and then lost, which count as unread.
+    pub(super) again: BTreeSet<String>,
 }
 impl StateStore {
     pub fn open(folder: &Path) -> Self {
         let read = std::fs::read(folder.join("state.json")).ok();
         let state = read.and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default();
-        Self { state, folder: folder.into() }
+        Self { state, folder: folder.into(), again: BTreeSet::new() }
     }
     pub fn save(&self) -> std::io::Result<()> {
         write_whole(&self.folder.join("state.json"), &serde_json::to_vec(&self.state)?)
@@ -85,18 +87,49 @@ impl StateStore {
         self.clear_deferred(&names);
         self.state.ledger.forget(category);
     }
+    /// Another folder of snippets has other rows, so the shortcuts of the old ones are nobody's to delete.
+    pub(super) fn forget_snippet_shortcuts(&mut self) {
+        let of = |key: &str| key.starts_with(super::SNIPPET_KEY);
+        let names: Vec<String> = self.state.deferred.iter().filter(|(_, d)| of(&d.key)).map(|(n, _)| n.clone()).collect();
+        self.clear_deferred(&names);
+        self.state.ledger.drop_entries(|e| e.source == SourceId::LauncherShortcuts && of(&e.key));
+    }
 
     fn waiting_room(&self) -> PathBuf {
         self.folder.join("Deferred")
     }
     pub fn defer(&mut self, name: &str, key: &str, payload: Option<&[u8]>) {
-        if let Some(payload) = payload {
-            let _ = write_whole(&self.waiting_room().join(name), payload);
+        if payload.is_some_and(|p| write_whole(&self.waiting_room().join(name), p).is_err()) {
+            self.lost(name);
+            return;
         }
         self.state.deferred.insert(name.into(), Deferred { key: key.into(), is_deletion: payload.is_none() });
     }
     pub fn has_deferred(&self, source: SourceId) -> bool {
         self.state.deferred.keys().any(|n| SourceId::of_record(n) == Some(source))
+    }
+    fn lost(&mut self, name: &str) {
+        self.state.deferred.remove(name);
+        self.state.ledger.read_again(name);
+        self.state.seen.remove(&super::Folder::file(name));
+        self.again.insert(name.into());
+    }
+    /// Takes what waits for a source out of the list. The files stay until `tidy`, so that a crash in between loses nothing.
+    pub(super) fn take_deferred(&mut self, source: SourceId) -> BTreeMap<String, (String, Option<Vec<u8>>)> {
+        let taken = self.deferred(source);
+        let of: Vec<String> = self.state.deferred.keys().filter(|n| SourceId::of_record(n) == Some(source)).cloned().collect();
+        for name in of {
+            if taken.contains_key(&name) { drop(self.state.deferred.remove(&name)) } else { self.lost(&name) }
+        }
+        taken
+    }
+    /// Saves, and then drops the files of those that no longer wait.
+    pub(super) fn tidy<'a>(&mut self, names: impl IntoIterator<Item = &'a String>) {
+        if self.save().is_ok() {
+            for name in names.into_iter().filter(|n| !self.state.deferred.contains_key(*n)) {
+                let _ = std::fs::remove_file(self.waiting_room().join(name));
+            }
+        }
     }
     /// What waits for a source, by record: its key, and the payload or none for a deletion.
     pub fn deferred(&self, source: SourceId) -> BTreeMap<String, (String, Option<Vec<u8>>)> {

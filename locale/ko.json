@@ -3,6 +3,7 @@
  "%@ (%@ items)": {
   "other": "%@(항목 %@개)"
  },
+ "%@ (Conflict)": "%@ (충돌)",
  "%@ (This PC)": "%@(이 PC)",
  "%@ (optional)": "%@(선택 사항)",
  "%@ AI is off": "%@ AI 꺼짐",
@@ -98,6 +99,7 @@
   "other": "학습 기록 %@개"
  },
  "%@ learns what you pick on each PC, so ranking stays there.": "%@는 각 PC에서 선택한 항목을 학습하므로 순위는 해당 PC에 남습니다.",
+ "%@ more characters aren't shown.": "%@자가 더 있지만 표시되지 않습니다.",
  "%@ notes": {
   "other": "메모 %@개"
  },
@@ -413,7 +415,6 @@
  "Close window and pop to root": "윈도우를 닫고 기본 검색으로 돌아가기",
  "Code Block": "코드 블록",
  "Color": "색상",
- "Colorful": "컬러풀",
  "Colors Only": "색상만",
  "Column Count": "열 개수",
  "Columns": "열",
@@ -752,7 +753,6 @@
  "Hours, Minutes, Seconds": "시분초",
  "Hyper Key": "Hyper Key",
  "Hyper Key Diagnostics": "Hyper Key 진단",
- "Icon style": "아이콘 스타일",
  "If this is a shell alias or function, turn on Load Shell Environment for this command.": "셸 별칭 또는 함수인 경우 이 명령에 대해 ‘셸 환경 불러오기’를 켜십시오.",
  "Ignore Patterns": "무시할 패턴",
  "Image": "이미지",

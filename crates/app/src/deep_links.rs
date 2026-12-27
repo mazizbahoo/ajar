@@ -135,10 +135,13 @@ impl Core {
             return;
         }
         self.links.is_asking = true;
-        let message = match input.is_empty() {
+        let mut message = match input.is_empty() {
             true => tr!("An app or web page asked %@ to run this. Allow only links you trust.", brand::NAME),
             false => tr!("An app or web page asked %@ to run this with “%@”. Allow only links you trust.", brand::NAME, input.summary()),
         };
+        if input.unshown() > 0 {
+            message += &format!(" {}", tr!("%@ more characters aren't shown.", input.unshown().to_string()));
+        }
         let actions = vec![
             Button::new(tr!("Always Allow"), Role::Standard),
             Button::new(tr!("Run Once"), Role::Standard),

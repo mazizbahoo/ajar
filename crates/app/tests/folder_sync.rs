@@ -308,3 +308,45 @@ fn it_goes_on_after_a_restart_without_asking() {
     assert!(marker.contains("schemaVersion"));
     assert_eq!(std::fs::read_dir(r.file("Sync")).unwrap().count(), 1);
 }
+#[test]
+fn quicklinks_of_one_name_made_on_both_pcs_leave_one_and_not_none() {
+    let t = two();
+    t.join();
+    let add = |pc: &Pc, link: &str| {
+        let q = Quicklink::new("GitHub", link);
+        pc.app.with(|c| c.quicklink_store().add(&q).unwrap());
+    };
+    add(&t.a, "https://a.example");
+    add(&t.b, "https://b.example");
+    let links = |pc: &Pc| pc.app.with(|c| c.quicklink_store().all().iter().map(|q| q.link.clone()).collect::<Vec<_>>());
+    t.until(|a, b| links(a) == links(b) && links(a).len() == 1);
+    // And it stays so.
+    for _ in 0..15 {
+        t.a.hears();
+        t.b.hears();
+        std::thread::sleep(Duration::from_millis(150));
+        assert_eq!((links(&t.a).len(), links(&t.b).len()), (1, 1));
+    }
+}
+#[test]
+fn another_snippets_folder_takes_no_shortcut_from_the_other_pc() {
+    let t = two();
+    t.join();
+    std::fs::create_dir_all(t.a.file("Snippets")).unwrap();
+    std::fs::write(t.a.file("Snippets/sign.md"), "Best wishes").unwrap();
+    let row = |pc: &Pc| format!("snippet:{}", pc.file("Snippets").join("sign.md").to_string_lossy());
+    t.a.hears();
+    t.a.until(|r| r.app.with(|c| c.snippets.library.snippets.len()) == 1);
+    let id = row(&t.a);
+    t.a.app.with(|c| Aliases::set(&mut c.defaults, &id, "sg"));
+    t.until(|_, b| b.app.with(|c| Aliases::get(&c.defaults, &row(b)).is_some_and(|a| a == "sg")));
+    let other = t.a.file("Other snippets");
+    std::fs::create_dir_all(&other).unwrap();
+    t.a.set(Key::SnippetsFolder, other.to_string_lossy().into_owned().into());
+    for _ in 0..20 {
+        t.a.hears();
+        t.b.hears();
+        std::thread::sleep(Duration::from_millis(150));
+    }
+    assert!(t.b.app.with(|c| Aliases::get(&c.defaults, &row(&t.b)).is_some_and(|a| a == "sg")));
+}

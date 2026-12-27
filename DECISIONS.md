@@ -342,3 +342,10 @@ hidden until those are built.
 **Support window.** The original's asks for money for its author. We neither copy its links nor collect any, so window, command and reminders are hidden.
 
 **Menus.** The original gives each menu a window of its own, for its blur. Ours are drawn in the palette's window, which is large enough for the longest.
+
+**Two notes that collide in folder sync.** When a sync tool keeps both of two notes saved at once, the later one keeps the name and the other
+goes on as "… (Conflict)". CloudKit never leaves two copies behind, so the original has no rule for it.
+
+**Two quicklinks of one name.** Made on two PCs at once, the one with the lower id stays on both. Otherwise each PC could drop the other's.
+
+**Limits for backups.** An archive may unpack to 200 times its size plus 256 MB, at most 20 GB, so a crafted one can't fill the disk.

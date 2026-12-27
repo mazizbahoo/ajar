@@ -25,7 +25,7 @@ pub fn all<'s>(app: &'s Arc<App>, device: DeviceSource) -> Vec<Box<dyn Source + 
         Box::new(Shortcuts(app)),
         Box::new(Lists(app)),
         Box::new(Library::new(Snippets(app))),
-        Box::new(Library::new(Notes { app, disk: app.platform() })),
+        Box::new(Library::new(Notes { app, disk: app.platform(), not_text: BTreeSet::new() })),
         Box::new(Quicklinks(app)),
         Box::new(Clips { app, kind: ClipKind::Text, held: HashMap::new() }),
         Box::new(Clips { app, kind: ClipKind::Image, held: HashMap::new() }),
@@ -246,6 +246,7 @@ impl FileStore for Snippets<'_> {
 struct Notes<'s> {
     app: &'s App,
     disk: Arc<dyn Platform>,
+    not_text: BTreeSet<String>,
 }
 impl Notes<'_> {
     fn repository(&self) -> notes::Repository<'_> {
@@ -268,7 +269,12 @@ impl FileStore for Notes<'_> {
         if is_new && !state.ledger.has_local(SourceId::Notes) {
             std::fs::create_dir_all(self.folder()).ok()?;
         }
-        Some(self.repository().sources().ok()?.into_iter().map(|(name, text)| (name, text.into_bytes())).collect())
+        let (notes, not_text) = self.repository().readable().ok()?;
+        self.not_text = not_text;
+        Some(notes.into_iter().map(|(name, text)| (name, text.into_bytes())).collect())
+    }
+    fn unreadable(&mut self) -> BTreeSet<String> {
+        self.not_text.clone()
     }
     fn file(&mut self, name: &str) -> Option<Vec<u8>> {
         Some(self.repository().load(name).ok()?.source.into_bytes())
@@ -327,12 +333,10 @@ impl Source for Quicklinks<'_> {
                 }
                 for (key, payload) in &changes.upserts {
                     let Some(q) = serde_json::from_slice::<Quicklink>(payload).ok().filter(|q| key_of(q) == *key) else { continue };
-                    // A name leads to one quicklink, so the arriving one takes it over.
-                    let holders: Vec<Quicklink> = store.all().iter().filter(|h| h.id != q.id && same_name(h, &q)).cloned().collect();
-                    gone.extend(holders.iter().filter(|h| store.remove(h.id).is_ok()).map(Quicklink::entry_id));
-                    let done = if store.get(q.id).is_some() { store.update(&q) } else { store.add(&q).map(drop) };
-                    if done == Err(QuicklinkError::StorageUnavailable) {
-                        waiting.insert(key.clone());
+                    match store.take_in(&q) {
+                        Ok(made_way) => gone.extend(made_way.iter().map(Quicklink::entry_id)),
+                        Err(QuicklinkError::StorageUnavailable) => drop(waiting.insert(key.clone())),
+                        Err(_) => {}
                     }
                 }
             });

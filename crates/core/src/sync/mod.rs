@@ -130,6 +130,7 @@ pub fn category_of(key: FileKey) -> Option<Category> {
 }
 
 const HOME: &str = "~";
+const SNIPPET_KEY: &str = Stored::PREFIX;
 
 /// Rows of content, whose shortcuts settings.json leaves out. A custom command runs code, so it is none of them.
 pub fn is_content_shortcut(key: &str) -> bool {

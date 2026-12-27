@@ -125,7 +125,7 @@ impl Desk {
     }
     fn receive(&mut self, incoming: &[(&str, &str)], deleting: &[&str]) {
         let item = |key: &str, text: &str, is_deleted| {
-            let item = Item { schema_version: SCHEMA, source: self.id.raw().into(), key: key.into(), modified_at: 0.0, is_deleted, payload: text.into() };
+            let item = Item { schema_version: SCHEMA, source: self.id.raw().into(), key: key.into(), modified_at: 0.0, is_deleted, holds: None, payload: text.into() };
             Arrival { name: item.record_name(), tag: version_of(format!("{key}{text}").as_bytes()), item }
         };
         let saves = incoming.iter().map(|(k, t)| item(k, t, false));

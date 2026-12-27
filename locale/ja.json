@@ -3,6 +3,7 @@
  "%@ (%@ items)": {
   "other": "%@（%@項目）"
  },
+ "%@ (Conflict)": "%@（競合）",
  "%@ (This PC)": "%@（このPC）",
  "%@ (optional)": "%@（オプション）",
  "%@ AI is off": "%@のAIはオフです",
@@ -98,6 +99,7 @@
   "other": "%@件の学習記録"
  },
  "%@ learns what you pick on each PC, so ranking stays there.": "%@は各PCで選んだ項目を学習するため、順位付けはそのPCに残ります。",
+ "%@ more characters aren't shown.": "残りの%@文字は表示されていません。",
  "%@ notes": {
   "other": "%@件のメモ"
  },
@@ -413,7 +415,6 @@
  "Close window and pop to root": "ウインドウを閉じてメイン検索に戻る",
  "Code Block": "コードブロック",
  "Color": "カラー",
- "Colorful": "カラフル",
  "Colors Only": "カラーのみ",
  "Column Count": "列数",
  "Columns": "列",
@@ -752,7 +753,6 @@
  "Hours, Minutes, Seconds": "時分秒",
  "Hyper Key": "Hyper Key",
  "Hyper Key Diagnostics": "Hyper Keyの診断",
- "Icon style": "アイコンのスタイル",
  "If this is a shell alias or function, turn on Load Shell Environment for this command.": "これがシェルのエイリアスまたは関数の場合は、このコマンドの「シェル環境を読み込む」をオンにしてください。",
  "Ignore Patterns": "除外パターン",
  "Image": "画像",

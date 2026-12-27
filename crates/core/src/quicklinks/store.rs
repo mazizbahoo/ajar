@@ -84,6 +84,20 @@ impl QuicklinkStore {
         }
         self.write(self.validated(draft, &self.all)?)
     }
+    /// One from another PC. A name leads to one quicklink, so of two made at once every PC keeps the one with the lower id.
+    /// Hands back those that made way.
+    pub fn take_in(&mut self, draft: &Quicklink) -> Result<Vec<Quicklink>> {
+        let name = |q: &Quicklink| q.name.trim().to_lowercase();
+        let (holders, rest): (Vec<_>, Vec<_>) = self.all.iter().cloned().partition(|h| h.id != draft.id && name(h) == name(draft));
+        // Before anything goes: what can't be kept must not cost what is here.
+        let value = self.validated(draft, &rest)?;
+        if holders.iter().any(|h| h.id < value.id) {
+            return Ok(vec![]);
+        }
+        holders.iter().try_for_each(|h| self.remove(h.id))?;
+        self.write(value)?;
+        Ok(holders)
+    }
     pub fn remove(&mut self, id: Uuid) -> Result<()> {
         self.db()?
             .execute("DELETE FROM quicklinks WHERE id = ?", [capital_id(&id)])

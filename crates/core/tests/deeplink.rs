@@ -242,6 +242,15 @@ fn a_summary_shows_the_input_as_it_was_sent() {
     assert!(long.chars().count() == 161 && long.ends_with('…'));
 }
 
+#[test]
+fn a_summary_begins_with_what_is_used_and_hides_nothing_behind_a_gap() {
+    let sent = input(&format!("fallbackText={}&arguments=%7B%22Command%22%3A%22format%20c%3A%22%7D", "a".repeat(300))).unwrap();
+    assert!(sent.summary().starts_with(r#"{"Command":"format c:"}"#));
+    assert_eq!(sent.unshown(), 23 + 3 + 300 - 160);
+    let gap = Input::text(&format!("harmless{}format c:", " ".repeat(400)));
+    assert_eq!((gap.summary().as_str(), gap.unshown()), ("harmless format c:", 0));
+}
+
 // ---- Window sizes
 
 const SIDES: [(&str, &str); 2] = [("width", "800"), ("height", "600")];

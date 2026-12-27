@@ -519,3 +519,17 @@ fn an_import_suggests_a_switch_and_never_turns_it() {
     let report = Report { message: String::new(), skipped: vec![], setup: [snippets, files, SetupFeature::CustomCommands].into() };
     assert_eq!(report.pending(&d), [SetupFeature::CustomCommands]);
 }
+#[test]
+fn an_archive_that_unpacks_to_far_more_than_it_holds_is_refused() {
+    use std::io::Write;
+    let root = tempfile::tempdir().unwrap();
+    let file = root.path().join("bomb.ajar");
+    let mut zip = zip::ZipWriter::new(std::fs::File::create(&file).unwrap());
+    zip.start_file("manifest.json", zip::write::SimpleFileOptions::default()).unwrap();
+    let blank = vec![b' '; 1 << 20];
+    (0..400).for_each(|_| zip.write_all(&blank).unwrap());
+    zip.finish().unwrap();
+    assert!(file.metadata().unwrap().len() < 1 << 20);
+    assert!(Bundle::open(&file, root.path()).is_err());
+    assert_eq!(std::fs::read_dir(root.path().join("backup-staging")).unwrap().count(), 0);
+}

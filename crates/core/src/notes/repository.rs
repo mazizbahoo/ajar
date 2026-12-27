@@ -1,7 +1,7 @@
 use super::title::{first_line, is_unnamed, HEAD};
 use super::{Document, Summary};
 use crate::text::{fold, name_compare};
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::io::{ErrorKind, Read};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -85,6 +85,19 @@ impl<'a> Repository<'a> {
     pub fn sources(&self) -> Result<Vec<(String, String)>> {
         self.io(&self.folder, fs::metadata(&self.folder))?;
         self.list()?.into_iter().map(|s| Ok((s.id.clone(), self.load(&s.id)?.source))).collect()
+    }
+    /// The same, with the names of those that are no text apart. One that is only locked still fails them all.
+    pub fn readable(&self) -> Result<(Vec<(String, String)>, BTreeSet<String>)> {
+        self.io(&self.folder, fs::metadata(&self.folder))?;
+        let (mut notes, mut not_text) = (vec![], BTreeSet::new());
+        for s in self.list()? {
+            match self.load(&s.id) {
+                Ok(note) => notes.push((s.id, note.source)),
+                Err(Failure::Unreadable(_)) => drop(not_text.insert(s.id)),
+                Err(e) => return Err(e),
+            }
+        }
+        Ok((notes, not_text))
     }
     /// Another PC's copy of the name comes; this one goes on as `Plan (This PC).md`.
     pub fn set_aside(&self, id: &str) -> Result<String> {

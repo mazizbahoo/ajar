@@ -6,7 +6,7 @@ use crate::clipboard::{ClipItem, ClipKind};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs::File;
-use std::io::{self, BufRead, BufReader, BufWriter, Seek, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
@@ -245,6 +245,9 @@ impl Drop for Bundle {
     }
 }
 
+/// Far more than any history holds. A small archive can claim to unpack to anything.
+const MOST_BYTES: u64 = 20 << 30;
+const MOST_FILES: usize = 1_000_000;
 const STAGING: &str = "backup-staging";
 /// What a crash left behind goes after a day.
 fn sweep(container: &Path) {
@@ -324,7 +327,13 @@ impl Bundle {
 
 /// Leaves out what would land outside, and refuses an archive with a link in it.
 fn unpack(file: &Path, root: &Path) -> Option<()> {
+    let packed = file.metadata().ok()?.len();
     let mut zip = ZipArchive::new(BufReader::new(File::open(file).ok()?)).ok()?;
+    if zip.len() > MOST_FILES {
+        return None;
+    }
+    // Text gets smaller by some dozen times when it is packed, and pictures hardly at all.
+    let mut left = MOST_BYTES.min(packed.saturating_mul(200) + (256 << 20));
     std::fs::create_dir_all(root).ok()?;
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).ok()?;
@@ -341,7 +350,8 @@ fn unpack(file: &Path, root: &Path) -> Option<()> {
             continue;
         }
         std::fs::create_dir_all(path.parent()?).ok()?;
-        io::copy(&mut entry, &mut File::create(path).ok()?).ok()?;
+        let written = io::copy(&mut (&mut entry).take(left + 1), &mut File::create(path).ok()?).ok()?;
+        left = left.checked_sub(written)?;
     }
     Some(())
 }

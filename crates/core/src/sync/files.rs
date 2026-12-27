@@ -9,6 +9,10 @@ pub trait FileStore {
     /// Something that tells this folder from another one at the same path.
     fn identity(&self, folder: &Path) -> Option<String>;
     fn files(&mut self, state: &State) -> Option<BTreeMap<String, Vec<u8>>>;
+    /// Files that are there and hold nothing anyone could sync.
+    fn unreadable(&mut self) -> BTreeSet<String> {
+        BTreeSet::new()
+    }
     fn file(&mut self, name: &str) -> Option<Vec<u8>>;
     /// Writes these and puts those in the Recycle Bin.
     fn write(&mut self, files: &BTreeMap<String, Vec<u8>>, recycle: &BTreeSet<String>) -> bool;
@@ -54,7 +58,12 @@ impl<F: FileStore> Source for Library<F> {
         let folder = self.store.folder();
         let files = self.store.files(state)?;
         let identity = self.store.identity(&folder).filter(|_| self.store.folder() == folder)?;
-        let versions: Versions = files.iter().map(|(name, data)| (name.clone(), version_of(data))).collect();
+        let mut versions: Versions = files.iter().map(|(name, data)| (name.clone(), version_of(data))).collect();
+        // One that was known counts as unchanged, for to leave it out would mean that it was deleted.
+        for name in self.store.unreadable() {
+            let known = state.ledger.entry(&self.id().record_name(&name)).and_then(|e| e.version.clone());
+            versions.extend(known.map(|v| (name, v)));
+        }
         match state.ledger.folder_ids.get(&self.id()) {
             Some(known) if *known == identity => {}
             Some(_) => return None,
@@ -81,10 +90,19 @@ impl<F: FileStore> Source for Library<F> {
         let upserts = changes.upserts.iter().filter(|(name, _)| is_file_name(name));
         let files: BTreeMap<_, _> = upserts.map(|(k, v)| (k.clone(), v.clone())).collect();
         let recycle: BTreeSet<_> = changes.deletions.iter().filter(|n| is_file_name(n)).cloned().collect();
+        // What someone put there in place of the known file has nowhere else to be.
+        let kept = self.store.unreadable();
+        let (held, files): (BTreeMap<_, _>, BTreeMap<_, _>) = files.into_iter().partition(|(n, _)| kept.contains(n));
+        let (spared, recycle): (BTreeSet<_>, BTreeSet<_>) = recycle.into_iter().partition(|n| kept.contains(n));
+        let waiting = held.into_keys().chain(spared);
         if files.is_empty() && recycle.is_empty() || self.store.write(&files, &recycle) {
-            return BTreeSet::new();
+            return waiting.collect();
         }
-        files.into_keys().chain(recycle).collect()
+        waiting.chain(files.into_keys()).chain(recycle).collect()
+    }
+    fn changed_at(&mut self, key: &str) -> Option<f64> {
+        let time = std::fs::metadata(self.store.folder().join(key)).ok()?.modified().ok()?;
+        Some(time.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs_f64())
     }
     fn folder(&self) -> Option<PathBuf> {
         Some(self.store.folder())

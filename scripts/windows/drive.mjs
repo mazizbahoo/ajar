@@ -96,6 +96,7 @@ const start = (...args) =>
     env: { ...process.env, AJAR_DATA: data },
   });
 
+await ask('animations 1');
 const app = start('--background');
 // The opening is over before a browser is attached on a slow PC, so it is looked for from the start.
 const opening = (async () => {
@@ -1158,7 +1159,7 @@ try {
     // A note as another PC would have written it.
     const mine = readdirSync(items).find((n) => readFileSync(`${items}/${n}`, 'utf8').includes('Harbour list'));
     const [head] = readFileSync(`${items}/${mine}`, 'utf8').split('\n');
-    const theirs = { ...JSON.parse(head), modifiedAt: Date.now() / 1000 };
+    const theirs = { ...JSON.parse(head), modifiedAt: Date.now() / 1000, holds: createHash('sha256').update('High at noon').digest('hex') };
     theirs.key = theirs.key.replace('Untitled', 'Tide');
     const name = createHash('sha256').update(`${theirs.source}\0${theirs.key}`).digest('hex').slice(0, 40);
     results.syncItem = head;

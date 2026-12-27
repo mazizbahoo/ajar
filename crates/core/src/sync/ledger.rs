@@ -91,6 +91,11 @@ fn readable_categories<'de, D: Deserializer<'de>>(d: D) -> Result<BTreeSet<Categ
     Ok(all.into_iter().filter_map(|v| serde_json::from_value(v).ok()).collect())
 }
 
+/// An edit is later than what it was made from, even if that came from a PC whose clock is ahead.
+fn after(base: Option<f64>, at: f64) -> f64 {
+    base.map_or(at, |b| at.max(b + 0.001))
+}
+
 impl Ledger {
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty() && self.joined.is_empty()
@@ -130,14 +135,27 @@ impl Ledger {
         is_deferred: impl Fn(&str) -> bool,
         includes: impl Fn(&str) -> bool,
     ) -> BTreeMap<String, Pending> {
+        self.record_with(snapshot, source, now, |_| now, is_deferred, includes)
+    }
+    /// `changed_at` says when a changed item was, for a source that knows.
+    pub fn record_with(
+        &mut self,
+        snapshot: &Versions,
+        source: SourceId,
+        now: f64,
+        changed_at: impl Fn(&str) -> f64,
+        is_deferred: impl Fn(&str) -> bool,
+        includes: impl Fn(&str) -> bool,
+    ) -> BTreeMap<String, Pending> {
         let mut changes = BTreeMap::new();
         for (key, version) in snapshot.iter().filter(|(k, _)| includes(k)) {
             let name = source.record_name(key);
             if self.entries.get(&name).is_some_and(|e| e.version.as_ref() == Some(version)) || is_deferred(&name) {
                 continue;
             }
+            let was = self.entries.get(&name).map(|e| e.modified_at);
             let entry = self.entries.entry(name.clone()).or_insert_with(|| Entry::new(source, key, now));
-            (entry.version, entry.modified_at, entry.pending) = (Some(version.clone()), now, Some(Pending::Save));
+            (entry.version, entry.modified_at, entry.pending) = (Some(version.clone()), after(was, changed_at(key)), Some(Pending::Save));
             changes.insert(name, Pending::Save);
         }
         self.entries.retain(|name, e| {
@@ -149,7 +167,7 @@ impl Ledger {
             if e.tag.is_none() {
                 return false;
             }
-            (e.version, e.modified_at, e.pending) = (None, now, Some(Pending::Delete));
+            (e.version, e.modified_at, e.pending) = (None, after(Some(e.modified_at), now), Some(Pending::Delete));
             changes.insert(name.clone(), Pending::Delete);
             true
         });
@@ -168,6 +186,27 @@ impl Ledger {
         }
         (entry.modified_at, entry.pending, entry.sent) = (modified_at, None, None);
         Incoming::Apply
+    }
+    /// Made here and never shared, it only happens to have the name of what arrives. It makes way instead of being compared.
+    pub fn is_unshared(&self, name: &str) -> bool {
+        self.entries.get(name).is_some_and(|e| e.tag.is_none() && e.version.is_some() && e.pending == Some(Pending::Save))
+    }
+    pub fn make_way(&mut self, name: &str) {
+        if let Some(e) = self.entries.get_mut(name) {
+            (e.version, e.pending, e.sent) = (None, None, None);
+        }
+    }
+    /// An edit nobody had recorded yet, found right before something was to be written over it.
+    pub fn found_edit(&mut self, name: &str, version: &str, now: f64) {
+        if let Some(e) = self.entries.get_mut(name) {
+            (e.version, e.modified_at, e.pending) = (Some(version.into()), after(Some(e.modified_at), now), Some(Pending::Save));
+        }
+    }
+    /// What arrived was lost before it was taken in, so its file has to be read once more.
+    pub fn read_again(&mut self, name: &str) {
+        if let Some(e) = self.entries.get_mut(name) {
+            e.tag = None;
+        }
     }
     /// What the source itself says after an apply, so the change is never sent back.
     pub fn did_apply(&mut self, name: &str, version: Option<String>) {
@@ -198,6 +237,9 @@ impl Ledger {
         }
         e.sent = None;
     }
+    pub(super) fn drop_entries(&mut self, of: impl Fn(&Entry) -> bool) {
+        self.entries.retain(|_, e| !of(e));
+    }
     pub fn did_delete(&mut self, name: &str) {
         if self.entries.get(name).is_some_and(|e| e.pending == Some(Pending::Delete)) {
             self.entries.remove(name);
@@ -206,6 +248,11 @@ impl Ledger {
     /// The shared file is gone without a word. Only a written deletion deletes, so what is here goes up again.
     pub fn did_lose(&mut self, name: &str) {
         let Some(e) = self.entries.get_mut(name) else { return };
+        if e.pending == Some(Pending::Delete) {
+            // Still to be told: the file may only be on its way.
+            e.tag = None;
+            return;
+        }
         if e.version.is_none() {
             self.entries.remove(name);
             return;

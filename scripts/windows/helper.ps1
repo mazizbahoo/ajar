@@ -144,6 +144,11 @@ while ($true) {
         [Native]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
       }
       'clipboard' { $answer = "$(Get-Clipboard -Raw)" -replace '\s+', ' ' }
+      'animations' {
+        # Windows Server comes with them off, and the app follows that.
+        Add-Type -Namespace U -Name A -ErrorAction SilentlyContinue -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint what, uint n, IntPtr value, uint how);'
+        [void][U.A]::SystemParametersInfo(0x1043, 0, [IntPtr][int]$rest, 3)
+      }
       'transparency' {
         Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize EnableTransparency ([int]$rest)
         # What the Settings app does after writing the value.

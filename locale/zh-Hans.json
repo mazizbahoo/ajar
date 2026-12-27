@@ -3,6 +3,7 @@
  "%@ (%@ items)": {
   "other": "%@（%@ 个项目）"
  },
+ "%@ (Conflict)": "%@（冲突）",
  "%@ (This PC)": "%@（此 PC）",
  "%@ (optional)": "%@（可选）",
  "%@ AI is off": "%@ AI 已关闭",
@@ -98,6 +99,7 @@
   "other": "%@ 条学习记录"
  },
  "%@ learns what you pick on each PC, so ranking stays there.": "%@ 会学习你在每台 PC 上的选择，因此排序保留在该 PC 上。",
+ "%@ more characters aren't shown.": "还有 %@ 个字符未显示。",
  "%@ notes": {
   "other": "%@ 条笔记"
  },
@@ -413,7 +415,6 @@
  "Close window and pop to root": "关闭窗口并返回主搜索",
  "Code Block": "代码块",
  "Color": "颜色",
- "Colorful": "彩色",
  "Colors Only": "仅颜色",
  "Column Count": "列数",
  "Columns": "列",
@@ -752,7 +753,6 @@
  "Hours, Minutes, Seconds": "时分秒",
  "Hyper Key": "Hyper Key",
  "Hyper Key Diagnostics": "Hyper Key 诊断",
- "Icon style": "图标样式",
  "If this is a shell alias or function, turn on Load Shell Environment for this command.": "如果这是 shell 别名或函数，请为此命令打开“载入 Shell 环境”。",
  "Ignore Patterns": "忽略规则",
  "Image": "图像",

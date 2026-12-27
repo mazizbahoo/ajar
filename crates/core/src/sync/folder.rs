@@ -69,6 +69,9 @@ pub struct Item {
     /// A deletion stays as a file: one that is only missing may be on its way.
     #[serde(default)]
     pub is_deleted: bool,
+    /// The version of what follows, which tells a file that is still being copied from a whole one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holds: Option<String>,
     #[serde(skip)]
     pub payload: Vec<u8>,
 }
@@ -77,7 +80,8 @@ impl Item {
         record_name(&self.source, &self.key)
     }
     fn to_bytes(&self) -> Vec<u8> {
-        let mut bytes = serde_json::to_vec(self).unwrap_or_default();
+        let head = Self { holds: Some(version_of(&self.payload)), payload: vec![], ..self.clone() };
+        let mut bytes = serde_json::to_vec(&head).unwrap_or_default();
         bytes.push(b'\n');
         bytes.extend(&self.payload);
         bytes
@@ -171,7 +175,17 @@ impl Folder {
     /// The item and its tag. None in the middle for a file that is none of ours, or was cut off.
     pub(super) fn read(&self, file: &str) -> io::Result<(Option<Item>, String)> {
         let bytes = std::fs::read(self.items().join(file))?;
-        Ok((Item::from_bytes(&bytes), version_of(&bytes)))
+        let item = Item::from_bytes(&bytes);
+        let is_whole = item.as_ref().is_none_or(|i| i.holds.as_ref().is_none_or(|h| *h == version_of(&i.payload)));
+        if !is_whole && !self.is_old(file) {
+            return Err(ErrorKind::UnexpectedEof.into());
+        }
+        Ok((item.filter(|_| is_whole), version_of(&bytes)))
+    }
+    /// Nobody copies one item for this long, so what is not whole by now is damaged.
+    fn is_old(&self, file: &str) -> bool {
+        let time = std::fs::metadata(self.items().join(file)).and_then(|m| m.modified()).ok();
+        time.and_then(|t| t.elapsed().ok()).is_some_and(|age| age.as_secs() > 86_400)
     }
     pub(super) fn file(name: &str) -> String {
         format!("{name}{ENDING}")

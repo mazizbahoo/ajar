@@ -77,6 +77,12 @@ pub struct Session<'a, 's> {
     pub is_joining: bool,
 }
 
+/// The name of the file a note lost to another PC's goes on under.
+fn copy_name(key: &str, n: usize) -> String {
+    let stem = tr!("%@ (Conflict)", super::conflict_stem(key));
+    if n == 1 { format!("{stem}.md") } else { format!("{stem} {n}.md") }
+}
+
 impl Session<'_, '_> {
     /// `changed` are the sources that may have something new; none means all of them.
     pub fn run(&mut self, changed: Option<&BTreeSet<SourceId>>, rejoin: bool) -> Outcome {
@@ -92,20 +98,25 @@ impl Session<'_, '_> {
     }
 
     fn pass(&mut self, changed: Option<&BTreeSet<SourceId>>, rejoin: bool) -> Step {
-        self.enter()?;
         self.forget_left();
         self.is_joining = rejoin || self.needs_join();
+        // First of all, and even while the folder is away: an edit made here has its own time before the others' are
+        // compared with it.
+        for id in SourceId::ALL.iter().copied() {
+            if (self.is_joining || changed.is_none_or(|c| c.contains(&id))) && self.is_comparable(id) {
+                self.record(id)?;
+            }
+        }
+        let _ = self.store.save();
+        self.enter()?;
+        // Another folder than the known one begins anew.
+        self.is_joining |= self.needs_join();
         if self.is_joining {
             self.tell(true);
             self.store.state.seen.clear();
-        } else {
-            // First of all, so that an edit made here meanwhile has its time before the others' are compared with it.
-            for id in SourceId::ALL.iter().filter(|id| changed.is_none_or(|c| c.contains(id))) {
-                self.record(*id)?;
-            }
         }
         for round in 1.. {
-            self.fetch()?;
+            let is_whole = self.fetch()?;
             if std::mem::take(&mut self.is_joining) {
                 let included: Vec<Category> = Category::ALL.into_iter().filter(|c| (self.is_included)(*c)).collect();
                 self.store.state.ledger.join(included);
@@ -118,7 +129,11 @@ impl Session<'_, '_> {
                     self.apply_deferred(*id)?;
                 }
             }
-            if self.send()? || round == ROUNDS {
+            let is_sent = self.send()?;
+            if !is_whole {
+                return Err(Problem::Busy.into());
+            }
+            if is_sent || round == ROUNDS {
                 return Ok(());
             }
         }
@@ -157,12 +172,20 @@ impl Session<'_, '_> {
             let known = self.store.state.folders.insert(id, folder.clone());
             if let Some(category) = id.category("").filter(|_| known.is_some_and(|k| k != folder)) {
                 self.store.forget(category);
+                if id == SourceId::Snippets {
+                    self.store.forget_snippet_shortcuts();
+                }
             }
         }
     }
     fn needs_join(&self) -> bool {
         let state = &self.store.state;
         state.catalog != Some(catalog()) || Category::ALL.into_iter().any(|c| (self.is_included)(c) && !state.ledger.joined().contains(&c))
+    }
+
+    /// After an update an item may be spelled anew without anyone having changed it. A file is never.
+    fn is_comparable(&self, id: SourceId) -> bool {
+        matches!(id, SourceId::Notes | SourceId::Snippets) || self.store.state.catalog == Some(catalog())
     }
 
     // ---- What changed here
@@ -177,22 +200,31 @@ impl Session<'_, '_> {
         self.wanted()?;
         let Some(at) = self.source(id) else { return Ok(()) };
         self.apply_deferred(id)?;
+        self.note_edits(id, at)
+    }
+    fn note_edits(&mut self, id: SourceId, at: usize) -> Step {
         let Some(snapshot) = self.snapshot(at) else { return Ok(()) };
         self.wanted()?;
         let now = (self.now)();
+        // A file knows when it was written, which may be long before anyone looked. It can't be in the future.
+        let known = |k: &String, v: &String| self.store.state.ledger.entry(&id.record_name(k)).is_some_and(|e| e.version.as_ref() == Some(v));
+        let changed: Vec<String> = snapshot.iter().filter(|(k, v)| !known(k, v)).map(|(k, _)| k.clone()).collect();
+        let times: BTreeMap<String, f64> = changed.into_iter().filter_map(|k| Some((k.clone(), self.sources[at].changed_at(&k)?.min(now)))).collect();
         let state = &mut self.store.state;
         let (joined, deferred) = (state.ledger.joined().clone(), &state.deferred);
         let includes = |key: &str| match id.category(key) {
             Some(c) => (self.is_included)(c) && joined.contains(&c),
             None => id == SourceId::Device,
         };
-        state.ledger.record(&snapshot, id, now, |name| deferred.contains_key(name), includes);
+        let changed_at = |key: &str| times.get(key).copied().unwrap_or(now);
+        state.ledger.record_with(&snapshot, id, now, changed_at, |name| deferred.contains_key(name), includes);
         Ok(())
     }
 
     // ---- What others changed
 
-    fn fetch(&mut self) -> Step {
+    /// False if something in the folder couldn't be read yet. The rest was.
+    fn fetch(&mut self) -> Step<bool> {
         let listed = self.folder.list()?;
         let there: BTreeSet<&str> = listed.iter().map(|l| &*l.file).collect();
         let state = &mut self.store.state;
@@ -222,16 +254,24 @@ impl Session<'_, '_> {
                 return Err(End::NeedsUpdate);
             }
             let name = item.record_name();
-            let mut one = Arrival { name, item, tag };
+            let one = Arrival { name, item, tag };
             if l.file != Folder::file(&one.name) {
-                match self.settle_copy(&l.file, one)? {
-                    Some((winner, seen)) => {
-                        arrivals.retain(|a: &Arrival| a.name != winner.name);
-                        batch.push((Folder::file(&winner.name), seen));
-                        one = winner;
-                    }
-                    None => continue,
+                // What a newer version syncs is its to settle, and a kind nobody knows may name any place on this PC.
+                if SourceId::from_raw(&one.item.source).is_none() {
+                    self.store.state.seen.insert(l.file.clone(), seen);
+                    continue;
                 }
+                let Some(settled) = self.settle_copy(&l.file, one)? else {
+                    unread = true;
+                    continue;
+                };
+                for (winner, seen) in settled {
+                    arrivals.retain(|a: &Arrival| a.name != winner.name);
+                    batch.push((Folder::file(&winner.name), seen));
+                    size += winner.item.payload.len();
+                    arrivals.push(winner);
+                }
+                continue;
             } else {
                 if one.item.is_deleted && (self.now)() - one.item.modified_at > TOMBSTONE {
                     self.folder.remove(&l.file);
@@ -246,7 +286,7 @@ impl Session<'_, '_> {
             }
         }
         self.take(&mut arrivals, &mut batch)?;
-        if unread { Err(Problem::Busy.into()) } else { Ok(()) }
+        Ok(!unread)
     }
     fn take(&mut self, arrivals: &mut Vec<Arrival>, batch: &mut Vec<(String, Seen)>) -> Step {
         if !arrivals.is_empty() && !self.is_joining {
@@ -254,22 +294,57 @@ impl Session<'_, '_> {
         }
         self.receive(std::mem::take(arrivals))?;
         self.store.state.seen.extend(std::mem::take(batch));
+        for name in std::mem::take(&mut self.store.again) {
+            self.store.state.seen.remove(&Folder::file(&name));
+        }
+        // What was just written here must not look like an edit after a crash.
+        let _ = self.store.save();
         Ok(())
     }
-    /// Two PCs saved one item at once, and the sync tool kept both. The later one stays.
-    fn settle_copy(&mut self, file: &str, copy: Arrival) -> Step<Option<(Arrival, Seen)>> {
-        let there = self.folder.read(&Folder::file(&copy.name)).ok();
-        let wins = match &there {
-            Some((Some(item), tag)) => (copy.item.modified_at, &copy.tag) > (item.modified_at, tag),
-            _ => true,
+    /// Two PCs saved one item at once, and the sync tool kept both. The later one stays, and a file that loses goes on
+    /// under a name of its own. None while the other one can't be read.
+    fn settle_copy(&mut self, file: &str, copy: Arrival) -> Step<Option<Vec<(Arrival, Seen)>>> {
+        let there = match self.folder.read(&Folder::file(&copy.name)) {
+            Ok((item, tag)) => item.map(|item| (item, tag)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(_) => return Ok(None),
         };
-        let mut won = None;
-        if wins {
-            let seen = self.folder.put(&copy.item)?;
-            won = Some((copy, seen));
+        let is_file = matches!(SourceId::from_raw(&copy.item.source), Some(SourceId::Notes | SourceId::Snippets));
+        let differs = there.as_ref().is_some_and(|(item, _)| item.payload != copy.item.payload);
+        let (winner, loser) = match there {
+            None => (Some(copy.item), None),
+            Some((item, tag)) if (copy.item.modified_at, &copy.tag) > (item.modified_at, &tag) => (Some(copy.item), Some(item)),
+            Some(_) => (None, Some(copy.item)),
+        };
+        let mut settled = vec![];
+        if let Some(loser) = loser.filter(|l| is_file && differs && !l.is_deleted) {
+            let Some(kept) = self.keep_loser(loser)? else { return Ok(None) };
+            settled.extend(kept);
+        }
+        if let Some(winner) = winner {
+            settled.push(self.put(winner)?);
         }
         self.folder.remove(file);
-        Ok(won)
+        Ok(Some(settled))
+    }
+    fn put(&mut self, item: Item) -> Step<(Arrival, Seen)> {
+        let seen = self.folder.put(&item)?;
+        Ok((Arrival { name: item.record_name(), item, tag: seen.tag.clone() }, seen))
+    }
+    /// Every PC finds the same name for the same text, so that two of them don't make two copies.
+    fn keep_loser(&mut self, loser: Item) -> Step<Option<Option<(Arrival, Seen)>>> {
+        for n in 1.. {
+            let key = copy_name(&loser.key, n);
+            let name = super::record_name(&loser.source, &key);
+            match self.folder.read(&Folder::file(&name)) {
+                Ok((Some(there), _)) if there.payload == loser.payload && !there.is_deleted => return Ok(Some(None)),
+                Ok(_) => continue,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(_) => return Ok(None),
+            }
+            return self.put(Item { key, ..loser }).map(|p| Some(Some(p)));
+        }
+        Ok(None)
     }
 
     /// Takes in what was read, and applies what wins over what is here.
@@ -284,10 +359,24 @@ impl Session<'_, '_> {
         let mut arrivals: BTreeMap<SourceId, Changes> = BTreeMap::new();
         let mut superseded = vec![];
         let own = SourceId::Device.record_name(&self.store.state.device_id);
+        // Someone may have typed since this run began.
+        let touched: BTreeSet<SourceId> = all.iter().filter_map(|a| SourceId::from_raw(&a.item.source)).filter(|id| *id != SourceId::Device).collect();
+        let mut moved = BTreeSet::new();
+        for id in touched {
+            let Some(at) = self.source(id).filter(|_| self.is_comparable(id)) else { continue };
+            let folder = self.sources[at].folder();
+            self.note_edits(id, at)?;
+            if self.sources[at].folder() != folder {
+                moved.insert(id);
+            }
+        }
         let (deletions, saves): (Vec<_>, Vec<_>) = all.into_iter().partition(|a| a.item.is_deleted);
         for a in saves {
             let Some(id) = SourceId::from_raw(&a.item.source).filter(|id| self.accepts(*id, &a.item.key)) else { continue };
             let state = &mut self.store.state;
+            if matches!(id, SourceId::Notes | SourceId::Snippets) && state.ledger.is_unshared(&a.name) {
+                state.ledger.make_way(&a.name);
+            }
             let outcome = state.ledger.receive(&a.name, id, &a.item.key, a.item.modified_at, &a.tag);
             if outcome != Incoming::Unchanged && state.deferred.contains_key(&a.name) {
                 superseded.push(a.name);
@@ -320,7 +409,7 @@ impl Session<'_, '_> {
         }
         self.store.clear_deferred(&superseded);
         for (id, changes) in arrivals {
-            if !changes.is_empty() {
+            if !changes.is_empty() && !moved.contains(&id) {
                 self.apply(id, changes)?;
             }
         }
@@ -408,10 +497,22 @@ impl Session<'_, '_> {
         let Some(at) = self.source(id).filter(|_| self.store.has_deferred(id)) else { return Ok(()) };
         let Some(local) = self.snapshot(at) else { return Ok(()) };
         self.wanted()?;
-        let waiting = self.store.deferred(id);
-        self.store.clear_deferred(waiting.keys());
+        let waiting = self.store.take_deferred(id);
+        let names: Vec<String> = waiting.keys().cloned().collect();
         let mut changes = Changes::default();
-        for (key, payload) in waiting.into_values().filter(|(key, _)| self.accepts(id, key)) {
+        for (name, (key, payload)) in waiting {
+            if !self.accepts(id, &key) {
+                continue;
+            }
+            // It was edited here while the arrival waited, and nobody was told of that edit yet.
+            let known = self.store.state.ledger.entry(&name).and_then(|e| e.version.clone());
+            if let (Some(now), Some(known), Some(_)) = (local.get(&key), known, &payload) {
+                if *now != known && *now != version_of(payload.as_deref().unwrap_or_default()) {
+                    let time = (self.now)();
+                    self.store.state.ledger.found_edit(&name, now, time);
+                    continue;
+                }
+            }
             match payload {
                 Some(payload) => drop(changes.upserts.insert(key, payload)),
                 None => drop(changes.deletions.insert(key)),
@@ -420,6 +521,7 @@ impl Session<'_, '_> {
         if !changes.is_empty() {
             self.merge(at, changes, local);
         }
+        self.store.tidy(&names);
         Ok(())
     }
     fn defer(&mut self, id: SourceId, changes: Changes) {
@@ -445,7 +547,8 @@ impl Session<'_, '_> {
             }
             let file = Folder::file(&name);
             let expected = self.store.state.seen.get(&file).map(|s| s.tag.clone());
-            let there = self.folder.tag(&name).map_err(Problem::from)?;
+            // One that is there and can't be read waits, and the others go.
+            let Ok(there) = self.folder.tag(&name) else { continue };
             if there.is_some() && there != expected {
                 is_all = false;
                 continue;
@@ -466,6 +569,7 @@ impl Session<'_, '_> {
                 key: entry.key,
                 modified_at: entry.modified_at,
                 is_deleted: pending == Pending::Delete,
+                holds: None,
                 payload,
             };
             let seen = self.folder.put(&item)?;

@@ -6,6 +6,7 @@
   "one": "%@ (%@ объект)",
   "other": "%@ (%@ объекта)"
  },
+ "%@ (Conflict)": "%@ (конфликт)",
  "%@ (This PC)": "%@ (Этот PC)",
  "%@ (optional)": "%@ (необязательно)",
  "%@ AI is off": "ИИ %@ выключен",
@@ -164,6 +165,7 @@
   "other": "%@ записи обучения"
  },
  "%@ learns what you pick on each PC, so ranking stays there.": "%@ запоминает ваш выбор на каждом PC, поэтому ранжирование остаётся на нём.",
+ "%@ more characters aren't shown.": "Ещё %@ символов не показано.",
  "%@ notes": {
   "few": "%@ заметки",
   "many": "%@ заметок",
@@ -536,7 +538,6 @@
  "Close window and pop to root": "Закрыть окно и вернуться к основному поиску",
  "Code Block": "Блок кода",
  "Color": "Цвет",
- "Colorful": "Цветной",
  "Colors Only": "Только цвета",
  "Column Count": "Число столбцов",
  "Columns": "Столбцы",
@@ -878,7 +879,6 @@
  "Hours, Minutes, Seconds": "Часы, минуты, секунды",
  "Hyper Key": "Hyper Key",
  "Hyper Key Diagnostics": "Диагностика Hyper Key",
- "Icon style": "Стиль значков",
  "If this is a shell alias or function, turn on Load Shell Environment for this command.": "Если это псевдоним или функция оболочки, включите «Загружать окружение оболочки» для этой команды.",
  "Ignore Patterns": "Шаблоны исключений",
  "Image": "Изображение",

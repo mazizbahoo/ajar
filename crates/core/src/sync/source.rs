@@ -32,6 +32,11 @@ pub trait Source {
         BTreeSet::new()
     }
 
+    /// When a changed item was changed, as Unix seconds, if anything says so.
+    fn changed_at(&mut self, _key: &str) -> Option<f64> {
+        None
+    }
+
     // ---- For those whose items are files in a folder
 
     fn folder(&self) -> Option<PathBuf> {
@@ -61,6 +66,9 @@ impl<S: Source + ?Sized> Source for &mut S {
     }
     fn duplicates(&mut self, incoming: &BTreeMap<String, Vec<u8>>, candidates: &BTreeSet<String>) -> BTreeSet<String> {
         (**self).duplicates(incoming, candidates)
+    }
+    fn changed_at(&mut self, key: &str) -> Option<f64> {
+        (**self).changed_at(key)
     }
     fn folder(&self) -> Option<PathBuf> {
         (**self).folder()

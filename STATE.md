@@ -25,21 +25,23 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   `HKCU\Software\Classes\ajar` (stage 7).
 
 - settings.json, backups (`.ajar`) and Raycast exports: the file kept equal both ways, the commands, Settings › Backup and its report. Tested
-  here and in Chrome; its Windows step (shots 102–103) has not run yet.
+  here and in Chrome; on Windows by shots 102–103.
 
 - The welcome guide with the Raycast import and the opening animation; all nine interface languages (`scripts/languages.mjs check` finds texts
-  that lack one, `scripts/ui/texts.mjs` finds texts that never pass the translator). Their Windows step has not run yet.
+  that lack one, `scripts/ui/texts.mjs` finds texts that never pass the translator). The languages ran on Windows, the opening not yet.
 
 ## Half done
 - A few sentences the Windows side builds itself may still be English.
 - Settings: no AI or extension pages yet.
-- Folder sync: tested here with two PCs and in Chrome (`shots-sync.mjs`); its Windows step (shot 104) has not run yet.
+- Folder sync: tested here with two PCs and in Chrome (`shots-sync.mjs`); its Windows step (shot 104) has not passed yet.
 - Stage 1: Check for Updates and Support in the tray; launcher tests for launcher files and the settings file.
 - Memory asleep is not measured.
 
 ## Next step
-- Read the next Windows run: folder sync, settings.json, the opening, two taps of Ctrl and the relaunch into German (shots 110–111).
-- The rest of stage 4 in `PARITY.md`, then its review.
+- Read the next Windows run: the opening (animations are now switched on there), folder sync (shot 104). The run for `a0032d0` proved the
+  backup, links, two taps of Ctrl and the relaunch into German.
+- Stage 5, begun in `crates/extension/host`: the Node side (`@raycast/api` of our own, renderer, wire). Then `ajar-core::extensions`, the app's
+  sessions and screens, the store, `docs/extensions.md`.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.
 

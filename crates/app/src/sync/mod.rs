@@ -348,7 +348,10 @@ impl Work {
             let mut wait = REFRESH;
             match outcome {
                 Outcome::Done => {
-                    self.follow(&app);
+                    if self.follow(&app) {
+                        // Something may have come between the reading and the watching.
+                        let _ = self.ask.send(Ask::Fetch);
+                    }
                     app.with(|c| c.sync_told(self.id, Status::UpToDate(c.now()), seen));
                 }
                 Outcome::Offline(problem) => {
@@ -444,9 +447,9 @@ impl Work {
         done
     }
     /// Hears of what other PCs put into the folder.
-    fn follow(&mut self, app: &Arc<App>) {
+    fn follow(&mut self, app: &Arc<App>) -> bool {
         if self.watch.is_some() {
-            return;
+            return false;
         }
         let (ask, wanted) = (self.ask.clone(), self.wanted.clone());
         let root = self.folder.path().to_string_lossy().replace('\\', "/");
@@ -456,5 +459,6 @@ impl Work {
             }
         };
         self.watch = Some(app.platform().watch_folders(&[root], Arc::new(heard)));
+        true
     }
 }
