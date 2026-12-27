@@ -60,8 +60,15 @@ export function inlineSize({ width, height }: MarkdownImage): { width: number; h
   return { width: width ?? side, height: side };
 }
 
+/** The words alone, without their marks. */
+export const plain = (tokens: Token[]): string =>
+  tokens.map((t) => ('tokens' in t && t.tokens ? plain(t.tokens) : 'text' in t ? t.text : t.raw)).join('');
+export function imageOfToken(t: Tokens.Image): MarkdownImage {
+  return imageOf(t.href, t.tokens ? plain(t.tokens) : t.text);
+}
+
 function imageIn(t: Token): MarkdownImage | null {
-  if (t.type === 'image') return imageOf((t as Tokens.Image).href, (t as Tokens.Image).text);
+  if (t.type === 'image') return imageOfToken(t as Tokens.Image);
   return t.type === 'html' ? imageTag(t.raw.trim()) : null;
 }
 /** Splits a paragraph where a picture is too large for a line, or is all there is. */

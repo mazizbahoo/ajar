@@ -106,7 +106,8 @@ impl Core {
         let is_running = |r: &CommandRef| self.extensions.quiet.iter().chain(&self.extensions.front).any(|s| s.command == *r);
         all.filter(|(r, _)| !is_running(r)).collect()
     }
-    pub(crate) fn run_due_extensions(&mut self) {
+    /// Runs what is due by now.
+    pub fn run_due_extensions(&mut self) {
         let now = self.now();
         let mut due = self.due_extensions();
         due.retain(|(_, at)| *at <= now);

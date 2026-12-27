@@ -1,7 +1,7 @@
 import { lexer, type Token, type Tokens } from 'marked';
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Symbol } from '../Symbol';
-import { imageOf, imageTag, rowsOf, safeLink, type MarkdownImage } from './model';
+import { imageOfToken, imageTag, rowsOf, safeLink, type MarkdownImage } from './model';
 import './markdown.css';
 
 /** What stands around the text: where its pictures come from, and what a press on a link does. */
@@ -95,7 +95,7 @@ function Inline({ tokens, around }: { tokens: Token[]; around: Around }) {
           <Fragment key={i}>{inside()}</Fragment>
         );
       case 'image':
-        return <Fragment key={i}>{around.image(imageOf(t.href, t.text), true)}</Fragment>;
+        return <Fragment key={i}>{around.image(imageOfToken(t as Tokens.Image), true)}</Fragment>;
       case 'html': {
         const image = imageTag(t.raw.trim());
         if (image) return <Fragment key={i}>{around.image(image, true)}</Fragment>;

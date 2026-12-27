@@ -74,6 +74,13 @@ impl On {
         let id = self.find(|l, c| (l.contains(group)) && c["k"] != "busy" && (c["k"] == "toggle" || [&c["title"], &c["label"]].iter().any(|t| **t == *label)));
         self.app.handle("settings", "settings.act", json!({ "id": id, "value": value })).unwrap();
     }
+    /// Lets this many seconds go by.
+    fn pass(&self, seconds: f64) {
+        let mut clock = self.fake.clock.lock().unwrap();
+        *clock = Some(clock.unwrap_or(1_800_000_000.0) + seconds);
+        drop(clock);
+        self.app.with(|c| c.run_due_extensions());
+    }
     /// The control of a line of the page or of the panel over it.
     fn find(&self, fits: impl Fn(&str, &Value) -> bool) -> Value {
         let lines = |v: &Value| -> Vec<Value> {
@@ -362,4 +369,107 @@ fn raycasts_own_are_offered_once_and_copied() {
     r.until(|_| r.said("Installed TIDES"));
     r.until(|_| r.last("page").to_string().contains("Everything Raycast has is here."));
     assert!(home.path().join(".config/raycast/extensions/abc/show.js").exists());
+}
+
+/// esbuild as npm installed it for the host.
+fn esbuild() -> PathBuf {
+    let below = if cfg!(windows) { "win32-x64/esbuild.exe" } else { "linux-x64/bin/esbuild" };
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../node_modules/@esbuild").join(below)
+}
+#[test]
+fn one_from_github_is_built_and_only_the_build_is_kept() {
+    let r = On::with(json!([one("list", "List Boats", "view")]), &[("list", "")]);
+    r.fake.tools.lock().unwrap().insert("esbuild".into(), Some(esbuild()));
+    let tree = "https://api.github.com/repos/sam/tides/git/trees/HEAD:extensions/tides?recursive=1";
+    let blob = |p: &str| json!({ "path": p, "type": "blob", "mode": "100644" });
+    let files = ["package.json", "src/show.tsx", "src/words.ts", "assets/icon.png", "metadata/shot.png"];
+    page(&r, tree, json!({ "tree": files.map(blob) }).to_string().into_bytes());
+    let raw = "https://raw.githubusercontent.com/sam/tides/HEAD/extensions/tides";
+    page(&r, &format!("{raw}/package.json"), store_manifest("tides", "built").to_string().into_bytes());
+    page(&r, &format!("{raw}/src/words.ts"), b"export const word: string = 'Built tide';".to_vec());
+    page(&r, &format!("{raw}/src/show.tsx"), b"import { showHUD } from '@raycast/api'; import { word } from './words'; export default async function Command() { await showHUD(word); }".to_vec());
+    page(&r, &format!("{raw}/assets/icon.png"), b"icon".to_vec());
+    settings(&r);
+    r.act("Install from GitHub", "Install…", Value::Null);
+    r.until(|_| r.last("editor").to_string().contains("Found "));
+    r.act("Repository", "Repository", json!("https://github.com/sam/tides/tree/HEAD/extensions/tides"));
+    r.until(|_| r.last("editor").to_string().contains("tree/HEAD"));
+    r.app.with(|c| c.set_setting(Key::ExtensionPackageManager, "npm".into()));
+    r.act("", "Install", Value::Null);
+    r.until(|_| r.said("Installed TIDES"));
+    let folder = r._dir.path().join("extensions/sam.tides/package");
+    let mut kept: Vec<_> = std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).collect();
+    kept.sort();
+    assert_eq!(kept, ["assets", "package.json", "show.js"]);
+    r.app.toggle_palette();
+    r.open("Show Tides");
+    r.until(|_| r.said("Built tide"));
+}
+#[test]
+fn a_sign_in_asks_opens_the_browser_and_comes_back() {
+    let source = "const client = new api.OAuth.PKCEClient({ redirectMethod: api.OAuth.RedirectMethod.Web, providerName: 'Harbour', providerId: 'harbour' });
+        module.exports.default = async () => {
+            const request = await client.authorizationRequest({ endpoint: 'https://harbour.example/authorize', clientId: 'abc', scope: 'boats' });
+            const { authorizationCode } = await client.authorize(request);
+            await client.setTokens({ accessToken: 'token-' + authorizationCode, refreshToken: 'again', expiresIn: 3600 });
+            const tokens = await client.getTokens();
+            await api.showHUD(`${tokens.accessToken} ${tokens.isExpired()} ${request.codeVerifier.length > 42}`);
+        };";
+    let r = On::with(json!([one("sign", "Sign In", "no-view")]), &[("sign", source)]);
+    r.open("Sign In");
+    r.answer("Sign in to Harbour", 0);
+    let opened = || r.fake.calls.lock().unwrap().iter().find_map(|c| c.split_once("https://harbour.example/authorize?").map(|c| c.1.to_owned()));
+    r.until(|_| opened().is_some());
+    let address = opened().unwrap();
+    r.app.start(true);
+    assert!(address.contains("code_challenge=") && address.contains("code_challenge_method=S256"), "{address}");
+    let state = address.split('&').find_map(|p| p.strip_prefix("state=")).unwrap().trim_end_matches(['"', ')']).to_owned();
+    // Someone else's answer changes nothing.
+    r.app.open_link("raycast://oauth?package_name=Extension&code=wrong&state=other");
+    r.app.open_link(&format!("raycast://oauth?package_name=Extension&code=right&state={state}"));
+    r.until(|_| r.said("token-right false true"));
+    // Tokens lie where passwords do, not in a file.
+    assert!(r.fake.secrets.lock().unwrap().values().any(|v| v.contains("token-right")));
+}
+#[test]
+fn a_page_opens_only_the_links_it_shows() {
+    let source = "module.exports.default = () => h(Detail, { markdown: '# Tide\\n[Table](https://tides.example/table)' });";
+    let r = On::with(json!([one("page", "Tide Page", "view")]), &[("page", source)]);
+    r.open("Tide Page");
+    r.until(|_| r.body()["detail"]["markdown"].as_str().is_some_and(|m| m.contains("Table")));
+    let opened = |u: &str| r.fake.calls.lock().unwrap().iter().any(|c| c.contains(u));
+    for url in ["https://other.example/", "file:///c:/x", "https://tides.example/table"] {
+        r.send("palette.form", json!({ "field": "open", "value": { "node": 0, "url": url } }));
+    }
+    r.until(|_| opened("https://tides.example/table"));
+    assert!(!opened("other.example") && !opened("file:///"));
+}
+#[test]
+fn a_command_refreshes_in_the_background_only_when_wanted_and_backs_off() {
+    let source = "const fs = require('fs'); module.exports.default = async () => {
+            const f = api.environment.supportPath + '/runs'; fs.appendFileSync(f, api.environment.launchType + '\\n');
+            if (fs.readFileSync(f, 'utf8').split('\\n').length > 2) throw new Error('No tide today');
+            await api.updateCommandMetadata({ subtitle: 'High at noon' }); };";
+    let r = On::with(json!([{ "name": "tide", "title": "Tide Now", "mode": "no-view", "interval": "1m" }]), &[("tide", source)]);
+    let runs = || std::fs::read_to_string(r._dir.path().join("extensions/jane.boats/support/runs")).unwrap_or_default();
+    r.pass(3600.0);
+    assert_eq!(runs(), "");
+    r.open("Tide Now");
+    r.until(|_| r.app.with(|c| c.index.entries().iter().any(|e| e.subtitle.as_deref() == Some("High at noon"))));
+    assert_eq!(runs(), "userInitiated\n");
+    let record = r._dir.path().join("extensions/jane.boats/record.json");
+    let told = |what: &str| std::fs::read_to_string(&record).unwrap_or_default().contains(what);
+    r.until(|_| told("\"last\""));
+    r.pass(61.0);
+    r.until(|_| runs() == "userInitiated\nbackground\n");
+    r.until(|_| told("No tide today"));
+    r.app.toggle_palette();
+    r.query("Tide Now");
+    // It failed without a word on the screen; its row tells.
+    r.until(|_| r.view()["body"].to_string().contains("exclamationmark.triangle.fill"));
+    assert!(!r.said("No tide today"));
+    // The next one waits longer than the interval.
+    r.pass(61.0);
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    assert_eq!(runs(), "userInitiated\nbackground\n");
 }
