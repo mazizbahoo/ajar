@@ -3,10 +3,10 @@
 
 use crate::windows_::{Dialog, Hud, Overlay, Palette, Preview};
 use crate::notes::NotesWindow;
-use crate::{drag, drop, framed, tray};
+use crate::{drag, drop, framed, intro, tray};
 use ajar_app::deep_links::link_in;
 use ajar_app::view::Look;
-use ajar_app::{App, DataDir, Drag, Host, PaletteFrame, Window};
+use ajar_app::{App, DataDir, Drag, Host, Intro, PaletteFrame, Window};
 use ajar_platform::windows::Windows;
 use ajar_platform::{Appearance, Platform};
 use serde_json::{json, Value};
@@ -19,7 +19,7 @@ use std::time::Duration;
 use tauri::http::Response;
 use tauri::ipc::Channel;
 use tauri::tray::TrayIcon;
-use tauri::{AppHandle, Manager, State, WebviewWindow, WindowEvent};
+use tauri::{AppHandle, DragDropEvent, Manager, State, WebviewWindow, WindowEvent};
 
 type Job = Box<dyn FnOnce(&Arc<App>) + Send>;
 /// How long a readout's window, or the preview's, waits for the next one.
@@ -195,6 +195,24 @@ impl Host for Bridge {
                 eprintln!("window: {e}");
             }
         });
+    }
+    fn introduce(&self, step: Intro) -> bool {
+        self.0.on_main(move |s| {
+            let done = match step {
+                Intro::Prepare(window) => framed::make(&s.handle, window, s.dark.load(Ordering::SeqCst), false),
+                Intro::Play { x, y } => intro::play(&s.handle, x, y),
+                Intro::Reveal => s.handle.get_webview_window("onboarding").map_or(Ok(()), |w| framed::raise(&w)),
+                Intro::End => {
+                    intro::end(&s.handle);
+                    s.channels.lock().unwrap().remove(intro::LABEL);
+                    Ok(())
+                }
+            };
+            if let Err(e) = done {
+                eprintln!("opening: {e}");
+            }
+        });
+        true
     }
     fn close_window(&self, name: &str) {
         let name = name.to_owned();
@@ -592,6 +610,16 @@ pub fn run() {
                         if let Some(frame) = frame {
                             shell.later(move |app| app.with(|c| c.window_moved(&label, frame)));
                         }
+                    }
+                    WindowEvent::DragDrop(drag) if label == "onboarding" => {
+                        let (files, is_dropped) = match drag {
+                            DragDropEvent::Enter { paths, .. } => (paths.clone(), false),
+                            DragDropEvent::Drop { paths, .. } => (paths.clone(), true),
+                            DragDropEvent::Leave => (vec![], false),
+                            _ => return,
+                        };
+                        let files = files.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+                        shell.later(move |app| app.with(|c| c.guide_files(files, is_dropped)));
                     }
                     WindowEvent::Destroyed => {
                         shell.channels.lock().unwrap().remove(&label);

@@ -63,6 +63,10 @@ pub trait Host: Send + Sync + 'static {
     fn resize_palette(&self, frame: PaletteFrame);
     /// Opens one of the ordinary windows, or brings it to the front.
     fn open_window(&self, window: Window);
+    /// The guide's opening. False if there is none here, and the window just opens.
+    fn introduce(&self, _: Intro) -> bool {
+        false
+    }
     fn close_window(&self, name: &str);
     /// The look moved: backdrops and the tray icon follow it.
     fn look_changed(&self, look: &view::Look, appearance: &Appearance);
@@ -95,6 +99,18 @@ pub struct Window {
     pub is_resizable: bool,
     /// Where it was left: x, y, width and height in the screen's own pixels.
     pub frame: Option<[f64; 4]>,
+}
+
+/// The opening of the first run, step by step.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Intro {
+    /// Makes the guide's window and keeps it out of sight.
+    Prepare(Window),
+    /// Covers its display and lands the logo here, in the guide's own measure.
+    Play { x: f64, y: f64 },
+    /// Shows the guide under the cover, which opens around the logo.
+    Reveal,
+    End,
 }
 
 /// What a row carries when it is dragged into another app.

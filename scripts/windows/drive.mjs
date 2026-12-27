@@ -112,8 +112,19 @@ try {
       guide = browser.contexts()[0].pages().find((p) => p.url().includes('view=onboarding'));
       return guide && (await guide.$('h1'));
     }, 20000);
+    // The opening covers the display first; the guide is there all along, unseen.
+    await until('the opening', async () => browser.contexts()[0].pages().some((p) => p.url().includes('view=intro')), 10000);
+    for (const n of [1, 2, 3, 4]) {
+      await wait(n === 1 ? 900 : 700);
+      await shot(`00-opening-${n}`);
+    }
+    await until('the guide in front', async () => (await ask('title')) === 'Welcome to Ajar', 15000);
+    await until('the end of the opening', async () => !browser.contexts()[0].pages().some((p) => p.url().includes('view=intro')), 10000);
     if (await visible()) throw new Error('the launcher came too');
     await shot('00-guide');
+    await ask('press enter');
+    await until('the import', () => guide.evaluate(() => document.querySelector('h2')?.textContent === 'Import from Raycast'));
+    await shot('00-guide-import');
     await ask('press enter');
     await until('the shortcut', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 2));
     await shot('00-guide-shortcut');

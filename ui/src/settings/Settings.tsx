@@ -255,7 +255,7 @@ function Section({ group }: { group: Group }) {
   );
 }
 
-function LineView({ line: l }: { line: Line }) {
+export function LineView({ line: l }: { line: Line }) {
   if (l.kind === 'filter') return <Filter line={l} />;
   if (l.kind === 'strip') return <Strip line={l} />;
   if (l.kind === 'gallery') return <Gallery line={l} />;

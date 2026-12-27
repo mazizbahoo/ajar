@@ -12,6 +12,8 @@ mod framed;
 #[cfg(windows)]
 mod guides;
 #[cfg(windows)]
+mod intro;
+#[cfg(windows)]
 mod notes;
 #[cfg(windows)]
 mod share;

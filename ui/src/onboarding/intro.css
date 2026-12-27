@@ -1,0 +1,40 @@
+/* The original's violet is the interface's accent here, as in the guide. */
+.intro,
+.intro > div,
+.intro > img {
+  position: fixed;
+  inset: 0;
+}
+.intro {
+  overflow: hidden;
+  pointer-events: none;
+}
+.intro > [data-part='around'],
+.intro > [data-part='inside'] {
+  background: rgb(9 9 12);
+  opacity: 0;
+}
+.intro > [data-part='inside'] {
+  inset: auto;
+}
+.intro > [data-part='glow'] {
+  opacity: 0;
+  background: radial-gradient(
+    circle var(--radius),
+    color-mix(in srgb, var(--color-primary-action) 40%, transparent),
+    color-mix(in srgb, var(--color-primary-action) 18%, transparent),
+    transparent
+  );
+}
+.intro > [data-part='glow'] > i {
+  position: absolute;
+  inset: 0;
+  background-size: 64px;
+  image-rendering: pixelated;
+  opacity: 0.055;
+}
+.intro > [data-part='mark'] {
+  inset: 0 auto auto 0;
+  opacity: 0;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35));
+}

@@ -346,3 +346,174 @@
     transition: none !important;
   }
 }
+
+/* ---- What Raycast has */
+.onboarding footer > :last-child {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.onboarding-go:disabled {
+  opacity: 0.5;
+}
+.onboarding-import {
+  width: 460px;
+  max-width: 100%;
+}
+.onboarding-import[data-wide] {
+  width: 552px;
+}
+.onboarding-import strong,
+.onboarding-secret strong {
+  display: block;
+  font-weight: 600;
+}
+.onboarding-import small {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+.onboarding-import small[data-wrong] {
+  color: var(--color-warning);
+}
+.onboarding-file {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-card-fill) 74%, transparent);
+}
+.onboarding-file[data-over] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.onboarding-file > :first-child {
+  display: flex;
+}
+.onboarding-file > :first-child > :first-child {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  text-align: start;
+}
+.onboarding-file button[data-empty] {
+  flex-direction: column;
+  padding: 20px !important;
+  text-align: center !important;
+}
+.onboarding-file button > span {
+  min-width: 0;
+}
+.onboarding-file > :first-child > :first-child > .symbol,
+.onboarding-file button i {
+  color: color-mix(in srgb, var(--accent) 60%, var(--color-text-primary));
+}
+.onboarding-file button i {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.onboarding .onboarding-forget {
+  padding: 16px;
+  color: var(--color-text-secondary);
+}
+.onboarding-secret {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-separator);
+  text-align: start;
+}
+.onboarding-secret .settings-secret {
+  width: 196px;
+}
+.onboarding-items {
+  display: grid;
+  gap: 16px;
+  padding-top: 18px;
+  text-align: start;
+}
+.onboarding-items > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+.onboarding-items > button > .symbol {
+  width: 16px;
+  padding: 0 2px;
+  transition: rotate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.onboarding-items[data-open] > button > .symbol {
+  rotate: 90deg;
+}
+.onboarding-items > button > strong {
+  flex: 1;
+  font-weight: 500;
+  text-align: start;
+}
+.onboarding-items > button > span {
+  color: var(--color-text-secondary);
+}
+.onboarding-items > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.onboarding-items [role='checkbox'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--color-card-fill);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-align: start;
+}
+.onboarding-items [role='checkbox'] .settings-icon {
+  opacity: 0.6;
+}
+.onboarding-items [aria-checked='true'] {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.onboarding-items [aria-checked='true'] .settings-icon {
+  opacity: 1;
+}
+.onboarding .onboarding-all {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 8px;
+  color: var(--focus-edge, var(--accent));
+  font-weight: 500;
+}
+.onboarding-report {
+  width: 460px;
+  max-width: 100%;
+  text-align: start;
+}
+.onboarding-report .settings-line {
+  padding-inline: 0;
+  border: 0;
+  min-height: 32px;
+}
+.onboarding-failure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-warning);
+}
+.onboarding-later {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}

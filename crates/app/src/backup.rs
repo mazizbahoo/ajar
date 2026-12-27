@@ -90,6 +90,9 @@ impl Raycast {
     }
 }
 
+/// Whose choices are meant.
+pub(crate) type At = fn(&mut Core) -> &mut Raycast;
+
 /// An opened backup, and how much in it could run something.
 pub(crate) struct Preview {
     pub bundle: Bundle,
@@ -516,25 +519,39 @@ impl Core {
         done.hotkeys += 1;
     }
 
-    // ---- Raycast
+    // ---- Raycast: on the page, and in the guide, which each keep what was chosen there
 
-    pub(crate) fn choose_raycast_file(&mut self) {
+    pub(crate) fn page_raycast(&mut self) -> &mut Raycast {
+        &mut self.backup.raycast
+    }
+    pub(crate) fn choose_raycast_file(&mut self, at: At) {
         self.background(
-            |p| {
-                let file = PathBuf::from(p.choose_file(&Choose::any())?);
-                let is_export = is_raycast_export(&file);
-                Some((file, is_export))
-            },
-            |c, chosen| {
-                if chosen.is_some() {
-                    (c.backup.raycast.file, c.backup.raycast.told) = (chosen, None);
+            |p| p.choose_file(&Choose::any()),
+            move |c, file| {
+                if let Some(file) = file {
+                    c.take_raycast_file(at, file.into());
                 }
             },
         );
     }
+    pub(crate) fn take_raycast_file(&mut self, at: At, file: PathBuf) {
+        self.background(
+            move |_| (is_raycast_export(&file), file),
+            move |c, (is_export, file)| {
+                let r = at(c);
+                if r.importing {
+                    return;
+                }
+                if r.file.as_ref().is_some_and(|f| f.0 != file) {
+                    r.passphrase.clear();
+                }
+                (r.file, r.told) = (Some((file, is_export)), None);
+            },
+        );
+    }
     /// Says nothing back: what it holds is watched by whoever shows it.
-    pub(crate) fn import_raycast(&mut self, then: impl FnOnce(&mut Core, Report) + Send + 'static) {
-        let r = &mut self.backup.raycast;
+    pub(crate) fn import_raycast(&mut self, at: At, then: impl FnOnce(&mut Core, Report) + Send + 'static) {
+        let r = at(self);
         let Some((file, _)) = r.file.clone().filter(|_| r.can_import()) else { return };
         (r.importing, r.told) = (true, None);
         let (passphrase, choices) = (r.passphrase.clone(), r.choices.clone());
@@ -554,7 +571,7 @@ impl Core {
                 let import = match read {
                     Ok(import) => import,
                     Err(e) => {
-                        let r = &mut c.backup.raycast;
+                        let r = at(c);
                         (r.importing, r.told) = (false, Some(Err(e.to_string())));
                         return;
                     }
@@ -581,8 +598,8 @@ impl Core {
                 c.apply_settings_backup(import.backup, &mut summary.applied);
                 let clips = Some(import.clipboard).filter(|all| !all.is_empty());
                 let arriving = Arriving { clips, bundle: None, snippets: import.snippets, notes: vec![] };
-                c.bring_in(arriving, summary, |c, summary| {
-                    let r = &mut c.backup.raycast;
+                c.bring_in(arriving, summary, move |c, summary| {
+                    let r = at(c);
                     r.importing = false;
                     r.passphrase.clear();
                     then(c, Report::new(&summary));
@@ -591,7 +608,7 @@ impl Core {
         );
     }
     pub(crate) fn import_raycast_here(&mut self) {
-        self.import_raycast(|c, report| c.import_is_done(report));
+        self.import_raycast(Core::page_raycast, |c, report| c.import_is_done(report));
     }
     /// Its hotkeys and ours can't both have a chord.
     pub(crate) fn quit_raycast(&mut self) {

@@ -14,6 +14,7 @@ const views = {
   dialog: lazy(() => import('./dialog/Dialog').then((m) => ({ default: m.Dialog }))),
   quicklook: lazy(() => import('./quicklook/QuickLook').then((m) => ({ default: m.QuickLook }))),
   settings: lazy(() => import('./settings/Settings').then((m) => ({ default: m.Settings }))),
+  intro: lazy(() => import('./onboarding/Intro').then((m) => ({ default: m.Intro }))),
   onboarding: lazy(() => import('./onboarding/Onboarding').then((m) => ({ default: m.Onboarding }))),
   notes: lazy(() => import('./notes/Notes').then((m) => ({ default: m.Notes }))),
   output: lazy(() => import('./output/Output').then((m) => ({ default: m.Output }))),

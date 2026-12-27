@@ -349,3 +349,26 @@ fn raycast_running_is_warned_about_and_can_be_quit() {
     pc.until(|_| pc.says(G, "Unset matching Raycast shortcuts to avoid conflicts."));
     assert_eq!(*pc.fake.programs.lock().unwrap(), ["explorer.exe"]);
 }
+
+#[test]
+fn the_guide_imports_too_and_shows_what_came() {
+    let pc = Pc::new();
+    pc.app.start(false);
+    let guide = |intent: &str, args: Value| drop(pc.app.handle("onboarding", &format!("onboarding.{intent}"), args).unwrap());
+    guide("ready", Value::Null);
+    guide("next", Value::Null);
+    pc.choose(&pc.write("mine.rayconfig", raycast()));
+    guide("choose", Value::Null);
+    pc.until(|_| !pc.last("step")["import"]["form"].is_null());
+    let field = pc.last("step")["import"]["form"][0]["controls"][0]["id"].clone();
+    guide("act", json!({ "id": field, "value": PASSPHRASE }));
+    guide("import", Value::Null);
+    pc.until(|_| !pc.last("step")["import"]["report"].is_null());
+    let step = pc.last("step");
+    let said = step["import"]["report"][0]["title"].as_str().unwrap();
+    assert!(said.contains("1 snippet"), "{said}");
+    assert_eq!((&step["skip"], &step["primary"]["title"]), (&Value::Null, &json!("Next")));
+    assert!(step["import"]["form"].is_null());
+    guide("next", Value::Null);
+    assert_eq!(pc.last("step")["step"], "ready");
+}

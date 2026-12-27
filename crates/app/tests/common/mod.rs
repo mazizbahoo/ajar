@@ -5,11 +5,12 @@ use ajar_app::view::Look;
 use ajar_app::*;
 use ajar_platform::{fake::Fake, Appearance};
 use serde_json::{json, Value};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 #[derive(Default)]
-pub struct Shell(pub Mutex<Vec<String>>, pub Mutex<Value>, pub Mutex<Value>, pub Mutex<Value>);
+pub struct Shell(pub Mutex<Vec<String>>, pub Mutex<Value>, pub Mutex<Value>, pub Mutex<Value>, pub AtomicBool);
 impl Host for Shell {
     fn emit(&self, _: &str, event: &str, payload: Value) {
         match event {
@@ -36,6 +37,13 @@ impl Host for Shell {
     }
     fn open_window(&self, w: Window) {
         self.0.lock().unwrap().push(format!("window {} {}", w.name, w.arg.as_deref().unwrap_or("-")));
+    }
+    fn introduce(&self, step: Intro) -> bool {
+        let on = self.4.load(Ordering::SeqCst);
+        if on {
+            self.0.lock().unwrap().push(format!("intro {step:?}"));
+        }
+        on
     }
     fn close_window(&self, name: &str) {
         self.0.lock().unwrap().push(format!("close {name}"));

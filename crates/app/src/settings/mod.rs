@@ -356,6 +356,12 @@ impl Core {
         }
         p.finish()
     }
+    /// Lines like those of the pages, for another window.
+    pub(crate) fn lines_of(&self, tab: SettingsTab, fill: impl FnOnce(&mut Page)) -> (Value, HashMap<String, Act>) {
+        let mut p = Page { c: self, tab, groups: vec![] };
+        fill(&mut p);
+        p.finish()
+    }
     fn settings_way(&self) -> Value {
         let s = &self.settings;
         let tile = |t: SettingsTab| json!({ "slug": t.slug(), "title": tr(t.title()), "symbol": t.symbol(), "tint": t.tint() });

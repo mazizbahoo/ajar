@@ -1,8 +1,13 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import logo from '../../../brand/png/logo-512.png';
 import { bridge, send } from '../bridge';
+import { act, Secret } from '../settings/Controls';
 import { useKeys } from '../settings/Recorder';
+import { LineView } from '../settings/Settings';
+import type { Line } from '../settings/types';
 import { Symbol } from '../Symbol';
+import { IconView } from '../IconView';
+import { Middle } from '../Middle';
 import type { Look } from '../types';
 import './onboarding.css';
 
@@ -29,15 +34,42 @@ interface Shortcut {
   keys: string;
   label: string;
 }
+interface Way {
+  title: string;
+  sends: string;
+  off: boolean;
+}
+interface Import {
+  title: string;
+  text: string;
+  file: { name: string; more: string; isExport: boolean } | null;
+  choose: string;
+  drop: string;
+  over: boolean;
+  hint: string;
+  remove: string;
+  form: Line[] | null;
+  items: Line[] | null;
+  report: Line[] | null;
+  importing: boolean;
+  itemsTitle: string;
+  count: number;
+  failure: string | null;
+  later: string;
+}
 interface Page {
-  step: 'welcome' | 'ready';
+  step: 'welcome' | 'import' | 'ready';
+  import: Import | null;
+  skip: Way | null;
+  primary: Way | null;
+  busy: boolean;
   at: number;
   steps: number;
   back: boolean;
   shortcut: Shortcut | null;
   login: boolean;
   symbols: string[];
-  words: Record<'title' | 'text' | 'back' | 'next' | 'start' | 'login', string>;
+  words: Record<'title' | 'text' | 'back' | 'login', string>;
 }
 
 /** Alone, a key does what it always does: the shortcut is made of more. */
@@ -70,7 +102,10 @@ export function Onboarding(_: { look: Look }) {
   const isLast = page?.step === 'ready';
   const locked = !!page?.shortcut?.confirmed;
   useKeys(!!isLast && !locked, 'onboarding', isPlain);
-  const onward = () => void send(isLast ? 'onboarding.finish' : 'onboarding.next');
+  const onward = () => {
+    const way = page?.primary ?? page?.skip;
+    if (way && !way.off) void send(`onboarding.${way.sends}`);
+  };
   useEffect(() => {
     // Return goes on wherever the focus is, but on another button.
     const go = (e: KeyboardEvent) => {
@@ -87,9 +122,9 @@ export function Onboarding(_: { look: Look }) {
   return (
     <main className="onboarding" data-back={!forward || undefined}>
       <div className="onboarding-page" key={page.step}>
-        {page.shortcut ? <Try shortcut={page.shortcut} login={page.login} words={words} /> : <Welcome page={page} />}
+        {page.shortcut ? <Try shortcut={page.shortcut} login={page.login} words={words} /> : page.import ? <Bring view={page.import} /> : <Welcome page={page} />}
       </div>
-      <footer inert={locked}>
+      <footer inert={locked || page.busy}>
         <div>
           {page.back && (
             <button className="onboarding-go glass" onClick={() => send('onboarding.back')}>
@@ -104,21 +139,141 @@ export function Onboarding(_: { look: Look }) {
           ))}
         </div>
         <div>
-          <button className="onboarding-go" data-primary onClick={onward}>
-            {isLast ? words.start : words.next}
-            <kbd aria-hidden>↵</kbd>
-          </button>
+          {page.skip && <Go way={page.skip} isDefault={!page.primary} />}
+          {page.busy && <Symbol name="progress.indicator" size={16} />}
+          {page.primary && <Go way={page.primary} isDefault />}
         </div>
       </footer>
     </main>
   );
 }
 
+const Go = ({ way, isDefault }: { way: Way; isDefault: boolean }) => (
+  <button className={isDefault ? 'onboarding-go' : 'onboarding-go glass'} data-primary={isDefault || undefined} disabled={way.off} onClick={() => send(`onboarding.${way.sends}`)}>
+    {way.title}
+    {isDefault && <kbd aria-hidden>↵</kbd>}
+  </button>
+);
+
+/** A Raycast export: the file, its passphrase, what to bring, and what came. */
+function Bring({ view: v }: { view: Import }) {
+  const [open, setOpen] = useState(false);
+  const items = useRef<HTMLDivElement>(null);
+  const name = v.file?.name;
+  useEffect(() => setOpen(false), [name]);
+  useLayoutEffect(() => {
+    if (open) items.current?.scrollIntoView({ block: 'start', behavior: document.documentElement.hasAttribute('data-still') ? 'auto' : 'smooth' });
+  }, [open]);
+  const form = v.form?.[0];
+  const secret = form?.controls.find((c) => c.k === 'secret');
+  const grid = v.items?.[0]?.controls ?? [];
+  const all = grid.find((c) => c.k === 'go');
+  return (
+    <>
+      <hgroup>
+        <h2>{v.title}</h2>
+        <p>{v.text}</p>
+      </hgroup>
+      <div className="onboarding-import" data-wide={v.file?.isExport || undefined} inert={v.importing}>
+        <div className="onboarding-file" data-over={v.over || undefined}>
+          <div>
+            <button title={v.hint} data-empty={!v.file || undefined} onClick={() => send('onboarding.choose')}>
+              {v.file ? (
+                <>
+                  <Symbol name="doc.zipper" size={26} weight={1.5} />
+                  <span>
+                    <strong>
+                      <Middle text={v.file.name} />
+                    </strong>
+                    <small data-wrong={!v.file.isExport || undefined}>{v.file.more}</small>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <i>
+                    <Symbol name="tray.and.arrow.down" size={26} weight={1.8} />
+                  </i>
+                  <span>
+                    <strong>{v.choose}</strong>
+                    <small>{v.drop}</small>
+                  </span>
+                </>
+              )}
+            </button>
+            {v.file && (
+              <button className="onboarding-forget" aria-label={v.remove} title={v.remove} onClick={() => send('onboarding.forget')}>
+                <Symbol name="xmark" size={16} />
+              </button>
+            )}
+          </div>
+          {form && secret && (
+            <div className="onboarding-secret settings-scope">
+              <span>
+                <strong>{form.title}</strong>
+                <small>{form.subtitle}</small>
+              </span>
+              <Secret key={name} control={{ ...secret, prompt: '' }} />
+            </div>
+          )}
+        </div>
+        {v.items && (
+          <div className="onboarding-items" ref={items} data-open={open || undefined}>
+            <button aria-expanded={open} onClick={() => setOpen(!open)}>
+              <Symbol name="chevron.right" size={11} weight={2.6} />
+              <strong>{v.itemsTitle}</strong>
+              <span>{v.count}</span>
+            </button>
+            {open && (
+              <div>
+                {grid.map(
+                  (c) =>
+                    c.k === 'tick' && (
+                      <button key={c.id} role="checkbox" aria-checked={c.on} onClick={() => act(c, !c.on)}>
+                        <span className="settings-icon">
+                          <IconView icon={c.icon} points={20} />
+                        </span>
+                        {c.title}
+                      </button>
+                    ),
+                )}
+                {all?.k === 'go' && (
+                  <button className="onboarding-all" onClick={() => act(all)}>
+                    {all.text}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      {v.report && (
+        <div className="onboarding-report settings-scope">
+          {v.report.map((l) => (
+            <LineView key={l.id} line={l} />
+          ))}
+        </div>
+      )}
+      {v.failure && (
+        <p className="onboarding-failure" role="alert">
+          <Symbol name="exclamationmark.triangle.fill" size={14} />
+          {v.failure}
+        </p>
+      )}
+      {!v.file && <p className="onboarding-later">{v.later}</p>}
+    </>
+  );
+}
+
 function Welcome({ page }: { page: Page }) {
+  const mark = useRef<HTMLImageElement>(null);
+  useLayoutEffect(() => {
+    const at = mark.current!.getBoundingClientRect();
+    void send('onboarding.drawn', { x: at.x + at.width / 2, y: at.y + at.height / 2 });
+  }, []);
   const middle = Math.floor(page.symbols.length / 2);
   return (
     <>
-      <img className="onboarding-mark" src={logo} alt="" width={84} height={84} />
+      <img ref={mark} className="onboarding-mark" src={logo} alt="" width={84} height={84} />
       <hgroup>
         <h1>{page.words.title}</h1>
         <p>{page.words.text}</p>

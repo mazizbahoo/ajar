@@ -171,3 +171,85 @@ fn the_login_switch_shows_and_changes_the_setting() {
     r.until(|r| page(r)["login"] == !was);
     assert_eq!(r.app.with(|c| c.defaults.bool(Key::LaunchAtLogin)), !was);
 }
+
+// ---- Raycast
+
+fn at_the_import() -> Rig {
+    let r = first_run();
+    tell(&r, "next", Value::Null);
+    assert_eq!(page(&r)["step"], "import");
+    r
+}
+#[test]
+fn the_import_can_be_skipped_and_asks_for_a_real_export() {
+    let r = at_the_import();
+    assert_eq!((page(&r)["skip"]["title"].clone(), page(&r)["primary"].clone()), (json!("Skip"), Value::Null));
+    let file = r._dir.path().join("notes.txt");
+    std::fs::write(&file, "hello").unwrap();
+    *r.fake.chosen.lock().unwrap() = Some(file.to_string_lossy().into_owned());
+    tell(&r, "choose", Value::Null);
+    r.until(|r| page(r)["import"]["file"]["name"] == "notes.txt");
+    assert_eq!(page(&r)["import"]["file"]["isExport"], false);
+    assert!(page(&r)["import"]["form"].is_null() && page(&r)["primary"].is_null());
+    tell(&r, "forget", Value::Null);
+    assert!(page(&r)["import"]["file"].is_null());
+    tell(&r, "next", Value::Null);
+    assert_eq!(page(&r)["step"], "ready");
+}
+#[test]
+fn a_dropped_export_waits_for_its_passphrase() {
+    let r = at_the_import();
+    let file = r._dir.path().join("mine.rayconfig");
+    std::fs::write(&file, b"RAYCFG3\nbroken").unwrap();
+    let path = file.to_string_lossy().into_owned();
+    r.app.with(|c| c.guide_files(vec![path.clone(), path.clone()], false));
+    assert_eq!(page(&r)["import"]["over"], false, "one at a time");
+    r.app.with(|c| c.guide_files(vec![path.clone()], false));
+    assert_eq!(page(&r)["import"]["over"], true);
+    r.app.with(|c| c.guide_files(vec![path], true));
+    r.until(|r| page(r)["import"]["file"]["isExport"] == true);
+    let shown = page(&r);
+    assert_eq!((&shown["import"]["over"], &shown["primary"]["title"], &shown["primary"]["off"]), (&json!(false), &json!("Import"), &json!(true)));
+    assert_eq!(shown["import"]["count"], 11);
+    let field = &shown["import"]["form"][0]["controls"][0]["id"];
+    tell(&r, "act", json!({ "id": field, "value": "open sesame" }));
+    assert_eq!(page(&r)["primary"]["off"], false);
+    tell(&r, "import", Value::Null);
+    r.until(|r| page(r)["import"]["failure"].is_string());
+    assert!(!r.shell.0.lock().unwrap().iter().any(|e| e.contains("open sesame")));
+    assert_eq!(page(&r)["skip"]["title"], "Skip", "the way on is still there");
+}
+
+// ---- The opening
+
+fn intros(r: &Rig) -> Vec<String> {
+    r.events().into_iter().filter_map(|e| e.strip_prefix("intro ").map(|s| s.split([' ', '(']).next().unwrap().to_owned())).collect()
+}
+#[test]
+fn the_opening_waits_for_the_guide_s_page_and_ends_with_it() {
+    let r = Rig::new();
+    r.shell.4.store(true, std::sync::atomic::Ordering::SeqCst);
+    r.app.start(false);
+    assert_eq!(intros(&r), ["Prepare"]);
+    tell(&r, "ready", Value::Null);
+    r.app.show_launcher();
+    tell(&r, "landed", Value::Null);
+    assert!(intros(&r).is_empty() && !ran(&r, "window"), "nothing cuts it short");
+    tell(&r, "drawn", json!({ "x": 375, "y": 120 }));
+    tell(&r, "drawn", json!({ "x": 375, "y": 120 }));
+    assert_eq!(intros(&r), ["Play"]);
+    tell(&r, "landed", Value::Null);
+    assert_eq!(intros(&r), ["Reveal"]);
+    tell(&r, "introduced", Value::Null);
+    assert_eq!(intros(&r), ["End"]);
+    r.app.show_launcher();
+    assert!(ran(&r, "window onboarding"), "from now on it comes to the front");
+}
+#[test]
+fn without_animations_the_guide_just_opens() {
+    let r = Rig::new();
+    r.shell.4.store(true, std::sync::atomic::Ordering::SeqCst);
+    r.app.with(|c| c.set_setting(Key::AnimationsEnabled, false.into()));
+    r.app.start(false);
+    assert!(ran(&r, "window onboarding") && intros(&r).is_empty());
+}

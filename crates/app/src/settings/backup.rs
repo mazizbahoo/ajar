@@ -2,7 +2,7 @@
 
 use super::general::hyper_options;
 use super::{Line, Page};
-use crate::backup::{file_name, Told};
+use crate::backup::{file_name, At, Told};
 use crate::Core;
 use ajar_core::backup::raycast::Choice;
 use ajar_core::backup::report::{Report, SetupFeature};
@@ -14,6 +14,7 @@ use ajar_core::settings::{Key, SettingsTab};
 use ajar_core::settings_search::{Entry, Target};
 use ajar_core::{brand, tr};
 use serde_json::json;
+use std::collections::BTreeSet;
 
 type Tile = (&'static str, IconTint);
 
@@ -78,16 +79,21 @@ impl Page<'_> {
         };
         let import = Line::item("import", tr!("Import"));
         self.group("Import from Raycast")
-            .line(Line::new("Raycast Export").sub(subtitle).button(tr!("Choose…"), Core::choose_raycast_file).off(r.importing))
-            .line(Line::item("passphrase", tr!("Passphrase")).passphrase(!r.passphrase.is_empty(), Core::import_raycast_here))
-            .line(raycast_choices(c))
+            .line(Line::new("Raycast Export").sub(subtitle).button(tr!("Choose…"), |c| c.choose_raycast_file(Core::page_raycast)).off(r.importing))
+            .line(Line::item("passphrase", tr!("Passphrase")).passphrase(!r.passphrase.is_empty(), Core::page_raycast, Core::import_raycast_here))
+            .line(raycast_choices(&r.choices, Core::page_raycast))
             .line(conflict)
             .line(if r.importing { import.busy() } else { import.button(tr!("Import"), Core::import_raycast_here).off(!r.can_import()) })
             .lines(r.told.as_ref().map(told));
     }
 
     fn import_summary(&mut self, report: &Report) {
-        self.group("Import Summary").line(Line::item("message", report.message.clone()).with("says", "plain"));
+        self.group("Import Summary").report(report);
+        self.line(Line::bar("done").button(tr!("Done"), |c| c.backup.report = None));
+    }
+    /// What came of an import, and what is left to do for it.
+    pub(crate) fn report(&mut self, report: &Report) {
+        self.line(Line::item("message", report.message.clone()).with("says", "plain"));
         let c = self.c;
         let pending = report.pending(&c.defaults);
         if !pending.is_empty() {
@@ -104,7 +110,6 @@ impl Page<'_> {
                 None => line,
             });
         }
-        self.line(Line::bar("done").button(tr!("Done"), |c| c.backup.report = None));
     }
 }
 
@@ -122,7 +127,7 @@ fn told(told: &Told) -> Line {
 fn categories(
     all: &[Category],
     state: impl Fn(Category) -> (bool, Option<String>),
-    set: fn(&mut Core) -> &mut std::collections::BTreeSet<Category>,
+    set: fn(&mut Core) -> &mut BTreeSet<Category>,
 ) -> Line {
     let mut line = Line::item("categories", "").with("kind", "grid");
     let mut none = true;
@@ -138,18 +143,17 @@ fn categories(
         *set(c) = if none { all.iter().copied().collect() } else { Default::default() };
     })
 }
-pub(crate) fn raycast_choices(c: &Core) -> Line {
-    let chosen = &c.backup.raycast.choices;
+pub(crate) fn raycast_choices(chosen: &BTreeSet<Choice>, at: At) -> Line {
     let mut line = Line::item("choices", "").with("kind", "grid");
     for t in Choice::ALL {
         line = line.tick(chosen.contains(&t), tile(t.tile()), t.label(), None, move |c, on| {
-            let all = &mut c.backup.raycast.choices;
+            let all = &mut at(c).choices;
             if on { all.insert(t) } else { all.remove(&t) };
         });
     }
     let all = *chosen == Choice::all();
     line.go(if all { tr!("Deselect All") } else { tr!("Select All") }, move |c| {
-        c.backup.raycast.choices = if all { Default::default() } else { Choice::all() };
+        at(c).choices = if all { Default::default() } else { Choice::all() };
     })
 }
 /// What an import brought something for and is off. Only the user switches it on.
@@ -198,13 +202,13 @@ impl Line {
         self.control(json!({ "k": "go", "text": text }), move |c, _| act(c))
     }
     /// The window is only told whether there is one.
-    pub(crate) fn passphrase(self, is_set: bool, enter: impl Fn(&mut Core) + Send + Sync + 'static) -> Self {
+    pub(crate) fn passphrase(self, is_set: bool, at: At, enter: impl Fn(&mut Core) + Send + Sync + 'static) -> Self {
         let view = json!({
             "k": "secret", "set": is_set, "label": tr!("Passphrase"), "prompt": tr!("Export password"),
             "show": tr!("Show password"), "hide": tr!("Hide password"),
         });
         self.control(view, move |c, v| match v.as_str() {
-            Some(text) => c.backup.raycast.passphrase = text.into(),
+            Some(text) => at(c).passphrase = text.into(),
             None => enter(c),
         })
     }

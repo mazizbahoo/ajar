@@ -10,7 +10,7 @@
 .settings-behind {
   display: contents;
 }
-.settings button,
+:is(.settings, .settings-scope) button,
 .settings-popup {
   font: inherit;
   color: inherit;
@@ -20,7 +20,7 @@
   outline: 2px solid var(--focus-edge, var(--color-primary-action));
   outline-offset: 1px;
 }
-.settings input,
+:is(.settings, .settings-scope) input,
 .settings-popup input {
   min-width: 0;
   border: 0;
@@ -30,11 +30,11 @@
   font: inherit;
   user-select: text;
 }
-.settings input::placeholder,
+:is(.settings, .settings-scope) input::placeholder,
 .settings-popup input::placeholder {
   color: var(--color-text-tertiary);
 }
-.settings input:focus-visible,
+:is(.settings, .settings-scope) input:focus-visible,
 .settings-popup input:focus-visible {
   outline: 0;
 }
@@ -399,7 +399,7 @@
 .settings-check[aria-checked='true'] {
   box-shadow: none;
 }
-.settings .settings-check .symbol {
+:is(.settings, .settings-scope) .settings-check .symbol {
   color: #fff;
 }
 .settings-button,
@@ -535,12 +535,12 @@
   flex: 1;
   height: 24px;
 }
-.settings .settings-field {
+:is(.settings, .settings-scope) .settings-field {
   padding: 0 8px;
   border-radius: var(--radius-menu);
   box-shadow: inset 0 0 0 1px var(--color-card-stroke);
 }
-.settings .settings-field:focus {
+:is(.settings, .settings-scope) .settings-field:focus {
   box-shadow: inset 0 0 0 1px var(--focus-edge, var(--color-primary-action));
 }
 .settings-segments {
@@ -899,7 +899,7 @@
   display: inline;
   margin-left: 8px;
 }
-.settings .settings-hint {
+:is(.settings, .settings-scope) .settings-hint {
   flex-basis: 100%;
   color: var(--focus-edge, var(--color-primary-action));
   font: 400 11px / 14px var(--font);
@@ -992,7 +992,7 @@
   gap: 8px 12px;
   padding: 4px 0;
 }
-.settings .settings-tick {
+:is(.settings, .settings-scope) .settings-tick {
   width: 100%;
   display: flex;
   align-items: center;
@@ -1017,7 +1017,7 @@
   font: 400 11px / 14px var(--font);
   white-space: nowrap;
 }
-.settings .settings-go {
+:is(.settings, .settings-scope) .settings-go {
   grid-column: 1 / -1;
   justify-self: start;
   color: var(--focus-edge, var(--color-primary-action));
@@ -1031,7 +1031,7 @@
   display: flex;
   width: 160px;
 }
-.settings .settings-secret input {
+:is(.settings, .settings-scope) .settings-secret input {
   min-width: 0;
   padding-right: 28px;
 }

@@ -52,6 +52,10 @@ fn tell_space() {
 
 /// Brings the window to the front, making it first if there is none. Runs on the main thread.
 pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
+    make(app, w, dark, true)
+}
+/// `shows` leaves a new one hidden until it is opened again.
+pub fn make(app: &AppHandle, w: Window, dark: bool, shows: bool) -> tauri::Result<()> {
     if !LABELS.contains(&w.name) {
         return Ok(());
     }
@@ -91,9 +95,9 @@ pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
             let _ = window.set_position(PhysicalPosition::new(at.x + x as i32, at.y + y as i32));
         }
     }
-    raise(&window)
+    if shows { raise(&window) } else { Ok(()) }
 }
-fn raise(window: &WebviewWindow) -> tauri::Result<()> {
+pub fn raise(window: &WebviewWindow) -> tauri::Result<()> {
     window.show()?;
     window.set_focus()
 }

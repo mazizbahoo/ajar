@@ -10,7 +10,7 @@ const Context = createContext<{ words: Way['words']; recording: Recording | null
 export const Words = Context.Provider;
 export const useWords = () => useContext(Context);
 
-export const act = (control: Control, value?: unknown) => void send('settings.act', { id: control.id, value });
+export const act = (control: Control, value?: unknown) => void send(`${document.documentElement.dataset.view}.act`, { id: control.id, value });
 type Of<K extends Control['k']> = Extract<Control, { k: K }>;
 type Choices = Extract<Control, { options: Option[]; k: 'segments' | 'modes' | 'columns' }>;
 
@@ -274,7 +274,7 @@ function Draft({ control: c }: { control: Of<'draft'> }) {
   );
 }
 
-function Secret({ control: c }: { control: Of<'secret'> }) {
+export function Secret({ control: c }: { control: Of<'secret'> }) {
   const [text, setText] = useState('');
   const [shown, setShown] = useState(false);
   // Forgotten on the other side once it was used.
