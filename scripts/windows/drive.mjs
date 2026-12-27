@@ -1101,7 +1101,14 @@ try {
     await set('popToRootTimeout', 15);
     await until('the setting in the file', async () => read().general.popToRootSeconds === 15);
     writeFileSync(mirror, JSON.stringify({ general: { popToRootSeconds: 60 } }));
-    await until('the file in the settings', async () => (await call('settings.get', { key: 'popToRootTimeout' })) === 60);
+    const heard = async () => (await call('settings.get', { key: 'popToRootTimeout' })) === 60;
+    await until('the file in the settings', heard).catch(async (e) => {
+      // What there is to know about a change that was not heard.
+      const before = [await call('settings.get', { key: 'popToRootTimeout' }), readFileSync(mirror, 'utf8').length];
+      writeFileSync(mirror, JSON.stringify({ general: { popToRootSeconds: 60 } }));
+      const second = await until('it', heard).catch(() => 'never');
+      throw new Error(`${e.message}; it was ${before}; written again: ${second}`);
+    });
     await group('Settings File').getByRole('switch').click();
     await ask('press alt+f4');
     await until('the window to go', async () => !settings());
@@ -1248,6 +1255,27 @@ try {
     const parts = (await ask(`memory ${app.pid}`)).split(',');
     results.memoryWarmMB = { total: +parts.reduce((n, p) => n + Number(p.split(':')[1]), 0).toFixed(1), parts };
   });
+  // The last one, as it ends this process.
+  await step('another language comes with a relaunch', async () => {
+    await leave();
+    await set('language', 'de');
+    await until('the question', () => other('dialog')?.$('button'));
+    await wait(400);
+    await shot('110-relaunch');
+    await other('dialog').getByRole('button', { name: 'Relaunch' }).click();
+    await until('the end of it', () => app.exitCode !== null, 20000);
+    await browser.close().catch(() => {});
+    browser = undefined;
+    await until('the new one', async () => {
+      browser ??= await chromium.connectOverCDP('http://127.0.0.1:9222').catch(() => undefined);
+      page = browser?.contexts()[0]?.pages().find((p) => p.url().includes('view=palette'));
+      return page && (await page.$('.panel'));
+    }, 40000);
+    if (!(await visible())) await ask('press alt+space');
+    await until('the palette', visible);
+    await until('German', () => page.evaluate(() => document.querySelector('.panel input')?.placeholder === 'Nach Apps und Befehlen suchen …'));
+    await shot('111-german');
+  });
 } finally {
   results.failures = failures;
   writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
@@ -1256,6 +1284,12 @@ try {
   const ended = app.exitCode === null && new Promise((done) => app.once('exit', done));
   app.kill();
   await ended;
+  // The one that came with the relaunch.
+  try {
+    execFileSync('taskkill', ['/im', 'ajar.exe', '/f'], { stdio: 'ignore' });
+  } catch {
+    // There was none.
+  }
   helper.stdin.end();
   for (const made of [data, resolve('ci-out-files')]) {
     try {

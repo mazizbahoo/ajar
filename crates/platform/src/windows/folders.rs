@@ -110,7 +110,13 @@ fn follow(root: &str, stop: &Owned, changed: &dyn Fn(Vec<DiskChange>)) -> Option
                 return None;
             }
         }
-        due = due.or_else(|| Some(Instant::now() + GATHER));
+        // Where something is written all the time, the wait above never runs out.
+        if due.is_some_and(|d| d <= Instant::now()) {
+            tell(&mut folders);
+            due = None;
+        } else {
+            due = due.or_else(|| Some(Instant::now() + GATHER));
+        }
     }
 }
 

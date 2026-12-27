@@ -108,10 +108,12 @@ fn processes() -> Vec<(u32, String)> {
 mod tests {
     #[test]
     fn a_program_is_ended_the_way_windows_does_it() {
+        // One with a window, as those are that this is for: one without needs a console to be told.
         let folder = tempfile::tempdir().unwrap();
         let copy = folder.path().join("ajar-ends-this.exe");
-        std::fs::copy(r"C:\Windows\System32\ping.exe", &copy).unwrap();
-        let mut child = std::process::Command::new(&copy).args(["-n", "60", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
+        std::fs::copy(r"C:\Windows\System32\charmap.exe", &copy).unwrap();
+        let mut child = std::process::Command::new(&copy).spawn().unwrap();
+        std::thread::sleep(std::time::Duration::from_secs(2));
         assert!(super::programs().iter().any(|p| p == "ajar-ends-this.exe"));
         super::end("ajar-ends-this").unwrap();
         let begun = std::time::Instant::now();

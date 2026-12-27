@@ -56,7 +56,7 @@ impl Core {
     }
     pub(crate) fn settings_file_label(&self) -> String {
         let path = self.settings_file_path().to_string_lossy().replace('\\', "/");
-        files::abbreviate(&path, &self.cx.platform.home_folder().replace('\\', "/"))
+        files::native(&files::abbreviate(&path, &self.cx.platform.home_folder().replace('\\', "/")))
     }
     pub(crate) fn reveal_settings_file(&mut self) {
         let path = self.settings_file_path().to_string_lossy().into_owned();

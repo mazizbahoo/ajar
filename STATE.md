@@ -16,13 +16,13 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   recorder, launch at login, the tray switch and the input source.
 
 - Notes: the store, titles, search, autosave, Markdown editor, formatting bar, switcher, find, tray icon and Settings page. Tested here and
-  in Chrome; its Windows step (shots 94–96) has not run yet.
+  in Chrome, and on Windows.
 
 - Widgets: the row in the launcher and in compact search, all cards but the ones that wait for the calendar and AI, their Settings page and
-  city search. Tested here and in Chrome; its Windows step (shots 97–99) has not run yet.
+  city search. Tested here and in Chrome, and on Windows.
 
 - Deeplinks: parsing, questions, input, copying them, quicklinks of our own scheme, the registry entry. The installer must remove
-  `HKCU\Software\Classes\ajar` (stage 7). Its Windows step (shots 100–101) has not run yet.
+  `HKCU\Software\Classes\ajar` (stage 7).
 
 - settings.json, backups (`.ajar`) and Raycast exports: the file kept equal both ways, the commands, Settings › Backup and its report. Tested
   here and in Chrome; its Windows step (shots 102–103) has not run yet.
@@ -37,8 +37,7 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Memory asleep is not measured.
 
 ## Next step
-- Read the Windows run of the Backup push. The run of `8b0483d` failed because the guide's recorder never heard Alt+Space; `framed.rs`
-  now tells it from the window. Then mark the Settings, Notes, Deeplinks and Backup rows its steps prove.
+- Read the next Windows run: it must prove that a changed settings.json is heard, and the relaunch into German (shots 110–111).
 - Folder sync (`docs/features/icloud-sync.md`), then the rest of stage 4 in `PARITY.md`.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.

@@ -90,7 +90,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-deeplinks-input | Input | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
 | F-deeplinks-consent | Consent | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
 | F-deeplinks-copy-deeplink | Copy Deeplink | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
-| F-deeplinks-focus | Focus | deeplinks | partial | The Windows step has not run yet |
+| F-deeplinks-focus | Focus | deeplinks | done | crates/app/tests/deep_links.rs; Windows run of b8f4242: 100-link-question, 101-link-ran |
 | F-deeplinks-karabiner-elements | Karabiner-Elements | deeplinks | impossible | macOS only; docs/deeplinks.md has one for AutoHotkey |
 | F-dictionary-actions | Actions | dictionary | to do | – |
 | F-emoji-search | Search | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
@@ -152,7 +152,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-the-extension-screen | The extension screen | launcher | to do | – |
 | F-launcher-custom-commands | Custom commands | launcher | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-launcher-quick-actions | Quick Actions | launcher | to do | – |
-| F-launcher-notes-commands | Notes commands | launcher | to do | – |
+| F-launcher-notes-commands | Notes commands | launcher | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
 | F-launcher-pane-owned-commands | Pane-owned commands | launcher | to do | – |
 | F-launcher-navigation-commands | Navigation commands | launcher | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-launcher-favorites | Favorites | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
@@ -176,7 +176,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-notes-storage-and-identity | Storage and identity | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
 | F-notes-derived-titles | Derived titles | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
 | F-notes-ownership-and-enablement | Ownership and enablement | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
-| F-notes-commands-switcher-and-window | Commands, switcher, and window | notes | to do | – |
+| F-notes-commands-switcher-and-window | Commands, switcher, and window | notes | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
 | F-notes-editor | Editor | notes | partial | scripts/ui/shots-notes.mjs types, undoes, composes and saves in Chrome; undo is lost when the window closes |
 | F-notes-parsing | Parsing | notes | done | The original's cases in ui/tests/notes.test.ts |
 | F-notes-rendering | Rendering | notes | done | scripts/ui/shots-notes.mjs: tour, bar, headings; ui/tests/notes.test.ts |
@@ -185,7 +185,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-notes-the-formatting-bar | The formatting bar | notes | done | scripts/ui/shots-notes.mjs: tour, bar, headings; ui/tests/notes.test.ts |
 | F-notes-the-setting | The setting | notes | done | crates/app/tests/notes.rs, crates/app/tests/settings.rs |
 | F-notes-autosave | Autosave | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
-| F-onboarding-guide | Welcome guide and its shortcut step | onboarding | partial | app/tests/onboarding.rs; shots-onboarding.mjs; the Windows run is pending |
+| F-onboarding-guide | Welcome guide and its shortcut step | onboarding | done | app/tests/onboarding.rs; shots-onboarding.mjs; Windows run of b8f4242: 00-guide, 00-guide-shortcut |
 | F-onboarding-import | Raycast import in the guide | onboarding | done | app/tests/onboarding.rs, app/tests/backup.rs; shots-onboarding.mjs (import, dark and light) |
 | F-onboarding-intro | Opening animation | onboarding | partial | shots-intro.mjs; the Windows run is pending |
 | F-palette-summoning | Summoning | palette | partial | app/tests/keys.rs, launcher.rs, core/tests/palette.rs; seen in the Windows runs; which display is used needs a check on real hardware with two |
@@ -297,7 +297,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-emojiEnabled | emojiEnabled | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-emojiSkinTone | emojiSkinTone | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-emojiGridColumns | emojiGridColumns | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
-| S-showInMenuBar | showInMenuBar | – | partial | app/tests/settings.rs; the Windows run is pending |
+| S-showInMenuBar | showInMenuBar | – | done | app/tests/settings.rs; Windows run of b8f4242, step 'settings opens…' |
 | S-automaticallyCheckForUpdates | automaticallyCheckForUpdates | – | to do | – |
 | S-popToRootTimeout | popToRootTimeout | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-escapeKeyBehavior | escapeKeyBehavior | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
@@ -445,9 +445,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-create-event | Create Event | – | to do | – |
 | C-copy-meeting-link | Copy Meeting Link | – | to do | – |
 | C-open-in-calendar | Open in Calendar | – | to do | – |
-| C-show-notes | Show Notes | – | to do | – |
-| C-create-note | Create Note | – | to do | – |
-| C-search-notes | Search Notes | – | to do | – |
+| C-show-notes | Show Notes | – | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
+| C-create-note | Create Note | – | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
+| C-search-notes | Search Notes | – | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
 | C-create-window-layout | Create Window Layout | – | done | app/tests/window_layouts.rs, settings.rs; core/tests/window_layout_draft.rs; shots-settings.mjs |
 | C-capture-window-layout | Create Layout from Current Windows | – | done | app/tests/window_layouts.rs, settings.rs; core/tests/window_layout_draft.rs; shots-settings.mjs |
 | C-switch-room | Switch Room | – | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
@@ -645,10 +645,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-088 | Uninstall: Show in Finder | ⇧⌘O | done | app/tests/uninstall.rs; see docs/shortcuts.md |
 | K-089 | Uninstall: Show Info in Finder | ⇧⌘I | done | app/tests/uninstall.rs; see docs/shortcuts.md |
 | K-090 | Notes window: Create a note | ⌘N | to do | – |
-| K-091 | Notes window: Open the switcher | ⌘P | to do | – |
+| K-091 | Notes window: Open the switcher | ⌘P | done | crates/app/tests/notes.rs; pressed in the Windows run of b8f4242 |
 | K-092 | Notes window: Open the Notes folder | ⌘O | to do | – |
-| K-093 | Notes window: Hide the window | ⌘W | to do | – |
-| K-094 | Notes window: Close the switcher, then hide | esc | to do | – |
+| K-093 | Notes window: Hide the window | ⌘W | done | crates/app/tests/notes.rs; pressed in the Windows run of b8f4242 |
+| K-094 | Notes window: Close the switcher, then hide | esc | done | crates/app/tests/notes.rs; pressed in the Windows run of b8f4242 |
 | K-095 | Notes window: Move the selected note to Trash | ⌘delete | to do | – |
 | K-096 | Switch Room: Enter the room | return | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | K-097 | Switch Room: Next or previous layout that fits | tab / ⇧tab | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
