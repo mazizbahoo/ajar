@@ -9,6 +9,8 @@ pub mod connection;
 pub mod discovery;
 pub mod failure;
 pub mod history;
+pub mod installed;
+pub mod installed_stream;
 pub mod instructions;
 pub mod live;
 pub mod policy;
@@ -16,6 +18,8 @@ pub mod presets;
 pub mod references;
 pub mod request;
 pub mod rounds;
+pub mod routes;
+pub mod servers;
 pub mod stream;
 pub mod tools;
 
