@@ -1101,14 +1101,7 @@ try {
     await set('popToRootTimeout', 15);
     await until('the setting in the file', async () => read().general.popToRootSeconds === 15);
     writeFileSync(mirror, JSON.stringify({ general: { popToRootSeconds: 60 } }));
-    const heard = async () => (await call('settings.get', { key: 'popToRootTimeout' })) === 60;
-    await until('the file in the settings', heard).catch(async (e) => {
-      // What there is to know about a change that was not heard.
-      const before = [await call('settings.get', { key: 'popToRootTimeout' }), readFileSync(mirror, 'utf8').length];
-      writeFileSync(mirror, JSON.stringify({ general: { popToRootSeconds: 60 } }));
-      const second = await until('it', heard).catch(() => 'never');
-      throw new Error(`${e.message}; it was ${before}; written again: ${second}`);
-    });
+    await until('the file in the settings', async () => (await call('settings.get')).values.popToRootTimeout === 60);
     await group('Settings File').getByRole('switch').click();
     await ask('press alt+f4');
     await until('the window to go', async () => !settings());

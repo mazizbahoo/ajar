@@ -79,6 +79,23 @@ impl<'a> Repository<'a> {
         let usable = notes.iter().filter(|n| valid_title(&n.0).is_ok());
         usable.map(|(title, source)| self.create(title, source)).try_fold(0, |n, made| made.map(|_| n + 1))
     }
+    // ---- For syncing, where nothing may make the folder but `create`
+
+    /// Every note there is. One that can't be read fails them all, as it would look deleted.
+    pub fn sources(&self) -> Result<Vec<(String, String)>> {
+        self.io(&self.folder, fs::metadata(&self.folder))?;
+        self.list()?.into_iter().map(|s| Ok((s.id.clone(), self.load(&s.id)?.source))).collect()
+    }
+    /// Another PC's copy of the name comes; this one goes on as `Plan (This PC).md`.
+    pub fn set_aside(&self, id: &str) -> Result<String> {
+        self.rename(id, &tr!("%@ (This PC)", crate::sync::conflict_stem(id)))
+    }
+    /// Writes these and recycles those that are still there.
+    pub fn apply(&self, notes: &[(String, String)], recycled: &[String]) -> Result<()> {
+        notes.iter().try_for_each(|(id, source)| self.save(id, source))?;
+        recycled.iter().filter(|id| self.path(id).exists()).try_for_each(|id| self.recycle(id))
+    }
+
     pub fn save(&self, id: &str, source: &str) -> Result<()> {
         let path = self.checked(id)?;
         self.io(&path, replace(&path, source))

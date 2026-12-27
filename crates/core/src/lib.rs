@@ -26,6 +26,7 @@ pub mod settings;
 pub mod settings_file;
 pub mod settings_search;
 pub mod snippets;
+pub mod sync;
 pub mod text;
 pub mod volume;
 pub mod widgets;

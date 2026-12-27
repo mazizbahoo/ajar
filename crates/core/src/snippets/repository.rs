@@ -205,6 +205,25 @@ impl Repository {
         self.belongs(&path)?;
         write_whole(&path, contents).map_err(at(&path))
     }
+    /// Another PC deleted it, so here it goes to the Recycle Bin rather than for good.
+    pub fn recycle(&self, name: &str, recycle: impl FnOnce(&Path) -> std::result::Result<(), String>) -> Result<()> {
+        let _held = self.lock.lock().unwrap();
+        let path = self.folder.join(name);
+        self.belongs(&path)?;
+        if !path.exists() {
+            return Ok(());
+        }
+        recycle(&path).map_err(|message| Failure::Io { path: path.clone(), message })
+    }
+    /// Moves a file to the next free name beside it, so that another one can have its name.
+    pub fn set_aside(&self, name: &str) -> Result<()> {
+        let _held = self.lock.lock().unwrap();
+        let path = self.folder.join(name);
+        self.belongs(&path)?;
+        let base = crate::sync::conflict_stem(name);
+        let free = (2..).map(|n| self.folder.join(format!("{base}-{n}.md"))).find(|p| !p.exists()).expect("there is always another number");
+        std::fs::rename(&path, free).map_err(at(&path))
+    }
 }
 
 fn at(path: &Path) -> impl Fn(io::Error) -> Failure + '_ {
@@ -224,8 +243,7 @@ fn identity(folder: &Path) -> PathBuf {
 /// Nobody ever reads half of it. A link stays a link to the file it names.
 fn write_whole(path: &Path, contents: &[u8]) -> io::Result<()> {
     let path = if path.is_symlink() { path.canonicalize()? } else { path.to_owned() };
-    let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let part = path.with_file_name(format!(".{name}.{}.tmp", uuid::Uuid::new_v4()));
+    let part = path.with_file_name(format!(".{}.tmp", uuid::Uuid::new_v4()));
     let done = std::fs::write(&part, contents).and_then(|()| std::fs::rename(&part, &path));
     if done.is_err() {
         let _ = std::fs::remove_file(&part);
