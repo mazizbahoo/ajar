@@ -100,6 +100,8 @@ function PopoverMenu({ menu, closing, scale, under }: { menu: Menu; closing: boo
       onInput={(e) => send('palette.menuQuery', { text: e.currentTarget.value })}
     />
   );
+  // One without a picture lines up with those that have one.
+  const hasIcons = menu.items.some((i) => i.icon);
   const title = menu.header !== null && (
     <div className="menu-header">
       {menu.depth > 0 ? (
@@ -141,9 +143,9 @@ function PopoverMenu({ menu, closing, scale, under }: { menu: Menu; closing: boo
                     onPointerMove={() => hoverMenu(i, i === menu.selection)}
                     onClick={() => send('palette.menuRun', { i })}
                   >
-                    {item.symbol && (
+                    {(item.symbol || hasIcons) && (
                       <span className="menu-icon">
-                        {item.icon ? <IconView icon={item.icon} points={16} /> : <Symbol name={item.symbol} />}
+                        {item.icon ? <IconView icon={item.icon} points={16} /> : item.symbol && <Symbol name={item.symbol} />}
                       </span>
                     )}
                     <span className="menu-title">{item.title}</span>

@@ -46,6 +46,7 @@ export function Arguments({ strip, focused, token }: { strip: Strip; focused: st
             key={f.id}
             {...common}
             tabIndex={-1}
+            type={f.secret ? 'password' : 'text'}
             defaultValue={f.value}
             placeholder={f.title}
             spellCheck={false}

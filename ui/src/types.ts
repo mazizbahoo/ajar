@@ -1,3 +1,5 @@
+import type { DetailData, Drawn, Picture } from './extensions/types';
+
 /** Mirrors `crates/app/src/view.rs`. */
 export type Icon =
   | { t: 'tile'; symbol: string; tint: string }
@@ -6,7 +8,8 @@ export type Icon =
   | { t: 'emoji'; text: string }
   | { t: 'color'; css: string }
   | { t: 'plain'; symbol: string }
-  | { t: 'picture'; key: string; symbol: string };
+  | { t: 'picture'; key: string; symbol: string }
+  | { t: 'drawn'; picture: Picture };
 
 export interface Row {
   id: string;
@@ -64,7 +67,8 @@ export interface Section {
 export type Body =
   | { kind: 'list'; sections: Section[]; empty: Empty }
   | { kind: 'grid'; sections: Section[]; empty: string; columns: number }
-  | { kind: 'page'; page: 'form'; data: FormPage };
+  | { kind: 'page'; page: 'form'; data: FormPage }
+  | { kind: 'page'; page: 'extension'; data: Drawn };
 export type FormField = { id: string; title: string } & (
   | { kind: 'text'; value: string; placeholder: string; label: string; hint: string; button?: { id: string; title: string }; note?: string; icon?: { id: string; symbol: string; label: string; help: string; open: boolean } }
   | { kind: 'area'; value: string; label: string; note?: string; menu?: { id: string; title: string }; menuOpen?: boolean; single?: boolean; code?: boolean; preview?: { text: string; symbol?: string; warns?: boolean } | null }
@@ -103,7 +107,7 @@ export interface ClipDetail {
   stage: ClipStage;
   info: { label: string; value: string; icon?: Icon }[];
 }
-export type Detail = ClipDetail;
+export type Detail = ClipDetail | { kind: 'extension'; id: number; detail?: DetailData };
 
 export interface MenuItem {
   title: string;
@@ -133,7 +137,7 @@ export interface Strip {
   entry: string;
   icon: Icon | null;
   afterQuery: boolean;
-  fields: { id: string; title: string; value: string; choice: boolean; optional: boolean }[];
+  fields: { id: string; title: string; value: string; choice: boolean; optional: boolean; secret?: boolean }[];
   focus: string | null;
 }
 export interface PaletteView {

@@ -6,7 +6,7 @@ import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { Icon } from '../types';
 import { Popup } from './Popup';
-import type { Option } from './types';
+import type { Group, Option } from './types';
 import '../dialog/dialog.css';
 import './editor.css';
 
@@ -78,12 +78,28 @@ interface Layout extends Base {
     string
   >;
 }
-export type Editing = Size | Layout;
+/** Lines like a page's own, about one thing. */
+interface Panel {
+  kind: 'panel';
+  id: string;
+  title: string;
+  subtitle: string;
+  icon?: Icon;
+  symbol?: string;
+  busy?: boolean;
+  error: string | null;
+  /** What it was changed to waits for Save. */
+  saves: boolean;
+  uninstall?: string;
+  words: { cancel: string; save: string };
+  groups: Group[];
+}
+export type Editing = Size | Layout | Panel;
 
 const edit = (what: string, value?: unknown, finished = false) => send('settings.edit', { what, value, finished });
 
 /** A panel over the page with one thing to edit. The page behind it waits. */
-export function Editor({ editing: e }: { editing: Editing }) {
+export function Editor({ editing: e, children }: { editing: Editing; children?: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const before = document.activeElement;
@@ -96,7 +112,7 @@ export function Editor({ editing: e }: { editing: Editing }) {
       if (k.isComposing) return;
       if (k.key === 'Escape') void edit('cancel');
       // In a layout a plain Enter belongs to the field it is pressed in.
-      else if (k.key === 'Enter' && (k.ctrlKey || (e.kind === 'size' && !(k.target instanceof HTMLButtonElement)))) void edit('save');
+      else if (k.key === 'Enter' && (e.kind !== 'panel' || e.saves) && (k.ctrlKey || (e.kind === 'size' && !(k.target instanceof HTMLButtonElement)))) void edit('save');
       else if (k.key === 'Tab') {
         const all = [...panel.current!.querySelectorAll<HTMLElement>('input, button:not(:disabled)')];
         const [from, to] = k.shiftKey ? [all[0], all[all.length - 1]] : [all[all.length - 1], all[0]];
@@ -111,9 +127,48 @@ export function Editor({ editing: e }: { editing: Editing }) {
   return (
     <div className="editor-veil">
       <div ref={panel} className="editor" data-kind={e.kind} role="dialog" aria-modal="true" aria-label={e.title}>
-        {e.kind === 'size' ? <SizeEditor e={e} /> : <LayoutEditor e={e} />}
+        {e.kind === 'size' ? <SizeEditor e={e} /> : e.kind === 'layout' ? <LayoutEditor e={e} /> : <PanelEditor e={e}>{children}</PanelEditor>}
       </div>
     </div>
+  );
+}
+
+function PanelEditor({ e, children }: { e: Panel; children: ReactNode }) {
+  return (
+    <>
+      <header>
+        <span className="editor-badge">{e.icon ? <IconView icon={e.icon} points={36} /> : <Symbol name={e.symbol!} size={24} />}</span>
+        <span>
+          <h2>{e.title}</h2>
+          <p>{e.subtitle}</p>
+        </span>
+        {e.busy && <Symbol name="progress.indicator" size={16} />}
+      </header>
+      <ScrollArea className="editor-lines">
+        <div className="settings-form">{children}</div>
+      </ScrollArea>
+      {e.error && (
+        <p className="editor-error" role="alert">
+          {e.error}
+        </p>
+      )}
+      <footer>
+        {e.uninstall && (
+          <button className="modal-button" data-role="destructive" onClick={() => edit('uninstall')}>
+            {e.uninstall}
+          </button>
+        )}
+        <span className="spacer" />
+        <button className="modal-button" data-role="cancel" onClick={() => edit('cancel')}>
+          {e.words.cancel}
+        </button>
+        {e.saves && (
+          <button className="modal-button" data-role="primary" onClick={() => edit('save')}>
+            {e.words.save}
+          </button>
+        )}
+      </footer>
+    </>
   );
 }
 

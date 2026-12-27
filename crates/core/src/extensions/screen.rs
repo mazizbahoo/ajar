@@ -273,7 +273,13 @@ impl Screen {
     }
     /// Every file and address it draws, which is all that is ever served to it.
     pub fn draws(&self, source: &str) -> bool {
-        names(&self.told, source) || self.items.values().any(|i| names(&i.drawn, source) || names(&i.detail, source))
+        let of = |v| names(v, source, &["file", "url", "of"]);
+        of(&self.told) || self.items.values().any(|i| of(&i.drawn) || of(&i.detail))
+    }
+    /// Every address it shows as a link, which is all that a click may open.
+    pub fn leads_to(&self, url: &str) -> bool {
+        let of = |v| names(v, url, &["target"]);
+        of(&self.told) || self.items.values().any(|i| of(&i.detail))
     }
 }
 /// Its own, or else the grid's.
@@ -285,15 +291,15 @@ fn shape(section: &Value, all: &Value) -> Value {
     let made: Map<_, _> = ["columns", "aspect", "fit", "inset"].iter().filter_map(|k| Some((k.to_string(), pick(k)?))).collect();
     Value::Object(made)
 }
-fn names(v: &Value, source: &str) -> bool {
+fn names(v: &Value, source: &str, keys: &[&str]) -> bool {
     match v {
         Value::Object(o) => o.iter().any(|(k, v)| match (k.as_str(), v) {
-            ("file" | "url" | "of", Value::String(s)) => s == source,
-            // Its pictures are only found when it is drawn.
+            // What stands in it is only found when it is drawn.
             ("markdown", Value::String(s)) => s.contains(source),
-            (_, v) => names(v, source),
+            (k, Value::String(s)) => keys.contains(&k) && s == source,
+            (_, v) => names(v, source, keys),
         }),
-        Value::Array(a) => a.iter().any(|v| names(v, source)),
+        Value::Array(a) => a.iter().any(|v| names(v, source, keys)),
         _ => false,
     }
 }

@@ -1,7 +1,9 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { send } from '../bridge';
 import { IconView } from '../IconView';
+import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
+import { symbols } from '../symbols.gen';
 import { Popup } from './Popup';
 import { RecorderField } from './Recorder';
 import type { Control, Line, Option, Recording, Way } from './types';
@@ -118,6 +120,18 @@ export function One({ control: c, line }: { control: Control; line: Line }) {
           {c.text}
         </button>
       );
+    case 'field':
+      return <Field control={c} />;
+    case 'tints':
+      return (
+        <span className="settings-tints" role="radiogroup">
+          {c.options.map((o) => (
+            <button key={String(o.value)} role="radio" aria-checked={o.value === c.value} aria-label={o.title} title={o.title} data-tint={o.value} onClick={() => act(c, o.value)} />
+          ))}
+        </span>
+      );
+    case 'symbols':
+      return <Symbols control={c} />;
     case 'busy':
       return <Symbol name="progress.indicator" size={16} />;
     case 'tick':
@@ -382,4 +396,61 @@ function dots(columns: number) {
     }
   }
   return path;
+}
+
+function Field({ control: c }: { control: Of<'field'> }) {
+  const [text, setText] = useState(c.value);
+  const own = useRef(c.value);
+  // What was found or chosen elsewhere comes in; an older answer never undoes what is typed.
+  useEffect(() => {
+    if (c.value !== own.current && document.activeElement !== field.current) setText((own.current = c.value));
+  }, [c.value]);
+  const field = useRef<HTMLInputElement>(null);
+  return (
+    <input
+      ref={field}
+      className="settings-field"
+      type={c.secret ? 'password' : 'text'}
+      value={text}
+      placeholder={c.prompt}
+      aria-label={c.label}
+      disabled={c.off}
+      spellCheck={false}
+      autoComplete="off"
+      onChange={(e) => {
+        setText((own.current = e.target.value));
+        act(c, e.target.value);
+      }}
+    />
+  );
+}
+
+/** Every symbol there is, by any words of its name. */
+function Symbols({ control: c }: { control: Of<'symbols'> }) {
+  const [text, setText] = useState('');
+  const found = useMemo(() => {
+    const words = text.toLowerCase().split(/[\s.]+/).filter(Boolean);
+    return Object.keys(symbols).filter((s) => words.every((w) => s.includes(w)));
+  }, [text]);
+  return (
+    <span className="settings-symbols">
+      <label className="settings-search">
+        <Symbol name="magnifyingglass" size={13} />
+        <input value={text} placeholder={c.prompt} aria-label={c.prompt} spellCheck={false} onChange={(e) => setText(e.target.value)} />
+      </label>
+      {found.length ? (
+        <ScrollArea>
+          <div role="radiogroup">
+            {found.map((s) => (
+              <button key={s} role="radio" aria-checked={s === c.value} aria-label={s} title={s} onClick={() => act(c, s)}>
+                <Symbol name={s} size={17} />
+              </button>
+            ))}
+          </div>
+        </ScrollArea>
+      ) : (
+        <p>{c.none}</p>
+      )}
+    </span>
+  );
 }

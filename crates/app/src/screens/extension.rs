@@ -123,7 +123,7 @@ impl Screen for Command {
             let words = word(&s.screen.told["search"]["placeholder"]);
             // Where nothing is searched the bar says where one is.
             let title = || s.screen.title.clone().unwrap_or_else(|| s.title.clone());
-            Some(words).filter(|w| !w.is_empty()).or_else(|| (s.has_drawn && !s.screen.has_search()).then(title))
+            Some(words).filter(|w| !w.is_empty()).or_else(|| (s.failure.is_some() || s.has_drawn && !s.screen.has_search()).then(title))
         });
         told.unwrap_or_else(|| PaletteMode::ExtensionCommand.placeholder())
     }
@@ -202,7 +202,7 @@ impl Screen for Command {
             fields.iter().find(|f| f["key"].as_u64() == Some(node)).cloned()
         };
         match field {
-            "change" => c.change_extension_field(node, &value["value"]),
+            "change" => c.change_extension_field(node, &value["value"], value["seq"].as_u64()),
             "focus" | "blur" => {
                 if let Some(s) = c.shown_extension() {
                     s.event(node, if field == "focus" { "onFocus" } else { "onBlur" }, json!([]));
@@ -223,7 +223,7 @@ impl Screen for Command {
             "open" => {
                 let url = word(&value["url"]);
                 let is_web = ["https://", "http://", "mailto:"].iter().any(|s| url.starts_with(s));
-                if is_web && c.draws_in_extension(&url) {
+                if is_web && c.shown_extension().is_some_and(|s| s.screen.leads_to(&url)) {
                     c.hide_palette(false);
                     c.act(move |p| p.open(&url));
                 }
@@ -252,7 +252,7 @@ impl Screen for Command {
             let node = dropdown["key"].as_u64()?;
             let (items, light) = choices(&dropdown["sections"], &dropdown["value"], |o| {
                 let value = o["value"].clone();
-                MenuItem::new(word(&o["title"]), "", move |c| c.change_extension_field(node, &value))
+                MenuItem::new(word(&o["title"]), "", move |c| c.change_extension_field(node, &value, None))
             });
             let tip = Some(word(&dropdown["tip"])).filter(|t| !t.is_empty());
             return Some((Menu { header: tip, items }, light));
@@ -269,7 +269,7 @@ impl Screen for Command {
                     Some(at) => drop(next.remove(at)),
                     None => next.push(o["value"].clone()),
                 }
-                MenuItem::new(word(&o["title"]), "", move |c| c.change_extension_field(node, &json!(next)))
+                MenuItem::new(word(&o["title"]), "", move |c| c.change_extension_field(node, &json!(next), None))
             });
             let options = field["options"].as_array().into_iter().flatten().flat_map(|s| s["items"].as_array().into_iter().flatten());
             for (item, o) in all.0.iter_mut().zip(options) {
@@ -279,7 +279,7 @@ impl Screen for Command {
         } else {
             choices(&field["options"], &field["value"], |o| {
                 let value = o["value"].clone();
-                MenuItem::new(word(&o["title"]), "", move |c| c.change_extension_field(node, &value))
+                MenuItem::new(word(&o["title"]), "", move |c| c.change_extension_field(node, &value, None))
             })
         };
         Some((Menu { header: title, items }, light))
@@ -308,7 +308,7 @@ impl Core {
                     if !all.contains(&path) {
                         all.push(path);
                     }
-                    c.change_extension_field(node, &all.into());
+                    c.change_extension_field(node, &all.into(), None);
                 }
             },
         );

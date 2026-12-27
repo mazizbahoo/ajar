@@ -745,6 +745,14 @@
 .menu-icon .file-icon {
   display: block;
 }
+.menu-icon > .drawn {
+  width: calc(16px * var(--scale));
+  height: calc(16px * var(--scale));
+}
+.header-menu > .drawn {
+  width: calc(14px * var(--scale));
+  height: calc(14px * var(--scale));
+}
 .menu-search {
   display: block;
   width: 100%;

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { bridge, send } from '../bridge';
 import { IconView } from '../IconView';
 import { t } from '../t';
@@ -16,6 +16,8 @@ import { Results } from './Results';
 import { setWidgets, WidgetRow } from '../widgets/WidgetRow';
 import type { WidgetCard } from '../widgets/types';
 import './palette.css';
+
+const Extension = lazy(() => import('../extensions/Extension'));
 
 export function Palette({ look }: { look: Look }) {
   const [view, setView] = useState<PaletteView | null>(null);
@@ -55,7 +57,7 @@ export function Palette({ look }: { look: Look }) {
       {!compact && view.body?.kind === 'list' && (
         <div className="content" data-split={view.detail ? true : undefined}>
           <Results view={view} sections={view.body.sections} empty={view.body.empty} scale={look.scale} />
-          {view.detail && <ClipPreview detail={view.detail} visible={view.visible} />}
+          {view.detail && view.detail.kind !== 'extension' && <ClipPreview detail={view.detail} visible={view.visible} />}
         </div>
       )}
       {!compact && view.body?.kind === 'grid' && (
@@ -63,9 +65,16 @@ export function Palette({ look }: { look: Look }) {
           <Grid view={view} body={view.body} scale={look.scale} />
         </div>
       )}
-      {!compact && view.body?.kind === 'page' && (
+      {!compact && view.body?.kind === 'page' && view.body.page === 'form' && (
         <div className="content">
           <Form key={view.body.data.id} data={view.body.data} focus={view.menu ? null : `${view.tokens.focus} ${view.visible}`} scale={look.scale} />
+        </div>
+      )}
+      {!compact && view.body?.kind === 'page' && view.body.page === 'extension' && (
+        <div className="content">
+          <Suspense>
+            <Extension view={view} data={view.body.data} detail={view.detail?.kind === 'extension' ? view.detail : null} scale={look.scale} />
+          </Suspense>
         </div>
       )}
       <Header view={view} compact={compact} />

@@ -53,7 +53,11 @@ export function Settings(_: { look: Look }) {
           <Sidebar way={way} />
           <Detail key={page.tab} page={page} way={way} />
         </div>
-        {editing && <Editor key={editing.id} editing={editing} />}
+        {editing && (
+          <Editor key={editing.id} editing={editing}>
+            {editing.kind === 'panel' && editing.groups.map((g, i) => <Section key={`${g.name}/${i}`} group={g} />)}
+          </Editor>
+        )}
         {recording && <Recorder recording={recording} />}
       </div>
     </Words>

@@ -216,7 +216,8 @@ const search = (n: Node) => {
       key: d.id,
       tip: filled(d.props.tooltip),
       placeholder: filled(d.props.placeholder),
-      value: text(d.props.value ?? d.held?.value),
+      // Before anything is chosen, the first one is.
+      value: text(d.props.value ?? d.held?.value ?? ordered(d, 'option')[0]?.props.value),
       sections: options(d),
     },
   };

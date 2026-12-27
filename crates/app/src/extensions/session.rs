@@ -58,8 +58,6 @@ pub(crate) struct Session {
     /// Counts what was typed, so an answer that comes late is known as one.
     typed: u64,
     told_query: String,
-    /// The same for the fields of a form.
-    fields: u64,
     /// How long the list was when more of it was asked for.
     asked_at: Option<usize>,
     /// The form's field whose menu is open.
@@ -96,7 +94,6 @@ impl Session {
             told_selected: Value::Null,
             typed: 0,
             told_query: String::new(),
-            fields: 0,
             asked_at: None,
             open_field: None,
             empty: None,
@@ -399,10 +396,14 @@ impl Core {
         s.say("back", json!({}));
         true
     }
-    pub(crate) fn change_extension_field(&mut self, node: u64, value: &Value) {
+    /// `seq` is the interface's own count: a value that comes back with it knows of this change.
+    pub(crate) fn change_extension_field(&mut self, node: u64, value: &Value, seq: Option<u64>) {
         let Some(s) = self.extensions.front.as_mut() else { return };
-        s.fields += 1;
-        s.say("change", json!({ "node": node, "value": value, "seq": s.fields }));
+        let mut change = json!({ "node": node, "value": value });
+        if let Some(seq) = seq {
+            change["seq"] = seq.into();
+        }
+        s.say("change", change);
     }
     pub fn run_extension(&mut self, command: &CommandRef, given: Given) {
         self.start_extension(command, given, Role::Front, None);

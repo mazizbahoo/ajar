@@ -26,6 +26,10 @@ export type Control = { id: string; off?: boolean } & (
   | { k: 'remove'; label: string }
   | { k: 'link'; text: string }
   | { k: 'text'; text: string }
+  /** Words typed into the line, said with every key. */
+  | { k: 'field'; value: string; prompt: string; label: string; secret: boolean }
+  | { k: 'tints'; value: string; options: Option[] }
+  | { k: 'symbols'; value: string; prompt: string; none: string }
   | { k: 'mark'; symbol: string; hint: string; tone: string }
   | { k: 'status'; text: string; tone: string }
   | { k: 'stepper'; value: number; min: number; max: number; step: number }

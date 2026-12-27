@@ -1,0 +1,93 @@
+/* What Raycast calls these colours, in the original's own shades for each theme. */
+:root {
+  --extension-blue: #0088ff;
+  --extension-green: #34c759;
+  --extension-magenta: #ff2d92;
+  --extension-orange: #ff8d28;
+  --extension-purple: #cb30e0;
+  --extension-red: #ff383c;
+  --extension-yellow: #ffcc00;
+  --extension-primary-text: var(--color-text-primary);
+  --extension-secondary-text: var(--color-text-secondary);
+}
+[data-theme='dark'] {
+  --extension-blue: #0091ff;
+  --extension-green: #30d158;
+  --extension-magenta: #ff375f;
+  --extension-orange: #ff9230;
+  --extension-purple: #db34f2;
+  --extension-red: #ff4245;
+  --extension-yellow: #ffd600;
+}
+.drawn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--tint, inherit);
+  overflow: hidden;
+}
+.drawn > .symbol {
+  width: 84%;
+  height: 84%;
+}
+.drawn > b {
+  display: grid;
+  place-items: center;
+  width: 84%;
+  height: 84%;
+  border-radius: 24%;
+  box-shadow: inset 0 0 0 calc(1.2px * var(--scale)) currentColor;
+  font: 600 calc(9px * var(--scale)) / 1 var(--font);
+}
+.drawn[data-tile] {
+  width: 88%;
+  height: 88%;
+  margin: 6%;
+  border-radius: 22.5%;
+  color: rgb(from var(--color-text-primary) r g b / 0.85);
+  background: rgb(from var(--color-text-primary) r g b / 0.09);
+}
+.drawn[data-tile] > .symbol {
+  width: 60%;
+  height: 60%;
+}
+.drawn[data-tile] > b {
+  width: 62%;
+  height: 62%;
+}
+.drawn:has(> .drawn-text) {
+  container-type: size;
+}
+.drawn-text {
+  font: 400 80cqh / 1 var(--font-emoji);
+  white-space: nowrap;
+}
+.drawn > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.drawn > img[hidden] {
+  display: none;
+}
+.drawn > img[data-fills] {
+  object-fit: cover;
+}
+.drawn > img[data-shape] {
+  visibility: hidden;
+}
+.drawn > i {
+  position: absolute;
+  inset: 0;
+  background: var(--tint);
+  mask: center / contain no-repeat;
+}
+.drawn[data-mask='circle'] {
+  border-radius: 50%;
+}
+.drawn[data-mask='roundedrectangle'] {
+  border-radius: 20%;
+}

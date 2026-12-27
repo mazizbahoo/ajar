@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { bridge } from './bridge';
 import { Symbol } from './Symbol';
 import type { Icon } from './types';
+
+/** With the table of Raycast's icons, which only extensions need. */
+const Drawn = lazy(() => import('./extensions/Picture').then((m) => ({ default: m.Picture })));
 
 /** An app's own icon, or a tinted tile shaped like one. */
 export function IconView({ icon, points = 26 }: { icon: Icon; points?: number }) {
@@ -22,6 +25,12 @@ export function IconView({ icon, points = 26 }: { icon: Icon; points?: number })
       return <PlainTile symbol={icon.symbol} />;
     case 'picture':
       return <Picture key={icon.key} id={icon.key} symbol={icon.symbol} points={points} />;
+    case 'drawn':
+      return (
+        <Suspense>
+          <Drawn picture={icon.picture} points={points} />
+        </Suspense>
+      );
     case 'file':
       return <FileIcon key={icon.key} id={icon.key} points={points} />;
   }

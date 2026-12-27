@@ -439,3 +439,113 @@ button.editor-field > .symbol:last-child,
 .editor-symbols button[aria-pressed='true'] {
   background: var(--color-selection);
 }
+
+/* ---- An extension, or where to find more of them */
+.editor[data-kind='panel'] {
+  width: 540px;
+  height: min(600px, 100vh - 48px);
+}
+.editor[data-kind='panel'] > header {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-xxl) var(--space-xxl) var(--space-md);
+}
+.editor[data-kind='panel'] > header > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.editor[data-kind='panel'] > header p {
+  margin: var(--space-xxs) 0 0;
+  font-size: 12px;
+}
+.editor-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: var(--color-text-secondary);
+}
+.editor-lines {
+  flex: 1;
+  min-height: 0;
+}
+.editor[data-kind='panel'] .settings-form {
+  padding: var(--space-md) var(--space-xxl) var(--space-xxl);
+}
+.editor[data-kind='panel'] > .editor-error {
+  margin: 0;
+  padding: var(--space-md) var(--space-xxl) 0;
+}
+.editor[data-kind='panel'] > footer {
+  flex: none;
+  padding: var(--space-xl) var(--space-xxl);
+  border-top: 1px solid var(--color-separator);
+}
+.editor[data-kind='panel'] > footer .modal-button {
+  flex: none;
+  min-width: 90px;
+}
+.settings-field {
+  width: 210px;
+  height: 26px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-menu);
+  background: var(--color-control-surface);
+  font-size: 13px;
+}
+.settings-field:focus {
+  box-shadow: 0 0 0 2px var(--focus-edge, var(--color-primary-action));
+}
+.settings-line[data-kind='bar'] :is(.settings-field, .settings-symbols),
+.settings-line[data-kind='bar'] > .settings-controls:has(.settings-field, .settings-symbols) {
+  flex: 1;
+  width: 100%;
+}
+.settings-tints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+.settings-tints button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(var(--tile-top), var(--tile-bottom));
+}
+.settings-tints button[aria-checked='true'] {
+  outline: 2px solid var(--color-text-secondary);
+  outline-offset: 2px;
+}
+.settings-symbols {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.settings-symbols .scroll-area {
+  position: relative;
+  height: 230px;
+}
+.settings-symbols [role='radiogroup'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: var(--space-xs);
+}
+.settings-symbols [role='radio'] {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: var(--radius-menu);
+}
+.settings-symbols [role='radio']:hover {
+  background: var(--color-row-hover);
+}
+.settings-symbols [aria-checked='true'] {
+  background: var(--color-selection);
+}
+.settings-symbols p {
+  padding: var(--space-xl);
+  color: var(--color-text-secondary);
+  text-align: center;
+}

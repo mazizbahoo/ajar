@@ -1,6 +1,7 @@
 //! The pictures of extensions. Only what a running command draws, or a listed extension shows, is ever read or fetched.
 
-use crate::App;
+use crate::{App, Core};
+use ajar_core::extensions::library::asset;
 use ajar_platform::Platform;
 use std::collections::HashMap;
 use std::path::Path;
@@ -35,6 +36,22 @@ fn read(path: &Path) -> Option<Vec<u8>> {
     (size <= MOST).then(|| std::fs::read(path).ok()).flatten()
 }
 
+impl Core {
+    /// The file behind what a text names: an address of one, a path, or a picture among the extension's own.
+    fn extension_file(&self, source: &str) -> Option<String> {
+        if Path::new(source).is_absolute() {
+            return Some(source.into());
+        }
+        let plain = source.split(['?', '#']).next().and_then(ajar_core::deeplink::decoded)?;
+        if let Some(path) = plain.strip_prefix("file://") {
+            // `/C:/…` is how an address writes a drive.
+            let is_drive = path.as_bytes().get(2) == Some(&b':');
+            return Some(if is_drive { path[1..].into() } else { path.into() });
+        }
+        let assets = self.extensions.installed.get(&self.shown_extension()?.command.extension)?.assets();
+        Some(asset(&assets, plain.trim_start_matches("./"), self.look().dark)?.to_string_lossy().into_owned())
+    }
+}
 impl App {
     /// `ext:` and what the extension named, `ext-icon:` and a command, or `ext-store:` and an address of the store.
     /// The outer None is a key of someone else's.
@@ -47,7 +64,13 @@ impl App {
         let (source, pictures) = if let Some(url) = key.strip_prefix("ext-store:") {
             self.with_state(|c| (c.store_shows(url).then(|| url.to_owned()), c.extensions.pictures.clone()))
         } else if let Some(source) = key.strip_prefix("ext:") {
-            self.with_state(|c| (c.draws_in_extension(source).then(|| source.to_owned()), c.extensions.pictures.clone()))
+            self.with_state(|c| {
+                let source = c.draws_in_extension(source).then(|| match source.contains("://") && !source.starts_with("file:") {
+                    true => Some(source.to_owned()),
+                    false => c.extension_file(source),
+                });
+                (source.flatten(), c.extensions.pictures.clone())
+            })
         } else {
             return None;
         };
