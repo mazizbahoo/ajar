@@ -186,8 +186,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-notes-the-setting | The setting | notes | done | crates/app/tests/notes.rs, crates/app/tests/settings.rs |
 | F-notes-autosave | Autosave | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
 | F-onboarding-guide | Welcome guide and its shortcut step | onboarding | partial | app/tests/onboarding.rs; shots-onboarding.mjs; the Windows run is pending |
-| F-onboarding-import | Raycast import in the guide | onboarding | to do | – |
-| F-onboarding-intro | Opening animation | onboarding | to do | – |
+| F-onboarding-import | Raycast import in the guide | onboarding | done | app/tests/onboarding.rs, app/tests/backup.rs; shots-onboarding.mjs (import, dark and light) |
+| F-onboarding-intro | Opening animation | onboarding | partial | shots-intro.mjs; the Windows run is pending |
 | F-palette-summoning | Summoning | palette | partial | app/tests/keys.rs, launcher.rs, core/tests/palette.rs; seen in the Windows runs; which display is used needs a check on real hardware with two |
 | F-palette-screens | Screens | palette | done | core/tests/palette.rs, app/tests/keys.rs, scripts/ui/check-palette.mjs |
 | F-palette-navigation | Navigation | palette | done | core/tests/palette.rs, app/tests/keys.rs, scripts/ui/check-palette.mjs |
@@ -302,7 +302,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-popToRootTimeout | popToRootTimeout | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-escapeKeyBehavior | escapeKeyBehavior | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-appearance | appearance | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
-| S-language | AppleLanguages | – | to do | – |
+| S-language | AppleLanguages | – | done | core/tests/language.rs, app/tests/language.rs; shots-language.mjs (de, fr, ja, ru) |
 | S-calcNumberStyle | calculatorNumberStyle | – | to do | – |
 | S-interfaceSize | interfaceSize | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-compactMode | compactMode | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |

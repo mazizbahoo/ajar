@@ -4,7 +4,6 @@ use super::{Line, Page};
 use crate::Core;
 use ajar_core::custom_commands::CustomCommand;
 use ajar_core::hotkeys::HotKeyAction;
-use ajar_core::l10n::tr;
 use ajar_core::launcher::entry::Icon;
 use ajar_core::launcher::scopes::{self, START_MENU};
 use ajar_core::launcher::stores::{Aliases, BuiltinFallback, Fallback, Visibility};
@@ -60,7 +59,7 @@ impl Page<'_> {
     fn item_line(&self, e: &AppEntry, is_on: bool) -> Line {
         let (c, key) = (self.c, e.preference_key());
         let is_listed = Visibility::load(&c.defaults).is_item_visible(key);
-        let name = if e.id.starts_with("command:") { tr(&e.name) } else { e.name.clone() };
+        let name = if e.id.starts_with("command:") { e.name.clone() } else { e.name.clone() };
         let mut line = Line::item(&e.id, name.clone()).icon(e.icon.clone()).alias(c, key, &name).off(!is_listed);
         if let Some(action) = HotKeyAction::from_entry(e).filter(|a| !matches!(a, HotKeyAction::Command(id) if !id.accepts_hotkey())) {
             if matches!(e.kind, Kind::Command | Kind::QuickAction) && c.shortcuts.keys.get(&action).is_some() {
@@ -227,7 +226,7 @@ impl Page<'_> {
         }
         for (i, f) in all.iter().enumerate() {
             let Some(entry) = c.fallback_entry(f) else { continue };
-            let name = if matches!(f, Fallback::Builtin(_)) { tr(&entry.name) } else { entry.name.clone() };
+            let name = if matches!(f, Fallback::Builtin(_)) { entry.name.clone() } else { entry.name.clone() };
             let id = f.id();
             let swap = |to: isize| {
                 let id = f.id();
@@ -243,7 +242,7 @@ impl Page<'_> {
             };
             self.line(
                 Line::item(&id, name.clone())
-                    .sub(tr(entry.kind.descriptor().label))
+                    .sub(entry.kind.label())
                     .icon(entry.icon.clone())
                     .control(json!({ "k": "button", "symbol": "chevron.up", "label": tr!("Move %@ up", name) }), {
                         let go = swap(-1);

@@ -70,6 +70,9 @@ impl Host for Shell {
     fn quit(&self) {
         self.0.lock().unwrap().push("quit".into());
     }
+    fn relaunch(&self) {
+        self.0.lock().unwrap().push("relaunch".into());
+    }
 }
 
 pub struct Rig {
@@ -80,7 +83,10 @@ pub struct Rig {
 }
 impl Rig {
     pub fn new() -> Self {
-        let dir = tempfile::tempdir().unwrap();
+        Self::on(tempfile::tempdir().unwrap())
+    }
+    /// On what an earlier one left behind.
+    pub fn on(dir: tempfile::TempDir) -> Self {
         let (shell, fake) = (Arc::new(Shell::default()), Arc::new(Fake::sample()));
         let app = App::new(fake.clone(), shell.clone(), DataDir::new(dir.path()), "0.1.0");
         let rig = Self { app, shell, fake, _dir: dir };

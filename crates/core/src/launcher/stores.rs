@@ -160,14 +160,14 @@ impl Fallback {
             Fallback::Quicklink(id) => format!("{QUICKLINK_PREFIX}{}", id.to_lowercase()),
         }
     }
-    pub fn open_verb(&self) -> &'static str {
-        match self {
+    pub fn open_verb(&self) -> String {
+        crate::l10n::tr(match self {
             Fallback::Builtin(BuiltinFallback::QuickAi) => "Ask Quick AI",
             Fallback::Builtin(BuiltinFallback::SearchFiles) => "Search Files",
             Fallback::Builtin(BuiltinFallback::RunShellCommand) => "Run Shell Command",
             Fallback::Builtin(BuiltinFallback::Define) => "Define Word",
             Fallback::Quicklink(_) => "Open Quicklink",
-        }
+        })
     }
     /// Stored order first, then anything it has never seen: a quicklink added today lands last.
     pub fn ordered(available: &[Fallback], stored: &[String]) -> Vec<Fallback> {
@@ -190,11 +190,11 @@ impl Fallback {
     pub fn section_title(query: &str, limit: usize) -> String {
         let chars: Vec<char> = query.chars().collect();
         if chars.len() <= limit {
-            return format!("Use “{query}” with…");
+            return crate::tr!("Use “%@” with…", query);
         }
         let head: String = chars[..limit / 2].iter().collect();
         let tail: String = chars[chars.len() - (limit - limit / 2 - 1)..].iter().collect();
-        format!("Use “{head}…{tail}” with…")
+        crate::tr!("Use “%@” with…", format!("{head}…{tail}"))
     }
     pub fn stored_order(d: &Defaults) -> Vec<String> {
         d.raw_list(FALLBACK_ORDER)

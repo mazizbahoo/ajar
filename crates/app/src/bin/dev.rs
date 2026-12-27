@@ -41,6 +41,7 @@ impl Host for Browser {
     fn drag(&self, _: Drag) {}
     fn share(&self, _: String) {}
     fn quit(&self) {}
+    fn relaunch(&self) {}
 }
 
 fn main() {
@@ -48,6 +49,10 @@ fn main() {
     let host = Arc::new(Browser::default());
     let dir = std::env::var("AJAR_DEV_DATA").map(Into::into).unwrap_or_else(|_| std::env::temp_dir().join("ajar-dev"));
     let fake = Arc::new(Fake::sample());
+    ajar_core::l10n::listen();
+    if let Ok(language) = std::env::var("AJAR_DEV_LANGUAGE") {
+        fake.region.lock().unwrap().languages = vec![language];
+    }
     if let Ok(home) = std::env::var("AJAR_DEV_HOME") {
         *fake.home.lock().unwrap() = home;
     }
@@ -102,6 +107,7 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                 app.with(|c| c.show_palette(Default::default(), true, None));
                 json!({ "ok": null })
             }
+            "dev.said" => json!({ "ok": ajar_core::l10n::all_said() }),
             // What the next file chooser answers, and which programs run.
             "dev.choose" => {
                 *fake.chosen.lock().unwrap() = args["path"].as_str().map(Into::into);

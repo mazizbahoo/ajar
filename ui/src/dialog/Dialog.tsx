@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { t } from '../t';
 import { bridge, send } from '../bridge';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
@@ -210,7 +211,7 @@ function Options({ names, chosen, usual, pick, submit, keys }: OptionsProps) {
         {names.map((name, i) => (
           <div key={i} role="option" aria-selected={i === chosen} className="dialog-option" onClick={() => pick(i)} onDoubleClick={submit}>
             <span>{name}</span>
-            {i === usual && <em>Default</em>}
+            {i === usual && <em>{t('Default')}</em>}
             {i === chosen && <Symbol name="checkmark" weight={2.6} />}
           </div>
         ))}

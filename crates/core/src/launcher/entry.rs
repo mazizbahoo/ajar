@@ -1,5 +1,6 @@
 //! One launcher row's model: what it is, what it is called and what it draws.
 
+use crate::l10n;
 use super::actions::{SystemAction, WindowCommand};
 use super::commands::CommandId;
 use super::fuzzy::Candidate;
@@ -127,10 +128,20 @@ impl Kind {
         }
     }
 
+    pub fn label(self) -> String {
+        l10n::tr(self.descriptor().label)
+    }
+    pub fn section_title(self) -> String {
+        l10n::tr(self.descriptor().section_title)
+    }
+    pub fn open_verb(self) -> String {
+        l10n::tr(self.descriptor().open_verb)
+    }
+
     pub fn named_by(query: &CategoryQuery) -> Option<Kind> {
         Kind::ALL.into_iter().find(|k| {
             let d = k.descriptor();
-            fold(d.section_title) == query.name || fold(d.label) == query.name
+            [d.section_title, d.label].iter().any(|n| fold(n) == query.name || fold(&l10n::tr(n)) == query.name)
         })
     }
 
@@ -142,7 +153,7 @@ impl Kind {
             .into_iter()
             .filter(|k| {
                 let d = k.descriptor();
-                [d.section_title, d.label].iter().any(|n| query.matches(&Candidate::new(n)))
+                [d.section_title, d.label].iter().any(|n| query.matches(&Candidate::new(n)) || query.matches(&Candidate::new(&l10n::tr(n))))
             })
             .collect()
     }
@@ -240,17 +251,26 @@ impl AppEntry {
     }
 
     pub fn command(id: CommandId) -> Self {
-        let mut entry = Self::new(id.raw(), id.name(), id.entry_kind(), Icon::tile(id.symbol(), id.tint()));
+        let mut entry = Self::ours(id.raw(), id.name(), id.entry_kind(), Icon::tile(id.symbol(), id.tint()));
         entry.settings_owner = id.owner();
+        entry
+    }
+    /// Under its name in the interface's language, and found by the English one in all of them.
+    fn ours(id: impl Into<String>, english: &str, kind: Kind, icon: Icon) -> Self {
+        let mut entry = Self::new(id, l10n::name(english), kind, icon);
+        if entry.name != english {
+            entry.alternate_titles.push(english.to_owned());
+            entry.build_search_profile();
+        }
         entry
     }
 
     pub fn system_action(id: SystemAction) -> Self {
-        Self::new(id.entry_id(), id.name(), Kind::SystemAction, Icon::tile(id.symbol(), id.tint()))
+        Self::ours(id.entry_id(), id.name(), Kind::SystemAction, Icon::tile(id.symbol(), id.tint()))
     }
 
     pub fn window_command(id: WindowCommand) -> Self {
-        let mut entry = Self::new(id.entry_id(), id.name(), Kind::WindowCommand, Icon::tile(id.symbol(), IconTint::Mint));
+        let mut entry = Self::ours(id.entry_id(), id.name(), Kind::WindowCommand, Icon::tile(id.symbol(), IconTint::Mint));
         // Whoever comes from a Mac still finds a desktop by the word used there.
         let mac = match id {
             WindowCommand::PreviousSpace => Some("Switch to Previous Space"),

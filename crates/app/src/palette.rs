@@ -1,5 +1,7 @@
 //! The palette's behaviour: showing, keys, menus, and the view the interface draws.
 
+use ajar_core::l10n;
+use ajar_core::tr;
 use crate::menu::{ItemView, Menu, MenuItem};
 use crate::screens::{screen, Screen};
 use crate::view::*;
@@ -287,14 +289,14 @@ impl Core {
     fn app_menu(&self) -> Menu {
         let mut items = vec![];
         if self.offers(CommandId::CheckForUpdates) {
-            items.push(MenuItem::new("Check for Updates", "arrow.down.circle", |c| c.run_command(CommandId::CheckForUpdates)));
+            items.push(MenuItem::new(tr!("Check for Updates"), "arrow.down.circle", |c| c.run_command(CommandId::CheckForUpdates)));
         }
         items.push(
-            MenuItem::new(concat!("About ", ajar_core::brand!()), "info.circle", |c| c.run_command(CommandId::About)).section(),
+            MenuItem::new(l10n::name(CommandId::About.name()), "info.circle", |c| c.run_command(CommandId::About)).section(),
         );
-        items.push(MenuItem::new("Settings", "gearshape", |c| c.open_settings(None)).caps(&["Ctrl", ","]));
+        items.push(MenuItem::new(tr!("Settings"), "gearshape", |c| c.open_settings(None)).caps(&["Ctrl", ","]));
         items.push(
-            MenuItem::new(concat!("Quit ", ajar_core::brand!()), "rectangle.portrait.and.arrow.right", Core::quit)
+            MenuItem::new(l10n::name(CommandId::Quit.name()), "rectangle.portrait.and.arrow.right", Core::quit)
                 .section()
                 .destructive(),
         );
@@ -836,7 +838,7 @@ impl Core {
                 header: menu.header.clone(),
                 items: menu.items.iter().map(ItemView::from).collect(),
                 selection: self.ui.menu_selection.min(menu.items.len().saturating_sub(1)),
-                placeholder: if actions { "Search for actions…" } else { "Search…" },
+                placeholder: if actions { tr!("Search for actions…") } else { tr!("Search…") },
                 query: self.palette.menu_query.clone(),
                 depth: self.ui.submenus.len(),
                 token: self.ui.menu_token,
@@ -863,9 +865,9 @@ impl Core {
             rows,
             can_go_back: self.palette.can_go_back(),
             back_help: if self.palette.can_go_back() {
-                "Esc to go back or Shift Esc to go to root search".into()
+                tr!("Esc to go back or Shift Esc to go to root search")
             } else {
-                "Esc to close or Shift Esc to go to root search".into()
+                tr!("Esc to close or Shift Esc to go to root search")
             },
             click_selects: s.click_selects(self, i),
             dimmed: self.dialog().is_some(),
@@ -888,7 +890,7 @@ impl Core {
             bar_selection: self.ui.bar.0.and_then(|c| bar.iter().position(|b| *b == c)),
             bar: bar
                 .iter()
-                .map(|c| BarCommand { id: c.raw().into(), title: c.name().into(), symbol: c.symbol().into() })
+                .map(|c| BarCommand { id: c.raw().into(), title: l10n::name(c.name()), symbol: c.symbol().into() })
                 .collect(),
             widget: self.selected_widget().map(|w| w.raw()),
             draggable: self.defaults.bool(Key::PaletteDraggable),

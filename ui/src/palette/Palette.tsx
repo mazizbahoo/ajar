@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { bridge, send } from '../bridge';
 import { IconView } from '../IconView';
+import { t } from '../t';
 import { KeyCaps } from '../KeyCaps';
 import { Symbol } from '../Symbol';
 import type { Body, Detail, Look, PaletteView } from '../types';
@@ -189,7 +190,7 @@ function BottomBar({ view }: { view: PaletteView }) {
   const { primary } = view;
   return (
     <footer className="bottom-bar" data-covered={view.menu?.anchor}>
-      <button className="menu-circle glass" aria-label="Menu" tabIndex={-1} onClick={() => send('palette.appMenu')}>
+      <button className="menu-circle glass" aria-label={t('Menu')} tabIndex={-1} onClick={() => send('palette.appMenu')}>
         <i />
         <i />
       </button>
@@ -203,7 +204,7 @@ function BottomBar({ view }: { view: PaletteView }) {
           )}
           {view.actions && (
             <button className="bar-button" tabIndex={-1} onClick={() => send('palette.actions')}>
-              Actions
+              {t('Actions')}
               <KeyCaps caps={['Ctrl', 'K']} />
             </button>
           )}

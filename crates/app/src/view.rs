@@ -133,7 +133,7 @@ pub struct MenuView {
     pub header: Option<String>,
     pub items: Vec<ItemView>,
     pub selection: usize,
-    pub placeholder: &'static str,
+    pub placeholder: String,
     pub query: String,
     pub depth: usize,
     /// Moves on each presentation, so a long menu opens scrolled to its row.

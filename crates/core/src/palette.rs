@@ -11,7 +11,7 @@ macro_rules! modes {
             pub const ALL: &'static [Self] = &[$(Self::$id),*];
             pub fn raw(self) -> &'static str { match self { $(Self::$id => $raw),* } }
             pub fn symbol(self) -> &'static str { match self { $(Self::$id => $symbol),* } }
-            pub fn placeholder(self) -> &'static str { match self { $(Self::$id => $placeholder),* } }
+            pub fn placeholder(self) -> String { crate::l10n::tr(match self { $(Self::$id => $placeholder),* }) }
         }
     };
 }

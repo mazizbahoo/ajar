@@ -313,11 +313,11 @@ impl Core {
         };
         match action {
             HotKeyAction::TogglePalette => tr!("App Launcher"),
-            HotKeyAction::Command(id) => ajar_core::l10n::tr(id.name()),
+            HotKeyAction::Command(id) => ajar_core::l10n::name(id.name()),
             HotKeyAction::App(id) => row(Kind::Application, id),
             HotKeyAction::SettingsPane(id) => row(Kind::SystemSettings, id),
             HotKeyAction::SystemAction(id) => ajar_core::l10n::tr(SystemAction::name(*id)),
-            HotKeyAction::WindowCommand(id) => ajar_core::l10n::tr(id.name()),
+            HotKeyAction::WindowCommand(id) => ajar_core::l10n::name(id.name()),
             HotKeyAction::CustomWindowSize(id) => self.windows.sizes.get(*id).map_or_else(|| tr!("Custom Size"), |s| s.name.clone()),
             HotKeyAction::WindowLayout(id) => self.window_layout_name(*id),
             HotKeyAction::WindowRoom(id) => self.room_name(*id),

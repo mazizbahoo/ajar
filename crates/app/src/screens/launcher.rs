@@ -148,15 +148,15 @@ fn build(c: &Core) -> Rows {
             out.rows.extend(entries.by_ref().take(n).map(Row::Entry));
         }
     };
-    lead(&mut out, Kind::Meeting.descriptor().section_title, r.meetings);
-    lead(&mut out, "Suggestions", r.suggestions);
-    lead(&mut out, "Results", r.matches);
+    lead(&mut out, &Kind::Meeting.section_title(), r.meetings);
+    lead(&mut out, &tr!("Suggestions"), r.suggestions);
+    lead(&mut out, &tr!("Results"), r.matches);
     let rest: Vec<AppEntry> = entries.collect();
     for kind in Kind::SECTION_ORDER {
         let start = out.rows.len();
         out.rows.extend(rest.iter().filter(|e| e.kind == kind).cloned().map(Row::Entry));
         if out.rows.len() > start {
-            out.sections.push((kind.descriptor().section_title.into(), start, false));
+            out.sections.push((kind.section_title(), start, false));
         }
     }
     let found = c.launcher_files(query);
@@ -306,7 +306,7 @@ impl Screen for Launcher {
         if self.strip(c, c.selection()).is_some() {
             return String::new();
         }
-        c.palette.mode().placeholder().into()
+        c.palette.mode().placeholder()
     }
     fn reorder(&self, c: &mut Core, delta: isize, i: usize) -> Option<bool> {
         Some(move_favorite(c, delta, i))
@@ -342,7 +342,7 @@ impl Screen for Launcher {
                 subtitle: e.subtitle.clone(),
                 alias: Aliases::get(&c.defaults, e.preference_key()).map(|a| a.trim().to_owned()),
                 caps: c.hotkey_caps(e).unwrap_or_default(),
-                trailing: Some(e.kind.descriptor().label.into()),
+                trailing: Some(e.kind.label()),
                 slot: made.favorite(i).and_then(favorite_digit),
                 running: is_entry && c.is_running(e),
                 drags: is_entry && dragged(e).is_some(),
@@ -359,12 +359,12 @@ impl Screen for Launcher {
                 Section {
                     title: Some(title.clone()).filter(|t| !t.is_empty()),
                     subtitle: None,
-                    configure: configure.then(|| "Configure Fallbacks…".into()),
+                    configure: configure.then(|| tr!("Configure Fallbacks…")),
                     rows: made.rows[*start..end].iter().enumerate().map(|(i, r)| view(start + i, r)).collect(),
                 }
             })
             .collect();
-        Body::List { sections, empty: "No apps found".into() }
+        Body::List { sections, empty: tr!("No apps found").into() }
     }
 
     fn primary(&self, c: &Core, i: usize) -> Option<String> {
@@ -373,11 +373,11 @@ impl Screen for Launcher {
             Some(Row::Calc(r)) if !r.is_actionable() => return None,
             Some(Row::Calc(_)) => tr!("Copy Answer"),
             Some(Row::Color(_)) => tr!("Copy Color"),
-            Some(Row::Entry(e)) => e.kind.descriptor().open_verb.into(),
+            Some(Row::Entry(e)) => e.kind.open_verb(),
             Some(Row::File(f)) if f.is_directory => tr!("Open Folder"),
             Some(Row::File(_)) => tr!("Open File"),
-            Some(Row::Fallback(f, _)) => f.open_verb().into(),
-            None => "Open Application".into(),
+            Some(Row::Fallback(f, _)) => f.open_verb(),
+            None => tr!("Open Application"),
         })
     }
 
@@ -497,7 +497,7 @@ impl Screen for Launcher {
                     e.name.clone(),
                     vec![
                         MenuItem::new(f.open_verb(), "list.bullet.rectangle", move |c| c.run_fallback(&run)).caps(&["↵"]),
-                        MenuItem::new("Configure Fallbacks…", "slider.horizontal.3", |c| c.open_settings(Some("fallbacks")))
+                        MenuItem::new(tr!("Configure Fallbacks…"), "slider.horizontal.3", |c| c.open_settings(Some("fallbacks")))
                             .section(),
                     ],
                 ));
@@ -523,7 +523,7 @@ impl Screen for Launcher {
         }
         if d.can_reveal {
             items.push(
-                MenuItem::new("Show in Explorer", "folder", move |c| {
+                MenuItem::new(tr!("Show in Explorer"), "folder", move |c| {
                     Launcher.secondary(c, i);
                 })
                 .caps(&["Ctrl", "↵"]),
@@ -534,12 +534,12 @@ impl Screen for Launcher {
             items.extend(favorite_items(c, &made, i));
         }
         if c.deep_link(&e).is_some() {
-            items.push(MenuItem::new("Copy Deeplink", "link", act(Shortcut::CopyFile)).key(Shortcut::CopyFile));
+            items.push(MenuItem::new(tr!("Copy Deeplink"), "link", act(Shortcut::CopyFile)).key(Shortcut::CopyFile));
         }
         if c.ranking.has_ranking(e.preference_key()) {
             let key = e.preference_key().to_owned();
             let id = e.id.clone();
-            items.push(MenuItem::new("Reset Ranking", "arrow.counterclockwise", move |c| {
+            items.push(MenuItem::new(tr!("Reset Ranking"), "arrow.counterclockwise", move |c| {
                 c.ranking.reset(&key);
                 // Reset can move the item; keep the highlight on the item whose action ran.
                 if let Some(at) = rows(c).rows.iter().position(|r| r.id() == id) {
@@ -558,11 +558,11 @@ impl Screen for Launcher {
         }
         if e.kind == Kind::Application && c.is_running(&e) {
             items.push(
-                MenuItem::new("Restart Application", "arrow.clockwise", act(Shortcut::Restart)).section().key(Shortcut::Restart),
+                MenuItem::new(tr!("Restart Application"), "arrow.clockwise", act(Shortcut::Restart)).section().key(Shortcut::Restart),
             );
-            items.push(MenuItem::new("Quit Application", "power", act(Shortcut::Quit)).key(Shortcut::Quit));
+            items.push(MenuItem::new(tr!("Quit Application"), "power", act(Shortcut::Quit)).key(Shortcut::Quit));
             items
-                .push(MenuItem::new("Force Quit Application", "xmark.circle", act(Shortcut::ForceQuit)).key(Shortcut::ForceQuit));
+                .push(MenuItem::new(tr!("Force Quit Application"), "xmark.circle", act(Shortcut::ForceQuit)).key(Shortcut::ForceQuit));
         }
         if e.kind == Kind::Application && e.bundle_id.is_some() {
             let app = e.clone();

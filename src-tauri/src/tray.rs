@@ -1,7 +1,7 @@
 use crate::art::{TRAY_DARK, TRAY_LIGHT};
 use crate::shell::Shell;
 use ajar_core::brand;
-use ajar_core::l10n::tr;
+use ajar_core::l10n::{self, tr};
 use ajar_core::launcher::CommandId;
 use std::sync::Arc;
 use tauri::image::Image;
@@ -19,12 +19,13 @@ fn icon(taskbar_dark: bool) -> Image<'static> {
 
 pub fn create(app: &AppHandle, shell: &Arc<Shell>, taskbar_dark: bool) -> tauri::Result<TrayIcon> {
     let item = |id: &str, title: &str| MenuItemBuilder::with_id(id, title).build(app);
+    let command = |c: CommandId| l10n::name(c.name());
     let menu = MenuBuilder::new(app)
-        .items(&[&item("open", concat!("Open ", brand!()))?, &item("clipboard", "Clipboard History")?])
+        .items(&[&item("open", &ajar_core::tr!("Open %@", brand::NAME))?, &item("clipboard", &command(CommandId::ClipboardHistory))?])
         .separator()
-        .items(&[&item("settings", "Settings…")?, &item("about", concat!("About ", brand!()))?])
+        .items(&[&item("settings", &ajar_core::tr!("Settings…"))?, &item("about", &command(CommandId::About))?])
         .separator()
-        .item(&item("quit", concat!("Quit ", brand!()))?)
+        .item(&item("quit", &command(CommandId::Quit))?)
         .build()?;
     let (on_menu, on_click) = (shell.clone(), shell.clone());
     TrayIconBuilder::with_id("main")

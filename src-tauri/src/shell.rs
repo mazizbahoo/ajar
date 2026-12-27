@@ -306,7 +306,15 @@ impl Host for Bridge {
         framed::RECORDING.store(on, Ordering::SeqCst);
     }
     fn quit(&self) {
-        // The worker writes what is unsaved, then the main loop ends.
+        self.leave(false);
+    }
+    fn relaunch(&self) {
+        self.leave(true);
+    }
+}
+impl Bridge {
+    /// The worker writes what is unsaved, then the main loop ends.
+    fn leave(&self, again: bool) {
         let handle = self.0.handle.clone();
         self.0.later(move |app| {
             for window in framed::LABELS.iter().filter_map(|l| handle.get_webview_window(l)) {
@@ -327,7 +335,13 @@ impl Host for Bridge {
             app.flush();
             app.platform().leave_fullscreens();
             app.let_go_of_keys();
-            handle.exit(0);
+            if again {
+                // The new one would find this one still there and step back.
+                tauri_plugin_single_instance::destroy(&handle);
+                handle.request_restart();
+            } else {
+                handle.exit(0);
+            }
         });
     }
 }

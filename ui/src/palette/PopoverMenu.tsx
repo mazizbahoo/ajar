@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { send } from '../bridge';
 import { disarmHover, hoverMenu } from '../hover';
 import { IconView } from '../IconView';
+import { t } from '../t';
 import { KeyCaps } from '../KeyCaps';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
@@ -159,7 +160,7 @@ function PopoverMenu({ menu, closing, scale, under }: { menu: Menu; closing: boo
       ) : (
         <div className="menu-list menu-empty">
           {title}
-          <span>No Results</span>
+          <span>{t('No Results')}</span>
         </div>
       )}
       {!below && <hr />}

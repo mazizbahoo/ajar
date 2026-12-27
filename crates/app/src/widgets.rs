@@ -544,7 +544,7 @@ impl Core {
                 None => tr!("Copy Time"),
             },
             Widget::Notes if self.widget_notes_failed() => tr!("Retry"),
-            Widget::Notes => CommandId::SearchNotes.name().into(),
+            Widget::Notes => ajar_core::l10n::name(CommandId::SearchNotes.name()),
             Widget::ChatSessions => tr!("Chat History"),
             Widget::NowPlaying => match &self.widgets.playback.state {
                 Playback::Loading => tr!("Loading…"),
@@ -649,7 +649,7 @@ impl Core {
                 }
                 Widget::Notes => {
                     let create = CommandId::CreateNote;
-                    items.push(item(create.name().into(), "square.and.pencil", Box::new(move |c| c.run_command(create))));
+                    items.push(item(ajar_core::l10n::name(create.name()), "square.and.pencil", Box::new(move |c| c.run_command(create))));
                     if !layout.hide_titles {
                         for note in self.on_page(self.widget_notes(), kind) {
                             let (id, folder) = (note.id.clone(), self.notes_folder());
@@ -682,7 +682,7 @@ impl Core {
         }
         let manage = CommandId::ManageWidgets;
         let settings = Box::new(|c: &mut Core| c.show_widget_settings(SettingsTab::Widgets));
-        items.push(item(manage.name().into(), manage.symbol(), settings).section());
+        items.push(item(ajar_core::l10n::name(manage.name()), manage.symbol(), settings).section());
         let (slots, stored) = (layout.slots(), self.stored_widgets());
         if let Some(index) = layout.index(kind) {
             let to = |neighbour: Option<&Slot>| {
@@ -841,7 +841,7 @@ impl Core {
         json!({
             "k": "weather", "city": f.place.city, "failed": self.widgets.weather_failed, "first": lead,
             "sunny": first.condition.starts_with("clearsky_day"), "hours": hours[1..].iter().map(view).collect::<Vec<_>>(),
-            "help": tr!("Updated %@", tr!("%@ at %@", own.text(at, "MMM d, yyyy"), own.clock(at, false))),
+            "help": tr!("Updated %@", tr!("%@ at %@", own.text(at, &own.style.medium), own.clock(at, false))),
         })
     }
     fn clock_card(&self, layout: &Layout) -> Value {

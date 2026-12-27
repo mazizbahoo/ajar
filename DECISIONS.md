@@ -322,3 +322,11 @@ unsupported, since their format is not documented and a guess could take someone
 `appearance.background`, and keys of features we don't have are left out.
 
 **Alt+Space in a recorder.** Windows keeps this chord for a window's own menu and the page never hears it, so the window passes it on.
+
+**Opening animation.** Its glow uses the interface accent, not our brand colour, and its jar comes from `brand/`. The guide has no
+accessibility step, as Windows needs no such permission.
+
+**Dropping an export on the guide.** Files dropped on the window are read by the shell, never by the page, which has no file access.
+
+**Languages.** The original's catalogue is reused where a text is the same; texts about Windows are translated by us, not by native speakers.
+The first start takes the first language of Windows if we ship it, else English; a change waits for a relaunch, as in the original.

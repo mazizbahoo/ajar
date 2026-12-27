@@ -463,7 +463,7 @@ impl Page<'_> {
             if group.replace(command.group()) != Some(command.group()) {
                 self.group(command.group().title()).enabled(on);
             }
-            let (id, name) = (command.entry_id(), tr(command.name()));
+            let (id, name) = (command.entry_id(), ajar_core::l10n::name(command.name()));
             let line = Line::item(&id, name.clone()).icon(Icon::tile(command.symbol(), self.tab.tint()));
             self.line(self.window_item(line, &id, &name, is_listed, HotKeyAction::WindowCommand(command)).listed(c, &id, &name));
         }

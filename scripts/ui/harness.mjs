@@ -18,6 +18,35 @@ export function tone(path) {
   return path;
 }
 
+/** In the page: tells every text and label that comes up, but not what is typed or what `t()` made. */
+function listenToTexts() {
+  const told = new Set();
+  window.addEventListener('DOMContentLoaded', () => {
+    const look = () => {
+      const all = [];
+      const add = (t, e) => {
+        const text = t?.trim();
+        if (text && /\p{L}{2}/u.test(text) && !told.has(text) && !window.uiTexts?.has(text)) {
+          told.add(text);
+          all.push(`${text}\t${e.closest('[class]')?.getAttribute('class') ?? e.tagName}`);
+        }
+      };
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (n.nodeType === 3) add(n.data, n.parentElement);
+        else for (const a of ['aria-label', 'title', 'placeholder', 'alt']) add(n.getAttribute(a), n);
+      }
+      if (all.length) window.seenText(all);
+    };
+    let waits = false;
+    new MutationObserver(() => {
+      if (waits) return;
+      waits = true;
+      setTimeout(() => ((waits = false), look()), 30);
+    }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+  });
+}
+
 /** Runs `story` on a fresh core with a home folder of its own; every script has its own port, so they can run at once. */
 export async function shots(port, story) {
   const out = process.argv[2] ?? 'shots';
@@ -34,11 +63,18 @@ export async function shots(port, story) {
     page.setDefaultTimeout(5000);
     // A 404 is a picture this computer can't draw; the interface shows a glyph then.
     const problems = [];
-    const watch = (p) => {
+    // For `texts.mjs`: whatever any window shows.
+    const seen = new Set();
+    const audits = process.env.AJAR_TEXTS;
+    const watch = async (p) => {
+      if (audits) {
+        await p.exposeFunction('seenText', (all) => all.forEach((t) => seen.add(t)));
+        await p.addInitScript(listenToTexts);
+      }
       p.on('pageerror', (e) => problems.push(String(e)));
       p.on('console', (m) => m.type() === 'error' && !m.text().includes('404') && problems.push(m.text()));
     };
-    watch(page);
+    await watch(page);
     const call = (command, args = {}) => page.evaluate(([c, a]) => fetch(`/invoke/palette/${c}`, { method: 'POST', body: JSON.stringify(a) }), [command, args]);
     const shot = async (name) => {
       await page.waitForTimeout(350);
@@ -59,13 +95,17 @@ export async function shots(port, story) {
     const open = async (view, width, height) => {
       const other = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
       other.setDefaultTimeout(5000);
-      watch(other);
+      await watch(other);
       await other.goto(`http://127.0.0.1:${port}/?view=${view}`);
       return other;
     };
     await page.goto(`http://127.0.0.1:${port}/?view=palette`);
     await page.waitForSelector('.panel', { state: 'attached', timeout: 5000 });
     await story({ page, call, shot, press, type, top, open, out, data, home });
+    if (audits) {
+      const said = await call('dev.said').then(() => page.evaluate(() => fetch('/invoke/palette/dev.said', { method: 'POST', body: '{}' }).then((r) => r.json())));
+      writeFileSync(join(audits, `${port}.json`), JSON.stringify({ seen: [...seen], said: said.ok }));
+    }
     if (problems.length) throw new Error(problems.join('\n'));
     console.log('ok');
   } finally {

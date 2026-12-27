@@ -5,25 +5,12 @@ use crate::dialog::{Dialog, Role, Tone};
 use crate::hotkeys::HyperStatus;
 use crate::Core;
 use ajar_core::hotkeys::{HotKeyAction, HyperKey, Modifiers, QuickPress};
-use ajar_core::l10n::tr;
+use ajar_core::l10n::LANGUAGES;
 use ajar_core::launcher::entry::Icon;
 use ajar_core::launcher::CommandId;
 use ajar_core::settings::Key;
 use ajar_core::tr;
 use serde_json::{json, Value};
-
-/// Each language names itself, so someone who picked the wrong one can still find their own.
-pub(crate) const LANGUAGES: [(&str, &str); 9] = [
-    ("en", "English"),
-    ("de", "Deutsch"),
-    ("es", "Español"),
-    ("fr", "Français"),
-    ("ja", "日本語"),
-    ("ko", "한국어"),
-    ("pt", "Português"),
-    ("ru", "Русский"),
-    ("zh-Hans", "简体中文"),
-];
 
 fn named<const N: usize>(all: [(&str, String); N]) -> Vec<(Value, String)> {
     all.into_iter().map(|(raw, title)| (raw.into(), title)).collect()
@@ -49,7 +36,7 @@ impl Page<'_> {
 
         let languages = LANGUAGES.iter().map(|(raw, title)| json!({ "value": raw, "title": title })).collect();
         self.group("General")
-            .line(Line::new("Language").pick(c.look().language.into(), languages, |c, v| c.set_setting(Key::Language, v.clone())))
+            .line(Line::new("Language").pick(c.chosen_language().into(), languages, |c, v| c.set_setting(Key::Language, v.clone())))
             .line(
                 Line::new("Welcome guide")
                     .sub(tr!("The steps %@ showed on first launch.", ajar_core::brand::NAME))
@@ -190,7 +177,7 @@ impl Page<'_> {
         let c = self.c;
         let all: Vec<CommandId> = c.chosen_bar_commands();
         let option = |id: CommandId| {
-            json!({ "value": id.raw(), "title": tr(id.name()), "icon": Icon::symbol(id.symbol()),
+            json!({ "value": id.raw(), "title": ajar_core::l10n::name(id.name()), "icon": Icon::symbol(id.symbol()),
                     "section": (!c.offers(id)).then(|| tr!("Off")) })
         };
         // One that is off stays on offer, so its place is ready the moment it is turned on.

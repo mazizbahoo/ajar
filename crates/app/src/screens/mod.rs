@@ -57,7 +57,7 @@ pub trait Screen: Sync {
         0
     }
     fn placeholder(&self, c: &Core) -> String {
-        c.palette.mode().placeholder().into()
+        c.palette.mode().placeholder()
     }
     fn actions(&self, _: &Core, _: usize) -> Option<Menu> {
         None

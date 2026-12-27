@@ -34,18 +34,21 @@ pub struct Calculator {
     pub(crate) region: Region,
     pub(crate) region_revision: u64,
     pub(crate) system: NumberFormat,
+    /// The interface's names of months and days.
+    words: DateStyle,
     memo: RefCell<Option<(Key_, Option<CalcResult>)>>,
     /// The query whose missing rates were asked for, and a number that moves when that changes.
     waiting: (Option<String>, u64),
 }
 
 impl Calculator {
-    pub fn new(rates: &str, history: &str, region: Region) -> Self {
+    pub fn new(rates: &str, history: &str, region: Region, words: DateStyle) -> Self {
         let mut c = Self {
             rates: RateStore::from_json(rates),
             history: History::from_json(history),
             calendar: Calendar::default(),
             region: Region::default(),
+            words,
             region_revision: 0,
             system: NumberFormat::ENGLISH,
             memo: RefCell::default(),
@@ -59,7 +62,7 @@ impl Calculator {
             NumberFormat::new(&r.decimal, r.grouping.as_deref(), r.primary, r.secondary).unwrap_or(NumberFormat::ENGLISH);
         self.calendar = Calendar {
             zone: Zone::get(&r.zone).unwrap_or_else(Zone::utc),
-            style: Arc::new(DateStyle { clock: r.clock.clone(), am: r.am.clone(), pm: r.pm.clone(), ..Default::default() }),
+            style: Arc::new(DateStyle { clock: r.clock.clone(), am: r.am.clone(), pm: r.pm.clone(), ..self.words.clone() }),
             first_weekday: r.first_weekday,
             first_week_days: r.first_week_days,
         };
@@ -98,7 +101,7 @@ pub fn relative_moment(calendar: &Calendar, at: f64, now: f64) -> String {
     } else if day.tomorrow().is_ok_and(|d| d == today) {
         tr!("yesterday at %@", clock)
     } else {
-        tr!("%@ at %@", calendar.text(at, "MMM d, yyyy"), clock)
+        tr!("%@ at %@", calendar.text(at, &calendar.style.medium), clock)
     }
 }
 
@@ -142,7 +145,7 @@ impl Core {
         } else if day.tomorrow().is_ok_and(|d| d == today) {
             tr!("Yesterday at %@", clock)
         } else {
-            tr!("%@ at %@", calendar.text(at, "MMM d, yyyy"), clock)
+            tr!("%@ at %@", calendar.text(at, &calendar.style.medium), clock)
         }
     }
     pub fn number_format(&self) -> NumberFormat {

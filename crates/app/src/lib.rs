@@ -36,6 +36,7 @@ pub mod widgets;
 pub use palette::{KeyPress, OpenMenu, PLACEHOLDERS};
 pub use store::DataDir;
 
+use crate::dialog::{Button, Dialog, Role, Tone};
 use ajar_core::custom_commands::{store::CommandStore, CustomCommand};
 use ajar_core::hotkeys::{HotKeyAction, KeyNames};
 use ajar_core::launcher::ranking::LauncherRankingStore;
@@ -85,6 +86,8 @@ pub trait Host: Send + Sync + 'static {
     /// Windows' own window for sending a file to someone.
     fn share(&self, path: String);
     fn quit(&self);
+    /// Quits and starts again.
+    fn relaunch(&self);
 }
 
 /// A window with a frame of its own: `settings`, `output`, `onboarding`.
@@ -243,6 +246,13 @@ impl App {
     ) -> Arc<Self> {
         let now = platform.now();
         let mut defaults = Defaults::from_json(&data.read(PREFERENCES));
+        let region = platform.region();
+        let language = ajar_core::l10n::chosen(defaults.opt_str(Key::Language), &region.languages);
+        ajar_core::l10n::set_language(language);
+        // The first start settles it: later changes of the computer's language leave ours alone.
+        if defaults.opt_str(Key::Language).is_none() {
+            defaults.set(Key::Language, language);
+        }
         let names = KeyNames { characters: platform.key_characters(), hyper: None };
         let shortcuts = hotkeys::Shortcuts::load(&mut defaults, names);
         let ranking = LauncherRankingStore::from_json(&data.read(RANKING), now);
@@ -250,7 +260,9 @@ impl App {
         let calc = calculator::Calculator::new(
             &data.read(RATES),
             &data.read(CALCULATIONS),
-            platform.region(),
+            region,
+            // Clocks are the region's, words the interface's.
+            Some(language).filter(|l| *l != "en").and_then(|l| platform.date_style(l)).unwrap_or_default(),
         );
         let app = Arc::new_cyclic(|weak| App {
             core: Mutex::new(Core {
@@ -834,8 +846,28 @@ impl Core {
             accent: a.accent.map(|[r, g, b]| format!("rgb({r} {g} {b})")),
             animations: self.defaults.bool(Key::AnimationsEnabled) && !a.reduced_motion,
             scale: self.scale(),
-            language: self.defaults.opt_str(Key::Language).unwrap_or("en").into(),
+            language: ajar_core::l10n::language().into(),
         }
+    }
+    pub(crate) fn chosen_language(&self) -> &'static str {
+        ajar_core::l10n::chosen(self.defaults.opt_str(Key::Language), &[])
+    }
+    /// What is on the screen keeps its language until the app starts again.
+    fn offer_relaunch(&mut self) {
+        let is_pending = |c: &Core| c.chosen_language() != ajar_core::l10n::language();
+        if !is_pending(self) {
+            return;
+        }
+        let name = ajar_core::brand::NAME;
+        let buttons = vec![Button::new(tr!("Relaunch"), Role::Standard), Button::new(tr!("Later"), Role::Cancel)];
+        let dialog = Dialog::new(tr!("Relaunch %@?", name), buttons)
+            .message(tr!("The new language applies after %@ relaunches.", name))
+            .symbol("globe", Tone::Neutral);
+        self.confirm(dialog, move |c| {
+            if is_pending(c) {
+                c.cx.host.relaunch();
+            }
+        });
     }
     pub fn scale(&self) -> f64 {
         match self.defaults.str(Key::InterfaceSize) {
@@ -973,6 +1005,9 @@ impl Core {
         }
         if key == Key::NavigationEnabled && !self.defaults.bool(key) && matches!(self.palette.mode(), PaletteMode::SwitchWindows | PaletteMode::MenuSearch) {
             self.palette.prepare(PaletteMode::Launcher);
+        }
+        if key == Key::Language {
+            self.offer_relaunch();
         }
         if key == Key::ShowInMenuBar {
             self.publish_tray();

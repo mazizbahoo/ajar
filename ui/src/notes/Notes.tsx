@@ -3,7 +3,7 @@ import { bridge, send } from '../bridge';
 import { KeyCaps } from '../KeyCaps';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
-import { t } from '../t';
+import { counted, t } from '../t';
 import type { Look } from '../types';
 import type { Action, Formatting } from './editing';
 import { Editor } from './editor';
@@ -307,9 +307,9 @@ function Counts({ source }: { source: string }) {
       {/* Where there is no room beside it, the count wraps out of sight whole. */}
       <i />
       <span>
-        <span>{t('%@ words', words.toLocaleString())}</span>
+        <span>{counted(words, '%@ word', '%@ words')}</span>
         <span aria-hidden>·</span>
-        <span>{t('%@ characters', source.length.toLocaleString())}</span>
+        <span>{counted(source.length, '%@ character', '%@ characters')}</span>
       </span>
     </p>
   );

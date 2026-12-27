@@ -27,17 +27,19 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - settings.json, backups (`.ajar`) and Raycast exports: the file kept equal both ways, the commands, Settings › Backup and its report. Tested
   here and in Chrome; its Windows step (shots 102–103) has not run yet.
 
+- The welcome guide with the Raycast import and the opening animation; all nine interface languages (`scripts/languages.mjs check` finds texts
+  that lack one, `scripts/ui/texts.mjs` finds texts that never pass the translator). Their Windows step has not run yet.
+
 ## Half done
-- Notes: texts use `t()` of `ui/src/t.ts`, whose catalogue waits for the languages.
-- Settings: no sync, AI or extension
-  pages yet. The welcome guide lacks its Raycast import and its opening animation.
-- Stage 1: Check for Updates and Support in the tray; launcher tests for launcher files and the settings file; `tr!` around every UI string.
+- A few sentences the Windows side builds itself may still be English.
+- Settings: no sync, AI or extension pages yet.
+- Stage 1: Check for Updates and Support in the tray; launcher tests for launcher files and the settings file.
 - Memory asleep is not measured.
 
 ## Next step
 - Read the Windows run of the Backup push. The run of `8b0483d` failed because the guide's recorder never heard Alt+Space; `framed.rs`
   now tells it from the window. Then mark the Settings, Notes, Deeplinks and Backup rows its steps prove.
-- The guide's Import step (`OnboardingSetupPages.swift`), its opening animation, then the interface languages and folder sync.
+- Folder sync (`docs/features/icloud-sync.md`), then the rest of stage 4 in `PARITY.md`.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.
 

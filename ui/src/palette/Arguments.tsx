@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { t } from '../t';
 import { send } from '../bridge';
 import { IconView } from '../IconView';
 import { Symbol } from '../Symbol';
@@ -30,7 +31,7 @@ export function Arguments({ strip, focused, token }: { strip: Strip; focused: st
           'data-empty': !f.value || undefined,
           className: 'argument',
           style: { '--letters': [...f.title].length } as React.CSSProperties,
-          title: owed ? `${f.title} — required` : f.optional ? `${f.title} — optional` : f.title,
+          title: owed ? t('%@ — required', f.title) : f.optional ? t('%@ — optional', f.title) : f.title,
           'aria-label': f.title,
           onFocus: () => void (strip.focus !== f.id && send('palette.argument', { field: f.id })),
           onBlur: () => setVisited((v) => new Set(v).add(f.id)),

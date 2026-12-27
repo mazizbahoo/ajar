@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { t } from '../t';
 import { bridge, send } from '../bridge';
 import { Stage } from '../palette/ClipPreview';
 import { Symbol } from '../Symbol';
@@ -48,7 +49,7 @@ function Panel({ shown, scale }: { shown: Shown; scale: number }) {
   return (
     <main className="quicklook" ref={panel} tabIndex={-1} role="dialog" aria-label={shown.title} style={size ?? { visibility: 'hidden' }}>
       <header>
-        <button aria-label="Close" title="Esc" tabIndex={-1} onClick={() => send('quicklook.close')}>
+        <button aria-label={t('Close')} title="Esc" tabIndex={-1} onClick={() => send('quicklook.close')}>
           <Symbol name="xmark" weight={2.4} />
         </button>
         <h1>{shown.title}</h1>

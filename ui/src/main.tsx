@@ -5,6 +5,7 @@ import '../tokens.css';
 import './base.css';
 import { bridge, connect, isTauri, view } from './bridge';
 import { applyLook } from './look';
+import { setCatalog } from './t';
 import { publishSprings } from './spring';
 import type { Look } from './types';
 
@@ -22,6 +23,9 @@ const views = {
   hud: lazy(() => import('./hud/Hud').then((m) => ({ default: m.Hud }))),
 } as const;
 
+/** The page's own texts in every language but English; only the one in use is fetched. */
+const catalogs = import.meta.glob<Parameters<typeof setCatalog>[0]>('./locale/*.json', { import: 'default' });
+
 function Window() {
   const [look, setLook] = useState<Look | null>(null);
   useEffect(() => {
@@ -30,7 +34,12 @@ function Window() {
       setLook(next);
     };
     const stop = bridge.listen((event, payload) => event === 'look' && show(payload as Look));
-    void bridge.invoke<Look>('look').then(show);
+    void bridge.invoke<Look>('look').then(async (first) => {
+      // The language is the same until the app starts again.
+      const words = catalogs[`./locale/${first.language}.json`];
+      if (words) setCatalog(await words());
+      show(first);
+    });
     return stop;
   }, []);
   const View = views[view as keyof typeof views];
