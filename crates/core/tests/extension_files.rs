@@ -114,3 +114,29 @@ fn the_tools_are_the_ones_we_know() {
     let words = build_words(&["src/list.tsx".into()], "out");
     assert!(words.contains(&"src/list.tsx".to_string()) && words.iter().any(|w| w.contains("@raycast/api")), "{words:?}");
 }
+
+#[test]
+fn nothing_of_a_try_that_was_cut_short_is_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = Library(dir.path().into());
+    let folder = library.making("jane.boats").unwrap();
+    std::fs::write(folder.join("old.js"), "").unwrap();
+    let again = library.making("jane.boats").unwrap();
+    assert_eq!((again.clone(), std::fs::read_dir(again).unwrap().count()), (folder, 0));
+}
+#[test]
+fn only_the_same_place_or_a_known_name_replaces_one() {
+    use ajar_core::extensions::source::{PackageManager, Source};
+    let github = |link: &str| Source::GitHub { link: link.into() };
+    let store = Source::Store { version: "1".into() };
+    assert!(github("https://github.com/Sam/Tides/tree/new").may_replace(&github("sam/tides")));
+    assert!(!github("eve/tides").may_replace(&github("sam/tides")) && !github("sam/tides").may_replace(&store) && !Source::Folder.may_replace(&store));
+    assert!(store.may_replace(&github("sam/tides")) && Source::Folder.may_replace(&Source::Folder));
+    assert!(PackageManager::Pnpm.arguments().contains(&"--ignore-pnpmfile"));
+    assert_eq!(PackageManager::Yarn.arguments_of("4.9.1\n"), ["install", "--mode=skip-build"]);
+    assert_eq!(PackageManager::Yarn.arguments_of("1.22.22"), ["install", "--ignore-scripts"]);
+    for file in [".pnpmfile.cjs", ".pnpmfile.mjs", ".yarnrc.yml", ".yarn/releases/yarn.cjs", ".npmrc", "bunfig.toml"] {
+        assert!(PackageManager::reads(file), "{file}");
+    }
+    assert!(!PackageManager::reads("src/npmrc.ts") && !PackageManager::reads("package.json"));
+}

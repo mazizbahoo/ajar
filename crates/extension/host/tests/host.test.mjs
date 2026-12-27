@@ -111,7 +111,7 @@ test('a form holds what is typed, follows its extension, and sends it all', asyn
       return h(Form, { enableDrafts: true, actions: h(ActionPanel, null, h(Action.SubmitForm, { onSubmit: (v) => console.log(JSON.stringify(v)) }), h(Action, { title: 'Reset', onAction: () => { area.current.reset(); area.current.focus(); } })) },
         h(Form.TextField, { id: 'name', title: 'Name', value: name, onChange: (v) => set(v.toUpperCase()), error: name ? undefined : 'Needed' }),
         h(Form.TextArea, { id: 'about', defaultValue: 'start', storeValue: true, ref: area }),
-        h(Form.PasswordField, { id: 'secret' }), h(Form.Checkbox, { id: 'on', label: 'On' }), h(Form.Separator), h(Form.Description, { text: 'Words' }),
+        h(Form.PasswordField, { id: 'secret', storeValue: true }), h(Form.Checkbox, { id: 'on', label: 'On' }), h(Form.Separator), h(Form.Description, { text: 'Words' }),
         h(Form.Dropdown, { id: 'pick' }, h(Form.Dropdown.Section, { title: 'S' }, h(Form.Dropdown.Item, { value: 'x', title: 'X' })), h(Form.Dropdown.Item, { value: 'y', title: 'Y' })),
         h(Form.TagPicker, { id: 'tags', defaultValue: ['a'] }, h(Form.TagPicker.Item, { value: 'a', title: 'A' })),
         h(Form.DatePicker, { id: 'when', type: Form.DatePicker.Type.Date }), h(Form.FilePicker, { id: 'files', allowMultipleSelection: false })); };`,
@@ -125,7 +125,9 @@ test('a form holds what is typed, follows its extension, and sends it all', asyn
   r.tell('change', { node: by('name').key, value: 'boat', seq: 4 });
   s = await r.screen((x) => x.fields[0].seq === 4);
   assert.equal(by('name').value, 'BOAT');
-  assert.equal((await r.next('draft')).values.name, 'BOAT');
+  // Both go to a file, where a password never belongs.
+  const draft = (await r.next('draft')).values;
+  assert.deepEqual([draft.name, 'secret' in draft], ['BOAT', false]);
   r.tell('change', { node: by('when').key, value: 86400000, seq: 1 });
   r.tell('change', { node: by('on').key, value: true, seq: 1 });
   const [submit, reset] = actions(s.actions);
@@ -134,6 +136,7 @@ test('a form holds what is typed, follows its extension, and sends it all', asyn
     name: 'BOAT', about: 'kept', secret: '', on: true, pick: 'x', tags: ['a'], when: '1970-01-02T00:00:00.000Z', files: [],
   });
   assert.deepEqual(await r.next('store'), { key: 'form about', value: 'kept' });
+  assert.equal(r.heard.find((m) => m.method === 'store'), undefined);
   r.run(reset.key);
   await r.next('form.focus');
   s = await r.screen((x) => x.fields[1].reset === 1);
@@ -300,4 +303,20 @@ test('a part in Swift fails only when it is used', async (t) => {
   const r = await host(t, `const { measure } = require('swift:../../swift'); module.exports.default = async () => { console.log('before'); await measure(); };`, { mode: 'no-view' });
   assert.equal((await r.next('log')).text, 'before');
   assert.match((await r.next('failed')).message, /Swift and only runs on macOS/);
+});
+test('programs it starts never get between the host and the app', async (t) => {
+  const r = await host(t, `const c = require('child_process'); const say = (n) => ['-e', "process.stdout.write('half a line " + n + "')"];
+    module.exports.default = async () => {
+      await new Promise((done) => c.spawn(process.execPath, say(1), { stdio: 'inherit' }).on('exit', done));
+      c.spawnSync(process.execPath, say(2), { stdio: ['inherit', 1, 'pipe'] });
+      console.log(c.execFileSync(process.execPath, say(3)).toString()); };`, { mode: 'no-view' });
+  assert.equal((await r.next('log')).text, 'half a line 3');
+  await r.next('done');
+  assert.equal(r.stray.length, 0);
+});
+test('a program only a Mac has is named as one', async (t) => {
+  const r = await host(t, `const { execFile } = require('child_process'); const run = require('util').promisify(execFile);
+    module.exports.default = async () => { await run('osascript', ['-e', '1']).catch((e) => console.log(e.message)); await run('/usr/bin/osascript'); };`, { mode: 'no-view' });
+  assert.match((await r.next('log')).text, /only macOS has/);
+  assert.match((await r.next('failed')).message, /“osascript”, which only macOS has/);
 });

@@ -53,6 +53,9 @@ fn path_with(program: &Path) -> Option<std::ffi::OsString> {
 pub struct Talk {
     lines: Option<Arc<Sender<String>>>,
     child: Arc<Mutex<Child>>,
+    /// What it starts stays when it goes.
+    #[cfg(unix)]
+    alone: bool,
     #[cfg(windows)]
     job: Option<crate::windows::job::Job>,
 }
@@ -67,10 +70,10 @@ impl Voice {
     }
 }
 impl Talk {
-    /// `heard` gets every line it prints and then None, on a thread of its own.
+    /// `heard` gets every line it prints and then None, on a thread of its own. The apps it opens outlive it.
     pub fn start(program: &Path, words: &[&OsStr], folder: &Path, mut heard: impl FnMut(Option<String>, &Voice) + Send + 'static) -> std::io::Result<Self> {
         let mut c = command(program, folder);
-        Self::of(c.args(words), move |what, voice| match what {
+        Self::of(c.args(words), true, move |what, voice| match what {
             Heard::Line(line) => heard(Some(line), voice),
             Heard::TooLong => {}
             Heard::Ended { .. } => heard(None, voice),
@@ -83,14 +86,14 @@ impl Talk {
         c.envs(path_with(&start.program).map(|path| ("PATH", path)));
         c.envs(start.variables.iter().map(|(name, value)| (name, value)));
         start.without.iter().for_each(|name| _ = c.env_remove(name));
-        Self::of(&mut c, heard)
+        Self::of(&mut c, false, heard)
     }
-    fn of(c: &mut Command, mut heard: impl FnMut(Heard, &Voice) + Send + 'static) -> std::io::Result<Self> {
+    fn of(c: &mut Command, alone: bool, mut heard: impl FnMut(Heard, &Voice) + Send + 'static) -> std::io::Result<Self> {
         #[cfg(unix)]
         std::os::unix::process::CommandExt::process_group(c, 0);
         let mut child = c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
         #[cfg(windows)]
-        let job = crate::windows::job::Job::of(&child);
+        let job = crate::windows::job::Job::of(&child, alone);
         let (mut input, output) = (child.stdin.take().unwrap(), child.stdout.take().unwrap());
         let mut aside = child.stderr.take().unwrap();
         let said = Arc::new(Mutex::new(Vec::<u8>::new()));
@@ -153,6 +156,8 @@ impl Talk {
         Ok(Self {
             lines: Some(lines),
             child,
+            #[cfg(unix)]
+            alone,
             #[cfg(windows)]
             job,
         })
@@ -178,6 +183,8 @@ impl Drop for Talk {
     fn drop(&mut self) {
         self.lines = None;
         let child = self.child.clone();
+        #[cfg(unix)]
+        let alone = self.alone;
         #[cfg(windows)]
         let _job = self.job.take();
         std::thread::spawn(move || {
@@ -192,7 +199,9 @@ impl Drop for Talk {
             }
             let mut child = child.lock().unwrap();
             #[cfg(unix)]
-            let _ = Command::new("kill").args(["-9", "--", &format!("-{}", child.id())]).status();
+            if !alone {
+                let _ = Command::new("kill").args(["-9", "--", &format!("-{}", child.id())]).status();
+            }
             let _ = child.kill();
             let _ = child.wait();
         });
@@ -204,13 +213,16 @@ impl Drop for Talk {
 pub fn run(program: &Path, words: &[&OsStr], folder: &Path, stop: &AtomicBool) -> std::io::Result<(bool, String)> {
     let mut c = command(program, folder);
     // Some of these ask questions, which nobody would see.
-    c.args(words).env("CI", "1").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    c.args(words).env("CI", "1");
+    // A newer Yarn puts packages where other tools look for them only when it is told to.
+    c.env("YARN_NODE_LINKER", "node-modules").env("YARN_ENABLE_IMMUTABLE_INSTALLS", "false");
+    c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     c.envs(path_with(program).map(|path| ("PATH", path)));
     #[cfg(unix)]
     std::os::unix::process::CommandExt::process_group(&mut c, 0);
     let mut child = c.spawn()?;
     #[cfg(windows)]
-    let _job = crate::windows::job::Job::of(&child);
+    let _job = crate::windows::job::Job::of(&child, false);
     let tail = Arc::new(Mutex::new(Vec::<u8>::new()));
     let read = |mut from: Box<dyn Read + Send>| {
         let tail = tail.clone();

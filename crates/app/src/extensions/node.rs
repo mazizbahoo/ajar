@@ -17,6 +17,8 @@ pub(super) struct Node {
     waiting: Vec<Waiting>,
     /// The one there was too old, or none was.
     is_missing: bool,
+    /// Someone among those who wait wants one fetched.
+    may_fetch: bool,
 }
 
 /// Folders the user named, separated like the PATH.
@@ -69,6 +71,7 @@ impl Core {
         }
         self.extensions.node.waiting.push(Box::new(then));
         self.extensions.node.is_missing &= !may_fetch;
+        self.extensions.node.may_fetch |= may_fetch;
         if std::mem::replace(&mut self.extensions.node.is_looking, true) {
             return;
         }
@@ -77,7 +80,7 @@ impl Core {
         self.background(
             move |p| find(p, &tools, &folders),
             move |c, found| match found {
-                None if may_fetch => {
+                None if c.extensions.node.may_fetch => {
                     c.hud("progress", &tr!("Getting Node.js, which extensions run in…"));
                     c.background(
                         move |p| fetch(p, &place),
@@ -99,7 +102,7 @@ impl Core {
     }
     fn found_node(&mut self, node: Option<PathBuf>) {
         let n = &mut self.extensions.node;
-        (n.path, n.is_looking, n.is_missing) = (node.clone(), false, node.is_none());
+        (n.path, n.is_looking, n.is_missing, n.may_fetch) = (node.clone(), false, node.is_none(), false);
         for then in std::mem::take(&mut n.waiting) {
             then(self, node.clone());
         }

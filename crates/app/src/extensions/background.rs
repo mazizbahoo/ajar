@@ -104,7 +104,8 @@ impl Core {
             })
         });
         let is_running = |r: &CommandRef| self.extensions.quiet.iter().chain(&self.extensions.front).any(|s| s.command == *r);
-        all.filter(|(r, _)| !is_running(r)).collect()
+        let is_near = |r: &CommandRef| self.extensions.starting.contains(r) || self.extensions.install.is_busy(&r.extension);
+        all.filter(|(r, _)| !is_running(r) && !is_near(r)).collect()
     }
     /// Runs what is due by now.
     pub fn run_due_extensions(&mut self) {
@@ -112,7 +113,7 @@ impl Core {
         let mut due = self.due_extensions();
         due.retain(|(_, at)| *at <= now);
         due.sort_by(|a, b| a.1.total_cmp(&b.1));
-        let room = MOST_AT_ONCE.saturating_sub(self.extensions.quiet.len());
+        let room = MOST_AT_ONCE.saturating_sub(self.extensions.quiet.len() + self.extensions.starting.len());
         for (command, _) in due.into_iter().take(room) {
             self.refresh_extension(&command);
         }

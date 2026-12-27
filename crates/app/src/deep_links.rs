@@ -5,7 +5,7 @@ use crate::{App, Core};
 use ajar_core::brand;
 use ajar_core::custom_commands::{Argument, MAX_ARGUMENTS};
 use ajar_core::deeplink::{asks, Arguments, consent_key, consent_parts, has_scheme, Context, DeepLink, Input, Source, SEARCH_HOST, WINDOW_SIZE_HOST};
-use ajar_core::extensions::source::{Given, RAYCAST_SCHEMES};
+use ajar_core::extensions::source::{Given, RaycastLink, RAYCAST_SCHEMES};
 use ajar_core::extensions::CommandRef;
 use ajar_core::hotkeys::HotKeyAction;
 use ajar_core::launcher::{AppEntry, CommandId, SystemAction, Visibility};
@@ -48,7 +48,7 @@ impl Core {
         }
     }
     pub(crate) fn open_link(&mut self, link: &str, source: Source) {
-        if self.open_raycast_link(link, source == Source::Own) {
+        if RaycastLink::parse(link).is_some_and(|l| self.open_raycast_link(l, source == Source::Own)) {
             return;
         }
         match DeepLink::parse(link, brand::SCHEME) {

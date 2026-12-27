@@ -12,6 +12,7 @@ import { back, Guard, Stack } from './navigation';
 import { find, render, spoil, urgent, type Node, type Root } from './reconciler';
 import { mainOf, menuAt, resend, screen, valueOf, valuesOf } from './serialize';
 import { listen, takeOutput, tell, tellRaw } from './wire';
+import { onlyOnMacs, watchPrograms } from './programs';
 
 const own: Record<string, unknown> = {
   react: React,
@@ -59,12 +60,12 @@ function draw() {
     if (launch.mode === 'menu-bar') return settle(shown);
     tellRaw('screen', screen(shown, root.children.filter((c) => c.type === 'screen').length - 1));
     const main = mainOf(shown);
-    if (hasTyped && main?.type === 'form' && main.props.enableDrafts) tell('draft', { values: valuesOf(main) });
+    if (hasTyped && main?.type === 'form' && main.props.enableDrafts) tell('draft', { values: valuesOf(main, true) });
     hasTyped = false;
   });
 }
 const said = (e: unknown) =>
-  e instanceof Error ? { message: e.message || e.name, stack: e.stack } : { message: String(e), stack: undefined };
+  e instanceof Error ? { message: onlyOnMacs(e.message) ?? (e.message || e.name), stack: e.stack } : { message: String(e), stack: undefined };
 function failed(e: unknown) {
   if (isOver) return;
   isOver = true;
@@ -157,6 +158,7 @@ function start(l: Launch) {
 }
 
 takeOutput();
+watchPrograms();
 onChanged(draw);
 process.on('uncaughtException', (e) => (hasDrawn ? tell('problem', said(e)) : failed(e)));
 process.on('unhandledRejection', (e) => (hasDrawn ? tell('problem', said(e)) : failed(e)));

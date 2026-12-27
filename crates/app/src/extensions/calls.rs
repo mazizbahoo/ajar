@@ -235,6 +235,7 @@ impl Core {
                 }
                 done
             }
+            "create" if quiet => Err(tr!("A command that runs by itself can’t open another one.")),
             "create" => {
                 let of = |name: &str| text(&p["values"][name]).unwrap_or_default();
                 match p["kind"].as_str() {
@@ -353,8 +354,17 @@ impl Core {
     fn extension_opens(&mut self, run: u64, id: u64, p: &Value) {
         let link = text(&p["target"]).unwrap_or_default();
         let app = text(&p["application"]).map(|a| self.identity_of(&a));
-        if app.is_none() && self.open_raycast_link(&link, true) {
-            return self.reply_to(run, id, Ok(Value::Null));
+        if let Some(link) = RaycastLink::parse(&link).filter(|_| app.is_none()) {
+            let Some(s) = self.session(run) else { return };
+            let (from, role) = (s.command.clone(), s.role);
+            return match link {
+                RaycastLink::Command { command, given } if self.extensions.get(&command).is_some() => self.extension_starts(run, id, &from, role, command, given),
+                _ if role == Role::Quiet => self.reply_to(run, id, Err(tr!("A command that runs by itself can’t open another one."))),
+                link => {
+                    self.open_raycast_link(link, true);
+                    self.reply_to(run, id, Ok(Value::Null));
+                }
+            };
         }
         let to = target(&link);
         self.answer_with(run, id, move |p| p.open_with(&to, app.as_deref(), false).map(|()| Value::Null));
@@ -374,9 +384,6 @@ impl Core {
         if self.extensions.get(&command).is_none() {
             return self.reply_to(run, id, Err(tr!("This extension is no longer installed.")));
         }
-        if role == Role::Quiet && !in_background {
-            return self.reply_to(run, id, Err(tr!("A command that runs by itself can’t open another one.")));
-        }
         let arguments = p["arguments"].as_object().into_iter().flatten();
         let given = Given {
             arguments: arguments.map(|(k, v)| (k.clone(), v.as_str().map_or_else(|| v.to_string(), str::to_owned))).collect(),
@@ -384,15 +391,29 @@ impl Core {
             fallback_text: text(&p["fallbackText"]),
             in_background,
         };
+        self.extension_starts(run, id, from, role, command, given);
+    }
+    /// One command starts another, whichever way it asked for that.
+    fn extension_starts(&mut self, run: u64, id: u64, from: &CommandRef, role: Role, command: CommandRef, given: Given) {
+        if role == Role::Quiet && !given.in_background {
+            return self.reply_to(run, id, Err(tr!("A command that runs by itself can’t open another one.")));
+        }
+        let other = command.extension.clone();
+        let key = format!("launch {other}");
         let go = move |c: &mut Core| {
             c.reply_to(run, id, Ok(Value::Null));
-            c.start_extension(&command, given, if in_background { Role::Quiet } else { Role::Front }, None);
+            match given.in_background {
+                true => c.start_extension(&command, given, Role::Quiet, None),
+                false => c.run_extension_from_outside(&command, given),
+            }
         };
-        let key = format!("launch {owner}/{name}");
         let is_settled = self.extensions.installed.get(&from.extension).is_some_and(|i| i.record.settled.contains(&key));
-        let other = id_of(&owner, &name);
         if other == from.extension || is_settled {
             return go(self);
+        }
+        // Nobody asked for anything, so there is nobody to answer.
+        if role == Role::Quiet {
+            return self.reply_to(run, id, Err(tr!("It wasn’t allowed.")));
         }
         // Another one's data may be behind that command.
         let title = |c: &Core, id: &str| c.extensions.installed.get(id).map_or_else(String::new, |i| i.manifest.title.clone());
@@ -486,6 +507,14 @@ impl Core {
     }
     /// A command that is through may have left a pill: one of work that goes on is over with it, and one with a button
     /// keeps the program for as long as it can be pressed.
+    /// One that goes before its own end takes along what it stood for: its spinner and its open sign-in.
+    pub(super) fn drop_session(&mut self, s: Session) {
+        self.extensions.sign_ins.retain(|i| i.run != s.run);
+        self.settle_toast(s.run, None);
+    }
+    pub(super) fn is_at_work(&self, run: u64) -> bool {
+        self.extensions.toast.as_ref().is_some_and(|t| t.run == run && t.style == "animated")
+    }
     pub(super) fn settle_toast(&mut self, run: u64, talk: Option<Talk>) {
         let Some(toast) = self.extensions.toast.as_ref().filter(|t| t.run == run) else { return };
         if toast.style == "animated" {
@@ -521,8 +550,7 @@ impl Core {
     // ---- Links
 
     /// A `raycast://` link. False when it isn't one, or when there is nothing here for it.
-    pub(crate) fn open_raycast_link(&mut self, link: &str, is_own: bool) -> bool {
-        let Some(link) = RaycastLink::parse(link) else { return false };
+    pub(crate) fn open_raycast_link(&mut self, link: RaycastLink, is_own: bool) -> bool {
         if !self.extensions_are_on() {
             return false;
         }

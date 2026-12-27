@@ -160,7 +160,9 @@ export function valueOf(n: Node): unknown {
   if (props.kind === 'dropdown') return ordered(n, 'option')[0]?.props.value;
   return { checkbox: false, date: null, tags: [], files: [] }[props.kind as string] ?? '';
 }
-export const valuesOf = (form: Node) => Object.fromEntries(ordered(form).map((f) => [f.props.id, valueOf(f)]));
+/** `lasting` ones are written to a file, where no password belongs. */
+export const valuesOf = (form: Node, lasting = false) =>
+  Object.fromEntries(ordered(form).filter((f) => !lasting || f.props.kind !== 'password').map((f) => [f.props.id, valueOf(f)]));
 const option = (n: Node) => ({
   value: String(n.props.value),
   title: text(n.props.title) ?? '',

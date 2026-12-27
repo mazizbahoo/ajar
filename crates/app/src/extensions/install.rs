@@ -66,6 +66,8 @@ pub(crate) struct Install {
     pub only: Option<(String, String)>,
     /// Being installed or updated right now.
     pub working: BTreeSet<String>,
+    /// The one whose files the build is putting in place.
+    building: Option<String>,
     pub updates: BTreeMap<String, Listing>,
     pub raycast: Vec<Found>,
     pub link: String,
@@ -90,21 +92,26 @@ fn damaged() -> String {
 }
 
 /// Puts one together in a folder that is no extension yet, so that nothing half made is ever seen. Whatever goes wrong,
-/// that folder goes too.
-fn made(library: &Library, name: &str, source: Source, now: f64, make: impl FnOnce(&Path) -> Result<PathBuf, String>) -> Result<Installed, String> {
+/// that folder goes too. `ready` hears its id just before it takes its place.
+fn made(library: &Library, name: &str, source: Source, now: f64, ready: &dyn Fn(&str), make: impl FnOnce(&Path) -> Result<PathBuf, String>) -> Result<Installed, String> {
     let work = library.making(name).map_err(|e| e.to_string())?;
     let done = make(&work).and_then(|package| {
         let id = package::manifest(&package).map_err(|e| e.0)?.id;
         if !is_id(&id) {
             return Err(tr!("Its package.json doesn’t describe an extension."));
         }
+        // Whoever wrote it chose the name, and with it would come the other one's passwords and data.
+        if let Some(old) = Installed::load(&library.0.join(&id)).filter(|old| !source.may_replace(&old.record.source)) {
+            return Err(tr!("“%@” is already installed from somewhere else. Uninstall it first.", old.manifest.title));
+        }
+        ready(&id);
         library.put(&package, &id, source, now).map_err(|e| e.to_string())
     });
     let _ = std::fs::remove_dir_all(work);
     done
 }
 fn from_folder(library: &Library, folder: &Path, source: Source, now: f64) -> Result<Installed, String> {
-    made(library, &format!("folder-{}", now as u64), source, now, |work| {
+    made(library, &format!("folder-{}", now as u64), source, now, &|_| {}, |work| {
         let package = work.join("package");
         package::copy(folder, &package).map_err(|e| e.0)?;
         Ok(package)
@@ -112,7 +119,7 @@ fn from_folder(library: &Library, folder: &Path, source: Source, now: f64) -> Re
 }
 fn from_store(p: &dyn Platform, library: &Library, l: &Listing, source: Source, now: f64) -> Result<Installed, String> {
     let bytes = p.fetch_file(&l.download, MOST_DOWNLOAD, &AtomicBool::new(false)).map_err(offline)?;
-    made(library, &l.id(), source, now, |work| {
+    made(library, &l.id(), source, now, &|_| {}, |work| {
         let (raw, package) = (work.join("raw"), work.join("package"));
         package::unpack(&bytes, &raw).map_err(|e| e.0)?;
         let manifest = package::copy(&package::root(&raw).ok_or_else(damaged)?, &package).map_err(|e| e.0)?;
@@ -169,8 +176,8 @@ fn sources(p: &dyn Platform, r: &Repository, to: &Path, stop: &Stop) -> Result<(
         if !is_clean {
             return Err(damaged());
         }
-        // The store's pictures, which no build needs.
-        if file.starts_with("metadata/") {
+        // The store's pictures, which no build needs, and what could make the package manager run something.
+        if file.starts_with("metadata/") || PackageManager::reads(file) {
             continue;
         }
         let path = if r.folder.is_empty() { e(file) } else { format!("{}/{}", e(&r.folder), e(file)) };
@@ -201,17 +208,22 @@ struct Build {
     stop: Stop,
 }
 impl Build {
-    fn run(self, p: &dyn Platform, library: &Library, now: f64, step: &dyn Fn(String)) -> Result<Installed, String> {
+    fn run(self, p: &dyn Platform, library: &Library, now: f64, step: &dyn Fn(String), ready: &dyn Fn(&str)) -> Result<Installed, String> {
         let stop = self.stop.clone();
         let is_stopped = move || stop.load(Ordering::SeqCst);
-        made(library, &format!("github-{}", now as u64), Source::GitHub { link: self.link }, now, |work| {
+        made(library, &format!("github-{}", now as u64), Source::GitHub { link: self.link }, now, ready, |work| {
             let (source, package) = (work.join("source"), work.join("package"));
             step(tr!("Downloading…"));
             sources(p, &self.from, &source, &self.stop)?;
             let manifest = package::manifest(&source).map_err(|e| e.0)?;
             let esbuild = esbuild(p, &self.tools, &self.folders, &self.stop)?;
             step(tr!("Installing its packages with %@…", self.manager.kind.raw()));
-            let words: Vec<&OsStr> = self.manager.before.iter().map(|b| b.as_os_str()).chain(self.manager.kind.arguments().iter().map(OsStr::new)).collect();
+            let version = match self.manager.kind {
+                PackageManager::Yarn => process::run(&self.manager.program, &["--version".as_ref()], &source, &self.stop).map_or_else(|_| String::new(), |(_, said)| said),
+                _ => String::new(),
+            };
+            let words = self.manager.kind.arguments_of(&version).iter().map(OsStr::new);
+            let words: Vec<&OsStr> = self.manager.before.iter().map(|b| b.as_os_str()).chain(words).collect();
             let went = |done: std::io::Result<(bool, String)>, failed: String| match done {
                 Ok((true, _)) => Ok(()),
                 Ok((false, said)) => Err(format!("{failed}\n{}", last(&said))),
@@ -247,6 +259,21 @@ fn npm_of(node: &Path) -> Option<PathBuf> {
     ["node_modules/npm/bin/npm-cli.js", "../lib/node_modules/npm/bin/npm-cli.js"].map(|p| folder.join(p)).into_iter().find(|p| p.is_file())
 }
 
+impl Install {
+    /// Its files change under it right now.
+    pub fn is_busy(&self, id: &str) -> bool {
+        self.working.contains(id) || self.building.as_deref() == Some(id)
+    }
+}
+impl Panel {
+    fn extension(&self) -> Option<&str> {
+        match self {
+            Self::One(id) | Self::Icon(id) => Some(id),
+            _ => None,
+        }
+    }
+}
+
 impl Core {
     // ---- The panels
 
@@ -255,6 +282,10 @@ impl Core {
         self.ids += 1;
         let i = &mut self.extensions.install;
         (i.shown, i.error) = (self.ids, None);
+        // What was typed for one extension is not for another.
+        if i.panel.as_ref().and_then(Panel::extension) != panel.extension() {
+            i.draft = Draft::default();
+        }
         if panel != Panel::Store {
             i.only = None;
         }
@@ -342,6 +373,7 @@ impl Core {
                     }
                     Ok(_) => {}
                     Err(e) => {
+                        c.schedule_extensions();
                         let title = tr!("%@ couldn’t be installed.", title);
                         c.notice(title, e, "exclamationmark.triangle", Tone::Danger);
                     }
@@ -480,7 +512,7 @@ impl Core {
         let Some(f) = self.extensions.install.raycast.iter().find(|f| f.manifest.id == id).cloned() else { return };
         let source = Source::Raycast { version: format!("@{}", f.at) };
         self.install_extension(id, f.manifest.title.clone(), move |_, library, now| {
-            made(library, &f.manifest.id, source, now, |work| {
+            made(library, &f.manifest.id, source, now, &|_| {}, |work| {
                 let package = work.join("package");
                 package::copy(&f.folder, &package).map_err(|e| e.0)?;
                 Ok(package)
@@ -556,6 +588,18 @@ impl Core {
             let build = Build { from, link, manager, tools: c.tools_folder(), folders: search_folders(c), stop: stop.clone() };
             let (library, now, app) = (c.extensions.library.clone(), c.now(), c.cx.app.clone());
             let of = stop.clone();
+            let ready = {
+                let app = app.clone();
+                // What runs of an older one goes before its files do, and nothing starts until the new ones are there.
+                move |id: &str| {
+                    if let Some(app) = app.upgrade() {
+                        app.with(|c| {
+                            c.stop_extension(id);
+                            c.extensions.install.building = Some(id.to_owned());
+                        });
+                    }
+                }
+            };
             let step = move |text: String| {
                 if let Some(app) = app.upgrade() {
                     app.with(|c| {
@@ -566,8 +610,9 @@ impl Core {
                 }
             };
             c.background(
-                move |p| build.run(p, &library, now, &step),
+                move |p| build.run(p, &library, now, &step, &ready),
                 move |c, done| {
+                    c.extensions.install.building = None;
                     if !c.extensions.install.build.as_ref().is_some_and(|b| Arc::ptr_eq(&b.1, &stop)) {
                         return;
                     }
@@ -575,7 +620,6 @@ impl Core {
                     match done {
                         Ok(new) => {
                             let title = new.manifest.title.clone();
-                            c.stop_extension(&new.manifest.id.clone());
                             c.put_extension(new);
                             c.extensions.install.link.clear();
                             c.close_extension_panel();

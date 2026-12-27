@@ -65,6 +65,6 @@ types into it and reads what appears. **32 of 35 work.** Last run on 27 December
 | What | Why |
 | --- | --- |
 | `AI`, `BrowserExtension`, `WindowManagement` | Raycast's own services. Using one fails with a message that says so |
-| Extensions that need macOS, such as AppleScript | The store view marks them before you install, and they fail with a clear message |
+| Extensions that need macOS, such as AppleScript | The store view marks those that say so themselves before you install, the rest are marked once installed, and a missing Mac program is named in plain words |
 | Swift and Rust parts of an extension built from GitHub | They would need those tools. The store's builds bring their own programs |
 | AI tools (`tools/`) | Not shown, as in the original |

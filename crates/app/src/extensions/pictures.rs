@@ -36,17 +36,24 @@ fn read(path: &Path) -> Option<Vec<u8>> {
     (size <= MOST).then(|| std::fs::read(path).ok()).flatten()
 }
 
+/// Only what lies on a drive of this PC. A path to another one, as anyone's text can hold, would have Windows sign in there.
+fn on_this_pc(path: String) -> Option<String> {
+    let is_slash = |b: Option<&u8>| matches!(b, Some(b'/' | b'\\'));
+    let bytes = path.as_bytes();
+    (Path::new(&path).is_absolute() && !(is_slash(bytes.first()) && is_slash(bytes.get(1)))).then_some(path)
+}
+
 impl Core {
     /// The file behind what a text names: an address of one, a path, or a picture among the extension's own.
     fn extension_file(&self, source: &str) -> Option<String> {
         if Path::new(source).is_absolute() {
-            return Some(source.into());
+            return on_this_pc(source.into());
         }
         let plain = source.split(['?', '#']).next().and_then(ajar_core::deeplink::decoded)?;
         if let Some(path) = plain.strip_prefix("file://") {
             // `/C:/…` is how an address writes a drive.
             let is_drive = path.as_bytes().get(2) == Some(&b':');
-            return Some(if is_drive { path[1..].into() } else { path.into() });
+            return on_this_pc(if is_drive { path[1..].into() } else { path.into() });
         }
         let assets = self.extensions.installed.get(&self.shown_extension()?.command.extension)?.assets();
         Some(asset(&assets, plain.trim_start_matches("./"), self.look().dark)?.to_string_lossy().into_owned())

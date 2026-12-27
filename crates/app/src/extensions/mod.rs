@@ -28,7 +28,7 @@ use ajar_core::settings::{Key, SettingsTab};
 use ajar_core::{brand, tr};
 use ajar_platform::process::{Talk, Voice};
 use serde_json::{json, Map, Value};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
@@ -86,6 +86,10 @@ pub struct Extensions {
     pub(crate) front: Option<Session>,
     quiet: Vec<Session>,
     runs: u64,
+    /// Counts what the user started, whether it runs yet or not.
+    asked: u64,
+    /// By itself or from its icon, and still waiting for Node.
+    starting: HashSet<CommandRef>,
     pub(crate) sign_ins: Vec<SignIn>,
     /// On the readout by the taskbar, while its buttons can be pressed.
     toast: Option<Toast>,
@@ -110,6 +114,8 @@ impl Extensions {
             front: None,
             quiet: vec![],
             runs: 0,
+            asked: 0,
+            starting: HashSet::new(),
             sign_ins: vec![],
             toast: None,
             showing: 0,
@@ -164,8 +170,8 @@ impl Core {
     pub(crate) fn apply_extensions_enabled(&mut self) {
         let on = self.extensions_are_on();
         if !on {
-            self.extensions.front = None;
-            self.extensions.quiet.clear();
+            let all: Vec<Session> = self.extensions.front.take().into_iter().chain(std::mem::take(&mut self.extensions.quiet)).collect();
+            all.into_iter().for_each(|s| self.drop_session(s));
             self.extensions.sign_ins.clear();
             self.extensions.installed.clear();
             self.extensions.pictures.forget();
@@ -267,6 +273,12 @@ impl Core {
             }
             return;
         };
+        if self.extensions.install.is_busy(&command.extension) || self.extensions.starting.contains(command) {
+            if role == Role::Front && self.extensions.install.is_busy(&command.extension) {
+                self.report(&tr!("This extension is being installed. Try again when that is done."));
+            }
+            return;
+        }
         let missing: Vec<String> = i.manifest.missing(c, &i.values).into_iter().map(|p| p.title.clone()).collect();
         if !missing.is_empty() {
             let title = c.title.clone();
@@ -275,13 +287,24 @@ impl Core {
                 _ => self.extension_did_not_start(command, tr!("Set up first: %@", missing.join(", "))),
             };
         }
-        let (command, was) = (command.clone(), self.extensions.runs);
-        self.with_node(role == Role::Front, move |c, node| match node {
-            // Something else was started while Node was looked for.
-            Some(_) if role == Role::Front && c.extensions.runs != was => {}
-            Some(node) => c.spawn_extension(node, command, given, role, choice),
-            None if role != Role::Front => c.extension_did_not_start(&command, tr!("Node.js is missing.")),
-            None => {}
+        let command = command.clone();
+        if role == Role::Front {
+            self.extensions.asked += 1;
+        } else {
+            self.extensions.starting.insert(command.clone());
+        }
+        let was = self.extensions.asked;
+        self.with_node(role == Role::Front, move |c, node| {
+            if role != Role::Front {
+                c.extensions.starting.remove(&command);
+            }
+            match node {
+                // Something else was started while Node was looked for.
+                Some(_) if role == Role::Front && c.extensions.asked != was => {}
+                Some(node) => c.spawn_extension(node, command, given, role, choice),
+                None if role != Role::Front => c.extension_did_not_start(&command, tr!("Node.js is missing.")),
+                None => {}
+            }
         });
     }
     fn extension_did_not_start(&mut self, command: &CommandRef, why: String) {
@@ -334,7 +357,9 @@ impl Core {
         session.is_by_hand = role == Role::Front && !given.in_background;
         if role == Role::Front {
             // One at a time: whatever was there goes.
-            self.extensions.front = Some(session);
+            if let Some(old) = self.extensions.front.replace(session) {
+                self.drop_session(old);
+            }
             self.learn_extension_run(&command);
             if mode != Mode::View {
                 self.hide_palette(true);
@@ -453,7 +478,7 @@ impl Core {
         items.push(MenuItem::new(tr!("Uninstall Extension"), "trash", move |c| c.ask_to_uninstall_extension(&id)).destructive());
         items
     }
-    pub(crate) fn configure_extension(&mut self, id: &str) {
+    pub fn configure_extension(&mut self, id: &str) {
         self.open_settings(Some(SettingsTab::Extensions.slug()));
         self.show_extension_panel(Panel::One(id.into()));
     }
@@ -469,6 +494,9 @@ impl Core {
         self.confirm(dialog, move |c| c.uninstall_extension(&id));
     }
     pub(crate) fn uninstall_extension(&mut self, id: &str) {
+        if self.extensions.install.is_busy(id) {
+            return self.report(&tr!("This extension is being installed. Try again when that is done."));
+        }
         self.stop_extension(id);
         let Some(i) = self.extensions.installed.remove(id) else { return };
         self.forget_entries(i.refs().map(|r| r.entry_id()).collect());
@@ -476,7 +504,7 @@ impl Core {
         self.publish_extensions();
         self.sync_trays();
         if self.extensions.install.panel == Some(Panel::One(id.into())) {
-            self.extensions.install.panel = None;
+            (self.extensions.install.panel, self.extensions.install.draft) = (None, Default::default());
         }
         let (library, storage, now) = (self.extensions.library.clone(), self.extensions.storage.clone(), self.now());
         if let Some(app) = self.cx.app.upgrade() {
@@ -499,9 +527,11 @@ impl Core {
     }
     /// Ends all it runs, before its files change.
     pub(crate) fn stop_extension(&mut self, id: &str) {
-        self.extensions.quiet.retain(|s| s.command.extension != id);
-        if self.front().is_some_and(|s| s.command.extension == id) {
-            self.extensions.front = None;
+        let (of, others) = std::mem::take(&mut self.extensions.quiet).into_iter().partition(|s| s.command.extension == id);
+        self.extensions.quiet = others;
+        Vec::into_iter(of).for_each(|s| self.drop_session(s));
+        if let Some(s) = self.extensions.front.take_if(|s| s.command.extension == id) {
+            self.drop_session(s);
             self.palette.shows_extension_form = false;
             self.palette.remove_screen(PaletteMode::ExtensionCommand);
         }

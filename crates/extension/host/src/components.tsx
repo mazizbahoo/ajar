@@ -128,7 +128,7 @@ const SubmitForm = act('Action.SubmitForm', (p) => ({
     const form = up(n, 'form');
     if (!form) return;
     if ((await p.onSubmit?.(valuesOf(form))) === false) return;
-    for (const f of ordered(form)) if (f.props.storeValue) tell('store', { key: `form ${f.props.id}`, value: valueOf(f) });
+    for (const f of ordered(form)) if (f.props.storeValue && f.props.kind !== 'password') tell('store', { key: `form ${f.props.id}`, value: valueOf(f) });
     if (form.props.enableDrafts) tell('draft', { values: null });
   },
 }));

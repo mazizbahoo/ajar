@@ -20,6 +20,15 @@ pub enum Source {
     Folder,
 }
 impl Source {
+    /// Whether one from here may take over all that belongs to the one from `old`. The store and Raycast vouch for a name.
+    pub fn may_replace(&self, old: &Self) -> bool {
+        let place = |link: &str| Repository::parse(link).map(|r| (r.owner.to_lowercase(), r.name.to_lowercase(), r.folder));
+        match (self, old) {
+            (Self::Store { .. } | Self::Raycast { .. }, _) | (Self::Folder, Self::Folder) => true,
+            (Self::GitHub { link }, Self::GitHub { link: old }) => place(link).is_some_and(|p| Some(p) == place(old)),
+            _ => false,
+        }
+    }
     /// The mark an update is told by. None for what never updates by itself.
     pub fn version(&self) -> Option<&str> {
         match self {
@@ -171,7 +180,20 @@ impl PackageManager {
     pub fn arguments(self) -> &'static [&'static str] {
         match self {
             Self::Npm => &["install", "--ignore-scripts", "--no-audit", "--no-fund"],
+            // Its hooks are the repository's own code too.
+            Self::Pnpm => &["install", "--ignore-scripts", "--ignore-pnpmfile"],
             _ => &["install", "--ignore-scripts"],
         }
+    }
+    /// The same for a Yarn of `version`, which has other words for it since its second.
+    pub fn arguments_of(self, version: &str) -> &'static [&'static str] {
+        let first = version.trim().split('.').next().and_then(|n| n.parse::<u32>().ok());
+        if self == Self::Yarn && first.is_some_and(|n| n > 1) { &["install", "--mode=skip-build"] } else { self.arguments() }
+    }
+    /// A file that tells a package manager what to do, up to running code of the repository's. It is left where it is.
+    pub fn reads(file: &str) -> bool {
+        file.split('/').any(|part| {
+            part == ".yarn" || part.starts_with(".pnpmfile") || part.starts_with(".yarnrc") || part.starts_with(".pnp.") || [".npmrc", "bunfig.toml", "pnpm-workspace.yaml"].contains(&part)
+        })
     }
 }

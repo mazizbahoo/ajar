@@ -15,6 +15,7 @@ export async function host(t, source, launch = {}, answers = {}, files = {}) {
   for (const [name, text] of Object.entries(files)) writeFileSync(join(home, name), text);
   const child = spawn(process.execPath, [HOST], { stdio: ['pipe', 'pipe', 'inherit'] });
   const heard = [];
+  const stray = [];
   const waiting = [];
   const rows = new Map();
   const send = (m) => child.stdin.write(`${JSON.stringify(m)}\n`);
@@ -30,7 +31,13 @@ export async function host(t, source, launch = {}, answers = {}, files = {}) {
     }
   };
   createInterface({ input: child.stdout }).on('line', (line) => {
-    const m = JSON.parse(line);
+    if (!line) return;
+    let m;
+    try {
+      m = JSON.parse(line);
+    } catch {
+      return void stray.push(line);
+    }
     if (m.id !== undefined) {
       const a = answers[m.method];
       const result = typeof a === 'function' ? a(m.params) : a;
@@ -65,7 +72,7 @@ export async function host(t, source, launch = {}, answers = {}, files = {}) {
   await next('ready');
   tell('start', start);
   return {
-    home, tell, next, heard,
+    home, tell, next, heard, stray,
     screen: (fits) => next('screen', fits),
     run: (node) => tell('event', { node, prop: 'run' }),
     event: (node, prop, ...args) => tell('event', { node, prop, args }),

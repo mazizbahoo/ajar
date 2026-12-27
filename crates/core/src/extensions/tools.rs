@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use std::io::Read;
 
 /// The oldest Node whose parts the host and today's extensions rely on.
-pub const OLDEST_NODE: u32 = 20;
+pub const OLDEST_NODE: u32 = 22;
 pub const NODE_VERSION: &str = "26.15.1";
 /// Of `node-v<version>-<this>.zip`, from the list Node's makers sign.
 const NODE: [(&str, &str); 2] = [
@@ -70,7 +70,7 @@ pub fn from_tgz(bytes: &[u8], name: &str) -> Option<Vec<u8>> {
 /// but what the host brings.
 pub fn build_words(entries: &[String], to: &str) -> Vec<String> {
     let fixed = [
-        "--bundle", "--platform=node", "--format=cjs", "--target=node20", "--minify-syntax", "--log-level=warning", "--external:react",
+        "--bundle", "--platform=node", "--format=cjs", "--target=node22", "--minify-syntax", "--log-level=warning", "--external:react",
         "--external:react/jsx-runtime", "--external:react/jsx-dev-runtime", "--external:@raycast/api", "--jsx=automatic",
         // Parts in another language have a program of their own, which only Raycast's tool builds. Asked for as the rest is, for the
         // host to say so once one is used.

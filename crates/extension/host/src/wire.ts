@@ -10,7 +10,9 @@ interface Incoming {
   error?: string;
 }
 
-const write = process.stdout.write.bind(process.stdout);
+const print = process.stdout.write.bind(process.stdout);
+/** On a line of its own, whatever something else may have printed before it. */
+const write = (line: string, done?: () => void) => print(`\n${line}`, done);
 const waiting = new Map<number, { yes: (v: any) => void; no: (e: Error) => void }>();
 let last = 0;
 

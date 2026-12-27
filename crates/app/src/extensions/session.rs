@@ -357,7 +357,15 @@ impl Core {
         if s.has_closed && !s.has_ended {
             s.is_let_go = true;
             self.extensions.quiet.push(s);
-            self.later(super::LAST_WORDS, move |c| c.extensions.quiet.retain(|s| s.run != run));
+            self.later(super::LAST_WORDS, move |c| {
+                let Some(at) = c.extensions.quiet.iter().position(|s| s.run == run) else { return };
+                let s = c.extensions.quiet.remove(at);
+                let (was_at_work, name) = (c.is_at_work(run), c.extension_command_name(&s.command));
+                c.drop_session(s);
+                if was_at_work {
+                    c.report(&tr!("“%@” failed: %@", name, tr!("It took too long.")));
+                }
+            });
         } else {
             self.settle_toast(run, None);
         }

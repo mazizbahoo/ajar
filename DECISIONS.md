@@ -375,3 +375,7 @@ command run from a link.
 **Date fields in extension forms.** Drawn by the system's own date control, which knows the user's calendar and format.
 
 **Widgets from extensions.** The original has them in its development builds only, so they are hidden here too.
+
+**Programs an extension starts.** They outlive the command, as on a Mac, so that an app it opened stays. Only its own Node process is ended.
+
+**An extension under another one's name.** A build from GitHub or a folder never replaces one that came from elsewhere, whose passwords it would inherit. It asks to uninstall that one first.

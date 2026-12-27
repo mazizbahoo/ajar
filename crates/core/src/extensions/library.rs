@@ -152,6 +152,11 @@ impl Library {
     /// An empty folder to put one together in.
     pub fn making(&self, id: &str) -> std::io::Result<PathBuf> {
         let folder = self.0.join(format!("{MAKING}{id}"));
+        // One that was cut short may have left files there.
+        match std::fs::remove_dir_all(&folder) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+            _ => {}
+        }
         std::fs::create_dir_all(&folder)?;
         Ok(folder)
     }

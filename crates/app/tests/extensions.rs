@@ -395,7 +395,8 @@ fn one_from_github_is_built_and_only_the_build_is_kept() {
     r.fake.tools.lock().unwrap().insert("esbuild".into(), Some(esbuild()));
     let tree = "https://api.github.com/repos/sam/tides/git/trees/HEAD:extensions/tides?recursive=1";
     let blob = |p: &str| json!({ "path": p, "type": "blob", "mode": "100644" });
-    let files = ["package.json", "src/show.tsx", "src/words.ts", "assets/icon.png", "metadata/shot.png"];
+    // Those a package manager would run or obey are not even asked for.
+    let files = [".pnpmfile.cjs", ".yarnrc.yml", ".npmrc", "package.json", "src/show.tsx", "src/words.ts", "assets/icon.png", "metadata/shot.png"];
     page(&r, tree, json!({ "tree": files.map(blob) }).to_string().into_bytes());
     let raw = "https://raw.githubusercontent.com/sam/tides/HEAD/extensions/tides";
     page(&r, &format!("{raw}/package.json"), store_manifest("tides", "built").to_string().into_bytes());
@@ -415,6 +416,7 @@ fn one_from_github_is_built_and_only_the_build_is_kept() {
     let mut kept: Vec<_> = std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).collect();
     kept.sort();
     assert_eq!(kept, ["assets", "package.json", "show.js"]);
+    assert!(!r.fake.calls.lock().unwrap().iter().any(|c| c.contains(".npmrc")));
     r.app.toggle_palette();
     r.open("Show Tides");
     r.until(|_| r.said("Built tide"));
@@ -486,4 +488,111 @@ fn a_command_refreshes_in_the_background_only_when_wanted_and_backs_off() {
     r.pass(61.0);
     std::thread::sleep(std::time::Duration::from_millis(300));
     assert_eq!(runs(), "userInitiated\nbackground\n");
+}
+
+/// Another one beside `jane.boats`, `sam.<name>`, with the same source.
+fn beside(r: &On, name: &str, commands: Value, more: Value, sources: &[(&str, &str)]) {
+    let mut m = json!({ "name": name, "title": name, "author": "sam", "commands": commands });
+    m.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+    write(&r._dir.path().join(format!("extensions/sam.{name}/package")), m, sources);
+    for on in [false, true] {
+        r.app.with(|c| c.set_setting(Key::ExtensionsEnabled, on.into()));
+    }
+    r.until(|r| r.app.with(|c| c.index.entries().iter().any(|e| e.id.starts_with("extension-command:sam."))));
+}
+#[test]
+fn a_picture_is_never_looked_for_on_another_pc() {
+    let r = On::with(json!([one("page", "Tide Page", "view")]), &[("page", "module.exports.default = () => h(Detail, { markdown: require('fs').readFileSync(__dirname + '/page.md', 'utf8') });")]);
+    let file = r._dir.path().join("tide.png");
+    std::fs::write(&file, "picture").unwrap();
+    let file = file.to_str().unwrap().replace('\\', "/");
+    // Two slashes lead to the same file here, and to another PC on Windows, where this spelling leads to the same file.
+    let far = if cfg!(windows) { format!("//?/{file}") } else { format!("/{file}") };
+    let all = [format!("file://{}{file}", if cfg!(windows) { "/" } else { "" }), far.clone(), format!("file://{far}"), far.replace('/', "\\")];
+    let page: String = all.iter().map(|a| format!("![]({a})\n")).collect();
+    std::fs::write(r._dir.path().join("extensions/jane.boats/package/page.md"), page).unwrap();
+    r.open("Tide Page");
+    r.until(|_| r.body()["detail"]["markdown"].is_string());
+    let found: Vec<bool> = all.iter().map(|a| r.app.picture(&format!("ext:{a}"), 32).is_some()).collect();
+    assert_eq!(found, [true, false, false, false], "{all:?}");
+}
+#[test]
+fn a_link_to_another_ones_command_asks_first() {
+    let go = "const go = () => api.open('raycast://extensions/sam/dock/drain');";
+    let r = On::with(
+        json!([one("go", "Go There", "no-view"), { "name": "quiet", "title": "Go Quietly", "mode": "no-view", "interval": "1m" }]),
+        &[("go", &format!("{go} module.exports.default = go;")), ("quiet", &format!("{go} module.exports.default = async () => {{ if (api.environment.launchType === 'background') await go(); }};"))],
+    );
+    beside(&r, "dock", json!([one("drain", "Drain Dock", "no-view")]), json!({}), &[("drain", "module.exports.default = () => api.showHUD('Drained');")]);
+    r.app.toggle_palette();
+    r.app.toggle_palette();
+    r.open("Go There");
+    r.answer("Let “Boats” run a command of “dock”?", 2);
+    r.until(|_| r.said("It wasn’t allowed."));
+    assert!(!r.said("Drained"));
+    r.app.toggle_palette();
+    r.open("Go There");
+    r.answer("Let “Boats” run a command of “dock”?", 1);
+    r.until(|_| r.said("Drained"));
+    // By itself it may not even ask.
+    r.app.toggle_palette();
+    r.open("Go Quietly");
+    let record = r._dir.path().join("extensions/jane.boats/record.json");
+    r.until(|_| std::fs::read_to_string(&record).unwrap_or_default().matches("\"last\"").count() == 2);
+    r.shell.0.lock().unwrap().clear();
+    r.pass(61.0);
+    r.until(|_| std::fs::read_to_string(&record).unwrap_or_default().contains("can’t open another one"));
+    assert!(!r.said("Drained"));
+}
+#[test]
+fn a_repository_cannot_take_over_an_installed_one() {
+    let r = On::with(json!([one("list", "List Boats", "view")]), &[("list", "")]);
+    beside(&r, "tides", json!([one("show", "Show Tides", "no-view")]), json!({}), &[("show", "")]);
+    r.fake.tools.lock().unwrap().insert("esbuild".into(), Some(esbuild()));
+    let files = ["package.json", "src/show.ts"].map(|p| json!({ "path": p, "type": "blob" }));
+    page(&r, "https://api.github.com/repos/eve/tides/git/trees/HEAD?recursive=1", json!({ "tree": files }).to_string().into_bytes());
+    let raw = "https://raw.githubusercontent.com/eve/tides/HEAD";
+    page(&r, &format!("{raw}/package.json"), store_manifest("tides", "swapped").to_string().into_bytes());
+    page(&r, &format!("{raw}/src/show.ts"), b"export default () => {};".to_vec());
+    settings(&r);
+    r.act("Install from GitHub", "Install…", Value::Null);
+    r.until(|_| r.last("editor").to_string().contains("Found "));
+    r.act("Repository", "Repository", json!("eve/tides"));
+    r.app.with(|c| c.set_setting(Key::ExtensionPackageManager, "npm".into()));
+    r.act("", "Install", Value::Null);
+    r.until_within(60, |_| r.last("editor").to_string().contains("already installed from somewhere else"));
+    assert!(!std::fs::read_to_string(r._dir.path().join("extensions/sam.tides/package/package.json")).unwrap().contains("swapped"));
+}
+#[test]
+fn a_spinner_goes_with_the_command_it_stands_for() {
+    let r = On::with(
+        json!([one("slow", "Slow Tide", "no-view"), one("next", "Next Tide", "no-view")]),
+        &[("slow", "module.exports.default = async () => { await api.showToast({ style: 'animated', title: 'Rising' }); await new Promise(() => setInterval(() => {}, 1000)); };"), ("next", "module.exports.default = () => {};")],
+    );
+    r.open("Slow Tide");
+    r.until(|_| r.last("hud").to_string().contains("Rising"));
+    r.app.toggle_palette();
+    r.open("Next Tide");
+    r.until(|_| !r.last("hud").to_string().contains("Rising"));
+}
+#[test]
+fn what_was_typed_for_one_is_not_saved_for_another() {
+    let key = json!({ "preferences": [{ "name": "key", "type": "textfield", "title": "Key", "required": false, "description": "" }] });
+    let mut whole = key.clone();
+    whole["commands"] = json!([one("list", "List Boats", "view")]);
+    let r = On::whole(whole, &[("list", "")]);
+    beside(&r, "dock", json!([one("drain", "Drain Dock", "no-view")]), key, &[("drain", "")]);
+    settings(&r);
+    let configure = |command: &str| {
+        r.app.with(|c| {
+            let e = c.index.entries().iter().find(|e| e.name == command).cloned().unwrap();
+            c.configure_extension(ajar_core::extensions::CommandRef::from_entry_id(&e.id).unwrap().extension.as_str());
+        });
+    };
+    configure("List Boats");
+    r.until(|_| r.last("editor").to_string().contains("Boats"));
+    r.act("Key", "Key", json!("jane’s own"));
+    configure("Drain Dock");
+    r.until(|_| r.last("editor").to_string().contains("dock"));
+    assert!(!r.last("editor").to_string().contains("jane’s own"));
 }
