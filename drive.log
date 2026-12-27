@@ -20,17 +20,14 @@ ok    Alt Enter pastes and keeps the palette
 ok    a picture is kept, drawn, pasted and read
 ok    a file shows what it is and can be dragged out
 ok    sequential paste walks back through the copies
-FAIL  emoji are drawn, found and pasted: Notepad holds "??"
-      responds: True, threads: 1 Executive, 36 UserRequest, 12 EventPairLow, 20 Unknown
-FAIL  typed keywords become snippets: Notepad holds "Best regards, Sam ∩┐╜ Rivers Harbour Road"
-      responds: True, threads: 1 Executive, 40 UserRequest, 12 EventPairLow, 21 Unknown
+ok    emoji are drawn, found and pasted
+ok    typed keywords become snippets
 ok    a snippet is chosen and reads the selection
 ok    the home folder is indexed
 ok    files are found, looked at and opened
 ok    a copied PDF is found by its words and opens in Quick Look
 ok    the disk is followed and the Recycle Bin used
-FAIL  quicklinks open apps, pages and files: the note never happened
-      responds: True, threads: 1 Executive, 52 UserRequest, 15 EventPairLow, 101 Unknown
+ok    quicklinks open apps, pages and files
 ok    quicklinks are saved to a file Windows asks about
 ok    commands run, ask first and show what they print
 ok    system actions ask, act and tell
@@ -47,48 +44,53 @@ ok    light, background translucent, transparency off
 ok    light, background solid, transparency on
 ok    light, background solid, transparency off
 ok    a second start shows the running one
-ok    shortcuts of one's own open screens and apps
+FAIL  shortcuts of one's own open screens and apps: the emoji by two taps never happened
+      responds: True, threads: 1 Executive, 70 UserRequest, 26 EventPairLow, 54 Unknown
 ok    windows are halved, maximized, covered and put back
 ok    a menu item is found and pressed, and windows are switched
 ok    the palette is dragged, remembered and put back home
-ok    settings opens, records a shortcut, turns its switches and closes
-ok    a note is made, typed, saved, found and put away
-FAIL  a backup is saved and read back, and settings.json follows both ways: the file in the settings never happened; it was [object Object],35; written again: never
-      responds: True, threads: 1 Executive, 78 UserRequest, 24 EventPairLow, 56 Unknown
+FAIL  settings opens, records a shortcut, turns its switches and closes: stuck at: hiding
+      responds: True, threads: 1 Executive, 71 UserRequest, 12 EventPairLow, 7 Unknown
+FAIL  a note is made, typed, saved, found and put away: stuck at: shot D:\a\ajar\ajar\ci-out\fail-3.png
+      responds: True, threads: 1 Executive, 71 UserRequest, 7 EventPairLow, 7 Unknown
+FAIL  a backup is saved and read back, and settings.json follows both ways: stuck at: shot D:\a\ajar\ajar\ci-out\fail-4.png
+      responds: True, threads: 1 Executive, 71 UserRequest, 7 EventPairLow, 7 Unknown
 ok    links open screens, and ask before they do more
-ok    widgets read this PC, the clock and the weather
+FAIL  widgets read this PC, the clock and the weather: the processor never happened
+      responds: True, threads: 1 Executive, 80 UserRequest, 8 EventPairLow, 15 Unknown
 ok    an app is uninstalled with what it leaves behind
 ok    a room is picked, seen before it is entered, and left again
 ok    memory is measured warm
+[1227/065035.163:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1412
 ok    another language comes with a relaunch
 {
   "warmShowMs": {
-    "median": 24,
-    "worst": 35,
+    "median": 62,
+    "worst": 65,
     "all": [
-      20,
-      21,
-      21,
-      21,
-      22,
+      23,
+      23,
+      23,
       24,
-      31,
-      34,
-      34,
-      35
+      24,
+      62,
+      62,
+      62,
+      63,
+      65
     ]
   },
-  "apps": 4,
+  "apps": 9,
   "keystrokeMs": {
-    "median": 11.3,
-    "worst": 15.4
+    "median": 11.4,
+    "worst": 19.1
   },
-  "currencyCard": "100 USDUS Dollar93.39 EUREuroUpdated today at 6:22 AM",
-  "timeCard": "6:22 AMUTC3:22 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.39 EUREuroUpdated today at 6:42 AM",
+  "timeCard": "6:42 AMUTC3:42 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 6:23:02 AM"
+    "Copied": "Today at 6:42:54 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -96,11 +98,11 @@ ok    another language comes with a relaunch
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 6:23:11 AM"
+    "Copied": "Today at 6:43:03 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 81,
+    "ms": 59,
     "items": 62
   },
   "fileDetails": {
@@ -108,15 +110,14 @@ ok    another language comes with a relaunch
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 6:23 AM",
-    "Modified": "Today at 6:23 AM"
+    "Created": "Today at 6:43 AM",
+    "Modified": "Today at 6:43 AM"
   },
-  "volume": "ΓÇ£Turn Volume UpΓÇ¥ FailedNo audio output device is available.OK",
-  "bluetooth": "ΓÇ£Toggle BluetoothΓÇ¥ FailedNo Bluetooth controller is available.OKOpen System SettingsΓÇª",
+  "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
+  "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
   "eject": "No Disks to Eject",
   "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
-  "hotkeyOwner": "Windows or another app",
   "menus": [
     "New",
     "New Window",
@@ -138,51 +139,33 @@ ok    another language comes with a relaunch
   ],
   "windows": [
     "Untitled  | - Notepad | Notepad",
-    "tide notes.t | xt - Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
-    "Defa | ult | Terminal",
-    "Administrator: C:\\Program Files\\PowerSh | ell\\7\\pwsh.EXE | Terminal",
-    "*Untitled  | - Notepad | Notepad ┬╖ Minimized",
-    "LICENSE - |  Notepad | Notepad ┬╖ Minimized"
+    "LICENSE - |  Notepad | Notepad",
+    "*Untitled  | - Notepad | Notepad",
+    "tide notes.t | xt - Notepad | Notepad",
+    "low tide.tx | t - Notepad | Notepad",
+    "pier - Fil | e Explorer | Windows Software Development Kit",
+    "Defa | ult | Terminal"
   ],
-  "switchedTo": "tide notes.txt - Notepad",
-  "layouts": "one layout",
-  "noteFrames": {
-    "low": [
-      299,
-      270,
-      442,
-      182
-    ],
-    "high": [
-      299,
-      270,
-      442,
-      260
-    ],
-    "corner": [
-      535,
-      40,
-      442,
-      260
-    ]
-  },
+  "switchedTo": "*Untitled - Notepad",
+  "layouts": "None",
   "uninstall": [
-    "4 of 4 files selected ┬╖ 298 KB",
+    "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
     "Tidewater | ~\\AppDat | a\\Local | matched by name | 4.88 KB",
     "Tidewater.lnk | ~\\AppData\\Roaming\\Microsoft\\Windows\\Start |  Menu\\Programs | shortcut | 1.18 KB",
     "Tidewater | ~\\AppData | \\Roaming | matched by name | 4.88 KB"
   ],
-  "uninstallAsks": "Uninstall ΓÇ£TidewaterΓÇ¥?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
+  "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
   "roomWindows": [
-    "tide notes.txt - Notepad",
+    "*Untitled - Notepad",
     "Untitled - Notepad",
-    "*Untitled - Notepad",
+    "pier - File Explorer",
     "Default",
-    "Administrator: C:\\Program Files\\PowerShell\\7\\pwsh.EXE",
+    "LICENSE - Notepad",
     "*Untitled - Notepad",
-    "LICENSE - Notepad"
+    "tide notes.txt - Notepad",
+    "low tide.txt - Notepad"
   ],
   "room": {
     "display": [
@@ -191,42 +174,45 @@ ok    another language comes with a relaunch
       1024,
       768
     ],
+    "area": [
+      0,
+      0,
+      1024,
+      720
+    ],
     "zoomed": false,
     "frame": [
       0,
       0,
       512,
       720
-    ],
-    "area": [
-      0,
-      0,
-      1024,
-      720
     ]
   },
   "memoryWarmMB": {
-    "total": 280.7,
+    "total": 196.4,
     "parts": [
-      "ajar:51.5",
-      "msedgewebview2:34.9",
-      "notepad:2.5",
+      "ajar:23.6",
+      "msedgewebview2:29.6",
+      "notepad:1.8",
+      "notepad:1.9",
       "msedgewebview2:1.8",
-      "msedgewebview2:6.9",
-      "msedgewebview2:9.6",
+      "msedgewebview2:8.5",
+      "msedgewebview2:4.2",
       "msedgewebview2:2.1",
-      "msedgewebview2:97.6",
-      "msedgewebview2:20",
-      "msedgewebview2:21.8",
-      "msedgewebview2:32"
+      "msedgewebview2:65.7",
+      "msedgewebview2:12.6",
+      "msedgewebview2:7.6",
+      "msedgewebview2:19.5",
+      "msedgewebview2:17.5"
     ]
   },
   "failures": [
     "the first start shows the guide, whose shortcut opens the launcher",
-    "emoji are drawn, found and pasted",
-    "typed keywords become snippets",
-    "quicklinks open apps, pages and files",
-    "a backup is saved and read back, and settings.json follows both ways"
+    "shortcuts of one's own open screens and apps",
+    "settings opens, records a shortcut, turns its switches and closes",
+    "a note is made, typed, saved, found and put away",
+    "a backup is saved and read back, and settings.json follows both ways",
+    "widgets read this PC, the clock and the weather"
   ]
 }
 left behind: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'
