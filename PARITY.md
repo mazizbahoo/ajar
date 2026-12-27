@@ -148,8 +148,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-rooms | Rooms | launcher | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | F-launcher-quicklinks | Quicklinks | launcher | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | F-launcher-apple-shortcuts | Apple Shortcuts | launcher | to do | – |
-| F-launcher-extension-commands | Extension commands | launcher | to do | – |
-| F-launcher-the-extension-screen | The extension screen | launcher | to do | – |
+| F-launcher-extension-commands | Extension commands | launcher | done | crates/app/tests/extensions.rs, scripts/ui/shots-extensions.mjs |
+| F-launcher-the-extension-screen | The extension screen | launcher | done | crates/app/tests/extensions.rs, crates/extension/host/tests/host.test.mjs, scripts/ui/shots-extensions.mjs |
 | F-launcher-custom-commands | Custom commands | launcher | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-launcher-quick-actions | Quick Actions | launcher | to do | – |
 | F-launcher-notes-commands | Notes commands | launcher | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
@@ -396,8 +396,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-quickActionPreviews | quickActionPreviews | – | to do | – |
 | S-quickActionInstructions | quickActionInstructions | – | to do | – |
 | S-quickActionLanguage | quickActionLanguage | – | to do | – |
-| S-extensionsEnabled | extensionsEnabled | – | to do | – |
-| S-extensionDeveloperMode | extensionDeveloperMode | – | to do | – |
+| S-extensionsEnabled | extensionsEnabled | – | done | crates/app/tests/extensions.rs, scripts/ui/shots-extension-settings.mjs |
+| S-extensionDeveloperMode | extensionDeveloperMode | – | done | crates/app/tests/extensions.rs, scripts/ui/shots-extension-settings.mjs |
 | S-dictationEnabled | dictationEnabled | – | to do | – |
 | S-dictationMode | dictationMode | – | to do | – |
 | S-dictationModel | dictationModel | – | to do | – |

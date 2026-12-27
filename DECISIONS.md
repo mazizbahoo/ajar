@@ -349,3 +349,29 @@ goes on as "… (Conflict)". CloudKit never leaves two copies behind, so the ori
 **Two quicklinks of one name.** Made on two PCs at once, the one with the lower id stays on both. Otherwise each PC could drop the other's.
 
 **Limits for backups.** An archive may unpack to 200 times its size plus 256 MB, at most 20 GB, so a crafted one can't fill the disk.
+
+**Extensions run in Node.** One process per running command, in the user's own Node 22 or newer, else ours from nodejs.org, whose checksum is
+fixed in the source. The original's runtime is private, so ours is written from its docs, the public `@raycast/api` types and real extensions.
+
+**esbuild for GitHub builds.** Fetched once from the npm registry with a fixed checksum. Packages install without their install scripts, and only
+the build is kept.
+
+**Swift and Rust parts.** An extension built from source leaves them out and says so once one is used; the store's builds bring their own programs.
+
+**Extension toasts.** Drawn as our pill with the first action only, for there is no room for more. Its shortcuts still work.
+
+**Menu bar commands.** They stand in the notification area, where Windows shows no text beside an icon, so the title goes into the tooltip.
+
+**Signing in.** Before an extension opens the browser the app asks once, naming the service. Nothing
+opens a page that the user did not ask for.
+
+**One extension starting another.** It is asked for the first time and can be remembered, like a
+command run from a link.
+
+**Extension icons.** Raycast's own drawings are not ours to ship, so its 444 names map to Lucide's nearest, 13 tints instead of 18.
+
+**Raycast import on Windows.** Both of Raycast's folders are read. When both hold one extension, the one changed last wins.
+
+**Date fields in extension forms.** Drawn by the system's own date control, which knows the user's calendar and format.
+
+**Widgets from extensions.** The original has them in its development builds only, so they are hidden here too.
