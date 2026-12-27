@@ -462,8 +462,13 @@ impl Core {
         self.clip.store.remove(item);
     }
     pub fn delete_all_clips(&mut self) {
+        let message = if self.syncs_clipboard() {
+            tr!("Are you sure you want to delete all clipboard history entries on every PC? Pinned entries are kept.")
+        } else {
+            tr!("Are you sure you want to delete all clipboard history entries? Pinned entries are kept.")
+        };
         let dialog = Dialog::confirm(tr!("Delete All Entries"), tr!("Delete All"), Role::Destructive)
-            .message(tr!("Are you sure you want to delete all clipboard history entries? Pinned entries are kept."))
+            .message(message)
             .symbol(PaletteMode::Clipboard.symbol(), Tone::Danger);
         self.confirm(dialog, Core::clear_clips);
     }

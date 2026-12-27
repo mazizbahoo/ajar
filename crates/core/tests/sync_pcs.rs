@@ -202,6 +202,13 @@ fn a_category_that_is_off_neither_sends_nor_takes_and_merges_when_it_is_on_again
     assert_eq!((t.b.get("one"), t.a.get("mine")), (None, None));
     t.b.excluded.clear();
     t.settle();
+    // Off again, one goes here and comes back with the merge instead of going everywhere.
+    t.b.excluded = vec![Category::Quicklinks];
+    t.settle();
+    t.b.remove("one");
+    t.b.excluded.clear();
+    t.settle();
+    assert_eq!(t.b.get("one").unwrap(), "a");
     assert_eq!(*t.a.items.0.borrow(), *t.b.items.0.borrow());
     assert_eq!(t.a.items.0.borrow().len(), 2);
 }

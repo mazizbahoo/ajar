@@ -35,7 +35,7 @@ pub struct Snippets {
     pub library: Library,
     pub is_loaded: bool,
     /// Moves with every change of the library, so an older reading of the folder never replaces a newer state.
-    revision: u64,
+    pub(crate) revision: u64,
     watch: Option<Box<dyn Send>>,
     /// The folder being followed; another one starts afresh.
     folder: Option<PathBuf>,

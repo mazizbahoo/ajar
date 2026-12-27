@@ -59,6 +59,7 @@ fn every_page_has_what_the_search_leads_to() {
     w.app.with(|c| {
         c.set_setting(Key::CompactMode, true.into());
         c.set_setting(Key::HyperKey, "capsLock".into());
+        c.set_setting(Key::FolderSyncEnabled, true.into());
     });
     w.until(|r| r.shell.0.lock().unwrap().iter().any(|e| e.contains("Auto-switch")));
     let mut missing = vec![];
@@ -88,7 +89,7 @@ fn every_page_has_what_the_search_leads_to() {
 #[test]
 fn no_two_lines_or_controls_share_a_name() {
     let w = Window::at("general");
-    for tab in ["general", "applications", "commands", "quicklinks", "fallbacks", "clipboard", "snippets", "file-search", "window-management", "navigation", "emoji"] {
+    for tab in ["general", "applications", "commands", "quicklinks", "fallbacks", "clipboard", "snippets", "file-search", "window-management", "navigation", "emoji", "folder-sync"] {
         w.tell("select", json!({ "tab": tab }));
         let mut seen = std::collections::HashSet::new();
         for l in w.lines() {
@@ -368,7 +369,7 @@ fn starting_with_windows_is_what_windows_says() {
     let w = Window::at("general");
     let on = |w: &Window| w.control("Launch at login", "toggle")["on"] == true;
     w.act("Launch at login", "toggle", true.into());
-    w.until(|r| *r.fake.at_login.lock().unwrap());
+    w.until(|r| *r.fake.at_login.lock().unwrap() && r.app.with(|c| c.defaults.bool(Key::LaunchAtLogin)));
     assert!(on(&w));
     // Switched off in Windows' own settings meanwhile.
     *w.fake.at_login.lock().unwrap() = false;

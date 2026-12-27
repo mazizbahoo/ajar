@@ -233,6 +233,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `note.text.badge.plus` | FilePlus2 |
 | `number.sign` | Hash |
 | `paintbrush` | Paintbrush |
+| `paintbrush.fill` | Paintbrush |
 | `paintpalette` | Palette |
 | `paperclip` | Paperclip |
 | `paperplane` | Send |
@@ -278,6 +279,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `rectangle.portrait.and.arrow.right.fill` | LogOut |
 | `rectangle.split.1x2` | Rows2 |
 | `rectangle.split.2x1` | Columns2 |
+| `rectangle.split.2x2.fill` | Grid2x2 |
 | `rectangle.split.3x1` | Columns3 |
 | `rectangle.stack` | GalleryVerticalEnd |
 | `rectangle.stack.fill.badge.plus` | Layers |
@@ -325,6 +327,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `terminal` | Terminal |
 | `terminal.fill` | SquareTerminal |
 | `testtube.2` | TestTubes |
+| `text.alignleft` | TextAlignStart |
 | `text.bubble` | MessageSquareText |
 | `text.bubble.fill` | MessageSquareText |
 | `text.cursor` | TextCursor |

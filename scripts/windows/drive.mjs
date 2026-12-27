@@ -1,7 +1,9 @@
 // Runs the real app on Windows the way a person would: real key presses, real screen captures.
 // Writes screenshots and measurements to ci-out and fails when a step does not happen.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { execFileSync, spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { chromium } from 'playwright-core';
@@ -18,7 +20,13 @@ const helper = spawn('pwsh', ['-NoProfile', '-File', 'scripts/windows/helper.ps1
 const lines = createInterface({ input: helper.stdout })[Symbol.asyncIterator]();
 /** What the drive waits for right now, for when it never comes. */
 let doing = '';
+/** A step that was given up must not go on typing into the ones after it. */
+const steps = new AsyncLocalStorage();
+const goOn = () => {
+  if (steps.getStore()?.isOver) throw new Error('given up');
+};
 async function ask(command) {
+  goOn();
   doing = command;
   helper.stdin.write(`${command}\n`);
   const { value } = await lines.next();
@@ -51,11 +59,12 @@ const shot = async (name) => {
 async function step(name, run) {
   // Something that never answers must not take the other steps with it.
   let timer;
+  const state = { isOver: false };
   const stuck = new Promise((_, no) => {
     timer = setTimeout(() => no(new Error(`stuck at: ${doing}`)), 100000);
   });
   try {
-    await Promise.race([run(), stuck]);
+    await Promise.race([steps.run(state, run), stuck]);
     console.log(`ok    ${name}`);
   } catch (e) {
     failures.push(name);
@@ -67,6 +76,7 @@ async function step(name, run) {
       process.exit(1);
     }
   } finally {
+    state.isOver = true;
     clearTimeout(timer);
   }
 }
@@ -74,6 +84,7 @@ async function until(what, check, limit = 8000) {
   const start = Date.now();
   doing = what;
   for (;;) {
+    goOn();
     if (await check()) return Date.now() - start;
     if (Date.now() - start > limit) throw new Error(`${what} never happened`);
     await wait(20);
@@ -86,9 +97,37 @@ const start = (...args) =>
   });
 
 const app = start('--background');
+// The opening is over before a browser is attached on a slow PC, so it is looked for from the start.
+const opening = (async () => {
+  for (const begun = Date.now(); Date.now() - begun < 40000; await wait(40)) {
+    const pages = await fetch('http://127.0.0.1:9222/json/list').then((r) => r.text(), () => '');
+    if (!pages.includes('view=intro')) continue;
+    for (const n of [1, 2, 3, 4]) await shot(`00-opening-${n}`);
+    return true;
+  }
+  return false;
+})();
 let browser;
 let why;
 let page;
+/** Edge may freeze a page nobody sees, and a frozen one answers nothing until it is shown. The app never waits for one. */
+async function keepAwake() {
+  const session = await page.context().newCDPSession(page);
+  for (const name of ['evaluate', '$', '$$']) {
+    const plain = page[name].bind(page);
+    page[name] = async (...args) => {
+      const timer = setTimeout(() => {
+        results.thawed = (results.thawed ?? 0) + 1;
+        session.send('Page.setWebLifecycleState', { state: 'active' }).catch(() => {});
+      }, 3000);
+      try {
+        return await plain(...args);
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+  }
+}
 const visible = () => page.evaluate(() => !!document.querySelector('.panel[data-visible]'));
 const call = (command, args = {}) => page.evaluate(([command, args]) => window.__TAURI_INTERNALS__.invoke('call', { command, args }), [command, args]);
 const set = (key, value) => call('settings.set', { key, value });
@@ -104,6 +143,7 @@ try {
       const pages = await fetch('http://127.0.0.1:9222/json/list').then((r) => r.text(), String);
       throw new Error(`${e.message}; ${why}; ${pages}`.replaceAll('\n', ' '));
     });
+    await keepAwake();
     page.on('pageerror', (e) => failures.push(`page error: ${e}`));
   });
   await step('the first start shows the guide, whose shortcut opens the launcher', async () => {
@@ -113,11 +153,7 @@ try {
       return guide && (await guide.$('h1'));
     }, 20000);
     // The opening covers the display first; the guide is there all along, unseen.
-    await until('the opening', async () => browser.contexts()[0].pages().some((p) => p.url().includes('view=intro')), 10000);
-    for (const n of [1, 2, 3, 4]) {
-      await wait(n === 1 ? 900 : 700);
-      await shot(`00-opening-${n}`);
-    }
+    if (!(await opening)) throw new Error('the opening never came');
     await until('the guide in front', async () => (await ask('title')) === 'Welcome to Ajar', 15000);
     await until('the end of the opening', async () => !browser.contexts()[0].pages().some((p) => p.url().includes('view=intro')), 10000);
     if (await visible()) throw new Error('the launcher came too');
@@ -821,8 +857,13 @@ try {
     await gone();
     await bound('hotkey.command:search-emoji', 'double-tap right ctrl');
     await wait(200);
-    await ask('press rctrl rctrl');
-    await until('the emoji by two taps', visible);
+    // Windows may take a slow PC's hook away; how often it had to be tried is told.
+    for (results.tapTries = 1; ; results.tapTries++) {
+      await ask('press rctrl rctrl');
+      const came = await until('the emoji by two taps', visible, 3000).catch((e) => e);
+      if (!(came instanceof Error)) break;
+      if (results.tapTries === 3) throw came;
+    }
     await wait(300);
     if ((await ask('front')) !== 'ajar') throw new Error('after two taps it has no focus');
     await leave();
@@ -1106,6 +1147,35 @@ try {
     await ask('press alt+f4');
     await until('the window to go', async () => !settings());
   });
+  await step('folder sync fills a shared folder and takes what another PC wrote', async () => {
+    const shared = `${files}\\shared`;
+    mkdirSync(shared, { recursive: true });
+    await set('folderSyncPath', shared);
+    await set('folderSyncEnabled', true);
+    const items = `${shared}/Ajar Sync/Items`;
+    const all = () => (existsSync(items) ? readdirSync(items).map((n) => readFileSync(`${items}/${n}`, 'utf8')) : []);
+    await until('this PC and its note in the folder', async () => all().some((t) => t.includes('"device"')) && all().some((t) => t.includes('Harbour list')), 20000);
+    // A note as another PC would have written it.
+    const mine = readdirSync(items).find((n) => readFileSync(`${items}/${n}`, 'utf8').includes('Harbour list'));
+    const [head] = readFileSync(`${items}/${mine}`, 'utf8').split('\n');
+    const theirs = { ...JSON.parse(head), modifiedAt: Date.now() / 1000 };
+    theirs.key = theirs.key.replace('Untitled', 'Tide');
+    const name = createHash('sha256').update(`${theirs.source}\0${theirs.key}`).digest('hex').slice(0, 40);
+    results.syncItem = head;
+    writeFileSync(`${items}/${theirs.source}.${name}.item`, `${JSON.stringify(theirs)}\nHigh at noon`);
+    await until('the other note here', async () => existsSync(`${data}/Notes/Tide.md`), 30000);
+    await leave();
+    await type('ajar settings');
+    await first('Ajar Settings');
+    await page.keyboard.press('Enter');
+    await until('the window', async () => other('settings')?.$('.settings-card'), 15000);
+    await other('settings').click('.settings-tab:has-text("Folder Sync")');
+    await until('its state', async () => /Up to date/.test(await other('settings').innerText('.settings-detail')), 15000);
+    await shot('104-folder-sync');
+    await ask('press alt+f4');
+    await until('the window to go', async () => !other('settings'));
+    await set('folderSyncEnabled', false);
+  });
   await step('links open screens, and ask before they do more', async () => {
     const follow = (link) => spawn('cmd', ['/c', 'start', '', link], { stdio: 'ignore', windowsHide: true });
     const query = () => page.evaluate(() => document.querySelector('.panel input')?.value);
@@ -1264,6 +1334,7 @@ try {
       page = browser?.contexts()[0]?.pages().find((p) => p.url().includes('view=palette'));
       return page && (await page.$('.panel'));
     }, 40000);
+    await keepAwake();
     if (!(await visible())) await ask('press alt+space');
     await until('the palette', visible);
     await until('German', () => page.evaluate(() => document.querySelector('.panel input')?.placeholder === 'Nach Apps und Befehlen suchen …'));

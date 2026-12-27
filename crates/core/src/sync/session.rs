@@ -93,6 +93,7 @@ impl Session<'_, '_> {
 
     fn pass(&mut self, changed: Option<&BTreeSet<SourceId>>, rejoin: bool) -> Step {
         self.enter()?;
+        self.forget_left();
         self.is_joining = rejoin || self.needs_join();
         if self.is_joining {
             self.tell(true);
@@ -146,6 +147,18 @@ impl Session<'_, '_> {
         }
         self.store.state.zone = Some(id);
         Ok(())
+    }
+    /// What was turned off meanwhile, or lies in another folder now, starts from nothing when it is read next.
+    fn forget_left(&mut self) {
+        let off: Vec<Category> = self.store.state.ledger.joined().iter().copied().filter(|c| !(self.is_included)(*c)).collect();
+        off.into_iter().for_each(|c| self.store.forget(c));
+        for source in self.sources.iter() {
+            let (id, Some(folder)) = (source.id(), source.folder()) else { continue };
+            let known = self.store.state.folders.insert(id, folder.clone());
+            if let Some(category) = id.category("").filter(|_| known.is_some_and(|k| k != folder)) {
+                self.store.forget(category);
+            }
+        }
     }
     fn needs_join(&self) -> bool {
         let state = &self.store.state;

@@ -89,8 +89,9 @@ impl Page<'_> {
             Line::new("Clear history")
                 .sub(tr!("Removes every entry except pinned ones."))
                 .button(tr!("Clear…"), |c| {
+                    let everywhere = tr!("This also clears your other PCs and can't be undone.");
                     let dialog = Dialog::confirm(tr!("Clear clipboard history?"), tr!("Clear History"), Role::Destructive)
-                        .message(tr!("This can't be undone."))
+                        .message(if c.syncs_clipboard() { everywhere } else { tr!("This can't be undone.") })
                         .symbol(SettingsTab::Clipboard.symbol(), Tone::Danger);
                     c.confirm(dialog, Core::clear_clips);
                 })

@@ -25,6 +25,8 @@ pub struct State {
     pub zone: Option<String>,
     pub seen: BTreeMap<String, Seen>,
     pub ledger: Ledger,
+    /// Where the notes and snippets were. Another place holds other files, which are merged, never taken for deleted ones.
+    pub folders: BTreeMap<SourceId, PathBuf>,
     #[serde(rename = "deviceID")]
     pub device_id: String,
     pub device_name: Option<String>,
@@ -40,6 +42,7 @@ impl Default for State {
             zone: None,
             seen: Default::default(),
             ledger: Default::default(),
+            folders: Default::default(),
             device_id: uuid::Uuid::new_v4().to_string(),
             device_name: None,
             devices: Default::default(),

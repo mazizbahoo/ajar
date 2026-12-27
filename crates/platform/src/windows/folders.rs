@@ -54,6 +54,32 @@ impl Drop for Watch {
     }
 }
 
+/// The volume and the number the folder has on it, which another folder of the same name doesn't share.
+pub fn id(path: &std::path::Path) -> Option<String> {
+    let name = wide(&path.to_string_lossy());
+    let share = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+    let how = FILE_FLAG_BACKUP_SEMANTICS;
+    let folder = unsafe { CreateFileW(PCWSTR(name.as_ptr()), FILE_READ_ATTRIBUTES.0, share, None, OPEN_EXISTING, how, None) };
+    let folder = Owned(folder.ok()?);
+    let mut facts = BY_HANDLE_FILE_INFORMATION::default();
+    unsafe { GetFileInformationByHandle(folder.0, &mut facts) }.ok()?;
+    if facts.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY.0 == 0 {
+        return None;
+    }
+    Some(format!("{:x}:{:x}:{:x}", facts.dwVolumeSerialNumber, facts.nFileIndexHigh, facts.nFileIndexLow))
+}
+/// As the user spelled it, where the environment only has it in capitals.
+pub fn computer_name() -> String {
+    use windows::core::PWSTR;
+    use windows::Win32::System::SystemInformation::{ComputerNamePhysicalDnsHostname, GetComputerNameExW};
+    let mut text = [0u16; 256];
+    let mut length = text.len() as u32;
+    match unsafe { GetComputerNameExW(ComputerNamePhysicalDnsHostname, Some(PWSTR(text.as_mut_ptr())), &mut length) } {
+        Ok(()) => String::from_utf16_lossy(&text[..length as usize]),
+        Err(_) => std::env::var("COMPUTERNAME").unwrap_or_default(),
+    }
+}
+
 /// A root that can't be followed says nothing; the next index still has it.
 fn follow(root: &str, stop: &Owned, changed: &dyn Fn(Vec<DiskChange>)) -> Option<()> {
     let name = wide(&ajar_core::files::native(root));

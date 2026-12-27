@@ -40,6 +40,7 @@ export type Control = { id: string; off?: boolean } & (
   /** Words to click. */
   | { k: 'go'; text: string }
   /** What is typed goes out and never comes back. */
+  | { k: 'name'; value: string; label: string; prompt: string }
   | { k: 'secret'; set: boolean; label: string; prompt: string; show: string; hide: string }
   /** A sentence under the line that leads elsewhere. */
   | { k: 'hint'; text: string }
@@ -55,6 +56,8 @@ export interface Line {
   cards?: Sample[];
   city?: City;
   strong?: boolean;
+  /** Its check box comes before everything else. */
+  leads?: boolean;
   /** Dimmed, right after the title. */
   beside?: string;
   hero?: { name: string; version: string; text: string };

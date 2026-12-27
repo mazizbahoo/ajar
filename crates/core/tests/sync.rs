@@ -257,7 +257,8 @@ fn apps_of_the_user_and_snippets_take_the_destination_pcs_folders() {
     let to = EntryKeys::new(Path::new("/Users/b/Dropbox/Snippets"), "C:\\Users\\Bo");
     let app = "c:\\users\\ann\\appdata\\local\\programs\\code\\code.exe";
     assert_eq!(from.portable("snippet:/Users/a/Snippets/greeting.md"), "snippet:greeting.md");
-    assert_eq!(to.local("snippet:greeting.md"), "snippet:/Users/b/Dropbox/Snippets/greeting.md");
+    let there = Path::new("/Users/b/Dropbox/Snippets").join("greeting.md");
+    assert_eq!(to.local("snippet:greeting.md"), format!("snippet:{}", there.display()));
     assert_eq!(from.portable(app), "~\\appdata\\local\\programs\\code\\code.exe");
     assert_eq!(to.local(&from.portable(app)), "c:\\users\\bo\\appdata\\local\\programs\\code\\code.exe");
     for key in ["c:\\windows\\notepad.exe", "snippet:/Elsewhere/x.md", "c:\\users\\annette\\x.exe", "Microsoft.Notes_8wekyb!App", "~"] {

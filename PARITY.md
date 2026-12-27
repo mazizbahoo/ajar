@@ -119,9 +119,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
 | F-hotkeys-lifecycle | Lifecycle | hotkeys | to do | – |
 | F-hotkeys-recorder | Recorder | hotkeys | done | app/tests/settings.rs; core hotkeys/capture.rs; shots-settings.mjs |
-| F-icloud-sync-setup-on-a-new-mac | Setup on a new Mac | icloud-sync | to do | – |
-| F-icloud-sync-what-syncs | What syncs | icloud-sync | to do | – |
-| F-icloud-sync-cloudkit | CloudKit | icloud-sync | to do | – |
+| F-icloud-sync-setup-on-a-new-mac | Setup on a new Mac | icloud-sync | done | app/tests/folder_sync.rs, shots-sync.mjs |
+| F-icloud-sync-what-syncs | What syncs | icloud-sync | done | app/tests/folder_sync.rs, shots-sync.mjs |
+| F-icloud-sync-cloudkit | CloudKit | icloud-sync | done | a shared folder in its place (DECISIONS); core/tests/sync_pcs.rs, sync_files.rs |
 | F-launcher-search-scopes | Search scopes | launcher | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
 | F-launcher-search-fields | Search fields | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-ranking | Ranking | launcher | done | core launcher_fuzz.rs, the original's cases |
@@ -410,9 +410,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-dictationLanguage | dictationLanguage | – | to do | – |
 | S-supportReminders | supportReminders | – | to do | – |
 | S-settingsFileEnabled | settingsFileEnabled | – | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
-| S-iCloudSyncEnabled | iCloudSyncEnabled | – | to do | – |
-| S-iCloudSyncDisabledCategories | iCloudSyncDisabledCategories | – | to do | – |
-| S-iCloudSyncOptedInCategories | iCloudSyncOptedInCategories | – | to do | – |
+| S-iCloudSyncEnabled | iCloudSyncEnabled | – | done | app/tests/folder_sync.rs, shots-sync.mjs |
+| S-iCloudSyncDisabledCategories | iCloudSyncDisabledCategories | – | done | app/tests/folder_sync.rs, shots-sync.mjs |
+| S-iCloudSyncOptedInCategories | iCloudSyncOptedInCategories | – | done | app/tests/folder_sync.rs, shots-sync.mjs |
 | S-allowedDeepLinks | allowedDeepLinks | – | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
 | S-background | background (added by us) | – | done | Windows run 51840123624: 12 screenshots 10-*.png over theme, setting and transparency |
 

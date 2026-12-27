@@ -26,7 +26,7 @@ function ours() {
   // Where a constructor translates the title it is given.
   const titles = [
     String.raw`Line::(?:new|action)\(\s*${STRING}`, String.raw`\.group\(\s*${STRING}`, String.raw`\.feature(?:_commands)?\(\s*${STRING}`,
-    String.raw`\.category\([^"]*?${STRING}`, String.raw`\bl10n::name\(\s*${STRING}`, String.raw`Some\(\(\s*${STRING},\s*Key::`, String.raw`const TITLE: &str = ${STRING}`,
+    String.raw`\.category\([^")]*?${STRING}`, String.raw`\bl10n::name\(\s*${STRING}`, String.raw`Some\(\(\s*${STRING},\s*Key::`, String.raw`const TITLE: &str = ${STRING}`,
   ];
   for (const file of [...files('crates', ['.rs']), ...files('src-tauri/src', ['.rs'])]) {
     if (!/\/src\//.test(file) || /\/bin\/|fake\.rs$/.test(file)) continue;

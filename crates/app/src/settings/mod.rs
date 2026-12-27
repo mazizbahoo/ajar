@@ -5,6 +5,7 @@ mod advanced;
 pub(crate) mod backup;
 mod editor;
 mod features;
+mod folder_sync;
 mod general;
 mod launcher;
 mod widgets;
@@ -299,7 +300,7 @@ impl Core {
         use SettingsTab::*;
         matches!(
             tab,
-            General | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
+            General | FolderSync | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
                 | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Permissions | Backup | About
         )
     }
@@ -308,6 +309,7 @@ impl Core {
         let mut all = settings_search::results(&self.settings.query, |t| self.has_page(t));
         all.retain(|e| match e.title {
             "Auto-switch input source" => self.can_switch_layouts(),
+            "Synced Computers" | "Delete Synced Data" => self.defaults.bool(Key::FolderSyncEnabled),
             _ => true,
         });
         all
@@ -326,6 +328,9 @@ impl Core {
         self.end_city_search();
         self.stop_recording();
         self.look_for_places();
+        if self.settings.history.current() == SettingsTab::FolderSync {
+            self.refresh_sync();
+        }
     }
     fn light_up(&mut self, target: Option<settings_search::Entry>) {
         self.ids += 1;
@@ -351,6 +356,7 @@ impl Core {
             Emoji => p.emoji(),
             Permissions => p.permissions(),
             Backup => p.backup(),
+            FolderSync => p.folder_sync(),
             About => p.about(),
             _ => {}
         }
@@ -415,6 +421,9 @@ impl Core {
                 self.settings.is_open = true;
                 self.settings.told = Default::default();
                 self.look_for_places();
+                if self.settings.history.current() == SettingsTab::FolderSync {
+                    self.refresh_sync();
+                }
             }
             "closed" => {
                 self.stop_recording();

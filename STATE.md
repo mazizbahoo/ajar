@@ -32,17 +32,18 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 
 ## Half done
 - A few sentences the Windows side builds itself may still be English.
-- Settings: no sync, AI or extension pages yet.
+- Settings: no AI or extension pages yet.
+- Folder sync: tested here with two PCs and in Chrome (`shots-sync.mjs`); its Windows step (shot 104) has not run yet.
 - Stage 1: Check for Updates and Support in the tray; launcher tests for launcher files and the settings file.
 - Memory asleep is not measured.
 
 ## Next step
-- Read the next Windows run: it must prove that a changed settings.json is heard, and the relaunch into German (shots 110–111).
-- Folder sync (`docs/features/icloud-sync.md`), then the rest of stage 4 in `PARITY.md`.
+- Read the next Windows run: folder sync, settings.json, the opening, two taps of Ctrl and the relaunch into German (shots 110–111).
+- The rest of stage 4 in `PARITY.md`, then its review.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs`, `shots-sync.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

@@ -24,6 +24,7 @@ mod settings_file;
 pub mod snippets;
 mod store;
 pub mod strip;
+mod sync;
 pub mod system_actions;
 pub mod uninstall;
 pub mod view;
@@ -198,6 +199,7 @@ pub struct Core {
     widgets: widgets::Widgets,
     links: deep_links::Links,
     mirror: settings_file::Mirror,
+    pub(crate) sync: sync::Sync,
     pub(crate) backup: backup::Backup,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
@@ -275,6 +277,7 @@ impl App {
                 is_apart: data.is_apart,
                 mirror: settings_file::Mirror::new(&defaults),
                 backup: Default::default(),
+                sync: Default::default(),
                 defaults,
                 ranking,
                 index: AppIndex::default(),
@@ -361,6 +364,7 @@ impl App {
         c.sync_onboarding();
         c.sync_notes();
         c.sync_settings_file();
+        c.sync_changes();
         for (now, was) in c.files().into_iter().zip(before) {
             if now != was {
                 self.saver.put(now.0, c.file(now.0));
@@ -614,6 +618,7 @@ impl Core {
                 );
                 c.forget_removed_apps();
                 c.settings_file_scanned();
+                c.sync_scanned();
                 if c.scan_again {
                     c.refresh_apps();
                 }
@@ -994,6 +999,7 @@ impl Core {
         self.quicklinks_setting_changed(key);
         self.custom_commands_setting_changed(key);
         self.notes_setting_changed(key);
+        self.sync_setting_changed(key);
         if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
             self.publish_window_commands();
         }

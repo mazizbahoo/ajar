@@ -92,6 +92,8 @@ pub struct Notes {
     is_dirty: bool,
     save_failed: bool,
     is_saving_soon: bool,
+    /// Counts what was done on the disk, for whoever shares the folder.
+    pub(crate) saves: u64,
     jobs: VecDeque<Job>,
     busy: Option<Job>,
     /// Made on the disk, but an edit that couldn't be saved kept the editor.
@@ -199,6 +201,18 @@ impl Core {
             self.note_job(Job::Reload);
         }
     }
+    /// The open note, while its text is newer than its file.
+    pub(crate) fn unsaved_note(&self) -> Option<String> {
+        self.notes.active.clone().filter(|_| self.notes.is_dirty)
+    }
+    /// It made way for another PC's note of that name. If it is open, it stays so.
+    pub(crate) fn note_was_renamed(&mut self, old: &str, new: &str) {
+        if self.notes.active.as_deref() == Some(old) {
+            self.notes.active = Some(new.into());
+            self.defaults.set_raw(ACTIVE, json!(new));
+        }
+        self.notes_were_imported();
+    }
     fn relocate_notes(&mut self) {
         let (n, folder) = (&self.notes, self.notes_folder());
         if n.folder == folder || n.is_dirty || n.busy.is_some() || !n.is_loaded {
@@ -267,6 +281,7 @@ impl Core {
     }
     fn note_job_done(&mut self, outcome: Outcome, revision: u64, epoch: u64) {
         let Some(job) = self.notes.busy.take() else { return };
+        self.notes.saves += 1;
         let is_late = self.notes.revision != revision && self.notes.epoch == epoch;
         match outcome.saved {
             Some(Ok(())) => (self.notes.is_dirty, self.notes.save_failed) = (is_late, false),

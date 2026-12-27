@@ -160,7 +160,7 @@ impl Core {
         issues.extend(self.apply_file_values(&parsed.values));
         issues
     }
-    fn apply_file_values(&mut self, values: &BTreeMap<FileKey, Value>) -> Vec<Issue> {
+    pub(crate) fn apply_file_values(&mut self, values: &BTreeMap<FileKey, Value>) -> Vec<Issue> {
         let mut told: Vec<(FileKey, Issue)> = vec![];
         let home = self.cx.platform.home_folder();
         // First the single ones: a chord below may use the Hyper Key they choose.
@@ -200,7 +200,7 @@ impl Core {
         let clashes = self.with_stores(|s, held| s.commit(held));
         clashes.iter().map(|c| c.issue(&self.hotkey_name(&c.owner))).collect()
     }
-    fn with_stores<R>(&mut self, f: impl FnOnce(&mut Stores, &mut Held) -> R) -> R {
+    pub(crate) fn with_stores<R>(&mut self, f: impl FnOnce(&mut Stores, &mut Held) -> R) -> R {
         let found = self.index.entries().iter().filter(|e| matches!(e.kind, Kind::Application | Kind::SystemSettings));
         let installed: BTreeSet<_> = found.filter_map(|e| Some((e.kind, e.bundle_id.clone()?))).collect();
         let mut stores = Stores {

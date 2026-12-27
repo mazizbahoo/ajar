@@ -43,6 +43,7 @@ pub struct Fake {
     pub layout: Mutex<String>,
     /// The user's own folder. Tests point it at a real one.
     pub home: Mutex<String>,
+    pub computer: Mutex<String>,
     disk: DiskWatchers,
     keys: KeyWatchers,
     pub keyboard: Arc<Mutex<Keyboard>>,
@@ -280,6 +281,7 @@ impl Fake {
             running: Mutex::new(["microsoft edge", "visual studio code"].map(String::from).into()),
             appearance: Mutex::new(Appearance { dark: true, taskbar_dark: true, transparency: true, accent: Some([76, 194, 255]), ..Default::default() }),
             home: Mutex::new("/nowhere".into()),
+            computer: Mutex::new("Study PC".into()),
             sound: Mutex::new(Some((0.5, false))),
             ..Default::default()
         }
@@ -629,6 +631,17 @@ impl Platform for Fake {
     }
     fn home_folder(&self) -> String {
         self.home.lock().unwrap().clone()
+    }
+    fn computer_name(&self) -> String {
+        self.computer.lock().unwrap().clone()
+    }
+    fn folder_id(&self, path: &std::path::Path) -> Option<String> {
+        let facts = std::fs::metadata(path).ok().filter(|m| m.is_dir())?;
+        #[cfg(unix)]
+        let id = std::os::unix::fs::MetadataExt::ino(&facts);
+        #[cfg(not(unix))]
+        let id = facts.created().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_nanos();
+        Some(id.to_string())
     }
     fn watch_folders(&self, roots: &[String], changed: DiskWatcher) -> Box<dyn Send> {
         let mut all = self.disk.lock().unwrap();

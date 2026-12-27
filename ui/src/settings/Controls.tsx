@@ -14,11 +14,11 @@ export const act = (control: Control, value?: unknown) => void send(`${document.
 type Of<K extends Control['k']> = Extract<Control, { k: K }>;
 type Choices = Extract<Control, { options: Option[]; k: 'segments' | 'modes' | 'columns' }>;
 
-export function Controls({ line }: { line: Line }) {
-  if (!line.controls.length) return null;
+export function Controls({ line, only = line.controls }: { line: Line; only?: Control[] }) {
+  if (!only.length) return null;
   return (
     <span className="settings-controls">
-      {line.controls.map((c) => (
+      {only.map((c) => (
         <One key={c.id} control={c} line={line} />
       ))}
     </span>
@@ -139,6 +139,8 @@ export function One({ control: c, line }: { control: Control; line: Line }) {
           {c.text}
         </button>
       );
+    case 'name':
+      return <Name control={c} />;
     case 'secret':
       return <Secret control={c} />;
     case 'city':
@@ -271,6 +273,35 @@ function Draft({ control: c }: { control: Of<'draft'> }) {
         {c.title}
       </button>
     </>
+  );
+}
+
+/** A name that is changed where it stands. */
+function Name({ control: c }: { control: Of<'name'> }) {
+  const [text, setText] = useState(c.value);
+  const reverting = useRef(false);
+  useEffect(() => setText(c.value), [c.value]);
+  const commit = () => {
+    if (!reverting.current && text !== c.value) act(c, text);
+    reverting.current = false;
+  };
+  return (
+    <input
+      className="settings-rename"
+      value={text}
+      placeholder={c.prompt}
+      aria-label={c.label}
+      spellCheck={false}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          reverting.current = true;
+          setText(c.value);
+        }
+        if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
+      }}
+    />
   );
 }
 

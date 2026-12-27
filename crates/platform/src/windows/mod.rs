@@ -298,6 +298,12 @@ impl Platform for Windows {
     fn home_folder(&self) -> String {
         std::env::var("USERPROFILE").unwrap_or_default()
     }
+    fn computer_name(&self) -> String {
+        folders::computer_name()
+    }
+    fn folder_id(&self, path: &std::path::Path) -> Option<String> {
+        folders::id(path)
+    }
     fn build_index(
         &self,
         request: &ajar_core::files::Request,

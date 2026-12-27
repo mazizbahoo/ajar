@@ -495,6 +495,10 @@ pub trait Platform: Send + Sync + 'static {
     fn file_facts(&self, path: &str) -> FileFacts;
     /// The user's own folder.
     fn home_folder(&self) -> String;
+    /// What this computer is called.
+    fn computer_name(&self) -> String;
+    /// Tells a folder from another one that takes its place later. None if there is none.
+    fn folder_id(&self, path: &std::path::Path) -> Option<String>;
     /// Lists every folder `request` names into the file `out`, telling how many it has seen so far.
     fn build_index(
         &self,

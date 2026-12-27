@@ -1051,3 +1051,25 @@
 .settings-line[data-tone='success'] > .settings-icon {
   color: var(--color-success);
 }
+
+/* ---- Folder Sync */
+.settings-line[data-leads] {
+  gap: 8px;
+}
+.settings-line[data-leads] .settings-text {
+  font-size: 11px;
+}
+:is(.settings, .settings-scope) .settings-rename {
+  width: 100%;
+  padding: 0;
+  text-overflow: ellipsis;
+}
+.settings-status[data-tone='none'] {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-control-surface);
+  font-size: 11px;
+}
+.settings-status[data-tone='none'] i {
+  display: none;
+}

@@ -6,7 +6,7 @@ import { Middle } from '../Middle';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { Look } from '../types';
-import { act, Controls, Words } from './Controls';
+import { act, Controls, One, Words } from './Controls';
 import { Editor, type Editing } from './Editor';
 import { Recorder, useRecording } from './Recorder';
 import type { Group, Line, Page, Recording, Tab, Way } from './types';
@@ -278,6 +278,8 @@ export function LineView({ line: l }: { line: Line }) {
     );
   }
   const only = l.controls.length === 1 ? l.controls[0] : undefined;
+  // One that stands before the words, or in their place.
+  const first = l.leads || l.controls[0]?.k === 'name' ? l.controls[0] : undefined;
   // A press on the words of a switch turns it, as a press on the switch does.
   const flip = only?.k === 'toggle' && !only.off && !l.off ? () => act(only, !only.on) : only?.k === 'link' ? () => act(only) : undefined;
   return (
@@ -286,6 +288,7 @@ export function LineView({ line: l }: { line: Line }) {
       data-kind={l.kind}
       data-row={l.name}
       data-lead={l.lead}
+      data-leads={l.leads}
       data-off={l.off}
       data-faint={l.faint}
       data-top={l.top}
@@ -295,9 +298,16 @@ export function LineView({ line: l }: { line: Line }) {
       data-says={l.says}
       inert={l.off}
     >
+      {first && l.leads && <One control={first} line={l} />}
       {l.icon && (
         <span className="settings-icon">
           <IconView icon={l.icon} points={l.lead ? 30 : 20} />
+        </span>
+      )}
+      {first?.k === 'name' && (
+        <span className="settings-words">
+          <One control={first} line={l} />
+          <small>{l.subtitle}</small>
         </span>
       )}
       {l.title && l.kind !== 'bar' && (
@@ -313,7 +323,7 @@ export function LineView({ line: l }: { line: Line }) {
           )}
         </span>
       )}
-      <Controls line={l} />
+      <Controls line={l} only={first ? l.controls.slice(1) : undefined} />
     </div>
   );
 }

@@ -330,3 +330,9 @@ accessibility step, as Windows needs no such permission.
 
 **Languages.** The original's catalogue is reused where a text is the same; texts about Windows are translated by us, not by native speakers.
 The first start takes the first language of Windows if we ship it, else English; a change waits for a relaunch, as in the original.
+
+**Folder sync instead of iCloud.** A folder that OneDrive, Dropbox or a share carries takes CloudKit's place, one file per item, merged by the
+original's rules. The items are not encrypted, which the page says; passwords, API keys and custom commands never go there.
+
+**Sync pages.** The Mac's "Setup on a new Mac" and the list of computers are kept, worded for PCs. Kinds that need AI or dictation stay
+hidden until those are built.

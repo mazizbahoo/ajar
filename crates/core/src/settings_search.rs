@@ -165,6 +165,7 @@ catalog! {
         "Folder Sync": row "Sync with a folder" ["turn on" "enable" "sync"];
         "Content": group "Synced Content" ["notes" "snippets" "quicklinks" "chats" "presets" "clipboard" "images"];
         "General Settings": group "Synced Settings" ["appearance" "login" "tray"];
+        "Always Synced": group "Always Synced" ["hotkeys" "aliases" "favorites" "fallbacks"];
         "Not Synced": group "Not Synced" ["copied files" "passwords" "excluded"];
         "Computers": group "Synced Computers" ["devices" "remove" "rename" "computers"];
         "Synced Data": row "Delete Synced Data" ["reset" "erase" "remove" "cloud data"];

@@ -52,6 +52,12 @@ enum Failure {
     Refused(String, Error),
 }
 
+impl Quicklinks {
+    pub(crate) fn revision(&self) -> u64 {
+        self.store.as_ref().map_or(0, |s| s.revision)
+    }
+}
+
 impl Core {
     // ---- The feature's switch
 
@@ -263,7 +269,7 @@ impl Core {
     // ---- The library
 
     /// Runs a change, then hands the launcher the list. The highlight stays on its row.
-    fn change_quicklinks<R>(&mut self, change: impl FnOnce(&mut QuicklinkStore) -> R) -> R {
+    pub(crate) fn change_quicklinks<R>(&mut self, change: impl FnOnce(&mut QuicklinkStore) -> R) -> R {
         let light = self.quicklink_rows().get(self.palette.selection).map(|q| q.id);
         let done = change(self.quicklink_store());
         self.publish_quicklinks();

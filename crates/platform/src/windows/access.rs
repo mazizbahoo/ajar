@@ -108,11 +108,15 @@ fn processes() -> Vec<(u32, String)> {
 mod tests {
     #[test]
     fn a_program_is_ended_the_way_windows_does_it() {
-        // One with a window, as those are that this is for: one without needs a console to be told.
+        // One with a window, as those are that this is for: one without needs a console to be told. It is this
+        // test program under another name, showing the window below.
         let folder = tempfile::tempdir().unwrap();
         let copy = folder.path().join("ajar-ends-this.exe");
-        std::fs::copy(r"C:\Windows\System32\charmap.exe", &copy).unwrap();
-        let mut child = std::process::Command::new(&copy).spawn().unwrap();
+        std::fs::copy(std::env::current_exe().unwrap(), &copy).unwrap();
+        let mut child = std::process::Command::new(&copy)
+            .args(["windows::access::tests::a_window_until_it_is_ended", "--exact", "--ignored"])
+            .spawn()
+            .unwrap();
         std::thread::sleep(std::time::Duration::from_secs(2));
         assert!(super::programs().iter().any(|p| p == "ajar-ends-this.exe"));
         super::end("ajar-ends-this").unwrap();
@@ -122,6 +126,31 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
         super::end("ajar-ends-this").unwrap();
+    }
+    #[test]
+    #[ignore = "the other program of the test above"]
+    fn a_window_until_it_is_ended() {
+        use ::windows::core::w;
+        use ::windows::Win32::Foundation::*;
+        use ::windows::Win32::System::LibraryLoader::GetModuleHandleW;
+        use ::windows::Win32::UI::WindowsAndMessaging::*;
+        unsafe extern "system" fn proc(window: HWND, message: u32, a: WPARAM, b: LPARAM) -> LRESULT {
+            if message == WM_CLOSE || message == WM_ENDSESSION && a.0 != 0 {
+                std::process::exit(0);
+            }
+            unsafe { DefWindowProcW(window, message, a, b) }
+        }
+        unsafe {
+            let instance = GetModuleHandleW(None).unwrap().into();
+            let class = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: instance, lpszClassName: w!("EndsTest"), ..Default::default() };
+            RegisterClassW(&class);
+            let style = WS_OVERLAPPEDWINDOW | WS_VISIBLE;
+            CreateWindowExW(WINDOW_EX_STYLE(0), w!("EndsTest"), w!("Ends"), style, 0, 0, 200, 100, None, None, Some(instance), None).unwrap();
+            let mut message = MSG::default();
+            while GetMessageW(&mut message, None, 0, 0).0 > 0 {
+                DispatchMessageW(&message);
+            }
+        }
     }
     #[test]
     fn it_sees_the_programs_that_run_and_answers_for_each_device() {
