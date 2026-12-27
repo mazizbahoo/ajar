@@ -1,5 +1,6 @@
 ok    starts
-ok    the first start shows the guide, whose shortcut opens the launcher
+FAIL  the first start shows the guide, whose shortcut opens the launcher: the opening never happened
+      responds: True, threads: 1 Executive, 8 UserRequest, 9 EventPairLow, 6 Unknown
 ok    rests hidden
 ok    Alt+Space shows the compact bar with the focus
 ok    Alt+Space again hides it
@@ -19,14 +20,17 @@ ok    Alt Enter pastes and keeps the palette
 ok    a picture is kept, drawn, pasted and read
 ok    a file shows what it is and can be dragged out
 ok    sequential paste walks back through the copies
-ok    emoji are drawn, found and pasted
-ok    typed keywords become snippets
+FAIL  emoji are drawn, found and pasted: Notepad holds "??"
+      responds: True, threads: 1 Executive, 36 UserRequest, 12 EventPairLow, 20 Unknown
+FAIL  typed keywords become snippets: Notepad holds "Best regards, Sam ∩┐╜ Rivers Harbour Road"
+      responds: True, threads: 1 Executive, 40 UserRequest, 12 EventPairLow, 21 Unknown
 ok    a snippet is chosen and reads the selection
 ok    the home folder is indexed
 ok    files are found, looked at and opened
 ok    a copied PDF is found by its words and opens in Quick Look
 ok    the disk is followed and the Recycle Bin used
-ok    quicklinks open apps, pages and files
+FAIL  quicklinks open apps, pages and files: the note never happened
+      responds: True, threads: 1 Executive, 52 UserRequest, 15 EventPairLow, 101 Unknown
 ok    quicklinks are saved to a file Windows asks about
 ok    commands run, ask first and show what they print
 ok    system actions ask, act and tell
@@ -49,41 +53,42 @@ ok    a menu item is found and pressed, and windows are switched
 ok    the palette is dragged, remembered and put back home
 ok    settings opens, records a shortcut, turns its switches and closes
 ok    a note is made, typed, saved, found and put away
-FAIL  a backup is saved and read back, and settings.json follows both ways: the file in the settings never happened
-      responds: True, threads: 1 Executive, 85 UserRequest, 21 EventPairLow, 73 Unknown
+FAIL  a backup is saved and read back, and settings.json follows both ways: the file in the settings never happened; it was [object Object],35; written again: never
+      responds: True, threads: 1 Executive, 78 UserRequest, 24 EventPairLow, 56 Unknown
 ok    links open screens, and ask before they do more
 ok    widgets read this PC, the clock and the weather
 ok    an app is uninstalled with what it leaves behind
 ok    a room is picked, seen before it is entered, and left again
 ok    memory is measured warm
+ok    another language comes with a relaunch
 {
   "warmShowMs": {
     "median": 24,
-    "worst": 63,
+    "worst": 35,
     "all": [
       20,
       21,
       21,
+      21,
       22,
-      23,
       24,
-      59,
-      59,
-      60,
-      63
+      31,
+      34,
+      34,
+      35
     ]
   },
-  "apps": 10,
+  "apps": 4,
   "keystrokeMs": {
-    "median": 12.5,
-    "worst": 20.1
+    "median": 11.3,
+    "worst": 15.4
   },
-  "currencyCard": "100 USDUS Dollar93.39 EUREuroUpdated today at 6:06 AM",
-  "timeCard": "6:06 AMUTC3:06 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.39 EUREuroUpdated today at 6:22 AM",
+  "timeCard": "6:22 AMUTC3:22 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 6:06:22 AM"
+    "Copied": "Today at 6:23:02 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -91,11 +96,11 @@ ok    memory is measured warm
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 6:06:31 AM"
+    "Copied": "Today at 6:23:11 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 62,
+    "ms": 81,
     "items": 62
   },
   "fileDetails": {
@@ -103,11 +108,11 @@ ok    memory is measured warm
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 6:07 AM",
-    "Modified": "Today at 6:07 AM"
+    "Created": "Today at 6:23 AM",
+    "Modified": "Today at 6:23 AM"
   },
-  "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
-  "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
+  "volume": "ΓÇ£Turn Volume UpΓÇ¥ FailedNo audio output device is available.OK",
+  "bluetooth": "ΓÇ£Toggle BluetoothΓÇ¥ FailedNo Bluetooth controller is available.OKOpen System SettingsΓÇª",
   "eject": "No Disks to Eject",
   "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
@@ -133,16 +138,15 @@ ok    memory is measured warm
   ],
   "windows": [
     "Untitled  | - Notepad | Notepad",
-    "*Untitled  | - Notepad | Notepad",
-    "LICENSE - |  Notepad | Notepad",
     "tide notes.t | xt - Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
-    "low tide.tx | t - Notepad | Notepad",
-    "pier - Fil | e Explorer | Windows Software Development Kit",
-    "Defa | ult | Terminal"
+    "Defa | ult | Terminal",
+    "Administrator: C:\\Program Files\\PowerSh | ell\\7\\pwsh.EXE | Terminal",
+    "*Untitled  | - Notepad | Notepad ┬╖ Minimized",
+    "LICENSE - |  Notepad | Notepad ┬╖ Minimized"
   ],
-  "switchedTo": "*Untitled - Notepad",
-  "layouts": "None",
+  "switchedTo": "tide notes.txt - Notepad",
+  "layouts": "one layout",
   "noteFrames": {
     "low": [
       299,
@@ -164,24 +168,30 @@ ok    memory is measured warm
     ]
   },
   "uninstall": [
-    "4 of 4 files selected · 298 KB",
+    "4 of 4 files selected ┬╖ 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
     "Tidewater | ~\\AppDat | a\\Local | matched by name | 4.88 KB",
     "Tidewater.lnk | ~\\AppData\\Roaming\\Microsoft\\Windows\\Start |  Menu\\Programs | shortcut | 1.18 KB",
     "Tidewater | ~\\AppData | \\Roaming | matched by name | 4.88 KB"
   ],
-  "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
+  "uninstallAsks": "Uninstall ΓÇ£TidewaterΓÇ¥?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
   "roomWindows": [
-    "*Untitled - Notepad",
-    "Untitled - Notepad",
-    "pier - File Explorer",
-    "Default",
-    "LICENSE - Notepad",
     "tide notes.txt - Notepad",
+    "Untitled - Notepad",
     "*Untitled - Notepad",
-    "low tide.txt - Notepad"
+    "Default",
+    "Administrator: C:\\Program Files\\PowerShell\\7\\pwsh.EXE",
+    "*Untitled - Notepad",
+    "LICENSE - Notepad"
   ],
   "room": {
+    "display": [
+      0,
+      0,
+      1024,
+      768
+    ],
+    "zoomed": false,
     "frame": [
       0,
       0,
@@ -193,33 +203,29 @@ ok    memory is measured warm
       0,
       1024,
       720
-    ],
-    "display": [
-      0,
-      0,
-      1024,
-      768
-    ],
-    "zoomed": false
+    ]
   },
   "memoryWarmMB": {
-    "total": 286.8,
+    "total": 280.7,
     "parts": [
-      "ajar:52.2",
-      "msedgewebview2:36.3",
-      "notepad:2.5",
+      "ajar:51.5",
+      "msedgewebview2:34.9",
       "notepad:2.5",
       "msedgewebview2:1.8",
-      "msedgewebview2:6.8",
-      "msedgewebview2:10.4",
-      "msedgewebview2:2.2",
-      "msedgewebview2:103.2",
-      "msedgewebview2:20.7",
-      "msedgewebview2:19.6",
-      "msedgewebview2:28.6"
+      "msedgewebview2:6.9",
+      "msedgewebview2:9.6",
+      "msedgewebview2:2.1",
+      "msedgewebview2:97.6",
+      "msedgewebview2:20",
+      "msedgewebview2:21.8",
+      "msedgewebview2:32"
     ]
   },
   "failures": [
+    "the first start shows the guide, whose shortcut opens the launcher",
+    "emoji are drawn, found and pasted",
+    "typed keywords become snippets",
+    "quicklinks open apps, pages and files",
     "a backup is saved and read back, and settings.json follows both ways"
   ]
 }
