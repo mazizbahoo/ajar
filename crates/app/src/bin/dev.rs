@@ -102,6 +102,12 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                 app.with(|c| c.show_palette(Default::default(), true, None));
                 json!({ "ok": null })
             }
+            // What the next file chooser answers, and which programs run.
+            "dev.choose" => {
+                *fake.chosen.lock().unwrap() = args["path"].as_str().map(Into::into);
+                *fake.programs.lock().unwrap() = serde_json::from_value(args["programs"].clone()).unwrap_or_default();
+                json!({ "ok": null })
+            }
             // Windows on the made-up desktop: app, title and frame, from front to back.
             "dev.windows" => {
                 let all: Vec<(String, String, [f64; 4])> = serde_json::from_value(args).unwrap_or_default();

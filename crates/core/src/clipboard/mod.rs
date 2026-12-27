@@ -5,11 +5,13 @@ pub mod sequence;
 pub mod store;
 
 use crate::color::ColorValue;
+use serde::{Deserialize, Serialize};
 
 /// Longest text the history holds; a longer copy is skipped, since cutting it would lose the end.
 pub const MAX_TEXT: usize = 32_000;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum ClipKind {
     Text,
     Image,

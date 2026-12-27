@@ -982,3 +982,72 @@
 .settings-group > p {
   white-space: pre-line;
 }
+
+/* ---- Backups */
+.settings-line[data-kind='grid'] > .settings-controls {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-content: stretch;
+  gap: 8px 12px;
+  padding: 4px 0;
+}
+.settings .settings-tick {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: start;
+}
+.settings-tick .settings-check {
+  margin: 0;
+}
+.settings-tick > .settings-icon + span {
+  flex: none;
+  max-width: calc(100% - 52px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-tick small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-secondary);
+  font: 400 11px / 14px var(--font);
+  white-space: nowrap;
+}
+.settings .settings-go {
+  grid-column: 1 / -1;
+  justify-self: start;
+  color: var(--focus-edge, var(--color-primary-action));
+  font: 400 11px / 14px var(--font);
+}
+.settings-go:hover {
+  text-decoration: underline;
+}
+.settings-secret {
+  position: relative;
+  display: flex;
+  width: 160px;
+}
+.settings .settings-secret input {
+  min-width: 0;
+  padding-right: 28px;
+}
+.settings-secret button {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  color: var(--color-text-secondary);
+}
+.settings-line[data-says] .settings-title {
+  overflow: visible;
+  white-space: normal;
+}
+.settings-line[data-says='quiet'] .settings-title {
+  color: var(--color-text-secondary);
+}
+.settings-line[data-tone='success'] > .settings-icon {
+  color: var(--color-success);
+}

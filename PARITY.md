@@ -25,9 +25,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-apple-shortcuts-sweeping-deleted-shortcuts | Sweeping deleted shortcuts | apple-shortcuts | to do | – |
 | F-apple-shortcuts-running | Running | apple-shortcuts | to do | – |
 | F-apple-shortcuts-launcher-and-settings | Launcher and Settings | apple-shortcuts | to do | – |
-| F-backup-inside-the-file | Inside the file | backup | to do | – |
-| F-backup-coverage-and-why-it-is-spelled-out | Coverage, and why it is spelled out | backup | to do | – |
-| F-backup-importing | Importing | backup | to do | – |
+| F-backup-inside-the-file | Inside the file | backup | done | core/tests/backup.rs, app/tests/backup.rs, shots-backup.mjs |
+| F-backup-coverage-and-why-it-is-spelled-out | Coverage, and why it is spelled out | backup | done | core/tests/backup.rs, app/tests/backup.rs, shots-backup.mjs |
+| F-backup-importing | Importing | backup | done | core/tests/backup.rs, app/tests/backup.rs, shots-backup.mjs |
 | F-calculator-evaluation-pipeline | Evaluation pipeline | calculator | done | crates/core/tests/calculator.rs |
 | F-calculator-date-facts | Date facts | calculator | done | crates/core/tests/calculator.rs |
 | F-calculator-time-zones | Time zones | calculator | done | crates/core/tests/calculator.rs |
@@ -225,15 +225,15 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-quicklinks-storage | Storage | quicklinks | done | core/tests/quicklinks.rs |
 | F-quicklinks-hotkeys | Hotkeys | quicklinks | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
 | F-quicklinks-import-export | Import & export | quicklinks | done | Windows run 51844656623 (export); app/tests/quicklinks.rs |
-| F-raycast-import-wire-format | Wire format | raycast-import | to do | – |
-| F-raycast-import-mapping | Mapping | raycast-import | to do | – |
-| F-settings-file-location | Location | settings-file | to do | – |
-| F-settings-file-sync | Sync | settings-file | to do | – |
-| F-settings-file-the-format | The format | settings-file | to do | – |
-| F-settings-file-shortcut-chords | Shortcut chords | settings-file | to do | – |
-| F-settings-file-launcher-items | Launcher items | settings-file | to do | – |
-| F-settings-file-window-management | Window management | settings-file | to do | – |
-| F-settings-file-adding-a-setting | Adding a setting | settings-file | to do | – |
+| F-raycast-import-wire-format | Wire format | raycast-import | done | core/tests/raycast.rs, app/tests/backup.rs, shots-backup.mjs |
+| F-raycast-import-mapping | Mapping | raycast-import | done | core/tests/raycast.rs, app/tests/backup.rs, shots-backup.mjs |
+| F-settings-file-location | Location | settings-file | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
+| F-settings-file-sync | Sync | settings-file | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
+| F-settings-file-the-format | The format | settings-file | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
+| F-settings-file-shortcut-chords | Shortcut chords | settings-file | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
+| F-settings-file-launcher-items | Launcher items | settings-file | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
+| F-settings-file-window-management | Window management | settings-file | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
+| F-settings-file-adding-a-setting | Adding a setting | settings-file | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
 | F-snippets-storage-and-identity | Storage and identity | snippets | done | core/tests/snippets.rs |
 | F-snippets-importing-from-raycast | Importing from Raycast | snippets | done | core/tests/snippets.rs |
 | F-snippets-markdown-format | Markdown format | snippets | done | core/tests/snippets.rs |
@@ -409,7 +409,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-dictationIdleRelease | dictationIdleReleaseMinutes | – | to do | – |
 | S-dictationLanguage | dictationLanguage | – | to do | – |
 | S-supportReminders | supportReminders | – | to do | – |
-| S-settingsFileEnabled | settingsFileEnabled | – | to do | – |
+| S-settingsFileEnabled | settingsFileEnabled | – | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
 | S-iCloudSyncEnabled | iCloudSyncEnabled | – | to do | – |
 | S-iCloudSyncDisabledCategories | iCloudSyncDisabledCategories | – | to do | – |
 | S-iCloudSyncOptedInCategories | iCloudSyncOptedInCategories | – | to do | – |
@@ -460,9 +460,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-export-quicklinks | Export Quicklinks | – | done | Windows run 51844656623 (export); app/tests/quicklinks.rs |
 | C-search-snippets | Search Snippets | – | done | app/tests/snippets.rs; shots snippet-* |
 | C-create-snippet | Create Snippet | – | done | app/tests/snippets.rs; shots snippet-* |
-| C-export-settings | Export Backup | – | to do | – |
-| C-import-settings | Import Backup | – | to do | – |
-| C-import-from-raycast | Import from Raycast | – | to do | – |
+| C-export-settings | Export Backup | – | done | app/tests/backup.rs |
+| C-import-settings | Import Backup | – | done | app/tests/backup.rs |
+| C-import-from-raycast | Import from Raycast | – | done | app/tests/backup.rs |
 | C-check-for-updates | Check for Updates | – | to do | – |
 | C-manage-widgets | Manage Widgets | – | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | C-settings | Ajar Settings | – | to do | – |

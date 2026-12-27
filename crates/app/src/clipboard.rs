@@ -635,6 +635,14 @@ impl Core {
         );
     }
 
+    /// An import wrote to the database beside the open store.
+    pub(crate) fn clipboard_was_imported(&mut self) {
+        if self.clip.store.is_open() {
+            let now = self.now();
+            self.clip.store.load(now);
+            self.index_words();
+        }
+    }
     fn apply_clipboard_words(&mut self) {
         let on = self.defaults.bool(Key::ClipboardEnabled) && self.defaults.bool(Key::ClipboardTextSearchEnabled);
         if self.clip.store.set_text_search(on) {

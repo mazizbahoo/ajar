@@ -5,6 +5,7 @@
 #[macro_use]
 pub mod l10n;
 
+pub mod backup;
 pub mod brand;
 pub mod calc;
 pub mod clipboard;

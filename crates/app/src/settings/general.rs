@@ -28,6 +28,10 @@ pub(crate) const LANGUAGES: [(&str, &str); 9] = [
 fn named<const N: usize>(all: [(&str, String); N]) -> Vec<(Value, String)> {
     all.into_iter().map(|(raw, title)| (raw.into(), title)).collect()
 }
+pub(crate) fn hyper_options() -> Vec<Value> {
+    let none = json!({ "value": "none", "title": tr!("None") });
+    std::iter::once(none).chain(HyperKey::all().map(|k| json!({ "value": k.raw(), "title": hyper_title(k) }))).collect()
+}
 pub(crate) fn hyper_title(key: HyperKey) -> String {
     match key {
         HyperKey::CapsLock => "Caps Lock".into(),
@@ -252,19 +256,11 @@ impl Page<'_> {
         let c = self.c;
         let key = HyperKey::from_raw(c.defaults.str(Key::HyperKey));
         let caps = Modifiers::hyper(c.defaults.bool(Key::HyperKeyIncludesShift)).caps(None).join("+");
-        let mut options = vec![json!({ "value": "none", "title": tr!("None") })];
-        options.extend(HyperKey::all().map(|k| json!({ "value": k.raw(), "title": hyper_title(k) })));
         let told = match key {
             None => tr!("Use one key to hold %@ together.", caps),
             Some(key) => tr!("%@ sends %@, shown as ✦ in shortcuts.", hyper_title(key), caps),
         };
-        self.group("Hyper Key").line(Line::new("Hyper Key").sub(told).pick(key.map_or("none", HyperKey::raw).into(), options, |c, v| {
-            if *v != *c.defaults.get(Key::HyperKey) {
-                c.set_setting(Key::HyperKey, v.clone());
-                // What a quick press does was chosen for the other key.
-                c.set_setting(Key::HyperKeyQuickPress, QuickPress::Nothing.raw().into());
-            }
-        }));
+        self.group("Hyper Key").line(Line::new("Hyper Key").sub(told).pick(key.map_or("none", HyperKey::raw).into(), hyper_options(), |c, v| c.choose_hyper_key(v)));
         if key.is_some() {
             let (title, tone, detail) = match c.shortcuts.hyper_status {
                 HyperStatus::Off => (tr!("Off"), "danger", None),
@@ -317,6 +313,13 @@ impl Page<'_> {
 }
 
 impl Core {
+    pub(super) fn choose_hyper_key(&mut self, key: &Value) {
+        if key != self.defaults.get(Key::HyperKey) {
+            self.set_setting(Key::HyperKey, key.clone());
+            // What a quick press does was chosen for the other key.
+            self.set_setting(Key::HyperKeyQuickPress, QuickPress::Nothing.raw().into());
+        }
+    }
     pub(super) fn look_for_conflicts(&mut self) {
         let Some(key) = HyperKey::from_raw(self.defaults.str(Key::HyperKey)) else { return };
         self.background(move |p| p.hyper_conflicts(key.vk()), |c, found| c.settings.diagnostics = Some(found));

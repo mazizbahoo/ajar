@@ -128,6 +128,13 @@ try {
     await ask('press alt+space');
     await until('hiding', async () => !(await visible()));
   });
+  // What failed there must not leave the other steps without their shortcut.
+  if (failures.length) {
+    await call('onboarding.use').catch(() => {});
+    await call('onboarding.finish').catch(() => {});
+    await wait(1000);
+    await ask('press escape');
+  }
   await step('rests hidden', async () => {
     await wait(2500);
     if (await visible()) throw new Error('it showed itself');
@@ -1040,6 +1047,53 @@ try {
     if (Math.abs(again[0] - results.noteFrames.corner[0]) > 2) throw new Error(`it forgot its place: ${again}`);
     await ask('press ctrl+w');
     await until('the window to go', async () => !notes());
+  });
+  await step('a backup is saved and read back, and settings.json follows both ways', async () => {
+    await leave();
+    await type('import from raycast');
+    await first('Import from Raycast');
+    await page.keyboard.press('Enter');
+    const settings = () => other('settings');
+    await until('the page', async () => settings()?.$('.settings-group[data-name="Export"]'), 15000);
+    const w = settings();
+    const group = (name) => w.locator(`.settings-group[data-name="${name}"]`);
+    const press = (name, title) => group(name).getByRole('button', { name: title, exact: true }).click();
+    const answer = async (path) => {
+      await wait(500);
+      await ask('press ctrl+a');
+      await ask(`copy ${path}`);
+      await ask('press ctrl+v');
+      await ask('press enter');
+    };
+    await press('Export', 'Export…');
+    await until('the save window', async () => (await ask('title')) === 'Save As', 15000);
+    await answer(`${files}\\mine.ajar`);
+    await until('the backup', async () => existsSync(`${files}/mine.ajar`) && (await group('Export').innerText()).includes('Saved'), 20000);
+    await press('Import', 'Choose…');
+    await until('the open window', async () => (await ask('title')) === 'Open', 15000);
+    await answer(`${files}\\mine.ajar`);
+    await until('its parts', async () => (await group('Import').locator('.settings-tick').count()) === 8, 20000);
+    await group('Import').scrollIntoViewIfNeeded();
+    await wait(400);
+    await shot('102-backup');
+    // The shortcuts of this PC are the same ones, so nothing is left to do for them.
+    await group('Import').getByRole('checkbox', { name: 'Custom Commands' }).click();
+    await press('Import', 'Import');
+    await until('the summary', async () => (await group('Import Summary').count()) && /setting/.test(await group('Import Summary').innerText()), 20000);
+    await wait(400);
+    await shot('103-imported');
+
+    const mirror = `${data}/settings.json`;
+    await group('Settings File').getByRole('switch').click();
+    await until('settings.json', async () => existsSync(mirror));
+    const read = () => JSON.parse(readFileSync(mirror, 'utf8'));
+    await set('popToRootTimeout', 15);
+    await until('the setting in the file', async () => read().general.popToRootSeconds === 15);
+    writeFileSync(mirror, JSON.stringify({ general: { popToRootSeconds: 60 } }));
+    await until('the file in the settings', async () => (await call('settings.get', { key: 'popToRootTimeout' })) === 60);
+    await group('Settings File').getByRole('switch').click();
+    await ask('press alt+f4');
+    await until('the window to go', async () => !settings());
   });
   await step('links open screens, and ask before they do more', async () => {
     const follow = (link) => spawn('cmd', ['/c', 'start', '', link], { stdio: 'ignore', windowsHide: true });

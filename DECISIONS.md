@@ -306,3 +306,19 @@ portable copy has no installer to do it. The installer takes it out again.
 **Names of notes in a link.** A backslash is refused as well as a slash, since both separate folders on Windows.
 
 **Karabiner-Elements.** Its example is one for AutoHotkey here.
+
+**Backup files.** One zip with a manifest, format 1, ending in `.ajar`. The original's own backups are not read: their settings, apps and
+shortcuts are a Mac's.
+
+**After an import.** Everything applies at once, so the original's request to quit and reopen is left out. Shortcuts of snippets stay
+behind, because they belong to file names that change on the way in.
+
+**Raycast shortcuts.** A Mac's ⌘ becomes Ctrl, and ⌃⌘ together become Ctrl+Win. Shortcuts written by Raycast's Windows app are counted as
+unsupported, since their format is not documented and a guess could take someone else's keys.
+
+**Quit Raycast.** Windows' Restart Manager asks it to end, as it does before a shutdown, because it lives in the tray with no window to close.
+
+**settings.json.** It is `~/.config/ajar/settings.json`, as the original's; a portable copy keeps it beside its data. The background setting is
+`appearance.background`, and keys of features we don't have are left out.
+
+**Alt+Space in a recorder.** Windows keeps this chord for a window's own menu and the page never hears it, so the window passes it on.

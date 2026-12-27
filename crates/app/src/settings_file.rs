@@ -58,7 +58,6 @@ impl Core {
         let path = self.settings_file_path().to_string_lossy().replace('\\', "/");
         files::abbreviate(&path, &self.cx.platform.home_folder().replace('\\', "/"))
     }
-    #[allow(dead_code)] // The Backup page is next.
     pub(crate) fn reveal_settings_file(&mut self) {
         let path = self.settings_file_path().to_string_lossy().into_owned();
         self.reveal(&path);

@@ -548,6 +548,10 @@ pub trait Platform: Send + Sync + 'static {
     fn allows_device(&self, name: &str) -> bool;
     /// For the key by its virtual code.
     fn hyper_conflicts(&self, vk: u16) -> HyperConflicts;
+    /// The files of all that runs.
+    fn programs(&self) -> Vec<String>;
+    /// Asks what runs from a file that starts so to end, as Windows does before it shuts down.
+    fn end_program(&self, start: &str) -> Result<()>;
     /// Whether we start with Windows. The user can change that outside the app too.
     fn starts_at_login(&self) -> bool;
     fn set_starts_at_login(&self, on: bool) -> Result<()>;

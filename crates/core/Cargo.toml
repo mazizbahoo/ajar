@@ -19,6 +19,10 @@ unicode-segmentation = "1.14.0"
 uuid = { version = "1", features = ["v4", "v8", "serde"] }
 sha2 = "0.10"
 rusqlite = { version = "0.37", features = ["bundled", "hooks"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+aes-gcm = "0.10"
+scrypt = { version = "0.11", default-features = false }
+flate2 = "1"
 
 [dev-dependencies]
 tempfile = "3"

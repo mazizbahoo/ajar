@@ -256,7 +256,7 @@ impl Core {
         };
         self.notice(title, message, &symbol, Tone::Danger);
     }
-    fn notice(&mut self, title: String, message: String, symbol: &str, tone: Tone) {
+    pub(crate) fn notice(&mut self, title: String, message: String, symbol: &str, tone: Tone) {
         self.ask(Dialog::notice(title, message, symbol, tone), |_, _, _| {});
     }
 

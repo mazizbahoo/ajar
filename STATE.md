@@ -24,6 +24,9 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Deeplinks: parsing, questions, input, copying them, quicklinks of our own scheme, the registry entry. The installer must remove
   `HKCU\Software\Classes\ajar` (stage 7). Its Windows step (shots 100–101) has not run yet.
 
+- settings.json, backups (`.ajar`) and Raycast exports: the file kept equal both ways, the commands, Settings › Backup and its report. Tested
+  here and in Chrome; its Windows step (shots 102–103) has not run yet.
+
 ## Half done
 - Notes: texts use `t()` of `ui/src/t.ts`, whose catalogue waits for the languages.
 - Settings: no sync, AI or extension
@@ -32,15 +35,13 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Memory asleep is not measured.
 
 ## Next step
-- Read the Windows run of the Settings push: drive step "settings opens…" (shots 90–93), "can be dragged out", platform tests
-  `layouts`, `login` and all of `uninstall` (short paths). Then mark S-showInMenuBar and S-autoSwitchInputSource.
-- Read the notes step of the Windows run and mark C-show-notes, C-create-note, C-search-notes, K-090…K-095, F-notes-commands…
-- Then
-  settings.json, backup, rayconfig import and the interface languages.
+- Read the Windows run of the Backup push. The run of `8b0483d` failed because the guide's recorder never heard Alt+Space; `framed.rs`
+  now tells it from the window. Then mark the Settings, Notes, Deeplinks and Backup rows its steps prove.
+- The guide's Import step (`OnboardingSetupPages.swift`), its opening animation, then the interface languages and folder sync.
 - Then fallbacks (code and tests exist, verify against the original and mark), HUD action and cancel, the small stage-2 rows
   still open in PARITY.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

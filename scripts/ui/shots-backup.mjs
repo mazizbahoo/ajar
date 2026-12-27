@@ -1,0 +1,51 @@
+// Settings › Backup in Chrome, exporting, importing and refusing: node scripts/ui/shots-backup.mjs <out-dir>
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { shots } from './harness.mjs';
+
+await shots(4886, async ({ call, open, out, home }) => {
+  const w = await open('settings', 900, 700);
+  await w.waitForSelector('.settings-card');
+  const shot = async (name) => {
+    await w.waitForTimeout(350);
+    await w.screenshot({ path: join(out, `backup-${name}.png`) });
+  };
+  const group = (name) => w.locator(`.settings-group[data-name="${name}"]`);
+  const see = (name) => group(name).evaluate((g) => (g.closest('.scroller').scrollTop += g.getBoundingClientRect().top - 70));
+  const press = (name, title) => group(name).getByRole('button', { name: title, exact: true }).click();
+  const choose = (path, programs = []) => call('dev.choose', { path, programs });
+  const id = (n) => `00000000-0000-4000-8000-00000000000${n}`;
+  await call('dev.commands', [{ id: id(1), name: 'Flush DNS', command: 'ipconfig /flushdns' }]);
+  await call('dev.quicklinks', [{ id: id(2), name: 'Search GitHub', link: 'https://github.com/search?q={argument}' }]);
+  await call('settings.set', { key: 'hyperKeyPhysicalKey', value: 'capsLock' });
+  await choose(join(home, 'Ajar-2026-12-27.ajar'), ['Raycast.exe']);
+  await call('settings.select', { tab: 'backup' });
+  await group('Export').waitFor();
+  await shot('page');
+  await press('Export', 'Export…');
+  await group('Export').getByText(/^Saved/).waitFor();
+  await shot('exported');
+  await press('Import', 'Choose…');
+  await group('Import').locator('.settings-tick').first().waitFor();
+  await see('Import');
+  await shot('opened');
+  await call('settings.set', { key: 'settingsFileEnabled', value: true });
+  const wrong = join(home, 'notes.txt');
+  writeFileSync(wrong, 'hello');
+  await choose(wrong, ['Raycast.exe']);
+  await press('Import from Raycast', 'Choose…');
+  await group('Import from Raycast').getByText(/not a Raycast export/).waitFor();
+  const field = w.locator('.settings-secret input');
+  await field.fill('open sesame');
+  await w.locator('.settings-secret button').click();
+  await see('Import from Raycast');
+  await shot('raycast');
+  await w.locator('.settings-page .scroller').evaluate((s) => (s.scrollTop = s.scrollHeight));
+  await shot('end');
+  await group('Import').getByRole('checkbox', { name: 'Custom Commands' }).click();
+  await press('Import', 'Import');
+  await group('Import Summary').waitFor();
+  await shot('summary');
+  await call('settings.set', { key: 'appearance', value: 'light' });
+  await shot('summary-light');
+});

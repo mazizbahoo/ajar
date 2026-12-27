@@ -193,6 +193,12 @@ impl Core {
             self.publish_tray();
         }
     }
+    /// New files in the folder. The open note stays where it is.
+    pub(crate) fn notes_were_imported(&mut self) {
+        if self.notes.is_loaded {
+            self.note_job(Job::Reload);
+        }
+    }
     fn relocate_notes(&mut self) {
         let (n, folder) = (&self.notes, self.notes_folder());
         if n.folder == folder || n.is_dirty || n.busy.is_some() || !n.is_loaded {

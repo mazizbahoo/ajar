@@ -36,6 +36,8 @@ pub struct Fake {
     pub at_login: Mutex<bool>,
     pub refused_devices: Mutex<Vec<String>>,
     pub conflicts: Mutex<crate::HyperConflicts>,
+    /// The files of what runs.
+    pub programs: Mutex<Vec<String>>,
     pub login_is_locked: std::sync::atomic::AtomicBool,
     /// The keyboard layout in use.
     pub layout: Mutex<String>,
@@ -720,6 +722,14 @@ impl Platform for Fake {
     fn hyper_conflicts(&self, _: u16) -> crate::HyperConflicts {
         self.log("look for conflicts");
         self.conflicts.lock().unwrap().clone()
+    }
+    fn programs(&self) -> Vec<String> {
+        self.programs.lock().unwrap().clone()
+    }
+    fn end_program(&self, start: &str) -> Result<()> {
+        self.log(format!("end {start}"));
+        self.programs.lock().unwrap().retain(|p| !p.to_lowercase().starts_with(start));
+        Ok(())
     }
     fn starts_at_login(&self) -> bool {
         *self.at_login.lock().unwrap()

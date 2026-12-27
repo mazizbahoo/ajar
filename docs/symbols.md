@@ -62,6 +62,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `briefcase` | Briefcase |
 | `briefcase.fill` | BriefcaseBusiness |
 | `bubble.left.and.bubble.right` | MessagesSquare |
+| `bubble.left.fill` | MessageSquare |
 | `bubble.left.and.bubble.right.fill` | MessagesSquare |
 | `building.2` | Building2 |
 | `building.columns.fill` | Landmark |
@@ -300,6 +301,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `square` | Square |
 | `square.2.layers.3d` | Workflow |
 | `square.2.layers.3d.fill` | Workflow |
+| `square.and.arrow.down` | Download |
 | `square.and.arrow.down.fill` | Download |
 | `square.and.arrow.up` | Share |
 | `square.and.arrow.up.fill` | Upload |
@@ -324,6 +326,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `terminal.fill` | SquareTerminal |
 | `testtube.2` | TestTubes |
 | `text.bubble` | MessageSquareText |
+| `text.bubble.fill` | MessageSquareText |
 | `text.cursor` | TextCursor |
 | `text.line.3.summary` | TextAlignStart |
 | `text.magnifyingglass` | TextSearch |

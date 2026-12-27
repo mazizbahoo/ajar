@@ -702,7 +702,7 @@ impl ClipboardStore {
 
     /// Adds rows not there yet and says how many, or none when nothing was written.
     /// With `adopt`, staged pictures move into that folder.
-    pub fn import(path: &Path, adopt: Option<&Path>, items: Vec<ClipItem>) -> Option<usize> {
+    pub fn import(path: &Path, adopt: Option<&Path>, items: impl IntoIterator<Item = ClipItem>) -> Option<usize> {
         let mut db = connect(path).ok()?;
         let mut adopted = vec![];
         let done = import(&mut db, adopt, items, &mut adopted);
@@ -797,7 +797,7 @@ fn same_file(a: &Path, b: &Path) -> bool {
     regular(a) && matches!((std::fs::read(a), std::fs::read(b)), (Ok(a), Ok(b)) if a == b)
 }
 
-fn import(db: &mut Connection, adopt: Option<&Path>, items: Vec<ClipItem>, adopted: &mut Vec<PathBuf>) -> Option<usize> {
+fn import(db: &mut Connection, adopt: Option<&Path>, items: impl IntoIterator<Item = ClipItem>, adopted: &mut Vec<PathBuf>) -> Option<usize> {
     let mut keys = HashSet::new();
     each(db, &mut |i| {
         keys.insert(key(&i));

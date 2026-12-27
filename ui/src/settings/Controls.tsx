@@ -118,6 +118,29 @@ export function One({ control: c, line }: { control: Control; line: Line }) {
           {c.text}
         </button>
       );
+    case 'busy':
+      return <Symbol name="progress.indicator" size={16} />;
+    case 'tick':
+      return (
+        <button className="settings-tick" role="checkbox" aria-checked={c.on} disabled={c.off} onClick={() => act(c, !c.on)}>
+          <span className="settings-check" aria-hidden aria-checked={c.on}>
+            {c.on && <Symbol name="checkmark" size={11} weight={3.4} />}
+          </span>
+          <span className="settings-icon">
+            <IconView icon={c.icon} points={20} />
+          </span>
+          <span>{c.title}</span>
+          {c.beside && <small>{c.beside}</small>}
+        </button>
+      );
+    case 'go':
+      return (
+        <button className="settings-go" onClick={() => act(c)}>
+          {c.text}
+        </button>
+      );
+    case 'secret':
+      return <Secret control={c} />;
     case 'city':
       return null;
     case 'gap':
@@ -248,6 +271,37 @@ function Draft({ control: c }: { control: Of<'draft'> }) {
         {c.title}
       </button>
     </>
+  );
+}
+
+function Secret({ control: c }: { control: Of<'secret'> }) {
+  const [text, setText] = useState('');
+  const [shown, setShown] = useState(false);
+  // Forgotten on the other side once it was used.
+  useEffect(() => {
+    if (!c.set) setText('');
+  }, [c.set]);
+  const word = shown ? c.hide : c.show;
+  return (
+    <span className="settings-secret">
+      <input
+        className="settings-field"
+        type={shown ? 'text' : 'password'}
+        value={text}
+        placeholder={c.prompt}
+        aria-label={c.label}
+        autoComplete="off"
+        spellCheck={false}
+        onChange={(e) => {
+          setText(e.target.value);
+          act(c, e.target.value);
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && act(c)}
+      />
+      <button aria-label={word} title={word} aria-pressed={shown} onClick={() => setShown(!shown)}>
+        <Symbol name={shown ? 'eye.slash' : 'eye'} size={14} />
+      </button>
+    </span>
   );
 }
 

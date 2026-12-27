@@ -34,6 +34,13 @@ export type Control = { id: string; off?: boolean } & (
   | { k: 'recorder'; action: string; caps: string[] | null; prefix: string | null; refused: boolean; link: boolean }
   | { k: 'gap' }
   | { k: 'city' }
+  | { k: 'busy' }
+  /** A box with a tile and a name, in a `grid` line. */
+  | { k: 'tick'; on: boolean; icon: Icon; title: string; beside?: string | null }
+  /** Words to click. */
+  | { k: 'go'; text: string }
+  /** What is typed goes out and never comes back. */
+  | { k: 'secret'; set: boolean; label: string; prompt: string; show: string; hide: string }
   /** A sentence under the line that leads elsewhere. */
   | { k: 'hint'; text: string }
 );
@@ -42,7 +49,9 @@ export interface Line {
   title: string;
   /** Its English title, where a search result can point at it. */
   name?: string;
-  kind?: 'note' | 'bar' | 'filter' | 'hero' | 'strip' | 'gallery' | 'city';
+  kind?: 'note' | 'bar' | 'filter' | 'hero' | 'strip' | 'gallery' | 'city' | 'grid';
+  /** Words that carry the line: `plain`, or `quiet` in the second colour. */
+  says?: 'plain' | 'quiet';
   cards?: Sample[];
   city?: City;
   strong?: boolean;

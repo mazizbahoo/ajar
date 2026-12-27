@@ -2,6 +2,7 @@
 //! that knows nothing of what a line does. What it does is kept beside the line and found again by the line's name.
 
 mod advanced;
+pub(crate) mod backup;
 mod editor;
 mod features;
 mod general;
@@ -290,13 +291,16 @@ impl Core {
             frame: None,
         });
     }
+    pub(crate) fn settings_are_open(&self) -> bool {
+        self.settings.is_open
+    }
     /// The pages there is something on yet, or anything on at all on this PC.
     pub(crate) fn has_page(&self, tab: SettingsTab) -> bool {
         use SettingsTab::*;
         matches!(
             tab,
             General | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
-                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Permissions | About
+                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Permissions | Backup | About
         )
     }
     /// What the sidebar's search finds, without what a page can't show on this PC.
@@ -315,6 +319,7 @@ impl Core {
         }
     }
     fn page_changed(&mut self) {
+        self.leave_backup();
         self.settings.filter.clear();
         self.settings.reveal = None;
         self.settings.editor = None;
@@ -345,6 +350,7 @@ impl Core {
             Notes => p.notes(),
             Emoji => p.emoji(),
             Permissions => p.permissions(),
+            Backup => p.backup(),
             About => p.about(),
             _ => {}
         }
@@ -407,6 +413,8 @@ impl Core {
             "closed" => {
                 self.stop_recording();
                 self.end_city_search();
+                self.leave_backup();
+                self.backup.report = None;
                 self.widgets.undo = None;
                 let history = History::new(self.settings.history.current());
                 let recording = self.settings.recording.take();
@@ -549,6 +557,9 @@ impl Core {
                 self.look_for_conflicts();
             }
             return self.background(|p| p.input_layouts(), |c, all| c.settings.layouts = all);
+        }
+        if self.settings.history.current() == SettingsTab::Backup {
+            return self.look_for_raycast();
         }
         if self.settings.history.current() == SettingsTab::Permissions {
             return self.look_at_access();

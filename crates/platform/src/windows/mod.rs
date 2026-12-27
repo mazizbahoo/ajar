@@ -82,6 +82,12 @@ impl Platform for Windows {
     fn allows_device(&self, name: &str) -> bool {
         access::device(name)
     }
+    fn programs(&self) -> Vec<String> {
+        access::programs()
+    }
+    fn end_program(&self, start: &str) -> Result<()> {
+        access::end(start)
+    }
     fn hyper_conflicts(&self, vk: u16) -> crate::HyperConflicts {
         access::hyper_conflicts(vk)
     }

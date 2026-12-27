@@ -292,6 +292,7 @@ function LineView({ line: l }: { line: Line }) {
       data-stacked={l.stacked}
       data-tone={l.tone}
       data-strong={l.strong}
+      data-says={l.says}
       inert={l.off}
     >
       {l.icon && (
@@ -299,7 +300,7 @@ function LineView({ line: l }: { line: Line }) {
           <IconView icon={l.icon} points={l.lead ? 30 : 20} />
         </span>
       )}
-      {l.kind !== 'bar' && (
+      {l.title && l.kind !== 'bar' && (
         <span className="settings-words" onClick={flip}>
           <span className="settings-title">
             <span className="settings-name">{l.path ? <Middle text={l.title} /> : l.title}</span>

@@ -1,5 +1,6 @@
 //! Ajar's state and behaviour. One `Core` behind one lock; the shells only pass events in and views out.
 
+mod backup;
 pub mod calculator;
 pub mod clipboard;
 pub mod custom_commands;
@@ -178,6 +179,7 @@ pub struct Core {
     widgets: widgets::Widgets,
     links: deep_links::Links,
     mirror: settings_file::Mirror,
+    pub(crate) backup: backup::Backup,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -244,6 +246,7 @@ impl App {
                 data: data.path().into(),
                 is_apart: data.is_apart,
                 mirror: settings_file::Mirror::new(&defaults),
+                backup: Default::default(),
                 defaults,
                 ranking,
                 index: AppIndex::default(),
@@ -511,6 +514,9 @@ impl Core {
             | CommandId::About
             | CommandId::Quit
             | CommandId::ManageWidgets
+            | CommandId::ExportSettings
+            | CommandId::ImportSettings
+            | CommandId::ImportFromRaycast
             | CommandId::CalculatorHistory => true,
             CommandId::ClipboardHistory | CommandId::PasteSequentially => {
                 self.defaults.bool(Key::ClipboardEnabled)
@@ -688,6 +694,9 @@ impl Core {
             CommandId::CreateQuicklink => self.edit_quicklink(None),
             CommandId::ImportQuicklinks => self.import_quicklinks(),
             CommandId::ExportQuicklinks => self.export_quicklinks(),
+            CommandId::ExportSettings => self.export_backup(),
+            CommandId::ImportSettings => self.import_backup(),
+            CommandId::ImportFromRaycast => self.open_settings(Some("backup")),
             CommandId::SearchCustomCommands => self.toggle_palette(Some(PaletteMode::CustomCommands)),
             CommandId::CreateCustomCommand => self.edit_custom_command(None),
             CommandId::CreateWindowLayout => self.edit_window_layout(None),

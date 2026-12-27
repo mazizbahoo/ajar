@@ -242,7 +242,7 @@ fn strings(value: &Value) -> Vec<String> {
 
 macro_rules! tabs {
     ($($id:ident = $slug:literal, $title:literal, $symbol:literal, $tint:ident;)*) => {
-        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
         pub enum SettingsTab { $(#[serde(rename = $slug)] $id),* }
         impl SettingsTab {
             pub const ALL: &'static [SettingsTab] = &[$(Self::$id),*];

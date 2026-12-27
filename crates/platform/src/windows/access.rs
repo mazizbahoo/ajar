@@ -1,13 +1,14 @@
 //! What Windows lets this app do, and what else on this PC changes keys.
 
 use super::{input, wide};
-use crate::HyperConflicts;
+use crate::{Error, HyperConflicts, Result};
 use ajar_core::hotkeys::conflicts;
-use windows::core::PCWSTR;
-use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS};
+use windows::core::{PCWSTR, PWSTR};
+use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, FILETIME};
 use windows::Win32::System::Diagnostics::ToolHelp::*;
 use windows::Win32::System::Registry::*;
-use windows::Win32::System::Threading::GetCurrentProcess;
+use windows::Win32::System::RestartManager::*;
+use windows::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
 
 pub fn is_administrator() -> bool {
     input::is_elevated(unsafe { GetCurrentProcess() })
@@ -52,7 +53,42 @@ pub fn hyper_conflicts(vk: u16) -> HyperConflicts {
     }
     HyperConflicts { apps: apps.into_iter().map(String::from).collect(), remapped_by }
 }
-fn programs() -> Vec<String> {
+pub fn programs() -> Vec<String> {
+    processes().into_iter().map(|p| p.1).collect()
+}
+pub fn end(start: &str) -> Result<()> {
+    let ids: Vec<u32> = processes().into_iter().filter(|p| p.1.to_lowercase().starts_with(start)).map(|p| p.0).collect();
+    let running: Vec<_> = ids.into_iter().filter_map(process).collect();
+    if running.is_empty() {
+        return Ok(());
+    }
+    let mut session = 0;
+    let mut key = [0u16; CCH_RM_SESSION_KEY as usize + 1];
+    unsafe {
+        let started = RmStartSession(&mut session, None, PWSTR(key.as_mut_ptr()));
+        let mut done = started;
+        if done == ERROR_SUCCESS {
+            done = RmRegisterResources(session, None, Some(&running), None);
+            if done == ERROR_SUCCESS {
+                done = RmShutdown(session, 0, None);
+            }
+            let _ = RmEndSession(session);
+        }
+        if done == ERROR_SUCCESS { Ok(()) } else { Err(Error("The app could not be closed.".into())) }
+    }
+}
+/// A process as Windows tells it from a later one with the same number.
+fn process(id: u32) -> Option<RM_UNIQUE_PROCESS> {
+    unsafe {
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id).ok()?;
+        let mut times = [FILETIME::default(); 4];
+        let [start, exit, kernel, user] = &mut times;
+        let read = GetProcessTimes(handle, start, exit, kernel, user);
+        let _ = CloseHandle(handle);
+        read.ok().map(|()| RM_UNIQUE_PROCESS { dwProcessId: id, ProcessStartTime: times[0] })
+    }
+}
+fn processes() -> Vec<(u32, String)> {
     let mut all = vec![];
     unsafe {
         let Ok(list) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return all };
@@ -60,7 +96,7 @@ fn programs() -> Vec<String> {
         let mut more = Process32FirstW(list, &mut one).is_ok();
         while more {
             let end = one.szExeFile.iter().position(|c| *c == 0).unwrap_or(one.szExeFile.len());
-            all.push(String::from_utf16_lossy(&one.szExeFile[..end]));
+            all.push((one.th32ProcessID, String::from_utf16_lossy(&one.szExeFile[..end])));
             more = Process32NextW(list, &mut one).is_ok();
         }
         let _ = CloseHandle(list);
@@ -70,6 +106,21 @@ fn programs() -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_program_is_ended_the_way_windows_does_it() {
+        let folder = tempfile::tempdir().unwrap();
+        let copy = folder.path().join("ajar-ends-this.exe");
+        std::fs::copy(r"C:\Windows\System32\ping.exe", &copy).unwrap();
+        let mut child = std::process::Command::new(&copy).args(["-n", "60", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
+        assert!(super::programs().iter().any(|p| p == "ajar-ends-this.exe"));
+        super::end("ajar-ends-this").unwrap();
+        let begun = std::time::Instant::now();
+        while child.try_wait().unwrap().is_none() {
+            assert!(begun.elapsed().as_secs() < 40, "it still runs");
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        super::end("ajar-ends-this").unwrap();
+    }
     #[test]
     fn it_sees_the_programs_that_run_and_answers_for_each_device() {
         let me = std::env::current_exe().unwrap().file_name().unwrap().to_string_lossy().into_owned();

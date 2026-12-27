@@ -74,6 +74,11 @@ impl<'a> Repository<'a> {
         })?;
         Ok(Document { id: path.file_name().unwrap_or_default().to_string_lossy().into_owned(), source: source.into() })
     }
+    /// Beside the notes that are here, never over them. One whose title can't be a file's is left out.
+    pub fn import(&self, notes: &[(String, String)]) -> Result<usize> {
+        let usable = notes.iter().filter(|n| valid_title(&n.0).is_ok());
+        usable.map(|(title, source)| self.create(title, source)).try_fold(0, |n, made| made.map(|_| n + 1))
+    }
     pub fn save(&self, id: &str, source: &str) -> Result<()> {
         let path = self.checked(id)?;
         self.io(&path, replace(&path, source))
