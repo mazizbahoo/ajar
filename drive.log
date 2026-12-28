@@ -49,70 +49,64 @@ ok    light, background solid, transparency on
 ok    light, background solid, transparency off
 ok    a second start shows the running one
 ok    shortcuts of one's own open screens and apps
+shortcuts: Windows took the key hook away while the Hyper Key was held
 FAIL  a held Caps Lock is the Hyper Key, and a tap of it is Escape: a step back by the tap never happened
-      responds: True, threads: 1 Executive, 85 UserRequest, 21 EventPairLow, 73 Unknown
-FAIL  a command goes to the next desktop and back: hiding never happened
-      responds: True, threads: 1 Executive, 84 UserRequest, 21 EventPairLow, 69 Unknown
-FAIL  windows are halved, maximized, covered and put back: hiding never happened
-      responds: True, threads: 1 Executive, 81 UserRequest, 22 EventPairLow, 52 Unknown
-FAIL  a menu item is found and pressed, and windows are switched: hiding never happened
-      responds: True, threads: 1 Executive, 81 UserRequest, 22 EventPairLow, 43 Unknown
-FAIL  the palette is dragged, remembered and put back home: hiding never happened
-      responds: True, threads: 1 Executive, 81 UserRequest, 22 EventPairLow, 20 Unknown
-FAIL  settings opens, records a shortcut, turns its switches and closes: hiding never happened
-      responds: True, threads: 1 Executive, 79 UserRequest, 14 EventPairLow, 16 Unknown
-FAIL  a note is made, typed, saved, found and put away: hiding never happened
-      responds: True, threads: 1 Executive, 79 UserRequest, 13 EventPairLow, 14 Unknown
-FAIL  a backup is saved and read back, and settings.json follows both ways: hiding never happened
-      responds: True, threads: 1 Executive, 79 UserRequest, 13 EventPairLow, 12 Unknown
-FAIL  folder sync fills a shared folder and takes what another PC wrote: this PC and its note in the folder never happened
-      responds: True, threads: 1 Executive, 77 UserRequest, 10 EventPairLow, 8 Unknown
-FAIL  links open screens, and ask before they do more: hiding never happened
-      responds: True, threads: 1 Executive, 79 UserRequest, 11 EventPairLow, 10 Unknown
-FAIL  widgets read this PC, the clock and the weather: the processor never happened
-      responds: True, threads: 1 Executive, 79 UserRequest, 11 EventPairLow, 8 Unknown
-FAIL  an app is uninstalled with what it leaves behind: hiding never happened
-      responds: True, threads: 1 Executive, 77 UserRequest, 6 EventPairLow, 8 Unknown
-FAIL  a room is picked, seen before it is entered, and left again: hiding never happened
-      responds: True, threads: 1 Executive, 77 UserRequest, 6 EventPairLow, 8 Unknown
+      responds: True, threads: 1 Executive, 85 UserRequest, 26 EventPairLow, 47 Unknown; in front: ajar; keys still down: none
+FAIL  a command goes to the next desktop and back: Switch to Previous Space on top never happened
+      responds: True, threads: 1 Executive, 85 UserRequest, 27 EventPairLow, 22 Unknown; in front: ajar; keys still down: none
+ok    windows are halved, maximized, covered and put back
+ok    a menu item is found and pressed, and windows are switched
+ok    the palette is dragged, remembered and put back home
+FAIL  settings opens, records a shortcut, turns its switches and closes: stuck at: hiding
+      responds: True, threads: 1 Executive, 87 UserRequest, 9 EventPairLow, 7 Unknown; in front: ajar; keys still down: none
+FAIL  a note is made, typed, saved, found and put away: stuck at: shot D:\a\ajar\ajar\ci-out\fail-3.png
+      responds: True, threads: 1 Executive, 87 UserRequest, 9 EventPairLow, 7 Unknown; in front: ajar; keys still down: none
+FAIL  a backup is saved and read back, and settings.json follows both ways: stuck at: shot D:\a\ajar\ajar\ci-out\fail-4.png
+      responds: True, threads: 1 Executive, 87 UserRequest, 8 EventPairLow, 7 Unknown; in front: ajar; keys still down: none
+FAIL  folder sync fills a shared folder and takes what another PC wrote: stuck at: shot D:\a\ajar\ajar\ci-out\fail-5.png
+      responds: True, threads: 1 Executive, 87 UserRequest, 6 EventPairLow, 7 Unknown; in front: ajar; keys still down: none
+ok    links open screens, and ask before they do more
+ok    widgets read this PC, the clock and the weather
+ok    an app is uninstalled with what it leaves behind
+FAIL  a room is picked, seen before it is entered, and left again: Create Room “Harbour” on top never happened
+      responds: True, threads: 1 Executive, 101 UserRequest, 9 EventPairLow, 16 Unknown; in front: ajar; keys still down: none
 FAIL  a subscribed calendar brings its meetings, its icon and a joining card: Ajar Settings on top never happened
-      responds: True, threads: 1 Executive, 77 UserRequest, 6 EventPairLow, 9 Unknown
+      responds: True, threads: 1 Executive, 98 UserRequest, 9 EventPairLow, 8 Unknown; in front: ajar; keys still down: none
 FAIL  the camera opens on a test picture and takes a photo: Open Camera on top never happened
-      responds: True, threads: 1 Executive, 77 UserRequest, 9 EventPairLow, 9 Unknown
+      responds: True, threads: 1 Executive, 97 UserRequest, 9 EventPairLow, 8 Unknown; in front: ajar; keys still down: none
 FAIL  a speech model is fetched, and Dictation says why it can not listen: Ajar Settings on top never happened
-      responds: True, threads: 1 Executive, 77 UserRequest, 9 EventPairLow, 10 Unknown
-FAIL  memory is measured shown, hidden and asleep: hiding never happened
-      responds: True, threads: 1 Executive, 77 UserRequest, 9 EventPairLow, 8 Unknown
-FAIL  another language comes with a relaunch: hiding never happened
-      responds: True, threads: 1 Executive, 77 UserRequest, 9 EventPairLow, 8 Unknown
+      responds: True, threads: 1 Executive, 95 UserRequest, 10 EventPairLow, 8 Unknown; in front: ajar; keys still down: none
+ok    memory is measured shown, hidden and asleep
+[1228/153917.411:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1412
+ok    another language comes with a relaunch
 {
   "warmShowMs": {
     "median": 32,
-    "worst": 33,
+    "worst": 35,
     "all": [
-      19,
-      19,
-      28,
       29,
+      30,
+      31,
+      31,
       31,
       32,
       32,
-      32,
       33,
-      33
+      34,
+      35
     ]
   },
-  "apps": 2,
+  "apps": 7,
   "keystrokeMs": {
-    "median": 8.8,
-    "worst": 10.2
+    "median": 11.8,
+    "worst": 18.9
   },
-  "currencyCard": "100 USDUS Dollar93.67 EUREuroUpdated today at 2:42 PM",
-  "timeCard": "2:42 PMUTC11:42 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.72 EUREuroUpdated today at 3:28 PM",
+  "timeCard": "3:28 PMUTC12:28 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 2:42:12 PM"
+    "Copied": "Today at 3:28:24 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -120,11 +114,11 @@ FAIL  another language comes with a relaunch: hiding never happened
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 2:42:20 PM"
+    "Copied": "Today at 3:28:32 PM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 48,
+    "ms": 88,
     "items": 62
   },
   "fileDetails": {
@@ -132,8 +126,8 @@ FAIL  another language comes with a relaunch: hiding never happened
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 2:43 PM",
-    "Modified": "Today at 2:43 PM"
+    "Created": "Today at 3:29 PM",
+    "Modified": "Today at 3:29 PM"
   },
   "draggedApp": [
     "Calculator - Shortcut.lnk"
@@ -145,39 +139,103 @@ FAIL  another language comes with a relaunch: hiding never happened
   "notifications": "No Notifications",
   "tapTries": 1,
   "hotkeyOwner": "Windows or another app",
+  "menus": [
+    "New",
+    "New Window",
+    "Open...",
+    "Save",
+    "Save As...",
+    "Page Setup...",
+    "Print...",
+    "Exit",
+    "Undo",
+    "Find...",
+    "Find Next",
+    "Find Previous",
+    "Replace...",
+    "Go To...",
+    "Select All",
+    "Time/Date",
+    "Word Wrap"
+  ],
+  "windows": [
+    "Untitled  | - Notepad | Notepad",
+    "*Untitled  | - Notepad | Notepad",
+    "LICENSE - |  Notepad | Notepad",
+    "tide notes.t | xt - Notepad | Notepad",
+    "*Untitled  | - Notepad | Notepad",
+    "low tide.tx | t - Notepad | Notepad",
+    "Defa | ult | Terminal",
+    "Recycle Bin -  | File Explorer | Windows Software Development Kit",
+    "pier - Fil | e Explorer | Windows Software Development Kit"
+  ],
+  "switchedTo": "*Untitled - Notepad",
+  "layouts": "None",
+  "thawed": 650,
+  "askedAgain": 4,
+  "uninstall": [
+    "4 of 4 files selected · 298 KB",
+    "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
+    "Tidewater | ~\\AppDat | a\\Local | matched by name | 4.88 KB",
+    "Tidewater.lnk | ~\\AppData\\Roaming\\Microsoft\\Windows\\Start |  Menu\\Programs | shortcut | 1.18 KB",
+    "Tidewater | ~\\AppData | \\Roaming | matched by name | 4.88 KB"
+  ],
+  "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
   "memoryWarmMB": {
-    "total": 168.5,
+    "total": 202,
     "parts": [
-      "ajar:30.1",
-      "msedgewebview2:28.2",
+      "ajar:22.4",
+      "msedgewebview2:42",
       "msedgewebview2:1.8",
-      "msedgewebview2:5.2",
-      "msedgewebview2:5.4",
-      "msedgewebview2:2.4",
-      "msedgewebview2:69.2",
-      "msedgewebview2:20.1",
-      "msedgewebview2:6.1"
+      "msedgewebview2:7.2",
+      "msedgewebview2:4.3",
+      "msedgewebview2:2.2",
+      "msedgewebview2:72.1",
+      "msedgewebview2:13.9",
+      "msedgewebview2:7.1",
+      "msedgewebview2:29"
     ]
   },
+  "memoryHiddenMB": {
+    "total": 144.5,
+    "parts": [
+      "ajar:22.2",
+      "msedgewebview2:41.9",
+      "msedgewebview2:1.8",
+      "msedgewebview2:6.9",
+      "msedgewebview2:4.3",
+      "msedgewebview2:2.2",
+      "msedgewebview2:15.8",
+      "msedgewebview2:13.8",
+      "msedgewebview2:7.1",
+      "msedgewebview2:28.5"
+    ]
+  },
+  "memoryAsleepMB": {
+    "total": 98.3,
+    "parts": [
+      "ajar:22.2",
+      "msedgewebview2:32.6",
+      "msedgewebview2:1.8",
+      "msedgewebview2:6.9",
+      "msedgewebview2:4.3",
+      "msedgewebview2:2.2",
+      "msedgewebview2:28.3"
+    ]
+  },
+  "wakeMs": 629,
   "failures": [
     "a held Caps Lock is the Hyper Key, and a tap of it is Escape",
     "a command goes to the next desktop and back",
-    "windows are halved, maximized, covered and put back",
-    "a menu item is found and pressed, and windows are switched",
-    "the palette is dragged, remembered and put back home",
     "settings opens, records a shortcut, turns its switches and closes",
     "a note is made, typed, saved, found and put away",
     "a backup is saved and read back, and settings.json follows both ways",
     "folder sync fills a shared folder and takes what another PC wrote",
-    "links open screens, and ask before they do more",
-    "widgets read this PC, the clock and the weather",
-    "an app is uninstalled with what it leaves behind",
     "a room is picked, seen before it is entered, and left again",
     "a subscribed calendar brings its meetings, its icon and a joining card",
     "the camera opens on a test picture and takes a photo",
-    "a speech model is fetched, and Dictation says why it can not listen",
-    "memory is measured shown, hidden and asleep",
-    "another language comes with a relaunch"
+    "a speech model is fetched, and Dictation says why it can not listen"
   ]
 }
+left behind: ENOTEMPTY: directory not empty, rmdir 'D:\a\ajar\ajar\ci-out-data\Web\EBWebView\Default'
 left behind: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'
