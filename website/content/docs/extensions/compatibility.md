@@ -4,7 +4,7 @@ description: Which extensions were tried, what is supported and what isn't.
 ---
 
 We install 35 popular extensions from the store into Ajar on Windows, run one command of each, type into it and look at what
-appears. **32 of 35 work.** [The list, with the three that weren't shown to work](https://github.com/mazizbahoo/ajar/blob/main/docs/extensions.md),
+appears. **31 of 35 work.** [The list, with the four that weren't shown to work](https://github.com/mazizbahoo/ajar/blob/main/docs/extensions.md),
 says what was tried. Nothing that needs an account was.
 
 ## Supported
