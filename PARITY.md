@@ -115,11 +115,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-hotkeys-persistence | Persistence | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs |
 | F-hotkeys-modifier-only-shortcuts | Modifier-only shortcuts | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs; seen in Windows run 51918635879 |
 | F-hotkeys-double-tap-modifiers | Double-tap modifiers | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs; seen in Windows run 51918635879 |
-| F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | partial | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; the diagnostics' Windows run is pending |
+| F-hotkeys-the-hyper-key | The Hyper Key | hotkeys | done | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; Windows run 52329861032 |
 | F-hotkeys-caps-lock-has-to-stop-being-caps-lock | Caps Lock has to stop being Caps Lock | hotkeys | done | core/tests/hyper_key.rs; platform test caps_lock_holds_the_chord… in Windows run 51991718953 |
 | F-hotkeys-per-keyboard-remapping | Per-keyboard remapping | hotkeys | impossible | The hook swallows the key itself, so no keyboard is remapped and nothing has to be restored |
 | F-hotkeys-press-tracking-reads-the-event | Press tracking reads the event | hotkeys | done | core/tests/hyper_key.rs; platform test caps_lock_holds_the_chord… in Windows run 51991718953 |
-| F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | partial | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; the diagnostics' Windows run is pending |
+| F-hotkeys-conflicts-and-diagnostics | Conflicts and diagnostics | hotkeys | done | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; Windows run 52329861032 |
 | F-hotkeys-secure-input | Secure Input | hotkeys | impossible | Windows has no Secure Input: its secure desktop takes the keyboard away from every program |
 | F-hotkeys-is-the-notation-not-a-preference | ✦ is the notation, not a preference | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
 | F-hotkeys-include-shift-re-points-what-is-already- | Include Shift re-points what is already recorded | hotkeys | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
@@ -280,7 +280,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-window-management-choosing-a-target | Choosing a target | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-window-management-applying-a-placement | Applying a placement | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-window-management-leaving-fullscreen | Leaving fullscreen | window-management | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
-| F-window-management-switching-space | Switching Space | window-management | partial | app/tests/window_management.rs; awaits a Windows run |
+| F-window-management-switching-space | Switching Space | window-management | done | app/tests/window_management.rs; Windows run 52329861032 |
 | F-window-management-shortcut-presets | Shortcut presets | window-management | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
 | F-window-rooms-layouts | Layouts | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | F-window-rooms-the-rooms-screen | The Rooms screen | window-rooms | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
@@ -299,7 +299,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-clipboardDisabledApps | clipboardDisabledApps | – | done | app/tests/clipboard.rs, clipboard_store.rs |
 | S-hyperKey | hyperKeyPhysicalKey | – | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
 | S-hyperKeyIncludesShift | hyperKeyIncludesShift | – | done | core/tests/hyper_key.rs, core/tests/hotkeys.rs, app/tests/hotkeys.rs |
-| S-hyperKeyQuickPress | hyperKeyQuickPress | – | partial | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; the diagnostics' Windows run is pending |
+| S-hyperKeyQuickPress | hyperKeyQuickPress | – | done | core/tests/hyper_conflicts.rs, hyper_key.rs, app/tests/settings.rs; shots-settings.mjs; Windows run 52329861032 |
 | S-hyperKeySecureInputCompatibility | hyperKeySecureInputCompatibility | – | impossible | Windows has no Secure Input; see DECISIONS.md |
 | S-emojiEnabled | emojiEnabled | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-emojiSkinTone | emojiSkinTone | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
@@ -555,8 +555,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | W-next-display | Move to Next Display | – | partial | app/tests/window_management.rs on two made-up displays; needs a check on real hardware, as the Windows runner has one display |
 | W-previous-display | Move to Previous Display | – | partial | app/tests/window_management.rs on two made-up displays; needs a check on real hardware, as the Windows runner has one display |
 | W-toggle-fullscreen | Toggle Fullscreen | – | done | Geometry in core/tests/window_commands.rs and app/tests/window_management.rs; windows really placed in Windows run 51918635879 (70-left-half, 71-fullscreen) |
-| W-previous-space | Switch to Previous Space | – | partial | app/tests/window_management.rs; needs a check on real hardware |
-| W-next-space | Switch to Next Space | – | partial | app/tests/window_management.rs; needs a check on real hardware |
+| W-previous-space | Switch to Previous Space | – | done | app/tests/window_management.rs; Windows run 52329861032 |
+| W-next-space | Switch to Next Space | – | done | app/tests/window_management.rs; Windows run 52329861032 |
 
 ## Shortcuts
 

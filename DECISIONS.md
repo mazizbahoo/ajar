@@ -2,8 +2,8 @@
 
 Two lines each: what was chosen, and why.
 
-**Accent.** The interface keeps macOS 26 system blue from `Theme.swift`, not the Windows accent.
-The brief says the original's colours stay exactly as they are; the violet stays on the icon, tray and About logo.
+**Accent.** The jar's purple from `brand.json` stands wherever the original shows blue, and the Windows accent is never used.
+The owner chose it after seeing the blue one on a PC. Text in it is a lighter shade on dark ground, for contrast.
 
 **One crate for app logic.** `crates/app` holds the state machine shared by the Tauri shell and a Linux dev server.
 It lets the real UI run in Chrome against a fake platform, so screens can be compared without Windows.
@@ -105,8 +105,7 @@ On Windows both spellings are common, and reading it as a web address would help
 **A new window for a quicklink.** `--new-window` goes to the app a web address opens with, and only for web addresses.
 Without a chosen app it goes to the default browser itself, for Windows passes no arguments along with an address.
 
-**The edge of a focused argument field.** It takes the user's Windows accent colour, as the original takes the Mac's.
-Our own brand colour stays out of the interface.
+**The edge of a focused argument field.** It is purple like everything else that is chosen or focused, where the original takes the Mac's accent.
 
 **The shell for custom commands.** Windows PowerShell, which every PC has, without the profile unless "Load shell environment" is on.
 The text and the values travel in environment variables and never become code; `AJAR=1` stands where the original sets its own.
@@ -265,8 +264,8 @@ that run are named, and the `Scancode Map` and PowerToys' own list are read for 
 **Permissions.** Windows asks for no permission to paste or move windows; the only limit is apps that run as administrator, so that is
 what App Control tells. Calendars and Full Disk Access have no equivalent. Running as administrator is not offered.
 
-**Onboarding.** The page that grants Accessibility is gone: Windows needs no permission to paste. Alt+Space is set from the start, so the
-last step tries it instead of offering it; Spotlight's notices have no equivalent. Interface blue stands where the original shows violet.
+**Onboarding.** The page that grants Accessibility is gone: Windows needs no permission to paste. The Windows key is set from the start, so the
+last step tries it instead of offering it; Spotlight's notices have no equivalent.
 
 **Onboarding's opening.** The original dims the display and zooms through its mark for three seconds. Ours opens at once, as the original
 does with animations off, until that piece is built.
@@ -323,7 +322,7 @@ unsupported, since their format is not documented and a guess could take someone
 
 **Alt+Space in a recorder.** Windows keeps this chord for a window's own menu and the page never hears it, so the window passes it on.
 
-**Opening animation.** Its glow uses the interface accent, not our brand colour, and its jar comes from `brand/`. The guide has no
+**Opening animation.** Purple light, and the jar from `brand/`, which rises, opens and lands as the guide's logo. The guide has no
 accessibility step, as Windows needs no such permission.
 
 **Dropping an export on the guide.** Files dropped on the window are read by the shell, never by the page, which has no file access.
@@ -368,7 +367,7 @@ opens a page that the user did not ask for.
 **One extension starting another.** It is asked for the first time and can be remembered, like a
 command run from a link.
 
-**Extension icons.** Raycast's own drawings are not ours to ship, so its 444 names map to Lucide's nearest, 13 tints instead of 18.
+**Extension icons.** Raycast's own drawings are not ours to ship, so its 444 names map to Phosphor's nearest, 13 tints instead of 18.
 
 **Raycast import on Windows.** Both of Raycast's folders are read. When both hold one extension, the one changed last wins.
 
@@ -427,8 +426,7 @@ Opening the palette reads them again only if the last read is a minute old, sinc
 **The camera's window holds the camera itself.** WebView2 opens it for that window and no other, and the picture never leaves the page but for a photo that goes to the clipboard.
 A click on the taskbar, or on what opens from it, keeps it open, as the menu bar and the Dock do for the original.
 
-**The palette's page goes after two unused minutes, not ten.** The owner wants less than 100 MB: Windows measured 142 MB while it is hidden and 50 MB once it is gone.
-The next summon makes it anew, which takes a moment longer.
+**The palette's page never goes.** The original drops it after ten minutes. The owner wants every summon to be instant, and gives the memory for it.
 
 **Dictation runs on sherpa-onnx, in a program of its own, `ajar-dictation.exe`.** Core ML is Apple's. The models come from that project's GitHub releases, checked, and only when asked for.
 Redux is NVIDIA's small FastConformer (10 languages), Ultra is Parakeet TDT 0.6B v3 (25), Qwen is Qwen3-ASR 0.6B. The larger Qwen is not published in this form, so it is left out.
@@ -461,9 +459,6 @@ Tinycast's page has a centred headline over a picture. Its author is credited in
 **Pictures on the website.** They are taken from our own interface in Chrome over a plain gradient (`scripts/site/shots.mjs`).
 Pictures from Windows show the test machine's desktop, which has no graphics card and draws no blur unless forced.
 
-**Sleep.** A palette nobody opened for two minutes gives its memory back, which the original has no need for.
-The next summon takes about a second instead of 33 ms. The user asked for less memory.
-
 **An update is also put in place when Windows shuts down or the user signs out.** Its files are swapped one by one, the program last, and `.ajar-files` lists them for the uninstaller.
 A swap that breaks off half way leaves the old program, which tries again.
 
@@ -475,3 +470,17 @@ Pictures over a real wallpaper need the blur forced on, since GitHub's machine h
 
 **The key hook is renewed when another window comes forward, and watched while the Hyper Key is held.** Windows silently drops a hook that took too long, and passes it by in a program that reads raw input, which Tauri does unless told not to.
 The original is told by macOS when its event tap was cut off; Windows says nothing.
+
+**The Windows key opens the launcher.** A tap on it alone, let go without another key. Start stays shut because Windows is shown a key without a meaning in between.
+The owner asked for it. Whoever still had the old shortcut from the start gets the new one; one they chose themselves stays.
+
+**File search is on from the start, in the launcher too.** The owner asked for it; the original has it off.
+
+**The glass is made anew whenever Windows' transparency or the look changes.** A brush made while the effects are off stays black after they come back.
+The page and the glass behind it fade with one time and one curve, and nothing behind the page moves by itself.
+
+**Animations off means none.** The switch alone decides, for our own motion and for what Windows adds to our windows.
+
+**Phosphor instead of Lucide.** Outlines for lists and menus, filled shapes on coloured tiles, all from one family.
+
+**One corner for all buttons.** That of a menu's row, where the original has capsules. The owner's wish.

@@ -589,6 +589,7 @@ impl Core {
     fn recorded(&mut self, hear: &dyn Fn(&mut Capture, f64) -> Captured) {
         let now = self.now();
         let Some((action, capture)) = self.settings.recording.as_mut() else { return };
+        capture.tries = self.shortcuts.keys.get(action);
         let (action, heard) = (action.clone(), hear(capture, now));
         match heard {
             Captured::Nothing => {}

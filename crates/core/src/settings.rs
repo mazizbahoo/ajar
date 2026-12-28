@@ -61,11 +61,11 @@ settings! {
     IconStyle = "iconStyle", "\"system\"";
     PalettePosition = "palettePosition", "{}";
     PaletteExpandedCenterDisplays = "paletteExpandedCenterDisplays", "[]";
-    FileSearchEnabled = "fileSearchEnabled", "false";
+    FileSearchEnabled = "fileSearchEnabled", "true";
     FileSearchScopes = "fileSearchScopes", "null";
     FileSearchIgnorePatterns = "fileSearchIgnorePatterns", "[]";
     FileSearchRemovedDefaultPatterns = "fileSearchRemovedDefaultPatterns", "[]";
-    FileSearchShowInLauncher = "fileSearchShowInLauncher", "false";
+    FileSearchShowInLauncher = "fileSearchShowInLauncher", "true";
     FileSearchIncludesHiddenFiles = "fileSearchIncludesHiddenFiles", "false";
     NotesEnabled = "notesEnabled", "false";
     NotesRendersMarkdown = "notesRendersMarkdown", "true";

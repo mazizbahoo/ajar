@@ -27,7 +27,7 @@
   font-weight: 600;
 }
 .markdown a {
-  color: var(--color-primary-action);
+  color: var(--accent-ink);
   cursor: pointer;
 }
 .markdown a:hover {

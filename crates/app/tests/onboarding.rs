@@ -1,7 +1,7 @@
 //! The first run, as OnboardingTests of the original walk through it, and the shortcut its last step tries.
 mod common;
 
-use ajar_core::hotkeys::{vk, HotKeyAction, HotKeyBinding, KeyShortcut, Modifiers};
+use ajar_core::hotkeys::{vk, HotKeyAction, HotKeyBinding, KeyShortcut, ModifierKey, Modifiers};
 use ajar_core::settings::Key;
 use common::Rig;
 use serde_json::{json, Value};
@@ -31,6 +31,10 @@ fn ran(r: &Rig, call: &str) -> bool {
 }
 fn press(r: &Rig, key: u16, alt: bool, ctrl: bool) {
     tell(r, "key", json!({ "key": key, "alt": alt, "ctrl": ctrl }));
+}
+const WIN: Option<HotKeyBinding> = Some(HotKeyBinding::Modifier(ModifierKey::LeftWin));
+fn alt_space(r: &Rig) {
+    r.app.with(|c| c.set_hotkey(HotKeyAction::TogglePalette, Some(HotKeyBinding::Combo(KeyShortcut::new(vk::SPACE, Modifiers::ALT)))));
 }
 fn bound(r: &Rig) -> Option<HotKeyBinding> {
     r.app.with(|c| c.shortcuts.keys.get(&HotKeyAction::TogglePalette))
@@ -79,14 +83,31 @@ fn back_returns_to_welcome() {
 }
 
 #[test]
+fn the_windows_key_is_there_at_first_and_a_tap_of_it_ends_the_guide() {
+    let r = at_the_shortcut();
+    assert_eq!((bound(&r), &page(&r)["shortcut"]["caps"]), (WIN, &json!(["Win"])));
+    tell(&r, "held", json!({ "keys": ["leftWin"] }));
+    assert_eq!(page(&r)["shortcut"]["pressed"], json!([true]));
+    tell(&r, "held", json!({ "keys": [] }));
+    assert_eq!(page(&r)["shortcut"]["confirmed"], true);
+    r.until(|r| ran(r, "close onboarding"));
+}
+#[test]
+fn another_modifier_alone_neither_tries_nor_changes_it() {
+    let r = at_the_shortcut();
+    tell(&r, "held", json!({ "keys": ["leftAlt"] }));
+    tell(&r, "held", json!({ "keys": [] }));
+    assert_eq!((bound(&r), &page(&r)["shortcut"]["confirmed"]), (WIN, &json!(false)));
+}
+#[test]
 fn a_typed_shortcut_is_kept_at_once_and_pressing_it_ends_the_guide() {
     let r = at_the_shortcut();
-    assert_eq!(page(&r)["shortcut"]["caps"], json!(["Alt", "Space"]));
+    assert_eq!(page(&r)["shortcut"]["caps"], json!(["Win"]));
     assert_eq!(page(&r)["shortcut"]["ready"], true);
     // Keys alone are no shortcut.
     press(&r, vk::ESCAPE, false, false);
     press(&r, vk::BACKSPACE, false, false);
-    assert_eq!(page(&r)["shortcut"]["caps"], json!(["Alt", "Space"]));
+    assert_eq!(page(&r)["shortcut"]["caps"], json!(["Win"]));
 
     press(&r, vk::SPACE, false, true);
     assert_eq!(bound(&r), Some(HotKeyBinding::Combo(KeyShortcut::new(vk::SPACE, Modifiers::CTRL))));
@@ -101,6 +122,7 @@ fn a_typed_shortcut_is_kept_at_once_and_pressing_it_ends_the_guide() {
 #[test]
 fn the_keys_follow_what_is_held() {
     let r = at_the_shortcut();
+    alt_space(&r);
     tell(&r, "held", json!({ "keys": ["leftAlt"] }));
     assert_eq!(page(&r)["shortcut"]["pressed"], json!([true, false]));
     tell(&r, "held", json!({ "keys": ["leftAlt", "leftShift"] }));
@@ -118,12 +140,13 @@ fn a_shortcut_of_ours_or_of_another_app_is_refused_with_its_owner() {
     let notice = page(&r)["shortcut"]["notice"].clone();
     assert_eq!((notice["title"].as_str(), notice["warns"].as_bool()), (Some("\u{1} is used by Clipboard History"), Some(true)));
     assert_eq!(notice["keys"], "Ctrl Space");
-    assert_eq!(bound(&r), Some(HotKeyBinding::Combo(KeyShortcut::new(vk::SPACE, Modifiers::ALT))), "nothing changed");
+    assert_eq!(bound(&r), WIN, "nothing changed");
     r.until(|r| page(r)["shortcut"]["notice"].is_null());
 }
 #[test]
 fn a_shortcut_that_is_taken_is_told() {
     let r = Rig::new();
+    alt_space(&r);
     r.fake.keyboard.lock().unwrap().taken.insert(KeyShortcut::new(vk::SPACE, Modifiers::ALT));
     r.app.start(false);
     tell(&r, "ready", Value::Null);
@@ -145,7 +168,7 @@ fn without_a_shortcut_one_is_offered() {
     let s = page(&r)["shortcut"].clone();
     assert_eq!((s["bound"].as_bool(), s["notice"]["title"].as_str()), (Some(false), Some("Open Ajar with \u{1}?")), "{s}");
     tell(&r, "use", Value::Null);
-    assert_eq!(bound(&r), Some(HotKeyBinding::Combo(KeyShortcut::new(vk::SPACE, Modifiers::ALT))));
+    assert_eq!(bound(&r), WIN);
     assert!(page(&r)["shortcut"]["notice"].is_null());
 }
 #[test]

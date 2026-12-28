@@ -21,6 +21,8 @@ pub enum Captured {
 pub struct Capture {
     /// Without a field: only a shortcut counts, and Escape and Backspace stay what they are.
     is_live: bool,
+    /// The shortcut in force. A modifier alone sets nothing without a field, but where it is that one it is a try.
+    pub tries: Option<HotKeyBinding>,
     held: BTreeSet<ModifierKey>,
     detector: ModifierKeyDetector,
     /// A single tap that waits to see whether it is half of a double one.
@@ -64,6 +66,10 @@ impl Capture {
             Some(ModifierEvent::Released { key, double_tap: true, .. }) => {
                 self.awaiting = None;
                 return Captured::Binding(HotKeyBinding::DoubleModifier(key));
+            }
+            Some(ModifierEvent::Released { key, .. }) if self.is_live && self.tries == Some(HotKeyBinding::Modifier(key)) => {
+                self.awaiting = None;
+                return Captured::Binding(HotKeyBinding::Modifier(key));
             }
             // Someone who types on would set a shortcut without wanting one.
             Some(ModifierEvent::Released { .. }) if self.is_live => self.awaiting = None,

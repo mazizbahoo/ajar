@@ -1,7 +1,7 @@
 //! Joins the core to Windows. The core's lock is never taken on the main thread: windows report to a
 //! worker, and the core answers by posting back, so neither can wait for the other.
 
-use crate::windows_::{in_front, Dialog, Front, Hud, Overlay, Palette, Preview};
+use crate::windows_::{in_front, LEAVE, Dialog, Front, Hud, Overlay, Palette, Preview};
 use crate::notes::NotesWindow;
 use crate::{drag, drop, framed, intro, tray};
 use ajar_app::ai::gauge::Gauge;
@@ -27,13 +27,9 @@ use tauri::tray::TrayIcon;
 use tauri::{AppHandle, DragDropEvent, Manager, State, WebviewWindow, WindowEvent};
 
 type Job = Box<dyn FnOnce(&Arc<App>) + Send>;
-/// How long a readout's window, or the preview's, waits for the next one.
-const KEEP_HUD: Duration = Duration::from_secs(10);
-/// A palette nobody opened for this long gives its memory back.
-/// The driven app sleeps when it is told to, for some steps take longer than that.
-const SLEEP_AFTER: Duration = Duration::from_secs(if cfg!(feature = "drive") { 3600 } else { 120 });
-/// Sooner than that a hidden palette gives back what it can rebuild.
-const REST_AFTER: Duration = Duration::from_secs(10);
+/// How long a window that seldom shows waits for the next time. The launcher, its questions, Quick Look and the readout
+/// stay for good, for they have to be there at once.
+const KEEP: Duration = Duration::from_secs(10);
 
 pub struct Shell {
     handle: AppHandle,
@@ -48,9 +44,7 @@ pub struct Shell {
     taskbar_dark: AtomicBool,
     /// Moves on every show and hide, so a delayed step can tell it is out of date.
     visit: AtomicU64,
-    /// Moves with every readout, so a window that was about to go stays for the next one.
-    readouts: AtomicU64,
-    /// The same for the previews of rooms.
+    /// Moves with every preview of a room, so a window that was about to go stays for the next one.
     previews: AtomicU64,
     /// And with every height the note's window is to take.
     fits: AtomicU64,
@@ -87,7 +81,7 @@ thread_local! {
     static USAGE_TRAY: RefCell<Option<(TrayIcon, Gauge)>> = const { RefCell::new(None) };
 }
 
-/// Hands the main thread's palette to `f`, waking it first if it slept.
+/// Hands the main thread's palette to `f`, making it first if it isn't there.
 fn with_palette(handle: &AppHandle, wake: bool, f: impl FnOnce(&mut Palette)) {
     let mut taken = PALETTE.with(|p| p.borrow_mut().take());
     if taken.is_none() && wake {
@@ -116,8 +110,8 @@ fn open_notes(s: &Arc<Shell>, w: Window) {
             Err(e) => return eprintln!("notes: {e}"),
         }
     }
-    let translucent = s.translucent.load(Ordering::SeqCst);
-    with_notes(|n| n.show(behind, translucent));
+    let (translucent, animated) = (s.translucent.load(Ordering::SeqCst), s.animated.load(Ordering::SeqCst));
+    with_notes(|n| n.show(behind, translucent, animated));
 }
 /// While the user pulls at an edge, the height waits.
 fn fit_notes(s: &Arc<Shell>, height: Option<f64>, room: f64) {
@@ -198,10 +192,7 @@ impl Host for Bridge {
         self.0.visit.fetch_add(1, Ordering::SeqCst);
         self.0.on_main(move |s| {
             let (translucent, animated) = (s.translucent.load(Ordering::SeqCst), s.animated.load(Ordering::SeqCst));
-            with_palette(&s.handle, true, |p| {
-                p.rest(false);
-                p.show(frame, translucent, animated);
-            });
+            with_palette(&s.handle, true, |p| p.show(frame, translucent, animated));
         });
     }
     fn hide_palette(&self, restore_focus: bool) {
@@ -210,19 +201,9 @@ impl Host for Bridge {
             let animated = s.animated.load(Ordering::SeqCst);
             with_palette(&s.handle, false, |p| p.leave(restore_focus, animated));
             let current = move |s: &Arc<Shell>| s.visit.load(Ordering::SeqCst) == visit;
-            s.after(Duration::from_millis(if animated { 130 } else { 0 }), move |s| {
+            s.after(Duration::from_secs_f64(if animated { LEAVE + 0.01 } else { 0.0 }), move |s| {
                 if current(s) {
                     with_palette(&s.handle, false, |p| drop(p.window.hide()));
-                }
-            });
-            s.after(REST_AFTER, move |s| {
-                if current(s) {
-                    with_palette(&s.handle, false, |p| p.rest(true));
-                }
-            });
-            s.after(SLEEP_AFTER, move |s| {
-                if current(s) {
-                    sleep(s);
                 }
             });
         });
@@ -238,7 +219,7 @@ impl Host for Bridge {
             if window.name == "notes" {
                 return open_notes(s, window);
             }
-            if let Err(e) = framed::open(&s.handle, window, s.dark.load(Ordering::SeqCst)) {
+            if let Err(e) = framed::open(&s.handle, window, s.dark.load(Ordering::SeqCst), s.animated.load(Ordering::SeqCst)) {
                 eprintln!("window: {e}");
             }
         });
@@ -246,7 +227,7 @@ impl Host for Bridge {
     fn introduce(&self, step: Intro) -> bool {
         self.0.on_main(move |s| {
             let done = match step {
-                Intro::Prepare(window) => framed::make(&s.handle, window, s.dark.load(Ordering::SeqCst), false),
+                Intro::Prepare(window) => framed::make(&s.handle, window, s.dark.load(Ordering::SeqCst), true, false),
                 Intro::Play { x, y } => intro::play(&s.handle, x, y),
                 Intro::Reveal => s.handle.get_webview_window("onboarding").map_or(Ok(()), |w| framed::raise(&w)),
                 Intro::End => {
@@ -281,7 +262,7 @@ impl Host for Bridge {
         self.0.animated.store(look.animations, Ordering::SeqCst);
         let dark = look.dark;
         self.0.dark.store(dark, Ordering::SeqCst);
-        let (translucent, taskbar_dark) = (look.translucent, appearance.taskbar_dark);
+        let (translucent, animated, taskbar_dark) = (look.translucent, look.animations, appearance.taskbar_dark);
         self.0.on_main(move |s| {
             with_palette(&s.handle, false, |p| {
                 p.set_translucent(translucent);
@@ -289,9 +270,13 @@ impl Host for Bridge {
                     p.resize(frame, translucent);
                 }
             });
-            with_notes(|n| n.set_translucent(translucent));
+            with_notes(|n| n.set_translucent(translucent, animated));
+            for label in ["dialog", "quicklook", "flyout", "quickaction", "camera", "dictation"] {
+                with_dialog(label, Dialog::renew);
+            }
+            HUD.with(|h| h.borrow_mut().iter_mut().for_each(Hud::renew));
             for window in framed::LABELS.iter().filter_map(|l| s.handle.get_webview_window(l)) {
-                framed::dress(&window, dark);
+                framed::dress(&window, dark, animated);
             }
             TRAY.with(|t| {
                 if let Some(t) = &*t.borrow() {
@@ -458,9 +443,6 @@ impl Bridge {
 /// Readouts and questions get their windows when there is something to show, so an idle app keeps none.
 fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
     let channels = shell.channels.lock().unwrap();
-    if label == "hud" {
-        shell.readouts.fetch_add(1, Ordering::SeqCst);
-    }
     if label == "flyout" {
         shell.flyouts.fetch_add(1, Ordering::SeqCst);
     }
@@ -540,31 +522,8 @@ fn cell(label: &str) -> &'static std::thread::LocalKey<RefCell<Option<Dialog>>> 
     }
 }
 
-fn sleep(s: &Arc<Shell>) {
-    s.channels.lock().unwrap().remove("palette");
-    if let Some(p) = PALETTE.with(|p| p.borrow_mut().take()) {
-        let _ = p.window.destroy();
-    }
-    for label in ["dialog", "quicklook"] {
-        // A question someone is still reading stays; the next sleep takes its window.
-        if cell(label).with(|d| d.borrow().as_ref().is_some_and(|d| d.shown)) {
-            continue;
-        }
-        s.channels.lock().unwrap().remove(label);
-        if let Some(d) = cell(label).with(|d| d.borrow_mut().take()) {
-            let _ = d.window.destroy();
-        }
-    }
-}
-
 #[tauri::command(async)]
 fn call(window: WebviewWindow, shell: State<'_, Arc<Shell>>, command: String, args: Value) -> Result<Value, String> {
-    // Two minutes are too long to wait for in a test.
-    #[cfg(feature = "drive")]
-    if command == "drive.sleep" {
-        shell.inner().on_main(sleep);
-        return Ok(Value::Null);
-    }
     #[cfg(feature = "drive")]
     if command == "drive.dictate" {
         if let Some(app) = shell.app.get() {
@@ -629,12 +588,11 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
         } else if label == "preview" {
             preview_says(s, size, translucent, animated);
         } else if size.width > 0.0 {
-            HUD.with(|h| h.borrow_mut().as_mut().map(|h| h.show(size, translucent)));
+            HUD.with(|h| h.borrow_mut().as_mut().map(|h| h.show(size, translucent, animated)));
         } else if size.width < 0.0 {
-            HUD.with(|h| h.borrow().as_ref().map(Hud::leave));
+            HUD.with(|h| h.borrow().as_ref().map(|h| h.leave(animated)));
         } else {
             HUD.with(|h| h.borrow().as_ref().map(|h| h.window.hide()));
-            forget_later(s, "hud", |s| &s.readouts, || HUD.with(|h| h.borrow_mut().take()).map(|h| h.window));
         }
     });
 }
@@ -668,7 +626,7 @@ fn leave_camera(shell: &Arc<Shell>) {
 /// Closes a window that nothing was sent to for a while.
 fn forget_later(s: &Arc<Shell>, label: &'static str, count: fn(&Shell) -> &AtomicU64, take: fn() -> Option<WebviewWindow>) {
     let seen = count(s).load(Ordering::SeqCst);
-    s.after(KEEP_HUD, move |s| {
+    s.after(KEEP, move |s| {
         let mut channels = s.channels.lock().unwrap();
         if count(s).load(Ordering::SeqCst) != seen {
             return;
@@ -920,7 +878,6 @@ pub fn run() {
                 dark: AtomicBool::new(true),
                 taskbar_dark: AtomicBool::new(true),
                 visit: AtomicU64::new(0),
-                readouts: AtomicU64::new(0),
                 previews: AtomicU64::new(0),
                 fits: AtomicU64::new(0),
                 flyouts: AtomicU64::new(0),

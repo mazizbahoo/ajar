@@ -6,7 +6,6 @@ import './base.css';
 import { bridge, connect, isTauri, view } from './bridge';
 import { applyLook } from './look';
 import { setCatalog } from './t';
-import { publishSprings } from './spring';
 import type { Look } from './types';
 
 /** One bundle, one view per window: a window downloads only its own. */
@@ -56,7 +55,6 @@ function Window() {
   );
 }
 
-publishSprings();
 document.documentElement.dataset.host = isTauri ? 'app' : 'browser';
 document.documentElement.dataset.view = view;
 // The app draws its own menus; the browser's belongs to a browser.

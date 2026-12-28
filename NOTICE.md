@@ -41,8 +41,7 @@ SOFTWARE.
 ## Bundled assets
 
 - **Inter**, Copyright The Inter Project Authors, SIL Open Font License 1.1.
-- **Lucide**, Copyright Lucide Contributors, ISC License. Parts derive from Feather, MIT License,
-  Copyright Cole Bemis.
+- **Phosphor Icons**, Copyright (c) 2023 Phosphor Icons, MIT License.
 - **Twemoji Country Flags** (`ui/fonts/TwemojiCountryFlags.woff2`), made by TalkJS for
   country-flag-emoji-polyfill (MIT) from Twemoji's drawings, Copyright Twitter, Inc and other
   contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

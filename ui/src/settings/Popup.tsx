@@ -101,7 +101,7 @@ export function Popup({ anchor, options, value, prompt, many, onPick, onClose }:
           <div key={String(o.value)}>
             {o.section && o.section !== shown[i - 1]?.section && <h3>{o.section}</h3>}
             <div className="settings-option" role="option" data-rule={o.rule} data-danger={o.danger} aria-selected={many ? o.on === true : o.value === value} data-lit={i === lit || undefined} onPointerMove={() => setLit(i)} onClick={() => onPick(o.value)}>
-              {(many || value !== undefined) && <span className="settings-tick">{(many ? o.on : o.value === value) && <Symbol name="checkmark" size={13} weight={2.6} />}</span>}
+              {(many || value !== undefined) && <span className="settings-chosen">{(many ? o.on : o.value === value) && <Symbol name="checkmark" size={14} />}</span>}
               {o.icon && (
                 <span className="settings-icon">
                   <IconView icon={o.icon} points={20} />

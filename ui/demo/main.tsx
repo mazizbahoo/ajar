@@ -6,7 +6,6 @@ import '../src/base.css';
 import { connect } from '../src/bridge';
 import { applyLook } from '../src/look';
 import { Palette } from '../src/palette/Palette';
-import { publishSprings } from '../src/spring';
 import type { Look } from '../src/types';
 import { demo } from './core';
 import './demo.css';
@@ -31,7 +30,6 @@ const lookNow = (): Look => ({
   dark: dark.matches,
   translucent: true,
   highContrast: false,
-  accent: null,
   animations: !still.matches,
   // On a phone the panel fills the frame and keeps its letters readable.
   scale: 1,
@@ -49,7 +47,6 @@ function Demo() {
   return <Palette look={look} />;
 }
 
-publishSprings();
 document.documentElement.dataset.host = 'browser';
 document.documentElement.dataset.view = 'palette';
 window.addEventListener('contextmenu', (e) => e.preventDefault());

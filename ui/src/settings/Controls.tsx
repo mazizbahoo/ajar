@@ -41,7 +41,7 @@ export function One({ control: c, line }: { control: Control; line: Line }) {
     case 'check':
       return (
         <button className="settings-check" role="checkbox" aria-checked={c.on} aria-label={c.label} title={c.hint || c.label} disabled={c.off} onClick={() => act(c, !c.on)}>
-          {c.on && <Symbol name="checkmark" size={11} weight={3.4} />}
+          {c.on && <Symbol name="checkmark" size={12} />}
         </button>
       );
     case 'pick':
@@ -155,7 +155,7 @@ export function One({ control: c, line }: { control: Control; line: Line }) {
       return (
         <button className="settings-tick" role="checkbox" aria-checked={c.on} disabled={c.off} onClick={() => act(c, !c.on)}>
           <span className="settings-check" aria-hidden aria-checked={c.on}>
-            {c.on && <Symbol name="checkmark" size={11} weight={3.4} />}
+            {c.on && <Symbol name="checkmark" size={12} />}
           </span>
           <span className="settings-icon">
             <IconView icon={c.icon} points={20} />

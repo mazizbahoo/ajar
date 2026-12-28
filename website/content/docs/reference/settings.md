@@ -26,7 +26,7 @@ A row's box hides it from search. The switch at the top of a page turns the whol
 
 | Setting | At first |
 | --- | --- |
-| Show Launcher | Alt Space |
+| Show Launcher | Windows key |
 | Show in system tray, check for updates | On |
 | Launch at login | Off |
 | Pop to Root Search | Immediately |
@@ -34,4 +34,5 @@ A row's box hides it from search. The switch at the top of a page turns the whol
 | Background | Follow Windows |
 | Clipboard history | On, kept for 3 months |
 | Emoji & Symbols | On |
+| File Search, and file results in the launcher | On |
 | Every other feature | Off |

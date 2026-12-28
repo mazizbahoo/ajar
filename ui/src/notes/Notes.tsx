@@ -368,7 +368,7 @@ function FormattingBar({ expanded, formatting, menu, setMenu, act, still }: {
   const [there, setThere] = useState(expanded);
   useEffect(() => {
     if (expanded || still) return setThere(expanded);
-    const wait = setTimeout(() => setThere(false), 340);
+    const wait = setTimeout(() => setThere(false), 180);
     return () => clearTimeout(wait);
   }, [expanded, still]);
   return (

@@ -56,8 +56,13 @@ const visit = async (width, dark) => {
     }
   }
   if (width > 1000) {
-    await tab.keyboard.press('Control+k');
-    await tab.getByRole('combobox').fill('hyper');
+    // The keys do nothing before the page's script has run, which a busy machine takes its time over.
+    const field = tab.getByRole('combobox');
+    for (let i = 0; i < 20 && !(await field.isVisible()); i++) {
+      await tab.keyboard.press('Control+k');
+      await field.waitFor({ timeout: 500 }).catch(() => {});
+    }
+    await field.fill('hyper');
     await tab.keyboard.press('Enter');
     await tab.waitForURL(/hotkeys/, { timeout: 5000 }).catch(() => problems.push('The search does not lead to Hotkeys'));
   }

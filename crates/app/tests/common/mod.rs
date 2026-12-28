@@ -103,6 +103,18 @@ impl Rig {
     }
     /// On what an earlier one left behind.
     pub fn on(dir: tempfile::TempDir) -> Self {
+        // Each test turns file search on for itself, over a folder it made.
+        let settings = dir.path().join("preferences.json");
+        if !settings.exists() {
+            std::fs::write(settings, r#"{"fileSearchEnabled":false,"fileSearchShowInLauncher":false}"#).unwrap();
+        }
+        Self::as_found(dir)
+    }
+    /// With the settings a new user has.
+    pub fn untouched() -> Self {
+        Self::as_found(tempfile::tempdir().unwrap())
+    }
+    fn as_found(dir: tempfile::TempDir) -> Self {
         let (shell, fake) = (Arc::new(Shell::default()), Arc::new(Fake::sample()));
         let app = App::new(fake.clone(), shell.clone(), DataDir::new(dir.path()), "0.1.0");
         let rig = Self { app, shell, fake, _dir: dir };

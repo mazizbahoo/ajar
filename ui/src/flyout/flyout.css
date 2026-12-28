@@ -13,7 +13,7 @@
     0 0 0 0.5px rgb(0 0 0 / 0.4),
     0 10px 24px rgb(0 0 0 / 0.28);
   font-size: var(--type-menu-row-size);
-  animation: flyout-in var(--duration-enter) ease-out;
+  animation: flyout-in var(--duration-enter) var(--ease-out);
 }
 .flyout:focus {
   outline: 0;
@@ -30,7 +30,6 @@
 @keyframes flyout-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
 }
 .flyout hr {

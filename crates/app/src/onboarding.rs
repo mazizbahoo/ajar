@@ -6,7 +6,8 @@ use crate::settings::{Act, Line};
 use crate::{Core, Intro, Window};
 use ajar_core::backup::report::Report;
 use ajar_core::brand;
-use ajar_core::hotkeys::{vk, Capture, HotKeyAction, HotKeyBinding, KeyShortcut, Modifiers};
+use crate::hotkeys::FIRST;
+use ajar_core::hotkeys::{Capture, HotKeyAction, HotKeyBinding};
 use ajar_core::settings::{Key, SettingsTab, SETTINGS_SECTIONS};
 use ajar_core::tr;
 use serde_json::{json, Value};
@@ -22,9 +23,6 @@ const CONFIRMATION: Duration = Duration::from_millis(440);
 /// Where the shortcut's keys stand in a sentence, which the window sets apart.
 const KEYS: &str = "\u{1}";
 
-fn suggested() -> HotKeyBinding {
-    HotKeyBinding::Combo(KeyShortcut::new(vk::SPACE, Modifiers::ALT))
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 enum Step {
@@ -181,7 +179,7 @@ impl Core {
             }
             "use" => {
                 if !self.onboarding.is_taken {
-                    self.set_hotkey(HotKeyAction::TogglePalette, Some(suggested()));
+                    self.set_hotkey(HotKeyAction::TogglePalette, Some(FIRST));
                 }
             }
             "login" => self.set_setting(Key::LaunchAtLogin, args["on"].as_bool()?.into()),
@@ -290,7 +288,7 @@ impl Core {
     /// Ours are let go of while it listens, so whoever holds it now is someone else.
     pub(crate) fn look_for_owner(&mut self) {
         self.sync_hotkeys();
-        let binding = self.shortcuts.keys.get(&HotKeyAction::TogglePalette).unwrap_or_else(suggested);
+        let binding = self.shortcuts.keys.get(&HotKeyAction::TogglePalette).unwrap_or(FIRST);
         self.onboarding.is_taken = self.hotkey_owner(binding, &HotKeyAction::TogglePalette).is_some();
     }
     /// The shortcut itself was pressed while it was tried.
@@ -311,7 +309,7 @@ impl Core {
     fn shortcut_view(&self) -> Value {
         let (o, names) = (&self.onboarding, &self.shortcuts.names);
         let assigned = self.shortcuts.keys.get(&HotKeyAction::TogglePalette);
-        let binding = assigned.unwrap_or_else(suggested);
+        let binding = assigned.unwrap_or(FIRST);
         let caps = binding.recorder_caps(names);
         let modifiers = caps.len() - binding.shortcut().is_some() as usize;
         let capture = self.listening();

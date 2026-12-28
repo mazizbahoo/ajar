@@ -25,7 +25,7 @@ interface Shown {
 }
 type Leaves = { leaves: 'settle' | 'exit' };
 
-const EXIT = 180;
+const EXIT = 100;
 
 /** The room to be, one card for each window, under the palette and over the desktop. */
 export function Preview() {
@@ -59,7 +59,7 @@ export function Preview() {
   useEffect(() => {
     if (!leaving) return;
     const still = document.documentElement.hasAttribute('data-still');
-    const seconds = still ? 0 : leaving === 'settle' ? 0.25 : EXIT / 1000;
+    const seconds = still ? 0 : leaving === 'settle' ? 0.16 : EXIT / 1000;
     bridge.overlay?.({ width: -1, height: 0, seconds });
     const t = setTimeout(() => {
       last.current = [];

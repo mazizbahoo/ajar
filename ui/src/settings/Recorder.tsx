@@ -20,6 +20,9 @@ const SIDES: Record<string, string> = {
 const sideOf = (e: KeyboardEvent) =>
   SIDES[e.code || `${e.key === 'AltGraph' ? 'Alt' : e.key}${e.location === KeyboardEvent.DOM_KEY_LOCATION_RIGHT ? 'Right' : 'Left'}`];
 
+/** Pressed by the app itself while a modifier is down, so that Start and the menus stay shut. */
+const NOTHING = 0xe8;
+
 /** Tells the core of every key, and nobody else unless `passes` lets it through. */
 export function useKeys(active: boolean, to: string, passes?: (e: KeyboardEvent) => boolean) {
   useEffect(() => {
@@ -30,7 +33,7 @@ export function useKeys(active: boolean, to: string, passes?: (e: KeyboardEvent)
       if (passes?.(e)) return;
       e.preventDefault();
       e.stopPropagation();
-      if (e.repeat) return;
+      if (e.repeat || e.keyCode === NOTHING) return;
       const side = sideOf(e);
       if (side) {
         held.add(side);

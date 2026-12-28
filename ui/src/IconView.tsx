@@ -12,7 +12,7 @@ export function IconView({ icon, points = 26 }: { icon: Icon; points?: number })
     case 'tile':
       return (
         <span className="tile" data-tint={icon.tint}>
-          <Symbol name={icon.symbol} weight={2.4} />
+          <Symbol name={icon.symbol} filled />
         </span>
       );
     case 'symbol':
@@ -54,7 +54,7 @@ export function Swatch({ css }: { css: string }) {
 function PlainTile({ symbol }: { symbol: string }) {
   return (
     <span className="tile plain">
-      <Symbol name={symbol} weight={2.2} />
+      <Symbol name={symbol} filled />
     </span>
   );
 }

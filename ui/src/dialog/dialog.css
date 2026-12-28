@@ -12,7 +12,7 @@
   border-radius: var(--radius-panel);
   background: var(--panel-ground);
   box-shadow: var(--panel-rim), 0 0 0 0.5px rgb(0 0 0 / 0.4), 0 14px 32px rgb(0 0 0 / 0.3);
-  animation: dialog-in var(--spring-window, 0.18s ease-out);
+  animation: dialog-in var(--duration-enter) var(--ease-out);
 }
 [data-background='solid'] .dialog {
   background: var(--solid-panel);
@@ -26,7 +26,6 @@
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: scale(0.94);
   }
 }
 .dialog:focus {
@@ -89,12 +88,12 @@
   min-width: 0;
   height: var(--size-dialog-button-height);
   padding: 0 var(--space-xl);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
   background: var(--color-control-surface);
   color: var(--color-text-primary);
   font-size: var(--type-row-trailing-size);
   white-space: nowrap;
-  transition: background var(--duration-hover) ease-out;
+  transition: background var(--duration-hover) var(--ease-out);
 }
 .dialog-actions[data-stacked] .modal-button {
   flex: none;
@@ -121,6 +120,9 @@
 .modal-button:is([data-role='primary'], [data-role='destructive']) {
   color: var(--tint);
   background: rgb(from var(--tint) r g b / 0.2);
+}
+.modal-button[data-role='primary'] {
+  color: var(--accent-ink);
 }
 .modal-button:is([data-role='primary'], [data-role='destructive']):hover {
   background: rgb(from var(--tint) r g b / 0.28);

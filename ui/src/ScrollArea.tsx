@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode, type RefObject } from 'react';
 
-const INSET = 3;
 const MIN_THUMB = 28;
 
 interface Props {
@@ -26,11 +25,12 @@ export function ScrollArea({ children, dissolve, scroller, className = '' }: Pro
     const { scrollTop, scrollHeight, clientHeight } = el;
     const scrollable = scrollHeight > clientHeight + 1;
     bar.current.dataset.scrollable = String(scrollable);
-    const track = clientHeight - INSET * 2;
+    // Where it may run is the stylesheet's: clear of rounded corners, and never from edge to edge.
+    const track = bar.current.clientHeight;
     const height = Math.min(track, Math.max(MIN_THUMB, (track * clientHeight) / scrollHeight));
     const travel = Math.max(1, scrollHeight - clientHeight);
     thumb.current.style.height = `${height}px`;
-    thumb.current.style.transform = `translateY(${INSET + (scrollTop / travel) * (track - height)}px)`;
+    thumb.current.style.transform = `translateY(${(scrollTop / travel) * (track - height)}px)`;
     if (dissolve) {
       const ease = (distance: number, band: number, floor: number) => 1 - (1 - floor) * Math.min(Math.max(distance, 0) / band, 1);
       el.style.setProperty('--top-alpha', String(scrollable ? ease(scrollTop, dissolve.top, 0.15) : 1));
@@ -59,7 +59,7 @@ export function ScrollArea({ children, dissolve, scroller, className = '' }: Pro
   const drag = (down: PointerEvent<HTMLDivElement>) => {
     const el = view.current!;
     const from = { y: down.clientY, top: el.scrollTop };
-    const track = el.clientHeight - INSET * 2 - thumb.current!.offsetHeight;
+    const track = bar.current!.clientHeight - thumb.current!.offsetHeight;
     down.currentTarget.setPointerCapture(down.pointerId);
     down.preventDefault();
     bar.current!.dataset.dragging = 'true';

@@ -11,11 +11,11 @@
   gap: var(--space-md);
   max-width: var(--size-hud-max-width);
   padding: var(--space-lg) var(--space-xl);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-panel);
   background: radial-gradient(150px at 0 50%, rgb(from var(--tint) r g b / 0.14), transparent), var(--panel-ground);
   box-shadow: inset 0 0 0 1px rgb(from var(--tint) r g b / 0.25), 0 8px 24px rgb(0 0 0 / 0.24);
   font: var(--type-bar-weight) var(--type-bar-size) / 1.35 var(--font);
-  animation: hud-in var(--duration-enter) ease-out;
+  animation: hud-in var(--duration-enter) var(--ease-out);
 }
 [data-background='solid'] .hud {
   background: radial-gradient(150px at 0 50%, rgb(from var(--tint) r g b / 0.14), transparent), var(--solid-panel);
@@ -41,7 +41,7 @@
 }
 .hud[data-leaving] {
   opacity: 0;
-  transition: opacity var(--duration-exit) ease-in;
+  transition: opacity var(--duration-exit) var(--ease-in);
 }
 @keyframes hud-in {
   from {
@@ -84,7 +84,7 @@
   height: var(--size-bar-button-height);
   margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)) 0;
   padding: 0 var(--space-md);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
   background: var(--color-selection);
   white-space: nowrap;
 }
@@ -102,14 +102,14 @@
   box-shadow: var(--panel-rim), 0 8px 24px rgb(0 0 0 / 0.24);
   color: var(--color-text-secondary);
   font-size: var(--type-row-trailing-size);
-  animation: hud-in var(--duration-enter) ease-out;
+  animation: hud-in var(--duration-enter) var(--ease-out);
 }
 [data-background='solid'] .volume-hud {
   background: var(--solid-panel);
 }
 .volume-hud[data-leaving] {
   opacity: 0;
-  transition: opacity var(--duration-exit) ease-in;
+  transition: opacity var(--duration-exit) var(--ease-in);
 }
 .volume-hud > .symbol {
   width: var(--size-dialog-icon);
@@ -130,7 +130,7 @@
   height: var(--size-volume-track-height);
   border-radius: 99px;
   background: linear-gradient(rgb(from var(--color-text-primary) r g b / 0.85) 0 0) 0 0 / calc(var(--level) * 100%) 100% no-repeat, var(--color-control-surface);
-  transition: background-size var(--duration-exit) ease-out;
+  transition: background-size var(--duration-exit) var(--ease-out);
 }
 .volume-level span {
   width: var(--size-volume-readout);

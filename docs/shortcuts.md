@@ -4,8 +4,8 @@ Every chord of the original and the keys Ajar uses for it. ⌘ becomes Ctrl and 
 would then clash, it becomes Ctrl Alt. The table in code is `windows_keys` in `crates/core/src/palette.rs`, where a
 test makes sure no two actions share a chord.
 
-The palette opens with Alt Space, the original's ⌥ Space. Alt Space normally opens a window's system menu; Ajar takes
-it over while it runs. If another app already holds it, Ajar says so.
+The palette opens with a tap on the Windows key, where the original has ⌥ Space. The Start menu stays shut while the key is
+Ajar's, and Win with another key is still Windows' own. Another shortcut can be recorded in Settings.
 
 | Original | Ajar | Action |
 |---|---|---|

@@ -1,40 +1,63 @@
-/* The original's violet is the interface's accent here, as in the guide. */
-.intro,
-.intro > div,
-.intro > img {
+/* The logo's own purple: this is the jar's light. */
+.intro {
   position: fixed;
   inset: 0;
-}
-.intro {
   overflow: hidden;
   pointer-events: none;
 }
-.intro > [data-part='around'],
-.intro > [data-part='inside'] {
-  background: rgb(9 9 12);
+.intro [data-part] {
+  position: absolute;
+  will-change: transform, opacity;
+}
+.intro > [data-part='dark'],
+.intro > [data-part='glow'] {
+  inset: 0;
   opacity: 0;
 }
-.intro > [data-part='inside'] {
-  inset: auto;
+.intro > [data-part='dark'] {
+  background: radial-gradient(circle at 50% 50%, rgb(28 15 54 / 0.97), rgb(10 7 18 / 0.96) 62%);
 }
 .intro > [data-part='glow'] {
-  opacity: 0;
-  background: radial-gradient(
-    circle var(--radius),
-    color-mix(in srgb, var(--color-primary-action) 40%, transparent),
-    color-mix(in srgb, var(--color-primary-action) 18%, transparent),
-    transparent
-  );
+  background: radial-gradient(circle 46vh, rgb(139 77 255 / 0.5), rgb(116 55 232 / 0.24) 45%, transparent);
 }
 .intro > [data-part='glow'] > i {
   position: absolute;
   inset: 0;
   background-size: 64px;
   image-rendering: pixelated;
-  opacity: 0.055;
+  opacity: 0.05;
+  mask: radial-gradient(circle 46vh, #000, transparent);
 }
 .intro > [data-part='mark'] {
   inset: 0 auto auto 0;
+}
+.intro [data-part='jar'],
+.intro [data-part='logo'] {
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35));
+}
+.intro svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: url(#jar);
+  stroke: rgb(201 166 255 / 0.55);
+  stroke-width: 3;
+}
+/* It turns on the corner it stays on. */
+.intro [data-part='lid'] {
+  transform-origin: 34.375% 37.11%;
+}
+/* Out of the jar's mouth. */
+.intro [data-part='light'] {
+  left: 50%;
+  top: 40%;
+  width: 150%;
+  height: 150%;
+  margin: -75% 0 0 -75%;
+  opacity: 0;
+  background: radial-gradient(closest-side, rgb(233 216 255 / 0.95), rgb(167 110 255 / 0.55) 22%, rgb(139 77 255 / 0.2) 52%, transparent);
 }

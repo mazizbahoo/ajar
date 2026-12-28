@@ -95,6 +95,7 @@ async function attach() {
   }, 40000);
   await call('onboarding.use').catch(() => {});
   await call('onboarding.finish').catch(() => {});
+  await call('hotkeys.set', { action: 'hotkey.togglePalette', text: 'alt+space' }).catch(() => {});
 }
 /** Root search, empty, in front. */
 async function root() {

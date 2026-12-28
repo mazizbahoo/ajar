@@ -1,4 +1,4 @@
-//! The first run's opening: a sheet over the whole display, on which the logo comes near and lands where the guide has it.
+//! The first run's opening: a sheet over the whole display, on which the jar opens and lands where the guide has the logo.
 
 use crate::windows_::guarded;
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl};
@@ -10,14 +10,9 @@ pub fn play(app: &AppHandle, x: f64, y: f64) -> tauri::Result<()> {
     let Some(guide) = app.get_webview_window("onboarding").filter(|_| app.get_webview_window(LABEL).is_none()) else { return Ok(()) };
     let Some(display) = guide.current_monitor()? else { return Ok(()) };
     let (at, size, scale) = (*display.position(), *display.size(), guide.scale_factor()?);
-    // Its content's sides, for the frame reaches past what is seen of it, and its title bar's top.
-    let (content, inside, frame) = (guide.inner_position()?, guide.inner_size()?, guide.outer_position()?);
-    let left = (content.x - at.x) as f64 / scale;
-    let top = (frame.y - at.y) as f64 / scale;
-    let width = inside.width as f64 / scale;
-    let height = (content.y - frame.y) as f64 / scale + inside.height as f64 / scale;
-    let y = (content.y - at.y) as f64 / scale + y;
-    let page = format!("index.html?view={LABEL}&x={}&y={y}&left={left}&top={top}&width={width}&height={height}", left + x);
+    let content = guide.inner_position()?;
+    let (x, y) = ((content.x - at.x) as f64 / scale + x, (content.y - at.y) as f64 / scale + y);
+    let page = format!("index.html?view={LABEL}&x={x}&y={y}");
     let sheet = crate::windows_::page_window(app, LABEL, WebviewUrl::App(page.into()))
         .title(ajar_core::brand::NAME)
         .visible(false)

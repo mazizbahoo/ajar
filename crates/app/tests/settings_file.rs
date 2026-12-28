@@ -192,10 +192,10 @@ fn a_hyper_key_and_a_chord_with_it_come_in_together() {
 
 #[test]
 fn a_taken_chord_names_who_has_it() {
-    let m = Mirror::importing(r#"{"clipboard": {"commands": {"clipboard-history": {"shortcut": "alt+space"}}}}"#);
+    let m = Mirror::importing(r#"{"clipboard": {"commands": {"clipboard-history": {"shortcut": "left win"}}}}"#);
     assert_eq!(
         m.told(),
-        ["settings.json: “clipboard.commands”: command “clipboard-history”: “alt+space” already runs App Launcher"]
+        ["settings.json: “clipboard.commands”: command “clipboard-history”: “left win” already runs App Launcher"]
     );
 }
 

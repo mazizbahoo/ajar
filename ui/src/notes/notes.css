@@ -80,7 +80,7 @@
 .note-actions {
   gap: var(--space-xxs);
   padding: var(--space-xs);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
 }
 .note-button {
   display: flex;
@@ -89,7 +89,7 @@
   flex: none;
   height: var(--size-bar-button-height);
   padding: 0 var(--space-md);
-  border-radius: 99px;
+  border-radius: calc(var(--radius-menu-row) - 3px);
   color: var(--color-text-primary);
 }
 .note-button[data-compact] {
@@ -364,13 +364,13 @@
 .note-bar {
   flex: none;
   padding: var(--space-xs);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
 }
 .note-tools {
   gap: var(--space-sm);
   margin-right: var(--space-sm);
   transform-origin: right;
-  animation: note-tools var(--duration-menu-chevron) cubic-bezier(0.16, 1, 0.3, 1);
+  animation: note-tools var(--duration-menu-chevron) var(--ease-out);
 }
 .note-tools[data-leaving] {
   position: absolute;
@@ -378,7 +378,7 @@
   opacity: 0;
   transform: scale(0.6);
   pointer-events: none;
-  transition: all var(--duration-menu-chevron) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all var(--duration-menu-chevron) var(--ease-out);
 }
 @keyframes note-tools {
   from {
@@ -390,7 +390,7 @@
   gap: var(--space-xxs);
 }
 .note-chevron {
-  transition: transform var(--duration-menu-chevron) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--duration-menu-chevron) var(--ease-out);
 }
 .note-chevron[data-open] {
   transform: rotate(180deg);
@@ -544,7 +544,7 @@
 .note-none button {
   height: var(--size-bar-button-height);
   padding: 0 var(--space-xl);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
   color: var(--color-text-primary);
   font: var(--type-bar-weight) var(--type-bar-size) / 1 var(--font);
 }
@@ -557,7 +557,7 @@
   height: var(--size-note-search-height);
   margin: 0 var(--space-md) var(--space-xs);
   padding: 0 var(--space-xs) 0 var(--space-lg);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
   background: var(--color-control-surface);
   color: var(--color-text-secondary);
 }
@@ -568,7 +568,7 @@
 .note-done {
   height: var(--size-bar-button-height);
   padding: 0 var(--space-lg);
-  border-radius: 99px;
+  border-radius: calc(var(--radius-menu-row) - 3px);
   color: var(--color-text-primary);
 }
 .note-done:hover {

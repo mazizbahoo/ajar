@@ -8,6 +8,11 @@ use ajar_platform::{FrontApp, HotKeyEvent};
 use common::Rig;
 use std::time::Instant;
 
+/// The Windows key on its own, which opens the launcher at first.
+fn tap_win(r: &Rig) {
+    r.fake.key_event(HotKeyEvent::Modifiers([ModifierKey::LeftWin].into()));
+    r.fake.key_event(HotKeyEvent::Modifiers([].into()));
+}
 const ALT_SPACE: KeyShortcut = KeyShortcut { key: vk::SPACE, modifiers: Modifiers::ALT };
 fn win(key: u8) -> KeyShortcut {
     KeyShortcut::new(key as u16, Modifiers::WIN | Modifiers::CTRL)
@@ -26,18 +31,47 @@ fn visible(r: &Rig) -> bool {
 }
 
 #[test]
-fn alt_space_opens_the_palette_from_the_first_start_until_it_is_cleared() {
+fn the_windows_key_opens_the_palette_from_the_first_start_until_it_is_cleared() {
     let r = Rig::new();
-    assert!(r.fake.presses(ALT_SPACE) && visible(&r));
-    assert!(r.fake.presses(ALT_SPACE) && !visible(&r));
+    tap_win(&r);
+    assert!(visible(&r));
+    tap_win(&r);
+    assert!(!visible(&r));
+    // With another key it stays Windows' own.
+    r.fake.key_event(HotKeyEvent::Modifiers([ModifierKey::LeftWin].into()));
+    r.fake.key_event(HotKeyEvent::OtherInput);
+    r.fake.key_event(HotKeyEvent::Modifiers([].into()));
+    assert!(!visible(&r));
     r.app.with(|c| c.set_hotkey(HotKeyAction::TogglePalette, None));
-    assert!(!r.fake.presses(ALT_SPACE));
+    assert!(r.fake.keyboard.lock().unwrap().taps.is_empty());
     // It does not come back by itself.
     let again = r.app.with(|c| hotkeys_after_restart(&mut c.defaults));
     assert!(again.is_none());
 }
 fn hotkeys_after_restart(d: &mut ajar_core::settings::Defaults) -> Option<HotKeyBinding> {
     ajar_app::hotkeys::Shortcuts::load(d, KeyNames::default()).keys.get(&HotKeyAction::TogglePalette)
+}
+
+#[test]
+fn the_shortcut_of_older_versions_moves_to_the_windows_key_once() {
+    use ajar_core::settings::Defaults;
+    let win = Some(HotKeyBinding::Modifier(ModifierKey::LeftWin));
+    let old = |b: Option<HotKeyBinding>| {
+        let mut d = Defaults::default();
+        hotkeys_after_restart(&mut d);
+        d.set_raw("hotkeysSeeded", true.into());
+        HotKeys::load(&d).set(&mut d, HotKeyAction::TogglePalette, b);
+        d
+    };
+    let mut d = old(Some(HotKeyBinding::Combo(ALT_SPACE)));
+    assert_eq!(hotkeys_after_restart(&mut d), win);
+    // Chosen again, it stays.
+    HotKeys::load(&d).set(&mut d, HotKeyAction::TogglePalette, Some(HotKeyBinding::Combo(ALT_SPACE)));
+    assert_eq!(hotkeys_after_restart(&mut d), Some(HotKeyBinding::Combo(ALT_SPACE)));
+    // One's own choice, or none, was never the first one.
+    let own = Some(HotKeyBinding::Combo(self::win(b'J')));
+    assert_eq!(hotkeys_after_restart(&mut old(own)), own);
+    assert_eq!(hotkeys_after_restart(&mut old(None)), None);
 }
 
 #[test]
@@ -103,7 +137,7 @@ fn a_key_another_app_has_is_reported_once_and_named() {
     let emoji = HotKeyAction::Command(CommandId::SearchEmoji);
     let taken = HotKeyBinding::Combo(win(b'T'));
     assert_eq!(r.app.with(|c| c.hotkey_owner(taken, &emoji)).as_deref(), Some("Windows or another app"));
-    let ours = HotKeyBinding::Combo(ALT_SPACE);
+    let ours = HotKeyBinding::Modifier(ModifierKey::LeftWin);
     assert_eq!(r.app.with(|c| c.hotkey_owner(ours, &emoji)).as_deref(), Some("App Launcher"));
     bind(&r, emoji, win(b'T'));
     r.app.with(|_| ());
@@ -119,8 +153,8 @@ fn settings_change_a_shortcut_by_its_spelling() {
     assert_eq!(set(emoji, Some("double-tap right ctrl")).unwrap()["owner"], serde_json::Value::Null);
     let all = r.app.handle("settings", "hotkeys.get", serde_json::Value::Null).unwrap();
     assert_eq!(all[emoji]["caps"], serde_json::json!(["Ctrl", "Ctrl"]));
-    assert_eq!(all["hotkey.togglePalette"]["text"], "alt+space");
-    assert_eq!(set(emoji, Some("alt+space")).unwrap()["owner"], "App Launcher");
+    assert_eq!(all["hotkey.togglePalette"]["text"], "left win");
+    assert_eq!(set(emoji, Some("left win")).unwrap()["owner"], "App Launcher");
     assert!(set(emoji, Some("k")).is_err() && set("hotkey.command:quit", Some("ctrl+k")).is_err());
     set(emoji, None).unwrap();
     assert!(r.app.handle("settings", "hotkeys.get", serde_json::Value::Null).unwrap()[emoji].is_null());
@@ -129,9 +163,16 @@ fn settings_change_a_shortcut_by_its_spelling() {
 #[test]
 fn a_recorder_silences_every_shortcut() {
     let r = Rig::new();
+    bind(&r, HotKeyAction::TogglePalette, ALT_SPACE);
     r.app.with(|c| c.pause_hotkeys(true));
     assert!(!r.fake.presses(ALT_SPACE));
+    // Start and the menus would take the keys that are being recorded.
+    let masked = r.fake.keyboard.lock().unwrap().taps.clone();
+    assert!([ModifierKey::LeftWin, ModifierKey::RightWin, ModifierKey::LeftAlt].iter().all(|k| masked.contains(&HotKeyBinding::Modifier(*k))));
+    tap_win(&r);
+    assert!(!visible(&r));
     r.app.with(|c| c.pause_hotkeys(false));
+    assert!(r.fake.keyboard.lock().unwrap().taps.is_empty());
     assert!(r.fake.presses(ALT_SPACE) && visible(&r));
 }
 
@@ -143,6 +184,7 @@ fn a_tapped_modifier_runs_its_action_and_is_only_then_listened_for() {
         r.fake.key_event(HotKeyEvent::Modifiers([key].into()));
         r.fake.key_event(HotKeyEvent::Modifiers([].into()));
     };
+    r.app.with(|c| c.set_hotkey(HotKeyAction::TogglePalette, None));
     assert!(r.fake.keyboard.lock().unwrap().taps.is_empty());
     r.app.with(|c| c.set_hotkey(HotKeyAction::Command(CommandId::SearchEmoji), Some(HotKeyBinding::DoubleModifier(key))));
     assert_eq!(r.fake.keyboard.lock().unwrap().taps.len(), 1);

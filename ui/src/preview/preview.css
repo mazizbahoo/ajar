@@ -6,15 +6,15 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  animation: room-in var(--duration-room-card-enter) ease-out;
+  animation: room-in var(--duration-room-card-enter) var(--ease-out);
 }
 .room-preview[data-leaving='exit'] {
   opacity: 0;
-  transition: opacity var(--duration-room-card-exit) ease-in;
+  transition: opacity var(--duration-room-card-exit) var(--ease-in);
 }
 .room-preview[data-leaving='settle'] {
   opacity: 0;
-  transition: opacity var(--duration-room-settle) ease-in;
+  transition: opacity var(--duration-room-settle) var(--ease-in);
 }
 @keyframes room-in {
   from {
@@ -35,10 +35,10 @@
   background: var(--color-room-card-fill);
   box-shadow: 0 calc(8 * var(--unit)) calc(24 * var(--unit)) var(--color-room-card-shadow);
   color: var(--color-text-primary);
-  animation: room-in var(--duration-room-card-enter) ease-out;
+  animation: room-in var(--duration-room-card-enter) var(--ease-out);
   transition-property: left, top, width, height;
   transition-duration: var(--duration-room-glide);
-  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  transition-timing-function: var(--ease-out);
 }
 /* The edge lies over the title bar, as a stroke does. */
 .room-card::after {
@@ -50,7 +50,7 @@
 }
 .room-card[data-gone] {
   opacity: 0;
-  transition: opacity var(--duration-room-card-exit) ease-in;
+  transition: opacity var(--duration-room-card-exit) var(--ease-in);
 }
 [data-contrast] .room-card {
   background: var(--solid-panel);
@@ -96,7 +96,7 @@
   width: calc(var(--side) * var(--unit));
   height: calc(var(--side) * var(--unit));
   translate: -50% -50%;
-  transition: top var(--duration-room-glide) cubic-bezier(0.2, 0, 0, 1);
+  transition: top var(--duration-room-glide) var(--ease-out);
 }
 .room-card-icon > * {
   width: 100%;

@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { bridge } from '../bridge';
-import { icons } from './icons.gen';
+import { glyphs, icons } from './icons.gen';
 import type { Colour, Picture as Drawing, Source } from './types';
 import './picture.css';
 
@@ -46,10 +46,14 @@ export function Picture({ picture: p, points, tile, fills }: Props) {
   if (source.icon) {
     const name = source.icon.replace(/-16$/, '');
     const number = /^number-(\d\d)$/.exec(name)?.[1];
-    const Glyph = icons[name];
+    const shape = glyphs[icons[name] ?? ''];
     return (
       <span {...common} data-tile={(tile && !tint) || undefined}>
-        {number ? <b>{+number}</b> : Glyph && <Glyph className="symbol" data-glyph={name} strokeWidth={2.2} aria-hidden />}
+        {number ? <b>{+number}</b> : shape && (
+          <svg className="symbol" data-glyph={name} viewBox="0 0 256 256" fill="currentColor" aria-hidden>
+            <path d={shape[(tile && !tint) || name.endsWith('-filled') ? 1 : 0]} />
+          </svg>
+        )}
       </span>
     );
   }

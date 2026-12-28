@@ -89,6 +89,23 @@ jobs:
         run: |
           node scripts/windows/extensions.mjs 2>&1 | Tee-Object -FilePath ci-out/extensions.log
           exit $LASTEXITCODE
+      - name: Look through the glass
+        if: always()
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          # Without a graphics card Windows draws no blur unless it is told to. It reads that when its compositor starts.
+          New-Item HKLM:\SOFTWARE\Microsoft\Windows\Dwm -Force | Out-Null
+          Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\Dwm ForceEffectMode 2 -Type DWord
+          Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced HideIcons 1
+          Stop-Process -Name dwm -Force
+          Start-Sleep 5
+          Stop-Process -Name explorer -Force
+          Start-Sleep 8
+          if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer; Start-Sleep 5 }
+          Stop-Process -Name SystemPropertiesPerformance -Force -ErrorAction SilentlyContinue
+          node scripts/windows/glass.mjs 2>&1 | Tee-Object -FilePath ci-out/glass.log
+          exit $LASTEXITCODE
       - name: Look for texts without a translation
         if: always()
         shell: bash

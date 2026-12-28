@@ -1,4 +1,4 @@
-import { symbols } from './symbols.gen';
+import { glyphs, symbols } from './symbols.gen';
 
 /** The window-layout shapes, as the filled part of a 20 × 14 frame: x, y, width, height. */
 const frames: Record<string, [number, number, number, number][]> = {
@@ -20,18 +20,30 @@ const frames: Record<string, [number, number, number, number][]> = {
   'rectangle.split.3x1.fill': [[2, 2, 4.4, 10], [7.8, 2, 4.4, 10], [13.6, 2, 4.4, 10]],
 };
 
-export function Symbol({ name, size, weight = 2 }: { name: string; size?: number | string; weight?: number }) {
+interface Props {
+  name: string;
+  size?: number | string;
+  /** Lighter than 2 for the large ones. */
+  weight?: number;
+  /** As it is on a tile. */
+  filled?: boolean;
+}
+export function Symbol({ name, size, weight = 2, filled = name.includes('.fill') }: Props) {
   const fills = frames[name];
   if (fills) {
     return (
       <svg className="symbol" viewBox="0 0 24 24" style={{ width: size, height: size }} aria-hidden>
-        <rect x="2" y="5" width="20" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth={weight * 0.9} />
+        <rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth={weight * 0.9} />
         {fills.map(([x, y, w, h], i) => (
-          <rect key={i} x={2 + x} y={5 + y} width={w} height={h} rx={0.8} fill="currentColor" />
+          <rect key={i} x={2 + x} y={5 + y} width={w} height={h} rx={1} fill="currentColor" />
         ))}
       </svg>
     );
   }
-  const Glyph = symbols[name] ?? symbols['questionmark.square.dashed']!;
-  return <Glyph className="symbol" data-symbol={name} strokeWidth={weight} style={{ width: size, height: size }} aria-hidden />;
+  const [line, bold, solid] = glyphs[symbols[name] ?? 'rectangle-dashed']!;
+  return (
+    <svg className="symbol" data-symbol={name} viewBox="0 0 256 256" style={{ width: size, height: size }} fill="currentColor" aria-hidden>
+      <path d={filled ? solid : weight < 2 ? line : bold} />
+    </svg>
+  );
 }

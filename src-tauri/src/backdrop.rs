@@ -2,7 +2,7 @@
 //! desktop is drawn by the compositor, one rounded visual per floating shape, behind the webview.
 
 use windows::core::{Interface, Result, BOOL};
-use windows::Foundation::{IReference, PropertyValue, TimeSpan};
+use windows::Foundation::TimeSpan;
 use windows::System::DispatcherQueueController;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_USE_HOSTBACKDROPBRUSH};
@@ -29,13 +29,14 @@ struct Pane {
 }
 
 pub struct Backdrop {
+    window: HWND,
+    /// Windows' effects may have come or gone since the brush was made.
+    is_stale: bool,
     compositor: Compositor,
     _target: DesktopWindowTarget,
     root: ContainerVisual,
     brush: CompositionBrush,
     panes: Vec<Pane>,
-    /// Their entrance ran. What a spring once moved keeps the place it ended in, so they are made anew after it.
-    sprang: bool,
 }
 
 const fn seconds(s: f64) -> TimeSpan {
@@ -58,14 +59,17 @@ fn ensure_queue() -> Result<()> {
     })
 }
 
+/// Lets the window see what is behind it.
+fn allow(window: HWND) -> Result<()> {
+    let on = BOOL(1);
+    unsafe { DwmSetWindowAttribute(window, DWMWA_USE_HOSTBACKDROPBRUSH, &on as *const _ as *const _, size_of::<BOOL>() as u32) }
+}
+
 impl Backdrop {
     /// On the thread that owns `window`. An error means Windows refused, and the caller draws solid.
     pub fn new(window: HWND) -> Result<Self> {
         ensure_queue()?;
-        let on = BOOL(1);
-        unsafe {
-            DwmSetWindowAttribute(window, DWMWA_USE_HOSTBACKDROPBRUSH, &on as *const _ as *const _, size_of::<BOOL>() as u32)?;
-        }
+        allow(window)?;
         let compositor = Compositor::new()?;
         let interop: ICompositorDesktopInterop = compositor.cast()?;
         // Not topmost: beneath the webview, which is a child window.
@@ -75,7 +79,27 @@ impl Backdrop {
         root.SetOpacity(0.0)?;
         target.SetRoot(&root)?;
         let brush = compositor.CreateHostBackdropBrush()?.cast()?;
-        Ok(Self { compositor, _target: target, root, brush, panes: vec![], sprang: false })
+        Ok(Self { window, is_stale: false, compositor, _target: target, root, brush, panes: vec![] })
+    }
+
+    /// A brush made while Windows' transparency was off shows black for good, also once it is on again.
+    /// So every change of it asks for a new one, now and once more at the next show, when Windows is sure to be done.
+    pub fn renew(&mut self) {
+        self.is_stale = true;
+        self.make_anew();
+    }
+    pub fn make_anew_if_stale(&mut self) {
+        if std::mem::take(&mut self.is_stale) {
+            self.make_anew();
+        }
+    }
+    fn make_anew(&mut self) {
+        let made = allow(self.window).and_then(|()| self.compositor.CreateHostBackdropBrush()?.cast::<CompositionBrush>());
+        let Ok(brush) = made else { return };
+        for pane in &self.panes {
+            let _ = pane.visual.SetBrush(&brush);
+        }
+        self.brush = brush;
     }
 
     fn pane(&self) -> Result<Pane> {
@@ -97,10 +121,6 @@ impl Backdrop {
 
     /// Puts the glass exactly where the interface draws its floating shapes.
     pub fn shapes(&mut self, shapes: &[Shape]) -> Result<()> {
-        if std::mem::take(&mut self.sprang) {
-            self.root.Children()?.RemoveAll()?;
-            self.panes.clear();
-        }
         while self.panes.len() < shapes.len() {
             self.panes.push(self.pane()?);
         }
@@ -113,45 +133,14 @@ impl Backdrop {
         Ok(())
     }
 
-    /// The compact bar's entrance: a full capsule shortens while its buttons bead off the end.
-    /// Same springs and delays as `palette.css`, so glass and ink move as one.
-    pub fn reveal_beads(&mut self, full: Shape, shapes: &[Shape]) -> Result<()> {
-        self.shapes(shapes)?;
-        self.sprang = true;
-        let (Some(capsule), Some(short)) = (self.panes.first(), shapes.first()) else { return Ok(()) };
-        capsule.visual.SetSize(Vector2 { X: full.w, Y: full.h })?;
-        capsule.outline.SetSize(Vector2 { X: full.w, Y: full.h })?;
-        capsule.outline.StartAnimation(&"Size.X".into(), &self.spring(short.w, 0.62, 0.12)?)?;
-        for (i, (pane, s)) in self.panes.iter().zip(shapes).enumerate().skip(1) {
-            let delay = 0.12 + (i - 1) as f64 * 0.055;
-            pane.visual.SetCenterPoint(Vector3 { X: s.w / 2.0, Y: s.h / 2.0, Z: 0.0 })?;
-            pane.visual.SetScale(Vector3 { X: 0.36, Y: 0.36, Z: 1.0 })?;
-            pane.visual.SetOffset(Vector3 { X: short.x + short.w - s.w, Y: s.y, Z: 0.0 })?;
-            pane.visual.StartAnimation(&"Offset.X".into(), &self.spring(s.x, 0.86, delay)?)?;
-            pane.visual.StartAnimation(&"Scale.X".into(), &self.spring(1.0, 0.86, delay)?)?;
-            pane.visual.StartAnimation(&"Scale.Y".into(), &self.spring(1.0, 0.86, delay)?)?;
-        }
-        Ok(())
-    }
-
-    fn spring(&self, to: f32, damping: f32, delay: f64) -> Result<SpringScalarNaturalMotionAnimation> {
-        let spring = self.compositor.CreateSpringScalarAnimation()?;
-        spring.SetPeriod(seconds(0.44))?;
-        spring.SetDampingRatio(damping)?;
-        spring.SetDelayTime(seconds(delay))?;
-        let end: IReference<f32> = PropertyValue::CreateSingle(to)?.cast()?;
-        spring.SetFinalValue(&end)?;
-        Ok(spring)
-    }
-
-    /// Fades the glass in step with the interface; 0 seconds lands at once.
+    /// Fades the glass in step with the interface; 0 seconds lands at once. The curves are `palette.css`'s own.
     pub fn fade(&self, opacity: f32, duration: f64) -> Result<()> {
         if duration <= 0.0 {
             self.root.StopAnimation(&"Opacity".into())?;
             return self.root.SetOpacity(opacity);
         }
         let fade = self.compositor.CreateScalarKeyFrameAnimation()?;
-        let (from, to) = if opacity > 0.0 { ((0.0, 0.0), (0.58, 1.0)) } else { ((0.42, 0.0), (1.0, 1.0)) };
+        let (from, to) = if opacity > 0.0 { ((0.2, 0.0), (0.0, 1.0)) } else { ((0.4, 0.0), (1.0, 1.0)) };
         let v = |(x, y): (f32, f32)| Vector2 { X: x, Y: y };
         let ease = self.compositor.CreateCubicBezierEasingFunction(v(from), v(to))?;
         fade.InsertKeyFrameWithEasingFunction(1.0, opacity, &ease)?;

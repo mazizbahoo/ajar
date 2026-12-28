@@ -53,11 +53,11 @@ fn tell_space() {
 }
 
 /// Brings the window to the front, making it first if there is none. Runs on the main thread.
-pub fn open(app: &AppHandle, w: Window, dark: bool) -> tauri::Result<()> {
-    make(app, w, dark, true)
+pub fn open(app: &AppHandle, w: Window, dark: bool, animated: bool) -> tauri::Result<()> {
+    make(app, w, dark, animated, true)
 }
 /// `shows` leaves a new one hidden until it is opened again.
-pub fn make(app: &AppHandle, w: Window, dark: bool, shows: bool) -> tauri::Result<()> {
+pub fn make(app: &AppHandle, w: Window, dark: bool, animated: bool, shows: bool) -> tauri::Result<()> {
     if !LABELS.contains(&w.name) {
         return Ok(());
     }
@@ -81,12 +81,12 @@ pub fn make(app: &AppHandle, w: Window, dark: bool, shows: bool) -> tauri::Resul
         .visible(false)
         .center();
     let window = guarded(builder).build()?;
-    dress(&window, dark);
+    dress(&window, dark, animated);
     let _ = HANDLE.set(app.clone());
     if let (Ok(hwnd), "settings" | "onboarding") = (window.hwnd(), w.name) {
         let _ = unsafe { SetWindowSubclass(hwnd, Some(keep_keys), 1, (w.name == "onboarding") as usize) };
     }
-    if let Some([x, y, width, height]) = w.frame.filter(|f| is_on_a_display(f)) {
+    if let Some([x, y, width, height]) = w.frame.filter(is_on_a_display) {
         let _ = window.set_position(PhysicalPosition::new(x, y));
         if w.is_resizable {
             let _ = window.set_size(PhysicalSize::new(width, height));
@@ -114,12 +114,13 @@ pub fn is_on_a_display([x, y, width, _]: &[f64; 4]) -> bool {
 }
 
 /// The title bar takes the page's colour, so the two read as one surface.
-pub fn dress(window: &WebviewWindow, dark: bool) {
+pub fn dress(window: &WebviewWindow, dark: bool, animated: bool) {
     let ground: u8 = if dark { 18 } else { 252 };
     let _ = window.set_theme(Some(if dark { Theme::Dark } else { Theme::Light }));
     let _ = window.set_background_color(Some(Color(ground, ground, ground, 255)));
     let colour = COLORREF(u32::from_be_bytes([0, ground, ground, ground]));
     if let Ok(hwnd) = window.hwnd() {
+        crate::windows_::still(hwnd, !animated);
         // Windows 10 keeps its own.
         let _ = unsafe {
             DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, &colour as *const COLORREF as _, size_of::<COLORREF>() as u32)

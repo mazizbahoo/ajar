@@ -1,4 +1,3 @@
-/* Where the original shows its own violet, this shows the interface's accent: ours is for the logo alone. */
 [data-view='onboarding'] body {
   background: var(--color-terminal-surface);
 }
@@ -20,19 +19,19 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  --glow: 12%;
-  background: radial-gradient(circle 63vw at 49% 20%, color-mix(in srgb, var(--accent) var(--glow), transparent), transparent);
+  --glow: 16%;
+  background: radial-gradient(circle 60vw at 50% 12%, color-mix(in srgb, var(--accent) var(--glow), transparent), transparent);
   mask: linear-gradient(transparent, #000 40%);
 }
 [data-theme='dark'] .onboarding::before {
-  --glow: 18%;
+  --glow: 30%;
 }
 .onboarding button {
   font: inherit;
   color: inherit;
 }
 .onboarding :focus-visible {
-  outline: 2px solid var(--focus-edge, var(--accent));
+  outline: 2px solid var(--focus-edge);
   outline-offset: 2px;
 }
 .onboarding-page {
@@ -46,11 +45,11 @@
   padding: 28px 36px;
   overflow: hidden auto;
   scrollbar-width: none;
-  animation: onboarding-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  --from: 48px;
+  animation: onboarding-in 0.2s var(--ease-out);
+  --from: 24px;
 }
 .onboarding[data-back] .onboarding-page {
-  --from: -48px;
+  --from: -24px;
 }
 @keyframes onboarding-in {
   from {
@@ -112,7 +111,7 @@
   width: 37px;
   height: 37px;
   padding: 2px;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .onboarding-strip span::before {
   content: '';
@@ -160,7 +159,7 @@
   font: 400 calc(var(--unit) * 0.26) / 1 var(--font);
   background: linear-gradient(transparent, rgb(0 0 0 / 0.025)), #fff;
   box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgb(0 0 0 / 0.11), 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 14px rgb(0 0 0 / 0.08);
-  transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.6, 1), background 0.2s, box-shadow 0.2s;
+  transition: transform 0.12s var(--ease-out), background 0.12s, box-shadow 0.12s;
 }
 .onboarding-keys kbd[data-name] {
   font-size: calc(var(--unit) * 0.2);
@@ -177,7 +176,7 @@
   box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.11), 0 0.5px 1px rgb(0 0 0 / 0.12), 0 1px 4px rgb(0 0 0 / 0.08);
   transform: translateY(1px);
   transition-duration: 0.06s;
-  transition-timing-function: ease-out;
+  transition-timing-function: var(--ease-out);
 }
 [data-theme='dark'] .onboarding-keys kbd {
   color: #e0e0e0;
@@ -238,9 +237,9 @@
 }
 .onboarding-notice button {
   flex: none;
-  height: 28px;
+  height: 30px;
   padding: 0 14px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--color-control-surface);
   font-weight: 500;
 }
@@ -259,7 +258,7 @@
   padding: 2px;
   border-radius: 9px;
   background: var(--color-text-tertiary);
-  transition: background 0.15s ease-out;
+  transition: background var(--duration-hover) var(--ease-out);
 }
 .onboarding-login button[aria-checked='true'] {
   background: var(--accent);
@@ -271,7 +270,7 @@
   border-radius: 7px;
   background: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-  transition: transform 0.15s ease-out;
+  transition: transform var(--duration-hover) var(--ease-out);
 }
 .onboarding-login button[aria-checked='true'] i {
   transform: translateX(12px);
@@ -296,12 +295,13 @@
   align-items: center;
   gap: 6px;
   height: 36px;
-  padding: 0 14px;
-  border-radius: 18px;
+  padding: 0 16px;
+  border-radius: 10px;
   font-weight: 500 !important;
 }
 .onboarding-go[data-primary] {
-  background: var(--accent);
+  background: linear-gradient(#8b4dff, var(--accent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 2px 10px color-mix(in srgb, var(--accent) 40%, transparent);
   color: #fff !important;
 }
 .onboarding-go:hover {
@@ -326,25 +326,12 @@
   height: 4px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--color-text-primary) 18%, transparent);
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s;
+  transition: width 0.18s var(--ease-out), background 0.18s;
 }
 .onboarding-dots i[data-now] {
   width: 20px;
   background: var(--accent);
   box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 72%, transparent);
-}
-
-:root[data-still] .onboarding *,
-:root[data-still] .onboarding-page {
-  animation: none;
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .onboarding *,
-  .onboarding-page {
-    animation: none !important;
-    transition: none !important;
-  }
 }
 
 /* ---- What Raycast has */
@@ -408,14 +395,14 @@
 }
 .onboarding-file > :first-child > :first-child > .symbol,
 .onboarding-file button i {
-  color: color-mix(in srgb, var(--accent) 60%, var(--color-text-primary));
+  color: var(--accent-ink);
 }
 .onboarding-file button i {
   display: grid;
   place-items: center;
   width: 60px;
   height: 60px;
-  border-radius: 50%;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .onboarding .onboarding-forget {
@@ -450,7 +437,7 @@
 .onboarding-items > button > .symbol {
   width: 16px;
   padding: 0 2px;
-  transition: rotate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: rotate 0.16s var(--ease-out);
 }
 .onboarding-items[data-open] > button > .symbol {
   rotate: 90deg;
@@ -494,7 +481,7 @@
   grid-column: 1 / -1;
   justify-self: start;
   margin-top: 8px;
-  color: var(--focus-edge, var(--accent));
+  color: var(--accent-ink);
   font-weight: 500;
 }
 .onboarding-report {

@@ -80,7 +80,7 @@
 .form-menu svg {
   width: calc(9px * var(--scale));
   height: calc(9px * var(--scale));
-  transition: transform var(--duration-enter) ease-out;
+  transition: transform var(--duration-enter) var(--ease-out);
 }
 .form-menu[data-open] svg {
   transform: rotate(180deg);
@@ -222,7 +222,7 @@
   width: var(--type-disclosure-size);
   height: var(--type-disclosure-size);
   color: var(--color-text-secondary);
-  transition: transform var(--duration-menu-chevron) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--duration-menu-chevron) var(--ease-out);
 }
 :is(.form-icon, .form-choice)[data-open] > .symbol:last-child {
   transform: rotate(180deg);

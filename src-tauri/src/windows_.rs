@@ -6,9 +6,9 @@ use ajar_core::palette::placement::{self, Point, Rect};
 use ajar_core::palette::Presentation;
 use tauri::{AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use webview2_com::Microsoft::Web::WebView2::Win32::*;
-use windows::core::Interface;
 use webview2_com::PermissionRequestedEventHandler;
 use windows::Win32::Foundation::{HWND, POINT};
+use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_TRANSITIONS_FORCEDISABLED};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -23,6 +23,9 @@ pub fn page_window<'a>(app: &'a AppHandle, label: &str, page: WebviewUrl) -> Web
 pub const MARGIN: f64 = 48.0;
 const TOP_FRACTION: f64 = 0.18;
 const MINIMUM_VISIBLE: f64 = 44.0;
+/// How long the launcher takes to come and to go, in seconds; `palette.css` says the same.
+const ENTER: f64 = 0.11;
+pub const LEAVE: f64 = 0.08;
 const COMPACT_HEIGHT: f64 = 56.0;
 
 /// A display, in its own logical units.
@@ -86,15 +89,18 @@ pub fn create(app: &AppHandle, label: &str, view: &str) -> tauri::Result<Webview
         .always_on_top(true)
         .focused(false);
     let window = guarded(builder).build()?;
+    // It comes and goes in its own way; what Windows does with other windows would come on top of that.
+    if let Ok(hwnd) = window.hwnd() {
+        still(hwnd, true);
+    }
     let sees = label == "camera";
     window.with_webview(move |view| drop(unsafe { permit(&view.controller(), sees) }))?;
     Ok(window)
 }
-/// Asks the browser to give back memory it can fill again, or to stop saving.
-unsafe fn save_memory(controller: &ICoreWebView2Controller, on: bool) -> windows::core::Result<()> {
-    let level = if on { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL };
-    // An older browser lacks this, and goes on as it is.
-    unsafe { controller.CoreWebView2()?.cast::<ICoreWebView2_19>()?.SetMemoryUsageTargetLevel(level) }
+/// Whether Windows leaves out its own way of opening, closing and minimising this window.
+pub fn still(window: HWND, on: bool) {
+    let on = windows::core::BOOL(on as i32);
+    let _ = unsafe { DwmSetWindowAttribute(window, DWMWA_TRANSITIONS_FORCEDISABLED, &on as *const _ as _, size_of_val(&on) as u32) };
 }
 /// Answers for the person what a page asks of the browser: the camera for its own window, and nothing else.
 unsafe fn permit(controller: &ICoreWebView2Controller, sees: bool) -> windows::core::Result<()> {
@@ -126,21 +132,28 @@ pub fn in_front() -> Front {
     );
     if is_taskbar { Front::Taskbar } else { Front::Window(window) }
 }
+/// The first three are what Tauri asks for itself. The rest keep a hidden page as awake as a shown one: a browser slows
+/// down what nobody sees, and the launcher has to be there at once however long it was away.
+macro_rules! browser {
+    () => {
+        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion,IntensiveWakeUpThrottling \
+         --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding"
+    };
+}
+#[cfg(not(feature = "drive"))]
+const BROWSER: &str = browser!();
+#[cfg(feature = "drive")]
+const BROWSER: &str = concat!(browser!(), " --use-fake-device-for-media-stream --remote-debugging-port=9222");
 type Builder<'a> = WebviewWindowBuilder<'a, tauri::Wry, AppHandle>;
 /// What every window of ours has in common.
 pub fn guarded(builder: Builder) -> Builder {
     // Pages load only from the app itself.
     let builder = builder.on_navigation(|url| url.host_str() == Some("tauri.localhost") || url.scheme() == "tauri");
-    #[cfg(feature = "drive")]
-    let builder = builder.additional_browser_args(
-        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --use-fake-device-for-media-stream --remote-debugging-port=9222",
-    );
-    builder
+    builder.additional_browser_args(BROWSER)
 }
 
 pub struct Palette {
     pub window: WebviewWindow,
-    is_resting: bool,
     backdrop: Option<Backdrop>,
     /// What had the focus before, to hand it back.
     previous: Option<HWND>,
@@ -154,14 +167,7 @@ impl Palette {
     pub fn new(app: &AppHandle) -> tauri::Result<Self> {
         let window = create(app, "palette", "palette")?;
         let backdrop = window.hwnd().ok().and_then(|h| Backdrop::new(h).ok());
-        Ok(Self { window, backdrop, previous: None, behind: None, frame: None, scale: 1.0, shown: false, is_resting: false })
-    }
-    /// Gives memory back while it is hidden, and takes it again for the next show.
-    pub fn rest(&mut self, on: bool) {
-        if self.is_resting != on && (!on || !self.shown) {
-            self.is_resting = on;
-            let _ = self.window.with_webview(move |view| drop(unsafe { save_memory(&view.controller(), on) }));
-        }
+        Ok(Self { window, backdrop, previous: None, behind: None, frame: None, scale: 1.0, shown: false })
     }
     /// Whether this computer can draw acrylic at all.
     pub fn has_backdrop(&self) -> bool {
@@ -171,6 +177,7 @@ impl Palette {
     pub fn show(&mut self, frame: PaletteFrame, translucent: bool, animated: bool) {
         let Ok(hwnd) = self.window.hwnd() else { return };
         if !self.shown {
+            self.backdrop.iter_mut().for_each(Backdrop::make_anew_if_stale);
             let front = unsafe { GetForegroundWindow() };
             self.previous = (front != hwnd && !front.is_invalid()).then_some(front);
             let display = if frame.on_cursor_screen { Display::under_cursor() } else { Display::primary() };
@@ -184,12 +191,12 @@ impl Palette {
                 self.stand(hwnd, at.unwrap_or_else(|| d.home(frame.width)), &frame, d.scale);
             }
         }
-        self.draw(&frame, translucent, animated && !self.shown);
+        self.draw(&frame, translucent);
         self.frame = Some(frame);
         self.shown = true;
         let _ = self.window.show();
         let _ = self.window.set_focus();
-        self.fade(translucent as u8 as f32, if animated { 0.18 } else { 0.0 });
+        self.fade(translucent as u8 as f32, if animated { ENTER } else { 0.0 });
     }
     fn stand(&mut self, hwnd: HWND, at: Point, frame: &PaletteFrame, scale: f64) {
         self.scale = scale;
@@ -202,7 +209,7 @@ impl Palette {
         }
     }
     pub fn resize(&mut self, frame: PaletteFrame, translucent: bool) {
-        self.draw(&frame, translucent, false);
+        self.draw(&frame, translucent);
         self.frame = Some(frame);
     }
     fn fade(&self, opacity: f32, seconds: f64) {
@@ -211,10 +218,11 @@ impl Palette {
         }
     }
     pub fn set_translucent(&mut self, on: bool) {
+        self.backdrop.iter_mut().for_each(Backdrop::renew);
         self.fade((on && self.shown) as u8 as f32, 0.0);
     }
 
-    fn draw(&mut self, frame: &PaletteFrame, translucent: bool, entering: bool) {
+    fn draw(&mut self, frame: &PaletteFrame, translucent: bool) {
         let Some(backdrop) = &mut self.backdrop else { return };
         if !translucent {
             return;
@@ -228,13 +236,9 @@ impl Palette {
             let pitch = diameter + (10.0 * scale).round();
             let count = frame.beads;
             let capsule = w - count as f32 * pitch;
-            let mut shapes = vec![shape(0.0, 0.0, capsule, h, h / 2.0)];
-            shapes.extend((0..count).map(|i| shape(w - (count - 1 - i) as f32 * pitch - diameter, 1.0, diameter, diameter, diameter / 2.0)));
-            if entering && count > 0 {
-                backdrop.reveal_beads(shape(0.0, 0.0, w, h, h / 2.0), &shapes)
-            } else {
-                backdrop.shapes(&shapes)
-            }
+            let mut shapes = vec![shape(0.0, 0.0, capsule, h, (16.0 * scale).round())];
+            shapes.extend((0..count).map(|i| shape(w - (count - 1 - i) as f32 * pitch - diameter, 1.0, diameter, diameter, (16.0 * scale).round())));
+            backdrop.shapes(&shapes)
         } else {
             backdrop.shapes(&[shape(0.0, 0.0, w, h, (26.0 * scale).round())])
         };
@@ -243,7 +247,7 @@ impl Palette {
     /// Starts the exit. The caller hides the window once it has faded.
     pub fn leave(&mut self, restore_focus: bool, animated: bool) {
         self.shown = false;
-        self.fade(0.0, if animated { 0.12 } else { 0.0 });
+        self.fade(0.0, if animated { LEAVE } else { 0.0 });
         self.behind = self.previous.take();
         let previous = self.behind.filter(|_| restore_focus);
         if let Some(p) = previous {
@@ -258,7 +262,7 @@ impl Palette {
     pub fn rescale(&mut self, scale: f64, translucent: bool) {
         self.scale = scale;
         if let Some(frame) = self.frame.clone() {
-            self.draw(&frame, translucent, false);
+            self.draw(&frame, translucent);
         }
     }
     pub fn refocus(&self) {
@@ -340,6 +344,9 @@ impl Dialog {
         if let (Some(b), true) = (&mut self.backdrop, translucent) {
             let s = |v: f64| (v * d.scale) as f32;
             let _ = b.shapes(&[Shape { x: s(MARGIN), y: s(MARGIN), w: s(o.width), h: s(o.height), radius: s(o.radius) }]);
+            if !self.shown {
+                b.make_anew_if_stale();
+            }
             let _ = b.fade(1.0, if animated && !self.shown { 0.12 } else { 0.0 });
         }
         if !self.shown {
@@ -380,6 +387,10 @@ impl Dialog {
         let edge = if above { icon[1] / d.scale } else { (icon[1] + icon[3]) / d.scale };
         let y = if above { edge.min(d.work.max_y()) - GAP - o.height } else { edge.max(d.work.y) + GAP };
         self.stand(o, Some(Point { x, y }), &d, translucent, animated);
+    }
+    /// Windows' effects came or went.
+    pub fn renew(&mut self) {
+        self.backdrop.iter_mut().for_each(Backdrop::renew);
     }
     pub fn hide(&mut self) {
         self.shown = false;
@@ -429,14 +440,18 @@ impl Hud {
         d.scale
     }
     /// The readout stands centred on the bottom edge of its window, inside the margin.
-    pub fn show(&mut self, o: Overlay, translucent: bool) {
+    pub fn renew(&mut self) {
+        self.backdrop.iter_mut().for_each(Backdrop::renew);
+    }
+    pub fn show(&mut self, o: Overlay, translucent: bool, animated: bool) {
         let Ok(hwnd) = self.window.hwnd() else { return };
         let scale = self.stand(hwnd, o.raised);
         let s = |v: f64| (v * scale) as f32;
         let (x, y) = (MARGIN + (HUD.0 - o.width) / 2.0, MARGIN + HUD.1 - o.height);
         if let (Some(b), true) = (&mut self.backdrop, translucent) {
             let _ = b.shapes(&[Shape { x: s(x), y: s(y), w: s(o.width), h: s(o.height), radius: s(o.radius) }]);
-            let _ = b.fade(1.0, 0.18);
+            b.make_anew_if_stale();
+            let _ = b.fade(1.0, if animated { 0.12 } else { 0.0 });
         }
         // A readout with a button takes clicks, but only where the readout itself is.
         let _ = self.window.set_ignore_cursor_events(!o.interactive);
@@ -447,9 +462,9 @@ impl Hud {
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         }
     }
-    pub fn leave(&self) {
+    pub fn leave(&self, animated: bool) {
         if let Some(b) = &self.backdrop {
-            let _ = b.fade(0.0, 0.12);
+            let _ = b.fade(0.0, if animated { 0.12 } else { 0.0 });
         }
     }
 }

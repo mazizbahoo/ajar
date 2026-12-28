@@ -62,11 +62,11 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Rows marked partial in PARITY.md. `REPORT.md` tells what only a real PC can show.
 
 ## Next step
-1. Read the runs called Windows and Package on `main` (results on the branch `ci-results`). Look for the steps "a held Caps Lock is the Hyper
-   Key", "a command goes to the next desktop" and "settings opens". Fix what they show; put new figures into `REPORT.md`.
-2. If the Hyper Key and desktop steps pass, set F-hotkeys-the-hyper-key, F-hotkeys-conflicts-and-diagnostics, S-hyperKeyQuickPress,
-   F-window-management-switching-space, W-previous-space and W-next-space to done with that run as proof.
-3. Fix what the owner finds on a real PC.
+1. The owner's first list from a real PC is built: glass, purple, buttons, icons, animations, Windows key, file search, no sleep, guide.
+   Read the Windows and Package runs on `main` (results on `ci-results`), above all `glass.log` and the step "the Windows key opens the
+   launcher and never Start". Fix what they show; put new figures into `REPORT.md`.
+2. The owner has to say whether glass and the Windows key are right on their PC.
+3. The owner's own screenshots go into `website/public/shots/`, under the names there.
 4. Open question of the owner's: wording and licence. 1,873 of the 2,562 English texts and most translations are the same as Tinycast's,
    and the logic was ported from its source, so Ajar is a derived work under AGPL-3.0 and the notice in NOTICE.md has to stay.
 5. Publishing is the owner's: the end of `REPORT.md` has the steps.

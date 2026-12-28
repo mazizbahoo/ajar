@@ -3,7 +3,7 @@ title: Hotkeys
 description: Global shortcuts, modifiers on their own, and the Hyper Key.
 ---
 
-[[Alt Space]] opens the palette from the start. Every other global shortcut is yours to record, on the row of the thing it is
+The [[Win]] key on its own opens the palette from the start, and the Start menu stays shut. Every other global shortcut is yours to record, on the row of the thing it is
 for: commands, apps, pages of Windows Settings, quicklinks, snippets, window commands, rooms, extension commands and more.
 
 ## Record one

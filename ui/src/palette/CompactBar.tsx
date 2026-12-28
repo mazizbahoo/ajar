@@ -1,22 +1,12 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { send } from '../bridge';
 import { Symbol } from '../Symbol';
 import type { PaletteView } from '../types';
 
-/** A capsule its buttons bead off, once the window has arrived. */
+/** The search field, and a button for each pinned command beside it. */
 export function CompactBar({ view }: { view: PaletteView }) {
-  const [revealed, setRevealed] = useState(false);
-  useEffect(() => {
-    if (view.visible) {
-      const frame = requestAnimationFrame(() => setRevealed(true));
-      return () => cancelAnimationFrame(frame);
-    }
-    // Parked only once the window has faded, so leaving fades it whole.
-    const timer = setTimeout(() => setRevealed(false), 300);
-    return () => clearTimeout(timer);
-  }, [view.visible]);
   return (
-    <div className="compact-bar" data-revealed={revealed || undefined} style={{ '--count': view.bar.length } as CSSProperties}>
+    <div className="compact-bar" style={{ '--count': view.bar.length } as CSSProperties}>
       <div className="capsule" />
       {view.bar.map((command, i) => (
         <button

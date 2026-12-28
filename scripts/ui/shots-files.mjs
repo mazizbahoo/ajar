@@ -10,7 +10,8 @@ await shots(4872, async ({ page, call, shot, press, type, top, open, out, home }
   writeFileSync(join(home, 'Projects/boat/boat notes.md'), '# The boat\n\nSand the hull before the first coat.\n' + '- one more thing to do\n'.repeat(40));
   writeFileSync(join(home, 'Projects/boat/boat parts.zip'), 'PK');
   await call('settings.set', { key: 'compactMode', value: false });
-  await call('settings.set', { key: 'fileSearchShowInLauncher', value: true });
+  // It is on from the start, before these files were there.
+  await call('settings.set', { key: 'fileSearchEnabled', value: false });
   await call('settings.set', { key: 'fileSearchEnabled', value: true });
   await call('dev.show');
   await type('search files');

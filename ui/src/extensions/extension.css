@@ -9,7 +9,7 @@
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease-out;
+  transition: opacity 0.2s var(--ease-out);
 }
 .extension-progress[data-on] {
   opacity: 1;
@@ -38,7 +38,7 @@
   animation: none;
 }
 .empty-results[data-late] {
-  animation: extension-late 0.2s 0.25s ease-out backwards;
+  animation: extension-late 0.2s 0.25s var(--ease-out) backwards;
 }
 @keyframes extension-late {
   from {
@@ -103,7 +103,7 @@
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-xxs) var(--space-sm);
-  border-radius: 99px;
+  border-radius: var(--radius-menu);
   background: var(--color-control-surface);
   color: var(--color-text-primary);
   line-height: 1.2;
@@ -176,6 +176,7 @@
 
 /* A page of text with its facts */
 .content:has(> .extension-beside) > .scroll-area {
+  --scroll-gap: 8px;
   width: var(--size-clipboard-list-width);
 }
 .extension-beside {
@@ -250,7 +251,7 @@
   vertical-align: -0.15em;
 }
 .extension-facts a {
-  color: var(--color-primary-action);
+  color: var(--accent-ink);
   cursor: pointer;
 }
 .extension-facts a:hover {
@@ -275,7 +276,7 @@
 .extension-information > button .symbol {
   width: var(--type-disclosure-size);
   height: var(--type-disclosure-size);
-  transition: transform var(--duration-hover) ease-out;
+  transition: transform var(--duration-hover) var(--ease-out);
 }
 .extension-information > button[aria-expanded='true'] .symbol {
   transform: rotate(90deg);
@@ -367,7 +368,7 @@
   width: var(--type-disclosure-size);
   height: var(--type-disclosure-size);
   color: var(--color-text-secondary);
-  transition: transform var(--duration-menu-chevron) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--duration-menu-chevron) var(--ease-out);
 }
 .extension-files .extension-choice > .symbol {
   width: var(--type-menu-symbol-size);

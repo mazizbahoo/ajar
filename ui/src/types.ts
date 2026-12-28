@@ -239,7 +239,6 @@ export interface Look {
   dark: boolean;
   translucent: boolean;
   highContrast: boolean;
-  accent: string | null;
   animations: boolean;
   scale: number;
   language: string;

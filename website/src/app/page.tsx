@@ -23,7 +23,7 @@ export default function Home() {
           </h1>
         </div>
         <div className="rim">
-          <p>A launcher for Windows 11. Press Alt Space, type a few letters, and you are there.</p>
+          <p>A launcher for Windows 11. Press the Windows key, type a few letters, and you are there.</p>
           <div className="rim-get">
             <a className="button" href={releases}>
               Download for Windows

@@ -15,7 +15,7 @@
 }
 .chat button:focus-visible,
 .chat [role='listbox']:focus-visible {
-  outline: 2px solid var(--focus-edge, var(--color-primary-action));
+  outline: 2px solid var(--focus-edge);
   outline-offset: -1px;
 }
 .chat-tools {
@@ -40,7 +40,7 @@
   gap: var(--space-sm);
   height: var(--size-ai-chat-search-field);
   padding: 0 var(--space-lg);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
   color: var(--color-text-secondary);
 }
 .chat-search input {
@@ -202,7 +202,7 @@
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-lg);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
   color: var(--color-text-secondary);
   font: 400 12px / 15px var(--font);
   font-variant-numeric: tabular-nums;
@@ -245,7 +245,7 @@
 }
 .composer-server {
   padding: var(--space-xxs) 8px;
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
 }
 .composer-file {
   padding: var(--size-chat-attachment-inset);
@@ -313,7 +313,7 @@
   color: var(--color-text-secondary);
   font: 400 12px / 16px var(--font);
   white-space: nowrap;
-  transition: background var(--duration-hover) ease-out;
+  transition: background var(--duration-hover) var(--ease-out);
 }
 .composer-row > :is(button:not(:disabled), .composer-gauge):hover {
   background: var(--color-control-surface);
@@ -337,7 +337,7 @@
 }
 .composer-row > .composer-web {
   gap: var(--space-xs);
-  color: var(--focus-edge, var(--color-primary-action));
+  color: var(--accent-ink);
 }
 @container detail (width < 520px) {
   .composer-web > span {
@@ -345,7 +345,7 @@
   }
 }
 .composer-row > .composer-microphone[data-phase='listening'] {
-  color: var(--focus-edge, var(--color-primary-action));
+  color: var(--accent-ink);
 }
 /* The bars light up one after the other. */
 :root:not([data-still]) [data-phase='listening'] path {
@@ -385,7 +385,7 @@
 }
 .composer-row > .composer-send {
   margin-left: var(--space-sm);
-  border-radius: 50%;
+  border-radius: var(--radius-menu-row);
   background: var(--color-composer-send);
   color: var(--color-composer-send-ink);
 }
@@ -417,7 +417,7 @@
   box-shadow: var(--glass-rim), 0 var(--space-xs) var(--space-xl) var(--color-context-card-shadow);
   font: 400 12px / 15px var(--font);
   opacity: 0;
-  transition: opacity var(--duration-context-card) ease-out;
+  transition: opacity var(--duration-context-card) var(--ease-out);
 }
 .context-card[data-shown] {
   opacity: 1;

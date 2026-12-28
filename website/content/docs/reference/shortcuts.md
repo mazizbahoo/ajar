@@ -10,7 +10,7 @@ see [Hotkeys](/docs/reference/hotkeys).
 
 | Key | Does |
 | --- | --- |
-| [[Alt Space]] | Open or close, from any app |
+| [[Win]] | Open or close, from any app |
 | [[Enter]] | Main action |
 | [[Ctrl Enter]] | Second action |
 | [[Alt Enter]] | Paste and stay open |

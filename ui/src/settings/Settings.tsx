@@ -206,10 +206,10 @@ function Detail({ page, way }: { page: Page; way: Way }) {
       <header>
         <span className="settings-way">
           <button disabled={!way.back} aria-label={way.words.back} title={way.words.back} onClick={() => send('settings.back')}>
-            <Symbol name="chevron.backward" size={16} />
+            <Symbol name="chevron.backward" size={14} />
           </button>
           <button disabled={!way.forward} aria-label={way.words.forward} title={way.words.forward} onClick={() => send('settings.forward')}>
-            <Symbol name="chevron.forward" size={16} />
+            <Symbol name="chevron.forward" size={14} />
           </button>
         </span>
         <h1>{way.title}</h1>
@@ -239,11 +239,12 @@ function light(view: HTMLElement, { section, row }: { section: string | null; ro
   const start = performance.now();
   let frame = 0;
   const glide = (now: number) => {
-    const t = still ? 1 : Math.min(1, (now - start) / 280);
-    view.scrollTop = from + (to - from) * (1 - (1 - t) ** 2);
+    const t = Math.min(1, Math.max(0, now - start) / 180);
+    view.scrollTop = from + (to - from) * (1 - (1 - t) ** 3);
     if (t < 1) frame = requestAnimationFrame(glide);
   };
-  frame = requestAnimationFrame(glide);
+  if (still) view.scrollTop = to;
+  else frame = requestAnimationFrame(glide);
   const name = target.querySelector<HTMLElement>('.settings-name') ?? target;
   name.dataset.lit = 'on';
   const fade = setTimeout(() => (name.dataset.lit = 'out'), 2000);

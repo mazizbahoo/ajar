@@ -389,7 +389,7 @@ impl Fake {
             speech: Arc::new(speech),
             apps: Mutex::new(apps),
             running: Mutex::new(["microsoft edge", "visual studio code"].map(String::from).into()),
-            appearance: Mutex::new(Appearance { dark: true, taskbar_dark: true, transparency: true, accent: Some([76, 194, 255]), ..Default::default() }),
+            appearance: Mutex::new(Appearance { dark: true, taskbar_dark: true, transparency: true, ..Default::default() }),
             home: Mutex::new("/nowhere".into()),
             computer: Mutex::new("Study PC".into()),
             sound: Mutex::new(Some((0.5, false))),

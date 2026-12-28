@@ -113,6 +113,14 @@ impl Disk {
 }
 
 #[test]
+fn a_new_user_has_file_search_with_its_results_in_the_launcher() {
+    let r = Rig::untouched();
+    r.app.with(|c| {
+        assert!(c.defaults.bool(Key::FileSearchEnabled) && c.defaults.bool(Key::FileSearchShowInLauncher));
+        assert!(c.index.get("command:search-files").is_some());
+    });
+}
+#[test]
 fn it_is_off_until_it_is_wanted_and_leaves_nothing_behind() {
     let d = Disk::new();
     let index = d._dir.path().join("FileIndex");

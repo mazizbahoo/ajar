@@ -81,8 +81,6 @@ pub struct Appearance {
     pub transparency: bool,
     pub high_contrast: bool,
     pub reduced_motion: bool,
-    /// The user's own accent colour, in the shade meant for this theme.
-    pub accent: Option<[u8; 3]>,
 }
 
 /// How the user's region writes things.

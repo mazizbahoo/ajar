@@ -27,14 +27,13 @@
   position: relative;
   width: var(--size-panel-width);
   height: var(--size-panel-height);
+  /* It only fades, in step with the glass behind it, which backdrop.rs moves by the same times and curves. */
   opacity: 0;
-  transform: scale(0.97);
-  transition: opacity var(--duration-exit) ease-in, transform 0s var(--duration-exit);
+  transition: opacity var(--duration-exit) var(--ease-in);
 }
 .panel[data-visible] {
   opacity: 1;
-  transform: none;
-  transition: opacity var(--duration-enter) ease-out, transform var(--duration-enter) ease-out;
+  transition: opacity var(--duration-enter) var(--ease-out);
 }
 .panel[data-presentation='compactBar'] {
   height: var(--size-compact-height);
@@ -66,8 +65,17 @@
   border-radius: var(--radius-panel);
   overflow: hidden;
 }
+.content > .scroll-area,
+.content > .extension-detail {
+  --scroll-gap: var(--radius-panel);
+}
+/* Not along the panel's edge, but in the middle of it. */
 .content[data-split] > .scroll-area {
+  --scroll-gap: 8px;
   width: var(--size-clipboard-list-width);
+}
+.menu {
+  --scroll-gap: var(--radius-menu-panel);
 }
 
 /* Beside the clipboard history */
@@ -396,12 +404,12 @@
   color: var(--color-text-secondary);
 }
 .header-icon .symbol {
-  /* Lucide draws inside a margin SF Symbols don't have. */
+  /* Phosphor draws inside a margin SF Symbols don't have. */
   width: calc(var(--type-header-icon-size) * 1.17);
   height: calc(var(--type-header-icon-size) * 1.17);
 }
 .header-back {
-  transition: color var(--duration-hover) ease-out;
+  transition: color var(--duration-hover) var(--ease-out);
 }
 .header-back:hover {
   color: var(--color-text-primary);
@@ -462,7 +470,7 @@
 .argument:focus {
   outline: 0;
   background: var(--color-selection);
-  box-shadow: inset 0 0 0 1px var(--focus-edge, var(--color-text-secondary));
+  box-shadow: inset 0 0 0 1px var(--focus-edge);
 }
 .argument span {
   flex: 1;
@@ -482,7 +490,7 @@
   flex: none;
   height: var(--size-bar-button-height);
   padding: 0 var(--space-md);
-  border-radius: 99px;
+  border-radius: calc(var(--radius-menu-row) - 3px);
   font: var(--type-bar-weight) var(--type-bar-size) / 1 var(--font);
   color: var(--color-text-secondary);
   white-space: nowrap;
@@ -492,12 +500,12 @@
 }
 .header .bar-button {
   margin-left: var(--space-md);
-  border-radius: var(--radius-bar-control);
+  border-radius: var(--radius-menu-row);
 }
 .header-menu .chevron .symbol {
   width: var(--type-disclosure-size);
   height: var(--type-disclosure-size);
-  transition: transform var(--duration-menu-chevron) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--duration-menu-chevron) var(--ease-out);
 }
 .header-menu[data-open] .chevron .symbol {
   transform: rotate(180deg);
@@ -600,11 +608,11 @@
 [data-slots] .row-slot {
   opacity: 1;
   transform: translate(0, -50%);
-  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+  transition: opacity var(--duration-hover) var(--ease-out), transform var(--duration-hover) var(--ease-out);
 }
 [data-slots] [data-slot] .row-kind {
   opacity: 0;
-  transition: opacity 0.15s ease-out;
+  transition: opacity var(--duration-hover) var(--ease-out);
 }
 .section-header {
   gap: var(--space-sm);
@@ -662,7 +670,7 @@
   width: var(--size-menu-button);
   height: var(--size-menu-button);
   padding-left: calc((var(--size-menu-button) - 14px) / 2);
-  border-radius: 50%;
+  border-radius: var(--radius-menu-row);
 }
 .menu-circle i {
   width: 14px;
@@ -680,7 +688,7 @@
   display: flex;
   gap: 2px;
   padding: var(--space-xs);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
 }
 .bar-button:disabled {
   opacity: 0.5;
@@ -694,7 +702,7 @@
 
 /* A newer version of the app, beside the menu's button or at the end of the compact bar */
 .update-pill {
-  --tint: var(--color-progress);
+  --tint: var(--accent-ink);
   --glyph: round(calc(16px * var(--scale)), 1px);
   display: flex;
   flex: none;
@@ -703,13 +711,13 @@
   height: var(--size-menu-button);
   margin-left: var(--space-md);
   padding: 0 var(--space-xs) 0 var(--space-lg);
-  border-radius: 99px;
+  border-radius: var(--radius-menu-row);
   background: linear-gradient(color-mix(in srgb, var(--tint) 16%, transparent) 0 0), var(--glass-fill);
   font: var(--type-bar-weight) var(--type-bar-size) / 1 var(--font);
   color: var(--tint);
   white-space: nowrap;
   transform-origin: left;
-  animation: pill-in 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+  animation: pill-in var(--duration-menu) var(--ease-out);
 }
 .bottom-bar .update-pill {
   margin-right: auto;
@@ -723,7 +731,7 @@
 @keyframes pill-in {
   from {
     opacity: 0;
-    transform: scale(0.5);
+    transform: scale(0.94);
   }
 }
 .update-pill > .symbol,
@@ -758,7 +766,6 @@
 }
 .update-pill .bar-button {
   margin: 0;
-  border-radius: 99px;
   background: color-mix(in srgb, var(--tint) 22%, transparent);
   color: inherit;
 }
@@ -768,7 +775,7 @@
   place-items: center;
   width: var(--size-bar-button-height);
   height: var(--size-bar-button-height);
-  border-radius: 50%;
+  border-radius: calc(var(--radius-menu-row) - 3px);
   background: var(--color-control-surface);
   color: var(--color-text-secondary);
 }
@@ -792,12 +799,12 @@
   background: var(--menu-fill);
   backdrop-filter: blur(30px) saturate(1.6);
   box-shadow: var(--glass-rim), 0 12px 32px rgb(0 0 0 / 0.28), 0 2px 6px rgb(0 0 0 / 0.16);
-  animation: menu-in var(--duration-enter) ease-out;
+  animation: menu-in var(--duration-menu) var(--ease-out);
 }
 .menu[data-closing] {
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--duration-exit) ease-in;
+  transition: opacity var(--duration-exit) var(--ease-in);
 }
 @keyframes menu-in {
   from {
@@ -808,7 +815,6 @@
 .menu[data-anchor='actions'] {
   right: var(--space-md);
   bottom: var(--space-md);
-  border-bottom-right-radius: calc(var(--size-menu-button) / 2);
   transform-origin: 100% 100%;
 }
 .menu[data-anchor='under'] {
@@ -820,7 +826,6 @@
   left: var(--space-md);
   bottom: var(--space-md);
   width: var(--size-menu-width);
-  border-bottom-left-radius: calc(var(--size-menu-button) / 2);
   transform-origin: 0 100%;
 }
 .menu[data-anchor='header'] {
@@ -945,43 +950,28 @@
 .capsule {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 100%;
-  border-radius: 99px;
-}
-.compact-bar[data-revealed] .capsule {
   width: calc(100% - var(--count) * var(--pitch));
-  transition: width var(--spring-capsule) 0.12s;
+  border-radius: var(--radius-menu-panel);
 }
 .bead {
-  --rest: calc((var(--count) - 1 - var(--i)) * var(--pitch));
   position: absolute;
   top: 1px;
-  right: 0;
+  right: calc((var(--count) - 1 - var(--i)) * var(--pitch));
   display: flex;
   align-items: center;
   justify-content: center;
   width: var(--diameter);
   height: var(--diameter);
-  border-radius: 50%;
+  border-radius: var(--radius-menu-panel);
   color: var(--color-text-secondary);
-  opacity: 0;
-  transform: translateX(calc(-1 * var(--count) * var(--pitch))) scale(0.36);
+  transition: color var(--duration-hover) var(--ease-out);
 }
-.compact-bar[data-revealed] .bead {
-  opacity: 1;
-  transform: translateX(calc(-1 * var(--rest)));
-  transition: transform var(--spring-button) calc(0.12s + var(--i) * 0.055s), opacity 0.05s calc(0.12s + var(--i) * 0.055s);
+.bead:hover {
+  color: var(--color-text-primary);
 }
 .bead .symbol {
   width: var(--type-header-icon-size);
   height: var(--type-header-icon-size);
-  opacity: 0;
-  filter: blur(4px);
-}
-.compact-bar[data-revealed] .bead .symbol {
-  opacity: 1;
-  filter: none;
-  transition: opacity 0.16s ease-out calc(0.36s + var(--i) * 0.055s), filter 0.16s ease-out calc(0.36s + var(--i) * 0.055s);
 }
 .bead[data-selected] {
   background: var(--color-compact-shortcut-selection-tint) !important;
@@ -1113,7 +1103,7 @@
   background: var(--color-dialog-dimming);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--duration-dialog-exit) ease-out;
+  transition: opacity var(--duration-dialog-exit) var(--ease-out);
 }
 .dimming[data-on] {
   opacity: 1;
@@ -1180,7 +1170,7 @@
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px var(--color-emoji-inner-border);
   opacity: 0;
-  transition: opacity var(--duration-hover) ease-out;
+  transition: opacity var(--duration-hover) var(--ease-out);
 }
 [data-hover] .emoji-cell:hover {
   background: var(--color-row-hover);
@@ -1270,7 +1260,7 @@
   color: var(--color-text-secondary);
 }
 .row[data-style='meeting'][data-live] .row-icon .symbol {
-  color: var(--color-primary-action);
+  color: var(--accent-ink);
 }
 .meeting-timing {
   display: flex;

@@ -20,7 +20,7 @@
   width: var(--size-dictation-wave-bar);
   border-radius: 99px;
   background: var(--color-text-primary);
-  transition: height 60ms ease-out;
+  transition: height 60ms var(--ease-out);
 }
 .dictation[data-transcribing] i {
   transition: none;

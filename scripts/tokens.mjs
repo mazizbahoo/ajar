@@ -48,7 +48,9 @@ for (const [scope, prefix] of [['Spacing', 'space'], ['Radius', 'radius'], ['Siz
   }
 }
 root.push(['size-menu-rows-max-height', len(Math.round(values.Size.menuVisibleRows * (values.Size.menuRowHeight + values.Size.menuRowSpacing)))]);
-for (const m of strip(body('Duration')).matchAll(/static let (\w+): TimeInterval = ([\d.]+)/g)) root.push([`duration-${kebab(m[1])}`, `${m[2]}s`]);
+// Quicker than the original's. `enter` and `exit` are also ENTER and LEAVE in src-tauri/src/windows_.rs, which moves the glass.
+const QUICK = { enter: 0.11, exit: 0.08, dialogEnter: 0.11, dialogExit: 0.08, contextCard: 0.11, dropGuide: 0.16, hover: 0.09, menuChevron: 0.18, chatFooter: 0.09, settingsReveal: 0.18, settingsFlashOut: 0.3, roomGlide: 0.22, roomCardEnter: 0.12, roomCardExit: 0.1, roomSettle: 0.16 };
+for (const m of strip(body('Duration')).matchAll(/static let (\w+): TimeInterval = ([\d.]+)/g)) root.push([`duration-${kebab(m[1])}`, `${QUICK[m[1]] ?? m[2]}s`]);
 
 // macOS text styles at the default content size, which SwiftUI names and Theme.Typography uses.
 const STYLES = { body: [13, 400], callout: [12, 400], subheadline: [11, 400], headline: [13, 700], title: [22, 400], title2: [17, 400], title3: [15, 400], caption: [10, 400], caption2: [10, 500] };
@@ -63,7 +65,9 @@ for (const m of strip(body('Typography')).matchAll(/static let (\w+) = Font\.(?:
 root.push(['type-search-field-size', `calc(${/searchFieldSize: CGFloat = (\d+)/.exec(src)[1]}px * var(--scale))`], ['type-menu-symbol-size', `calc(${/menuSymbolSize: CGFloat = (\d+)/.exec(src)[1]}px * var(--scale))`]);
 
 // System colours as macOS 26 resolves them, [dark, light].
-const SYSTEM = { yellow: ['#ffd600', '#ffcc00'], blue: ['#0091ff', '#0088ff'], accentColor: ['#0091ff', '#0088ff'], red: ['#ff4245', '#ff383c'], green: ['#30d158', '#34c759'], orange: ['#ff9230', '#ff8d28'], windowBackgroundColor: ['#1e1e1e', '#ffffff'] };
+// The jar's own purple stands wherever the original has the system's accent or its blue.
+const ACCENT = Array(2).fill(JSON.parse(readFileSync(new URL('../brand.json', import.meta.url), 'utf8')).accent.toLowerCase());
+const SYSTEM = { yellow: ['#ffd600', '#ffcc00'], blue: ACCENT, accentColor: ACCENT, red: ['#ff4245', '#ff383c'], green: ['#30d158', '#34c759'], orange: ['#ff9230', '#ff8d28'], windowBackgroundColor: ['#1e1e1e', '#ffffff'] };
 const hexA = (hex, a) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(' ')} / ${a})`;
 const channel = (n) => Math.round(Number(n) * 255);
 function color(expr, side) {

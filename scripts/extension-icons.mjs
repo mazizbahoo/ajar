@@ -1,65 +1,72 @@
-// Writes ui/src/extensions/icons.gen.ts: the Lucide icon for each name in `@raycast/api`'s `Icon`. Most share their name; the rest are below.
+// Writes ui/src/extensions/icons.gen.ts: the Phosphor icon for each name in `@raycast/api`'s `Icon`. Some share their name; the rest are below.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-const lucide = createRequire(import.meta.url)('lucide-react');
+import { has, table } from './glyphs.mjs';
 const root = new URL('..', import.meta.url);
 const all = JSON.parse(readFileSync(new URL('crates/extension/host/src/icons.json', root)));
 const twins = Object.fromEntries(
-  `add-person UserPlus|airplane Plane|airplane-filled Plane|airplane-landing PlaneLanding|airplane-takeoff PlaneTakeoff|airpods Headphones|alarm AlarmClock
-alarm-ringing AlarmClockCheck|align-centre AlignCenter|american-football Volleyball|app-window-active AppWindow|app-window-grid-2x2 Grid2x2|app-window-grid-3x3 Grid3x3
-app-window-list LayoutList|app-window-sidebar-left PanelLeft|app-window-sidebar-right PanelRight|arrow-circle-clockwise RotateCw|arrow-circle-counterclockwise RotateCcw
-arrow-clockwise RotateCw|arrow-counter-clockwise RotateCcw|arrow-ne ArrowUpRight|arrow-return CornerDownLeft|arrow-right-sidebar PanelRightOpen
-arrows-compress-width FoldHorizontal|arrows-contract Minimize2|arrows-expand Maximize2|arrows-expand-width UnfoldHorizontal|arrows-left-right ArrowLeftRight|at-symbol AtSign
-avacado Nut|avocado Nut|band-aid Bandage|bank Landmark|bank-note Banknote|bar-code Barcode|barrier Construction|bath-tub Bath|battery-disabled BatteryWarning|bell-disabled BellOff
-blank-document File|boat Sailboat|bolt-disabled ZapOff|branch GitBranch|branch-to-child GitFork|branch-to-parent GitMerge|branched GitBranch|speech-bubble MessageCircle
-bullet-points List|bulls-eye Target|bulls-eye-missed Goal|buoy LifeBuoy|cards-stacked Layers|cart ShoppingCart|cd Disc3|center AlignCenterHorizontal|check-double CheckCheck
-check-list ListChecks|check-rosette BadgeCheck|checkmark Check|chess-piece Crown|chevron-down-small ChevronDown|chevron-left-small ChevronLeft|chevron-right-small ChevronRight
-chevron-up-down ChevronsUpDown|chevron-up-small ChevronUp|circle-disabled Ban|circle-progress LoaderCircle|circle-progress-100 CircleCheckBig|circle-progress-25 CircleDashed
-circle-progress-50 CircleDashed|circle-progress-75 CircleDashed|clear-formatting RemoveFormatting|copy-clipboard Clipboard|code-block SquareCode|coin CircleDollarSign
-command-symbol Command|computer-chip Cpu|cricket-ball Volleyball|crypto Bitcoin|dashed-border SquareDashed|delete-document FileX|desktop Monitor|devices MonitorSmartphone
-docs-stacked Files|drag-handle GripVertical|duplicate Copy|earphones Headphones|edit-shape PenTool|emoji Smile|emoji-sad Frown|envelope Mail|important-01 CircleAlert
-exclamationmark TriangleAlert|exclamationmark-2 OctagonAlert|exclamationmark-3 OctagonAlert|eye-disabled EyeOff|eye-dropper Pipette|female Venus|film-strip Film|find Search
-finder Folder|fountain-tip PenTool|full-signal SignalHigh|game-controller Gamepad2|geopin MapPin|globe-01 Globe|globe-02 Globe|globe-03 Earth|hard-drive-x-mark HardDrive
-hashtag Hash|heart-disabled HeartOff|heartbeat HeartPulse|highlight Highlighter|humidity Droplets|important-02 OctagonAlert|important-03 TriangleAlert|info-01 Info|info-02 Info
-italics Italic|lab-flask FlaskConical|lamp-2 LampDesk|leaderboard ChartNoAxesColumn|signal-2 SignalMedium|light-bulb Lightbulb|light-bulb-off LightbulbOff|livestream-01 Radio
-livestream-02 Radio|livestream-disabled-01 RadioReceiver|lock-disabled LockOpen|lock-unlocked LockOpen|logout LogOut|lorry Truck|lowercase CaseLower|macbook Laptop
-magnifying-glass Search|magnifying-glass-minus ZoomOut|magnifying-glass-plus ZoomIn|male Mars|mask VenetianMask|medical-support Stethoscope|menu-small Menu|microphone Mic
-microphone-disabled MicOff|mobile Smartphone|moon-down Moon|moon-up Moon|moonrise MoonStar|mug Coffee|mug-steam Coffee|multiply X|new-document FilePlus|new-folder FolderPlus
-number-list ListOrdered|open-in-window SquareArrowOutUpRight|paragraph Pilcrow|patch Bandage|paw PawPrint|pencil-square SquarePen|person-circle CircleUserRound
-person-lines BookUser|phone-ringing PhoneCall|pin-disabled PinOff|pizza-slice Pizza|plant Sprout|plus-minus-divide-multiply Calculator|plus-top-right-square SquarePlus|print Printer
-question-mark-circle CircleQuestionMark|quicklink Link|quotation-marks Quote|quote-block TextQuote|racket Volleyball|raindrop Droplet|raycast-logo-neg Puzzle|raycast-logo-pos Puzzle
-remove-person UserMinus|replace-one Replace|robot Bot|rosette Award|rotate-anti-clockwise RotateCcw|rotate-clockwise RotateCw|save-document Save|settings-slider SlidersHorizontal
-shield-01 Shield|shield-02 ShieldHalf|shield-03 ShieldCheck|shield-04 ShieldAlert|short-paragraph TextAlignStart|signal-0 SignalZero|signal-1 SignalLow|signal-1-3 SignalLow
-signal-2-3 SignalMedium|signal-3 SignalHigh|signal-3-3 SignalHigh|snippets TextCursorInput|soccer-ball Volleyball|speaker-down Volume1|speaker-high Volume2|speaker-low Volume1
-speaker-off VolumeX|speaker-on Volume2|speaker-up Volume2|speech-bubble-active MessageCircleMore|speech-bubble-important MessageCircleWarning|square-ellipsis RectangleEllipsis
-stacked-bars-1 ChartNoAxesColumnIncreasing|stacked-bars-2 ChartNoAxesColumnIncreasing|stacked-bars-3 ChartNoAxesColumnIncreasing|stacked-bars-4 ChartNoAxesColumnIncreasing
-star-circle Star|star-disabled StarOff|stars-square Sparkles|stop CircleStop|stop-filled CircleStop|stopwatch Timer|strike-through Strikethrough|swatch SwatchBook|switch ToggleRight
-tack Pin|tack-disabled PinOff|temperature Thermometer|text-input TextCursorInput|torch Flashlight|tray Inbox|tree TreeDeciduous|two-people Users|uppercase CaseUpper|video-2 Video
-video-disabled VideoOff|warning TriangleAlert|waveform AudioLines|weights Dumbbell|wifi-disabled WifiOff|wind-0 Wind|wind-1 Wind|wind-2 Wind|window-bottom-center PanelBottom
-window-bottom-left PanelBottom|window-bottom-right PanelBottom|window-center AppWindow|window-layout LayoutTemplate|window-middle-left PanelLeft|window-middle-right PanelRight
-window-top-center PanelTop|window-top-left PanelTop|window-top-right PanelTop|windsock Wind|wrench-disabled Wrench|wrench-screwdriver Wrench|wrist-watch Watch|x-mark-circle CircleX
-x-mark-circle-filled CircleX|x-mark-circle-half-dash CircleX|x-mark-top-right-square SquareX|xmark X`
+  `add-person user-plus|airplane-filled airplane-tilt|airpods headphones|alarm-ringing alarm|align-centre text-align-center|american-football football
+app-window-active app-window|app-window-grid-2x2 grid-four|app-window-grid-3x3 grid-nine|app-window-list list-dashes|app-window-sidebar-left sidebar-simple
+app-window-sidebar-right square-half|arrow-circle-clockwise arrow-clockwise|arrow-circle-counterclockwise arrow-counter-clockwise|arrow-down-circle arrow-circle-down
+arrow-down-circle-filled arrow-circle-down|arrow-left-circle arrow-circle-left|arrow-left-circle-filled arrow-circle-left|arrow-left-right arrows-left-right
+arrow-ne arrow-up-right|arrow-return arrow-elbow-down-left|arrow-right-circle arrow-circle-right|arrow-right-circle-filled arrow-circle-right
+arrow-right-sidebar arrow-line-right|arrow-up-circle arrow-circle-up|arrow-up-circle-filled arrow-circle-up|arrow-up-down arrows-down-up
+arrows-compress-width arrows-in-line-horizontal|arrows-contract arrows-in-simple|arrows-expand arrows-out-simple|arrows-expand-width arrows-out-line-horizontal
+at-symbol at|avacado avocado|band-aid bandaids|bank-note money|bar-chart chart-bar|bar-code barcode|barrier barricade|bath-tub bathtub|battery battery-medium
+battery-disabled battery-warning|bell-disabled bell-slash|bike bicycle|blank-document file|bold text-b|bolt nut|bolt-disabled lightning-slash|box cube
+branch git-branch|branch-to-child git-fork|branch-to-parent git-merge|branched git-branch|brush paint-brush|speech-bubble chat-circle|bullet-points list-bullets
+bulls-eye target|bulls-eye-missed target|buoy lifebuoy|cards-stacked stack|cart shopping-cart-simple|cd vinyl-record|center align-center-horizontal
+check-double checks|check-list list-checks|check-rosette seal-check|checkmark check|chess-piece crown-simple|chevron-down caret-down|chevron-down-small caret-down
+chevron-left caret-left|chevron-left-small caret-left|chevron-right caret-right|chevron-right-small caret-right|chevron-up caret-up|chevron-up-down caret-up-down
+chevron-up-small caret-up|circle-disabled prohibit|circle-ellipsis dots-three-circle|circle-progress circle-notch|circle-progress-100 check-circle
+circle-progress-25 circle-dashed|circle-progress-50 circle-dashed|circle-progress-75 circle-dashed|clear-formatting text-t-slash|copy-clipboard clipboard
+cog gear-six|command-symbol command|computer-chip cpu|contrast circle-half|cricket-ball cricket|crypto currency-btc|dashed-border rectangle-dashed
+delete-document file-x|docs-stacked files|drag-handle dots-six-vertical|droplets drop-half|duplicate copy|earphones headphones|edit-shape pen-nib|ellipsis dots-three
+ellipsis-vertical dots-three-vertical|emoji smiley|emoji-sad smiley-sad|important-01 warning-circle|exclamationmark warning|exclamationmark-2 warning-octagon
+exclamationmark-3 warning-octagon|eye-disabled eye-slash|eye-dropper eyedropper|female gender-female|filter funnel|find magnifying-glass|finder folder
+forward arrow-bend-up-right|forward-filled arrow-bend-up-right|fountain-tip pen-nib|full-signal cell-signal-full|geopin map-pin|germ virus|glasses eyeglasses
+globe-01 globe-simple|globe-02 globe|globe-03 globe-hemisphere-west|goal target|hard-drive-x-mark hard-drive|hashtag hash|heading text-h|heart-disabled heart-break
+highlight highlighter|humidity drop-half|important-02 warning-octagon|important-03 warning|info-01 info|info-02 info|italics text-italic|lab-flask flask|lamp-2 lamp
+layers stack|leaderboard ranking|signal-2 cell-signal-medium|light-bulb lightbulb|light-bulb-off lightbulb-filament|line-chart chart-line|livestream-01 broadcast
+livestream-02 broadcast|livestream-disabled-01 broadcast|lock-disabled lock-simple-open|lock-unlocked lock-simple-open|logout sign-out|lorry truck|lowercase text-t
+luggage suitcase-rolling|macbook laptop|male gender-male|map map-trifold|mask mask-happy|maximize corners-out|medical-support first-aid-kit|memory-stick memory
+menu list|menu-small list|microphone-disabled microphone-slash|minimize corners-in|mobile device-mobile|moon-down moon|moon-up moon|moonrise moon-stars
+mountain mountains|move arrows-out-cardinal|mug coffee|mug-steam coffee|multiply x|music music-note|new-document file-plus|new-folder folder-plus
+number-list list-numbers|open-in-window arrow-square-out|patch bandaids|paw paw-print|pencil-square note-pencil|person-circle user-circle|person-lines address-book
+phone-ringing phone-call|pie-chart chart-pie-slice|pin push-pin|pin-disabled push-pin-slash|pizza-slice pizza|plus-minus-divide-multiply math-operations
+plus-top-right-square plus-square|pointer hand-pointing|print printer|question-mark-circle question|quicklink link-simple|quotation-marks quotes|quote-block quotes
+racket racquet|raindrop drop|raycast-logo-neg puzzle-piece|raycast-logo-pos puzzle-piece|redo arrow-u-up-right|remove-person user-minus|replace swap|replace-one swap
+reply arrow-bend-up-left|rosette medal|rotate-anti-clockwise arrow-counter-clockwise|rotate-clockwise arrow-clockwise|save-document floppy-disk
+settings-slider sliders-horizontal|shield-01 shield|shield-02 shield-checkered|shield-03 shield-check|shield-04 shield-warning|short-paragraph text-align-left
+signal-0 cell-signal-none|signal-1 cell-signal-low|signal-1-3 cell-signal-low|signal-2-3 cell-signal-medium|signal-3 cell-signal-full|signal-3-3 cell-signal-full
+snippets textbox|speaker speaker-hifi|speaker-down speaker-low|speaker-off speaker-x|speaker-on speaker-high|speaker-up speaker-high
+speech-bubble-active chat-circle-dots|speech-bubble-important chat-circle-text|square-ellipsis password|stacked-bars-1 chart-bar|stacked-bars-2 chart-bar
+stacked-bars-3 chart-bar|stacked-bars-4 chart-bar|star-circle star|star-disabled star-half|stars star-four|stars-square star-four|stop-filled stop-circle
+stopwatch timer|store storefront|strike-through text-strikethrough|sunrise sun-horizon|swatch swatches|switch toggle-right|tack push-pin|tack-disabled push-pin-slash
+temperature thermometer|text text-align-left|text-cursor cursor-text|text-input textbox|text-selection selection-all|torch flashlight|two-people users
+underline text-underline|undo arrow-u-up-left|uppercase text-aa|video-2 video-camera|video-disabled video-camera-slash|wand magic-wand|weights barbell|wifi wifi-high
+wifi-disabled wifi-slash|wind-0 wind|wind-1 wind|wind-2 wind|window-bottom-center square-half-bottom|window-bottom-left square-half-bottom
+window-bottom-right square-half-bottom|window-center app-window|window-layout layout|window-middle-left sidebar-simple|window-middle-right square-half
+window-top-center browser|window-top-left browser|window-top-right browser|windsock wind|wrench-disabled wrench|wrench-screwdriver toolbox|wrist-watch watch
+x-mark-circle x-circle|x-mark-circle-filled x-circle|x-mark-circle-half-dash x-circle|x-mark-top-right-square x-square|xmark x`
     .split(/[|\n]/)
     .map((t) => t.split(' ')),
 );
-const pascal = (s) => s.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
-const table = {};
+const found = {};
 const missing = [];
 for (const value of new Set(Object.values(all))) {
   const name = value.replace(/-16$/, '');
   if (/^number-\d\d$/.test(name)) continue;
-  const own = pascal(name);
-  const found = [twins[name], own, own.replace(/Filled$/, ''), own.replace(/^Circle(?=.)/, '')].find((n) => n && lucide[n]);
-  if (found) table[name] = found;
+  const twin = [twins[name], name, name.replace(/-filled$/, '')].find((n) => n && has(n));
+  if (twin) found[name] = twin;
   else missing.push(name);
 }
 if (missing.length) {
-  console.error('no twin in Lucide:', missing.join(' '));
+  console.error('no twin in Phosphor:', missing.join(' '));
   process.exit(1);
 }
-const names = [...new Set(Object.values(table))].sort();
+const names = [...new Set(Object.values(found))].sort();
 writeFileSync(
   new URL('ui/src/extensions/icons.gen.ts', root),
-  `// Generated by scripts/extension-icons.mjs. Do not edit.\nimport {\n${names.map((n) => `  ${n},`).join('\n')}\n  type LucideIcon,\n} from 'lucide-react';\n\nexport const icons: Record<string, LucideIcon> = {\n${Object.entries(table).map(([name, n]) => `  '${name}': ${n},`).join('\n')}\n};\n`,
+  `// Generated by scripts/extension-icons.mjs. Do not edit.\n\n/** Each icon in bold and filled. */\nexport const glyphs: Record<string, [string, string]> = {\n${table(names, ['bold', 'fill'])}\n};\n\nexport const icons: Record<string, string> = {\n${Object.entries(found).map(([name, n]) => `  '${name}': '${n}',`).join('\n')}\n};\n`,
 );
-console.log(`${Object.keys(table).length} names, ${names.length} icons`);
+console.log(`${Object.keys(found).length} names, ${names.length} icons`);

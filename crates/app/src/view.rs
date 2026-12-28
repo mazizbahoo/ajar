@@ -248,8 +248,6 @@ pub struct Look {
     /// Whether the desktop shows through; false draws the solid background.
     pub translucent: bool,
     pub high_contrast: bool,
-    /// The user's accent as a CSS colour, for the edge of the field that has the caret.
-    pub accent: Option<String>,
     pub animations: bool,
     pub scale: f64,
     pub language: String,

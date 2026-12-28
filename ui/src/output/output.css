@@ -78,7 +78,7 @@
   color: var(--color-warning);
 }
 .output pre [data-color='4'] {
-  color: var(--color-progress);
+  color: var(--accent-ink);
 }
 .output pre [data-color='5'] {
   color: light-dark(#cb30e0, #db34f2);
@@ -95,7 +95,7 @@
   font: 400 12px / 15px var(--font);
 }
 .output > footer p button {
-  color: var(--color-progress);
+  color: var(--accent-ink);
 }
 .output > footer p button:is(:hover, :focus-visible) {
   text-decoration: underline;

@@ -2,18 +2,16 @@
 // Run it after one of them changes: node scripts/marks.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { shape } from './glyphs.mjs';
 
 const require = createRequire(new URL('../ui/package.json', import.meta.url));
 const { chromium } = require('playwright');
-const { createElement } = require('react');
-const { renderToStaticMarkup } = require('react-dom/server');
-const { Calendar, Link, Sparkles, Video } = require('lucide-react');
 
 const root = new URL('..', import.meta.url).pathname;
 const brand = (name) => readFileSync(`${root}ui/src/brands/${name}.svg`, 'utf8');
-const line = (icon) => renderToStaticMarkup(createElement(icon, { strokeWidth: 2.4 }));
-const shapes = { claude: brand('claude'), openai: brand('openai'), sparkles: line(Sparkles) };
-const tray = { calendar: line(Calendar), video: line(Video), link: line(Link) };
+const icon = (name) => `<svg viewBox="0 0 256 256"><path d="${shape(name, 'bold')}"/></svg>`;
+const shapes = { claude: brand('claude'), openai: brand('openai'), sparkles: icon('sparkle') };
+const tray = { calendar: icon('calendar-dots'), video: icon('video-camera'), link: icon('link-simple') };
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 96, height: 96 } });

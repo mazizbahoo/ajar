@@ -1,7 +1,7 @@
 //! Global shortcuts at work: which ones Windows holds for us right now, and what each one does.
 
 use crate::Core;
-use ajar_core::hotkeys::{vk, HotKeyAction, HotKeyBinding, HotKeySpelling, HotKeys, Hold, HyperKey, HyperSetup, KeyNames, KeyShortcut, Modifiers, QuickPress, TapMonitor};
+use ajar_core::hotkeys::{vk, HotKeyAction, HotKeyBinding, HotKeySpelling, HotKeys, Hold, HyperKey, HyperSetup, KeyNames, KeyShortcut, ModifierKey, Modifiers, QuickPress, TapMonitor};
 use ajar_core::launcher::{Kind, SystemAction, Visibility};
 use ajar_core::settings::{Defaults, Key};
 use ajar_core::tr;
@@ -11,8 +11,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use std::time::Duration;
 
-/// Set once the first shortcut was handed out, so one that was cleared stays so.
+/// Which first shortcut was handed out last, so one that was cleared stays so. `true` is Alt+Space of older versions.
 const SEEDED: &str = "hotkeysSeeded";
+const SEED: u8 = 2;
+/// What opens the launcher until another shortcut is chosen: the Windows key on its own.
+pub(crate) const FIRST: HotKeyBinding = HotKeyBinding::Modifier(ModifierKey::LeftWin);
+/// The keys that open something of Windows' own when they are tapped: Start, and a window's menu bar.
+const OPENERS: [ModifierKey; 4] = [ModifierKey::LeftWin, ModifierKey::RightWin, ModifierKey::LeftAlt, ModifierKey::RightAlt];
 
 /// How the Hyper Key is doing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -31,6 +36,8 @@ pub struct Shortcuts {
     /// What was asked of Windows last, and what it refused because another app was first.
     held: BTreeMap<String, KeyShortcut>,
     refused: BTreeSet<String>,
+    /// The lone modifiers Windows was last asked to tell of.
+    listened: BTreeSet<HotKeyBinding>,
     taps: TapMonitor,
     hyper: Option<HyperSetup>,
     pub hyper_status: HyperStatus,
@@ -43,11 +50,16 @@ impl Shortcuts {
     }
     pub fn load(defaults: &mut Defaults, names: KeyNames) -> Self {
         let mut keys = HotKeys::load(defaults);
-        if defaults.raw(SEEDED).is_none() {
-            defaults.set_raw(SEEDED, true.into());
-            if keys.get(&HotKeyAction::TogglePalette).is_none() {
-                let first = HotKeyBinding::Combo(KeyShortcut::new(vk::SPACE, Modifiers::ALT));
-                keys.set(defaults, HotKeyAction::TogglePalette, Some(first));
+        let seeded = defaults.raw(SEEDED).cloned();
+        if seeded != Some(SEED.into()) {
+            defaults.set_raw(SEEDED, SEED.into());
+            let older = HotKeyBinding::Combo(KeyShortcut::new(vk::SPACE, Modifiers::ALT));
+            let is_first = match keys.get(&HotKeyAction::TogglePalette) {
+                None => seeded.is_none(),
+                Some(now) => seeded.is_some() && now == older,
+            };
+            if is_first {
+                keys.set(defaults, HotKeyAction::TogglePalette, Some(FIRST));
             }
         }
         Self { keys, names, ..Self::default() }
@@ -137,10 +149,13 @@ impl Core {
             (self.shortcuts.keys.combos(allows), self.shortcuts.keys.taps(allows))
         };
         let hold_key = self.shortcuts.keys.hold_key().filter(|k| taps.contains(&HotKeyBinding::Modifier(*k)));
-        if taps != *self.shortcuts.taps.bound() || hold_key != self.shortcuts.taps.holds() {
-            center.listen(taps.clone());
-            self.shortcuts.taps.update(taps, hold_key);
+        // A recorder hears of these keys from its own window, and what they would open must not take it away.
+        let listened = if self.shortcuts.paused { OPENERS.map(HotKeyBinding::Modifier).into() } else { taps.clone() };
+        if listened != self.shortcuts.listened {
+            center.listen(listened.clone());
+            self.shortcuts.listened = listened;
         }
+        self.shortcuts.taps.update(taps, hold_key);
         if !self.shortcuts.paused {
             self.dictation_combos(&mut combos);
         }

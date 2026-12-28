@@ -70,7 +70,7 @@ impl Windows {
     pub fn with_helper(program: Option<PathBuf>) -> Self {
         Self { helper: program, ..Self::default() }
     }
-    /// Calls back on any change of theme, transparency or accent, for as long as this lives.
+    /// Calls back on any change of theme or transparency, for as long as this lives.
     pub fn watch_appearance(&self, changed: impl Fn() + Send + Sync + 'static) {
         *self.watch.lock().unwrap() = appearance::Watch::start(changed).ok();
     }

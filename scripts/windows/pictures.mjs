@@ -88,6 +88,7 @@ try {
   await wait(6000);
   await call('onboarding.use').catch(() => {});
   await call('onboarding.finish').catch(() => {});
+  await call('hotkeys.set', { action: 'hotkey.togglePalette', text: 'alt+space' }).catch(() => {});
   await wait(1500);
   await ask('press escape');
   await set('background', 'translucent');

@@ -3,7 +3,7 @@
 
 use crate::backdrop::{Backdrop, Shape};
 use crate::framed::is_on_a_display;
-use crate::windows_::{guarded, Display};
+use crate::windows_::{guarded, still, Display};
 use ajar_app::Window;
 use ajar_core::notes::{fitted, top_right, HEIGHTS};
 use tauri::{AppHandle, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow};
@@ -59,7 +59,7 @@ impl NotesWindow {
         Ok(Self { window, backdrop, translucent: false, previous: None, size: w.size.1 / HEIGHTS.0, own: None, given })
     }
     /// `behind`: the palette, and what it stood over.
-    pub fn show(&mut self, behind: Option<(HWND, HWND)>, translucent: bool) {
+    pub fn show(&mut self, behind: Option<(HWND, HWND)>, translucent: bool, animated: bool) {
         let front = unsafe { GetForegroundWindow() };
         if self.window.hwnd().is_ok_and(|own| own != front) {
             self.previous = match behind {
@@ -67,12 +67,16 @@ impl NotesWindow {
                 _ => (!front.is_invalid()).then_some(front),
             };
         }
-        self.set_translucent(translucent);
+        self.set_translucent(translucent, animated);
         let _ = self.window.show();
         let _ = self.window.set_focus();
     }
-    pub fn set_translucent(&mut self, on: bool) {
+    pub fn set_translucent(&mut self, on: bool, animated: bool) {
         self.translucent = on;
+        if let Ok(hwnd) = self.window.hwnd() {
+            still(hwnd, !animated);
+        }
+        self.backdrop.iter_mut().for_each(Backdrop::renew);
         self.draw();
         if let Some(b) = &self.backdrop {
             let _ = b.fade(on as u8 as f32, 0.0);

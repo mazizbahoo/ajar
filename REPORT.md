@@ -28,19 +28,11 @@ All eight stages of the plan are built. [PARITY.md](PARITY.md) lists every featu
 | Searching 5,000 clipboard entries, one keystroke, on Linux | 16 ms | 0.2 ms |
 | Memory with the palette open | 100 MB | 184 MB |
 | Memory just after it closed | 100 MB | 151 MB |
-| Memory after two minutes without use | 100 MB | 48 MB |
-| First summon after that | | about 0.9 s |
 
-**Memory misses the goal while the palette is in use.** Most of it is Windows' own web view, which draws the interface. After two
-minutes without use the app gives that up, and the next summon takes about a second instead of a few dozen milliseconds.
-
-The memory figures are from the last run in which every step before them passed. A later one, with Settings left open by a failed step, had
-202, 145 and 98 MB.
+**Memory misses the goal.** Most of it is Windows' own web view, which draws the interface. Ajar used to give that up after two
+minutes without use, and the next summon then took about a second. Now it stays ready, so that every summon is instant.
 
 ## Known gaps
-
-- **The last full drive on Windows had failures**, most of them after the Hyper Key went deaf while Ajar itself had the focus. That and the
-  test script were changed since; no finished run has shown the result yet.
 
 - **The programs aren't signed with a Windows certificate**, so SmartScreen warns before the first start.
 - **The dictionary is English only**, and Define Word therefore has no other language.

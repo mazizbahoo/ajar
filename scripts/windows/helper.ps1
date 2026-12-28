@@ -64,6 +64,17 @@ while ($true) {
         $g.Dispose(); $image.Dispose()
         $answer = "$($b.Width)x$($b.Height)"
       }
+      'colour' {
+        # The mean of a few pixels on the screen, as red, green and blue.
+        $x, $y = $rest -split ' '
+        $image = New-Object System.Drawing.Bitmap 4, 4
+        $g = [System.Drawing.Graphics]::FromImage($image)
+        $g.CopyFromScreen([int]$x - 2, [int]$y - 2, 0, 0, $image.Size)
+        $sum = 0, 0, 0
+        foreach ($i in 0..15) { $p = $image.GetPixel($i % 4, [math]::Floor($i / 4)); $sum[0] += $p.R; $sum[1] += $p.G; $sum[2] += $p.B }
+        $g.Dispose(); $image.Dispose()
+        $answer = ($sum | ForEach-Object { [math]::Round($_ / 16) }) -join ' '
+      }
       'responds' {
         $process = Get-Process -Id $rest
         $waits = $process.Threads | Group-Object WaitReason | ForEach-Object { "$($_.Count) $($_.Name)" }

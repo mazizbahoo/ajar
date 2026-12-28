@@ -943,7 +943,6 @@ impl Core {
             },
             translucent,
             high_contrast: a.high_contrast,
-            accent: a.accent.map(|[r, g, b]| format!("rgb({r} {g} {b})")),
             animations: self.defaults.bool(Key::AnimationsEnabled) && !a.reduced_motion,
             scale: self.scale(),
             language: ajar_core::l10n::language().into(),

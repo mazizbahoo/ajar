@@ -3,7 +3,7 @@ title: File search
 description: Find files and folders as you type, from a private index on your PC.
 ---
 
-Turn it on under **Settings → File Search**, then use **Search Files**, its shortcut, or the row below any search. With
+It is on from the start; **Settings → File Search** turns it off. Use **Search Files**, its shortcut, or the row below any search. With
 nothing typed you see what changed last.
 
 ![A search for files with a picture shown beside the list](/shots/files.webp)
@@ -38,4 +38,4 @@ OneDrive keeps online are listed and not downloaded.
 
 Changes are picked up as they happen. The first index is built by a helper at low priority that ends when it is done.
 
-**Include file results in the launcher**, off at first, adds up to five files to every search of three letters or more.
+**Include file results in the launcher**, on at first, adds up to five files to every search of three letters or more.

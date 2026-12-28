@@ -189,26 +189,53 @@ try {
     await until('the import', () => guide.evaluate(() => document.querySelector('h2')?.textContent === 'Import from Raycast'));
     await shot('00-guide-import');
     await ask('press enter');
-    await until('the shortcut', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 2));
+    await until('the shortcut', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 1));
     await shot('00-guide-shortcut');
     // Another one, then the usual one again, then a try.
     await ask('press ctrl+shift+f8');
     await until('the new shortcut', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 3));
-    await ask('press alt+space');
-    await until('the old one', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 2));
-    await ask('press alt+space');
+    await ask('press win');
+    await until('the old one', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 1));
+    await ask('press win');
     await until('the launcher', visible);
+    await wait(700);
+    if ((await ask('front')) !== 'ajar') throw new Error(`${await ask('front')} came with it`);
     await until('the guide to go', () => !browser.contexts()[0].pages().some((p) => p.url().includes('view=onboarding')));
-    await ask('press alt+space');
+    await ask('press win');
     await until('hiding', async () => !(await visible()));
   });
+  await step('the Windows key opens the launcher and never Start', async () => {
+    if (failures.length) {
+      await call('onboarding.use').catch(() => {});
+      await call('onboarding.finish').catch(() => {});
+      await wait(1000);
+    }
+    for (let i = 0; i < 3; i++) {
+      await ask('press win');
+      await until('the launcher', visible);
+      // Start takes a moment to come.
+      await wait(700);
+      if (i === 0) await shot('00-windows-key');
+      if ((await ask('front')) !== 'ajar') throw new Error(`${await ask('front')} is in front`);
+      await ask('press win');
+      await until('hiding', async () => !(await visible()));
+      await wait(700);
+      const front = await ask('front');
+      if (/StartMenu|SearchHost|SearchApp|ShellExperience|^ajar$/i.test(front)) throw new Error(`${front} is in front after it`);
+    }
+    // With another key it is still Windows' own.
+    await ask('press win+d');
+    await wait(500);
+    if (await visible()) throw new Error('Win+D opened the launcher');
+    await ask('press win+d');
+    await wait(500);
+  });
+  // The rest was written for Alt+Space, and for a root search without files in it.
+  await call('hotkeys.set', { action: 'hotkey.togglePalette', text: 'alt+space' }).catch((e) => failures.push(`Alt+Space: ${e.message}`));
+  await set('fileSearchShowInLauncher', false);
+  await set('fileSearchEnabled', false);
   // What failed there must not leave the other steps without their shortcut.
-  if (failures.length) {
-    await call('onboarding.use').catch(() => {});
-    await call('onboarding.finish').catch(() => {});
-    await wait(1000);
-    await ask('press escape');
-  }
+  if (failures.length) await ask('press escape');
   await step('rests hidden', async () => {
     await wait(2500);
     if (await visible()) throw new Error('it showed itself');
@@ -374,7 +401,7 @@ try {
   };
   const leave = async () => {
     // From another screen the shortcut goes to root search first, and closes from there.
-    for (let i = 0; i < 2 && (await visible()); i++) {
+    for (let i = 0; i < 4 && (await visible()); i++) {
       await ask('press alt+space');
       await wait(400);
     }
@@ -1604,30 +1631,27 @@ try {
     await ask('press escape');
     await wait(500);
   });
-  await step('memory is measured shown, hidden and asleep', async () => {
+  await step('memory is measured shown and hidden, and a long rest costs no time', async () => {
     await shown();
     await wait(3000);
     results.memoryWarmMB = await memory();
     await leave();
     await wait(20000);
     results.memoryHiddenMB = await memory();
-    await call('drive.sleep').catch(() => {});
-    await wait(8000);
-    results.memoryAsleepMB = await memory();
-    // The next summon makes the page anew.
-    await browser.close().catch(() => {});
-    browser = undefined;
+    // It has rested longer than anything here lets it, and must come as quickly as ever.
+    const painted = page.evaluate(
+      () =>
+        new Promise((done) => {
+          const look = () => (document.querySelector('.panel[data-visible]') ? requestAnimationFrame(() => done(Date.now())) : requestAnimationFrame(look));
+          look();
+        }),
+    );
+    await wait(100);
     const from = Date.now();
     await ask('press alt+space');
-    await until('the palette page', async () => {
-      browser ??= await chromium.connectOverCDP('http://127.0.0.1:9222').catch(() => undefined);
-      page = browser && other('palette');
-      return page && (await page.$('.panel'));
-    }, 20000);
-    // With the time this takes to look again, so it is less in truth.
-    results.wakeMs = Date.now() - from;
-    await keepAwake();
-    await shot('40-woken');
+    results.showAfterRestMs = (await painted) - from;
+    if (results.showAfterRestMs > 500) throw new Error(`it took ${results.showAfterRestMs} ms`);
+    await shot('40-after-rest');
   });
   // The last one, as it ends this process.
   await step('another language comes with a relaunch', async () => {
