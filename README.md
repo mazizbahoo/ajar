@@ -6,9 +6,8 @@ Every app, already ajar.
 
 Ajar is a launcher for Windows 11. It is being built and is not ready to use: [PARITY.md](PARITY.md) lists what works.
 
-**Ajar is an unofficial port based on [Tinycast](https://github.com/abue-ammar/tinycast)**, the open-source macOS
-launcher, Copyright (C) 2026 Abue Ammar. It was changed in 2026 to run on Windows. It is not made, endorsed or
-supported by the author of Tinycast.
+**Ajar is an unofficial port based on Tinycast**, the open-source macOS launcher. It was changed in 2026 to run on
+Windows. It is not made, endorsed or supported by the author of Tinycast, whom [NOTICE.md](NOTICE.md) credits.
 
 ## Build
 
@@ -24,4 +23,4 @@ cargo build --release -p ajar --features custom-protocol
 
 ## Licence
 
-[AGPL-3.0-or-later](LICENSE). [NOTICE.md](NOTICE.md) lists the work of others that Ajar includes.
+Copyright (C) 2026 mazizbahoo. [AGPL-3.0-or-later](LICENSE). [NOTICE.md](NOTICE.md) lists the work of others that Ajar includes.

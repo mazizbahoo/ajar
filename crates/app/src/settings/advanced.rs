@@ -53,15 +53,15 @@ impl Page<'_> {
             .sub(tr!("This is a local build — rebuild it to move it forward."));
         self.untitled("About").line(update);
         let short = |url: &str| url.trim_start_matches("https://").to_owned();
-        let original = "https://github.com/abue-ammar/tinycast";
+        let original = format!("{}/blob/main/NOTICE.md", brand::REPOSITORY);
         let licence = format!("{}/blob/main/LICENSE", brand::REPOSITORY);
         self.group("Links")
             .line(Line::item("source", tr!("Source Code")).icon(Icon::symbol("chevron.left.forwardslash.chevron.right")).link(short(brand::REPOSITORY), brand::REPOSITORY))
             .line(Line::item("issues", tr!("Report a Problem")).icon(Icon::symbol("ladybug")).link(short(&format!("{}/issues", brand::REPOSITORY)), &format!("{}/issues", brand::REPOSITORY)))
             .line(Line::item("licence", tr!("Licence")).icon(Icon::symbol("doc.text")).link("AGPL-3.0-or-later".into(), &licence))
-            .line(Line::item("original", tr!("Based on Tinycast")).icon(Icon::symbol("heart")).link(short(original), original))
+            .line(Line::item("original", tr!("Based on Tinycast")).icon(Icon::symbol("heart")).link("NOTICE.md".into(), &original))
             .footer(tr!("%@ is an unofficial port of Tinycast to Windows, changed in 2026. It is not made or endorsed by the people behind Tinycast.", brand::NAME));
-        self.untitled("credit").line(Line::note(format!("© 2026 mazizbahoo · © 2026 Abue Ammar · {}", tr!("Released under AGPL-3.0"))).with("middle", true));
+        self.untitled("credit").line(Line::note(format!("{} · {}", brand::COPYRIGHT.replace("Copyright (C)", "©"), tr!("Released under AGPL-3.0"))).with("middle", true));
     }
 }
 
