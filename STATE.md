@@ -56,7 +56,7 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   (results in `package/` on `ci-results`), `release.yml` publishes a tag. `docs/releasing.md` tells the owner how. No release was made yet.
 
 - Website (`website/`), README and `REPORT.md`. `scripts/site/check.mjs` looks for dead links, `scripts/site/shots.mjs` makes the pictures.
-  The workflow `website.yml` publishes from `main` once Pages is switched on.
+  The workflow `website.yml` publishes only when started by hand on `main`, once Pages is switched on.
 
 ## Half done
 - Rows marked partial in PARITY.md. `REPORT.md` tells what only a real PC can show.

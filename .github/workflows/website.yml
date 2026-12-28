@@ -1,4 +1,4 @@
-# Builds the website and looks for dead links. From the main branch it is then published to GitHub Pages.
+# Builds the website and looks for dead links. Started by hand on the main branch, it is then published to GitHub Pages.
 # Once, by hand: Settings › Pages › Build and deployment › Source: GitHub Actions.
 name: Website
 
@@ -47,7 +47,7 @@ jobs:
           path: website/out
 
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     permissions:

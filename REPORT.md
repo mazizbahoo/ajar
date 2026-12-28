@@ -63,5 +63,5 @@ Nothing here could be tried where it was built.
 1. Bring this branch into `main`. The links in the app, README and website lead there.
 2. Make the signing key and save it as the secret `AJAR_SIGNING_KEY`: [docs/releasing.md](docs/releasing.md) has the commands. Keep a copy: with
    another key, installed copies refuse every later update.
-3. Under **Settings → Pages**, choose **GitHub Actions** as the source. The website goes out with the next change to `main`.
+3. Under **Settings → Pages**, choose **GitHub Actions** as the source. Then start the workflow **Website** by hand: only that publishes it.
 4. Push the tag `v0.1.0`. It is published as a pre-release, with installers and portable archives for x64 and ARM64.
