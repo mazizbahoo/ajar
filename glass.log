@@ -13,5 +13,5 @@ ok    panel-5-translucent-in-ajar-while-open: left 114,38,39 right 38,46,115
 ok    panel-6-translucent-in-ajar: left 114,38,39 right 38,46,115
 ok    panel-7-solid-in-ajar: left 19,19,21 right 19,19,21
 ok    the glass stays in place while it is dragged: left 38,46,115
-ok    from the key to the first picture: 25 ms, at worst 34
+ok    from the key to the first picture: 24 ms, at worst 33
 ok    nothing moves with animations off: 0

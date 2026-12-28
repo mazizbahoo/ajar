@@ -19,7 +19,10 @@ ok    an entry is pasted into the app behind
 ok    Alt Enter pastes and keeps the palette
 ok    a picture is kept, drawn, pasted and read
 FAIL  a file shows what it is and can be dragged out: the window in front is "Ajar"
-      responds: True, threads: 1 Executive, 14 UserRequest, 14 EventPairLow, 15 Unknown; in front: ajar; keys still down: none
+      in front 250178: *250178 ours shown [Tauri Window] 'Ajar' 212,492 600x228 ex c0138; 40200 ours hidden [Tauri Window] 'Ajar' 89,82 846x571 ex 40118; 90014 shown [Shell_TrayWnd] '' 0,720 1024x48 ex 88; 30240 ours hidden [Tauri Window] 'Ajar' 319,144 900x900 ex 40118; 60258 shown [Notepad] 'LICENSE - Notepad' 0,420 900x330 ex 110; 30116 ours hidden [tray_icon_app] '' 156,156 768x519 ex 80801a0; 401d0 ours shown [io.github.mazizbahoo.ajar-sic] 'io.github.mazizbahoo.ajar-siw' 0,0 16x16 ex 80800a0; 40176 ours shown [Tao Thread Event Target] '' 0,0 16x16 ex 80800a0; 10110 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 300ea shown [EdgeUiInputTopWndClass] '' 15,0 1009x4 ex 8200080; 10106 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10104 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10102 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10100 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 1026e minimised [Notepad] '*Untitled - Notepad' -32000,-32000 160x28 ex 110; 201f8 shown [PseudoConsoleWindow] '' 0,0 0x0 ex 8000080; 40078 minimised [CASCADIA_HOSTING_WINDOW_CLASS] 'C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-age' -32000,-32000 160x28 ex 200100; 100b6 shown [Progman] 'Program Manager' 0,0 1024x768 ex 200080; 10210 ours hidden [MSCTFIME UI] 'MSCTFIME UI' 0,0 0x0 ex 8; 801d6 ours hidden [IME] 'Default IME' 0,0 0x0 ex 8; 
+      in front 250178: *250178 ours shown [Tauri Window] 'Ajar' 212,492 600x228 ex c0138; 40200 ours hidden [Tauri Window] 'Ajar' 89,82 846x571 ex 40118; 90014 shown [Shell_TrayWnd] '' 0,720 1024x48 ex 88; 30240 ours hidden [Tauri Window] 'Ajar' 319,144 900x900 ex 40118; 60258 shown [Notepad] 'LICENSE - Notepad' 0,420 900x330 ex 110; 30116 ours hidden [tray_icon_app] '' 156,156 768x519 ex 80801a0; 401d0 ours shown [io.github.mazizbahoo.ajar-sic] 'io.github.mazizbahoo.ajar-siw' 0,0 16x16 ex 80800a0; 40176 ours shown [Tao Thread Event Target] '' 0,0 16x16 ex 80800a0; 10110 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 300ea shown [EdgeUiInputTopWndClass] '' 15,0 1009x4 ex 8200080; 10106 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10104 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10102 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10100 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 1026e minimised [Notepad] '*Untitled - Notepad' -32000,-32000 160x28 ex 110; 201f8 shown [PseudoConsoleWindow] '' 0,0 0x0 ex 8000080; 40078 minimised [CASCADIA_HOSTING_WINDOW_CLASS] 'C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-age' -32000,-32000 160x28 ex 200100; 100b6 shown [Progman] 'Program Manager' 0,0 1024x768 ex 200080; 10210 ours hidden [MSCTFIME UI] 'MSCTFIME UI' 0,0 0x0 ex 8; 801d6 ours hidden [IME] 'Default IME' 0,0 0x0 ex 8; 
+      responds: True, threads: 1 Executive, 14 UserRequest, 13 EventPairLow, 6 Unknown; in front: ajar; keys still down: none
+      in front 250178: *250178 ours shown [Tauri Window] 'Ajar' 212,492 600x228 ex c0138; 40200 ours hidden [Tauri Window] 'Ajar' 89,82 846x571 ex 40118; 90014 shown [Shell_TrayWnd] '' 0,720 1024x48 ex 88; 30240 ours hidden [Tauri Window] 'Ajar' 319,144 900x900 ex 40118; 60258 shown [Notepad] 'LICENSE - Notepad' 0,420 900x330 ex 110; 30116 ours hidden [tray_icon_app] '' 156,156 768x519 ex 80801a0; 401d0 ours shown [io.github.mazizbahoo.ajar-sic] 'io.github.mazizbahoo.ajar-siw' 0,0 16x16 ex 80800a0; 40176 ours shown [Tao Thread Event Target] '' 0,0 16x16 ex 80800a0; 10110 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 300ea shown [EdgeUiInputTopWndClass] '' 15,0 1009x4 ex 8200080; 10106 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10104 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10102 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10100 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 1026e minimised [Notepad] '*Untitled - Notepad' -32000,-32000 160x28 ex 110; 201f8 shown [PseudoConsoleWindow] '' 0,0 0x0 ex 8000080; 40078 minimised [CASCADIA_HOSTING_WINDOW_CLASS] 'C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-age' -32000,-32000 160x28 ex 200100; 100b6 shown [Progman] 'Program Manager' 0,0 1024x768 ex 200080; 10210 ours hidden [MSCTFIME UI] 'MSCTFIME UI' 0,0 0x0 ex 8; 801d6 ours hidden [IME] 'Default IME' 0,0 0x0 ex 8; 
 ok    sequential paste walks back through the copies
 ok    emoji are drawn, found and pasted
 ok    typed keywords become snippets
@@ -57,8 +60,10 @@ ok    windows are halved, maximized, covered and put back
 ok    a menu item is found and pressed, and windows are switched
 ok    the palette is dragged, remembered and put back home
 ok    settings opens, records a shortcut, turns its switches and closes
-FAIL  a note is made, typed, saved, found and put away: the focus to go back never happened
-      responds: True, threads: 1 Executive, 20 UserRequest, 23 EventPairLow, 100 Unknown; in front: ajar; keys still down: none
+FAIL  a note is made, typed, saved, found and put away: the focus to go back never happened: "LICENSE - Notepad" was in front
+      in front 30394: *30394 ours shown [Tauri Window] 'Untitled' 399,166 456x267 ex 40118; 40200 ours hidden [Tauri Window] 'Ajar' 89,82 846x571 ex 40118; 90014 shown [Shell_TrayWnd] '' 0,720 1024x48 ex 88; 250178 ours shown [Tauri Window] 'Ajar' 212,492 600x228 ex c0138; 30240 ours hidden [Tauri Window] 'Ajar' 319,144 900x900 ex 40118; 30292 ours hidden [Tauri Window] 'Ajar' 106,-34 900x900 ex 40118; 60258 shown [Notepad] 'LICENSE - Notepad' 0,420 900x330 ex 110; a04a6 shown [Notepad] 'Untitled - Notepad' -7,360 1038x367 ex 110; 3034a shown [CabinetWClass] 'pier - File Explorer' 122,70 800x600 ex 100; 1026e shown [Notepad] '*Untitled - Notepad' 156,156 768x519 ex 110; 201f8 shown [PseudoConsoleWindow] '' 0,0 0x0 ex 8000080; 40078 shown [CASCADIA_HOSTING_WINDOW_CLASS] 'Default' 18,26 1044x635 ex 200100; 202d6 shown [Notepad] 'tide notes.txt - Notepad' 156,156 768x519 ex 110; 2f007c shown [Notepad] '*Untitled - Notepad' 156,156 768x519 ex 110; 2037e shown [Notepad] 'low tide.txt - Notepad' 156,156 768x519 ex 110; 30116 ours hidden [tray_icon_app] '' 156,156 768x519 ex 80801a0; 401d0 ours shown [io.github.mazizbahoo.ajar-sic] 'io.github.mazizbahoo.ajar-siw' 0,0 16x16 ex 80800a0; 40176 ours shown [Tao Thread Event Target] '' 0,0 16x16 ex 80800a0; 10110 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 300ea shown [EdgeUiInputTopWndClass] '' 15,0 1009x4 ex 8200080; 10106 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10104 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10102 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10100 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 100b6 shown [Progman] 'Program Manager' 0,0 1024x768 ex 200080; 10210 ours hidden [MSCTFIME UI] 'MSCTFIME UI' 0,0 0x0 ex 8; 801d6 ours hidden [IME] 'Default IME' 0,0 0x0 ex 8; 
+      responds: True, threads: 1 Executive, 22 UserRequest, 17 EventPairLow, 83 Unknown; in front: ajar; keys still down: none
+      in front 250178: *250178 ours shown [Tauri Window] 'Ajar' 212,492 600x228 ex c0138; 40200 ours hidden [Tauri Window] 'Ajar' 89,82 846x571 ex 40118; 90014 shown [Shell_TrayWnd] '' 0,720 1024x48 ex 88; 30240 ours hidden [Tauri Window] 'Ajar' 319,144 900x900 ex 40118; 30292 ours hidden [Tauri Window] 'Ajar' 106,-34 900x900 ex 40118; 60258 shown [Notepad] 'LICENSE - Notepad' 0,420 900x330 ex 110; a04a6 shown [Notepad] 'Untitled - Notepad' -7,360 1038x367 ex 110; 3034a shown [CabinetWClass] 'pier - File Explorer' 122,70 800x600 ex 100; 1026e shown [Notepad] '*Untitled - Notepad' 156,156 768x519 ex 110; 201f8 shown [PseudoConsoleWindow] '' 0,0 0x0 ex 8000080; 40078 shown [CASCADIA_HOSTING_WINDOW_CLASS] 'Default' 18,26 1044x635 ex 200100; 202d6 shown [Notepad] 'tide notes.txt - Notepad' 156,156 768x519 ex 110; 2f007c shown [Notepad] '*Untitled - Notepad' 156,156 768x519 ex 110; 2037e shown [Notepad] 'low tide.txt - Notepad' 156,156 768x519 ex 110; 30116 ours hidden [tray_icon_app] '' 156,156 768x519 ex 80801a0; 401d0 ours shown [io.github.mazizbahoo.ajar-sic] 'io.github.mazizbahoo.ajar-siw' 0,0 16x16 ex 80800a0; 40176 ours shown [Tao Thread Event Target] '' 0,0 16x16 ex 80800a0; 10110 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 300ea shown [EdgeUiInputTopWndClass] '' 15,0 1009x4 ex 8200080; 10106 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10104 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10102 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 10100 shown [DummyDWMListenerWindow] '' 0,0 0x0 ex 8200080; 100b6 shown [Progman] 'Program Manager' 0,0 1024x768 ex 200080; 10210 ours hidden [MSCTFIME UI] 'MSCTFIME UI' 0,0 0x0 ex 8; 801d6 ours hidden [IME] 'Default IME' 0,0 0x0 ex 8; 
 ok    a backup is saved and read back, and settings.json follows both ways
 ok    folder sync fills a shared folder and takes what another PC wrote
 ok    links open screens, and ask before they do more
@@ -72,32 +77,32 @@ ok    memory is measured shown and hidden, and a long rest costs no time
 ok    another language comes with a relaunch
 {
   "warmShowMs": {
-    "median": 23,
-    "worst": 34,
+    "median": 25,
+    "worst": 29,
     "all": [
-      19,
-      21,
       22,
       22,
       23,
-      23,
-      23,
       24,
-      24,
-      34
+      25,
+      25,
+      26,
+      26,
+      28,
+      29
     ]
   },
-  "apps": 5,
+  "apps": 7,
   "keystrokeMs": {
-    "median": 8.9,
-    "worst": 40
+    "median": 10.3,
+    "worst": 40.8
   },
-  "currencyCard": "100 USDUS Dollar93.71 EUREuroUpdated today at 8:03 PM",
-  "timeCard": "8:03 PMUTC5:03 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.73 EUREuroUpdated today at 8:38 PM",
+  "timeCard": "8:38 PMUTC5:38 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 8:04:01 PM"
+    "Copied": "Today at 8:38:54 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -105,11 +110,11 @@ ok    another language comes with a relaunch
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 8:04:10 PM"
+    "Copied": "Today at 8:39:03 PM"
   },
   "dropTitle": "Ajar",
   "fileIndex": {
-    "ms": 43,
+    "ms": 45,
     "items": 62
   },
   "fileDetails": {
@@ -117,8 +122,8 @@ ok    another language comes with a relaunch
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 8:04 PM",
-    "Modified": "Today at 8:04 PM"
+    "Created": "Today at 8:39 PM",
+    "Modified": "Today at 8:39 PM"
   },
   "draggedApp": [
     "Calculator - Shortcut.lnk"
@@ -181,7 +186,7 @@ ok    another language comes with a relaunch
       260
     ]
   },
-  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798488388.7278678,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798490487.725307,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -223,38 +228,38 @@ ok    another language comes with a relaunch
   },
   "dictation": "No microphone is available.",
   "memoryWarmMB": {
-    "total": 278.9,
+    "total": 288.1,
     "parts": [
-      "ajar:54.7",
-      "msedgewebview2:39.2",
+      "ajar:55.8",
+      "msedgewebview2:38.6",
       "msedgewebview2:1.8",
-      "msedgewebview2:9.3",
-      "msedgewebview2:7.2",
+      "msedgewebview2:7.8",
+      "msedgewebview2:9.4",
       "msedgewebview2:2.3",
-      "msedgewebview2:100.6",
-      "msedgewebview2:21.2",
-      "msedgewebview2:20.6",
-      "msedgewebview2:19",
+      "msedgewebview2:102.9",
+      "msedgewebview2:22.5",
+      "msedgewebview2:20.5",
+      "msedgewebview2:23.5",
       "msedgewebview2:3"
     ]
   },
   "memoryHiddenMB": {
-    "total": 275.9,
+    "total": 288.2,
     "parts": [
-      "ajar:54.3",
-      "msedgewebview2:38.2",
+      "ajar:55.4",
+      "msedgewebview2:40.6",
       "msedgewebview2:1.8",
-      "msedgewebview2:7.9",
-      "msedgewebview2:7",
+      "msedgewebview2:7.5",
+      "msedgewebview2:8.2",
       "msedgewebview2:2.3",
-      "msedgewebview2:100.6",
-      "msedgewebview2:21.2",
-      "msedgewebview2:20.6",
-      "msedgewebview2:19",
+      "msedgewebview2:103",
+      "msedgewebview2:22.5",
+      "msedgewebview2:20.4",
+      "msedgewebview2:23.5",
       "msedgewebview2:3"
     ]
   },
-  "showAfterRestMs": 31,
+  "showAfterRestMs": 36,
   "failures": [
     "a file shows what it is and can be dragged out",
     "a note is made, typed, saved, found and put away"

@@ -1,31 +1,31 @@
 {
   "warmShowMs": {
-    "median": 23,
-    "worst": 34,
+    "median": 25,
+    "worst": 29,
     "all": [
-      19,
-      21,
       22,
       22,
       23,
-      23,
-      23,
       24,
-      24,
-      34
+      25,
+      25,
+      26,
+      26,
+      28,
+      29
     ]
   },
-  "apps": 5,
+  "apps": 7,
   "keystrokeMs": {
-    "median": 8.9,
-    "worst": 40
+    "median": 10.3,
+    "worst": 40.8
   },
-  "currencyCard": "100 USDUS Dollar93.71 EUREuroUpdated today at 8:03 PM",
-  "timeCard": "8:03 PMUTC5:03 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.73 EUREuroUpdated today at 8:38 PM",
+  "timeCard": "8:38 PMUTC5:38 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 8:04:01 PM"
+    "Copied": "Today at 8:38:54 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -33,11 +33,11 @@
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 8:04:10 PM"
+    "Copied": "Today at 8:39:03 PM"
   },
   "dropTitle": "Ajar",
   "fileIndex": {
-    "ms": 43,
+    "ms": 45,
     "items": 62
   },
   "fileDetails": {
@@ -45,8 +45,8 @@
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 8:04 PM",
-    "Modified": "Today at 8:04 PM"
+    "Created": "Today at 8:39 PM",
+    "Modified": "Today at 8:39 PM"
   },
   "draggedApp": [
     "Calculator - Shortcut.lnk"
@@ -109,7 +109,7 @@
       260
     ]
   },
-  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798488388.7278678,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798490487.725307,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -151,38 +151,38 @@
   },
   "dictation": "No microphone is available.",
   "memoryWarmMB": {
-    "total": 278.9,
+    "total": 288.1,
     "parts": [
-      "ajar:54.7",
-      "msedgewebview2:39.2",
+      "ajar:55.8",
+      "msedgewebview2:38.6",
       "msedgewebview2:1.8",
-      "msedgewebview2:9.3",
-      "msedgewebview2:7.2",
+      "msedgewebview2:7.8",
+      "msedgewebview2:9.4",
       "msedgewebview2:2.3",
-      "msedgewebview2:100.6",
-      "msedgewebview2:21.2",
-      "msedgewebview2:20.6",
-      "msedgewebview2:19",
+      "msedgewebview2:102.9",
+      "msedgewebview2:22.5",
+      "msedgewebview2:20.5",
+      "msedgewebview2:23.5",
       "msedgewebview2:3"
     ]
   },
   "memoryHiddenMB": {
-    "total": 275.9,
+    "total": 288.2,
     "parts": [
-      "ajar:54.3",
-      "msedgewebview2:38.2",
+      "ajar:55.4",
+      "msedgewebview2:40.6",
       "msedgewebview2:1.8",
-      "msedgewebview2:7.9",
-      "msedgewebview2:7",
+      "msedgewebview2:7.5",
+      "msedgewebview2:8.2",
       "msedgewebview2:2.3",
-      "msedgewebview2:100.6",
-      "msedgewebview2:21.2",
-      "msedgewebview2:20.6",
-      "msedgewebview2:19",
+      "msedgewebview2:103",
+      "msedgewebview2:22.5",
+      "msedgewebview2:20.4",
+      "msedgewebview2:23.5",
       "msedgewebview2:3"
     ]
   },
-  "showAfterRestMs": 31,
+  "showAfterRestMs": 36,
   "failures": [
     "a file shows what it is and can be dragged out",
     "a note is made, typed, saved, found and put away"
