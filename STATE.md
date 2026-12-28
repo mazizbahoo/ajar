@@ -39,15 +39,16 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   Windows yet.
 
 ## Half done
-- A few sentences the Windows side builds itself may still be English. The AI texts are not translated yet.
+- A few sentences the Windows side builds itself may still be English.
 - Stage 1: Check for Updates in the tray (stage 7).
 - Memory asleep is not measured.
 
 ## Next step
-- Stage 6: the AI settings page is done (`crates/app/src/settings/ai.rs`); now plan usage, Quick Actions, dictation,
-  calendar, camera, dictionary; then translate the AI texts and add the chat to `scripts/windows/drive.mjs`.
+- Stage 6: chats, their settings and plan usage are done (`crates/app/src/ai/usage.rs`, the tray panel in `flyout.rs`). Next: Quick Actions, then
+  dictation, calendar (its menu uses the same panel), camera, dictionary, the AI categories of folder sync; add chat, AI settings and plan usage
+  to `scripts/windows/drive.mjs`. New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then write what it names.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs`, `shots-sync.mjs`, `shots-chat.mjs`, `shots-ai-settings.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs`, `shots-sync.mjs`, `shots-chat.mjs`, `shots-ai-settings.mjs`, `shots-usage.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

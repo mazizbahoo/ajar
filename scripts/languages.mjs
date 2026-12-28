@@ -78,17 +78,18 @@ function save(all, wanted) {
     writeFileSync(`ui/src/locale/${language}.json`, `${JSON.stringify(Object.fromEntries(own), null, 1)}\n`);
   }
 }
-const forms = (text) => (typeof text === 'string' ? [text] : Object.values(text));
+/** The form for one may write its number as a word. */
+const counted = (text) => (typeof text === 'string' ? [text] : Object.entries(text).filter(([form]) => form !== 'one').map(([, t]) => t));
 /** The values a text takes, each by its number. */
 function values(text) {
   let next = 0;
-  return [...text.matchAll(/%(?:(\d+)\$)?@/g)].map((m) => (m[1] ? Number(m[1]) - 1 : next++)).sort().join();
+  return [...new Set([...text.matchAll(/%(?:(\d+)\$)?@/g)].map((m) => (m[1] ? Number(m[1]) - 1 : next++)))].sort().join();
 }
 function missing(all, wanted) {
   const out = [];
   for (const key of wanted.keys()) {
     const lacks = LANGUAGES.filter((l) => !all[l][key]);
-    const wrong = LANGUAGES.filter((l) => all[l][key] && forms(all[l][key]).some((f) => values(f) !== values(key)));
+    const wrong = LANGUAGES.filter((l) => all[l][key] && counted(all[l][key]).some((f) => values(f) !== values(key)));
     if (lacks.length || wrong.length) out.push({ key, lacks, wrong });
   }
   return out;
@@ -97,7 +98,8 @@ function missing(all, wanted) {
 /** The original's texts under the key they would have here. */
 function theirs(root) {
   const out = new Map();
-  const norm = (s) => s.replace(/%(\d+\$)?(?:lld|ld|llu|d|@)/g, '%$1@').replaceAll('%%', '%');
+  const keys = (s) => s.replace(/⇧⌘(?=\w$)/, 'Ctrl Shift ').replace(/⌘(?=\w$)/, 'Ctrl ');
+  const norm = (s) => keys(s).replace(/%(\d+\$)?(?:lld|ld|llu|d|@)/g, '%$1@').replaceAll('%%', '%');
   const WORDS = [[/\bthis Mac\b/g, 'this PC'], [/\bMac\b/g, 'PC'], [/\bmacOS\b/g, 'Windows'], [/\bSystem Settings\b/g, 'Windows Settings']];
   for (const file of ['Tinycast/Resources/Localizable.xcstrings', 'Packages/CalculatorEngine/Sources/CalculatorEngine/Resources/Localizable.xcstrings']) {
     for (const [source, entry] of Object.entries(JSON.parse(readFileSync(join(root, file), 'utf8')).strings)) {
