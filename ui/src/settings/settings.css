@@ -171,7 +171,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  /* As wide as the form below, so both begin at the same edge. */
+  width: 100%;
+  max-width: 760px;
   height: 48px;
+  margin: 0 auto;
   padding: 0 20px;
 }
 .settings-detail h1 {
@@ -180,7 +184,6 @@
 .settings-way {
   display: flex;
   gap: 4px;
-  margin-left: -4px;
 }
 .settings .settings-way button {
   display: grid;
