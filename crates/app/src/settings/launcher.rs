@@ -265,9 +265,12 @@ impl Page<'_> {
 impl Core {
     /// Every destination there is right now, switched on or not, in the user's order.
     pub(crate) fn offered_fallbacks(&self) -> Vec<Fallback> {
+        let shown = Visibility::load(&self.defaults);
+        // The commands page is Define's only switch, so hiding the command there hides this too.
+        let is_shown = |f: &BuiltinFallback| *f != BuiltinFallback::Define || shown.is_visible(&AppEntry::command(f.command()));
         let available: Vec<Fallback> = BuiltinFallback::ALL
             .into_iter()
-            .filter(|f| self.offers(f.command()))
+            .filter(|f| self.offers(f.command()) && is_shown(f))
             .map(Fallback::Builtin)
             .chain(self.fallback_quicklinks().into_iter().map(|q| Fallback::Quicklink(q.id.to_string())))
             .collect();

@@ -12,6 +12,7 @@ ajar-platform = { path = "../platform" }
 ajar-extension = { path = "../extension" }
 serde.workspace = true
 serde_json.workspace = true
+url = "2"
 uuid = { version = "1", features = ["v4"] }
 image = { version = "0.25", default-features = false, features = ["png", "bmp"] }
 

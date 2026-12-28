@@ -50,6 +50,7 @@
   "bolt.fill": "Zap",
   "book": "Book",
   "book.closed": "Book",
+  "text.book.closed": "BookType",
   "book.closed.fill": "BookText",
   "bookmark": "Bookmark",
   "brain": "Brain",

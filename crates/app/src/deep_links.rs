@@ -272,6 +272,7 @@ impl Core {
             CommandId::SearchQuicklinks => PaletteMode::Quicklinks,
             CommandId::SearchFiles => PaletteMode::FileSearch,
             CommandId::SearchSnippets => PaletteMode::Snippets,
+            CommandId::Define => PaletteMode::Dictionary,
             CommandId::SearchCustomCommands => PaletteMode::CustomCommands,
             CommandId::SearchMenuItems => PaletteMode::MenuSearch,
             CommandId::SwitchWindows => PaletteMode::SwitchWindows,

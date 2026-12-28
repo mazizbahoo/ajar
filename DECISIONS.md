@@ -408,3 +408,8 @@ Dismissing the panel also stops a reply that is still coming, for nothing could 
 **The language in the panel's title is the browser's own list.** The panel ends where its text does, and only that list reaches past the window.
 
 **A Quick Action on one of our notes goes through the note's own window.** UI Automation would read our page like any other app's, but undo and the note's caret stay right this way.
+
+**Define Word brings its own English dictionary: WordNet 3.1, with sounds from CMUdict.** Windows has no dictionary that apps can read, and asking a website would send every keystroke away.
+Six megabytes, part of the program and read block by block. The reader of Apple's dictionary pages has nothing to read here, so it is not ported.
+
+**"Open in Dictionary" is "Open in Wiktionary".** It is the fuller dictionary for other words and languages, in the interface's language, and opens in the browser only when asked to.

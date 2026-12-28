@@ -92,7 +92,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-deeplinks-copy-deeplink | Copy Deeplink | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
 | F-deeplinks-focus | Focus | deeplinks | done | crates/app/tests/deep_links.rs; Windows run of b8f4242: 100-link-question, 101-link-ran |
 | F-deeplinks-karabiner-elements | Karabiner-Elements | deeplinks | impossible | macOS only; docs/deeplinks.md has one for AutoHotkey |
-| F-dictionary-actions | Actions | dictionary | to do | – |
+| F-dictionary-actions | Actions | dictionary | done | crates/app/tests/dictionary.rs, crates/core/tests/dictionary.rs, scripts/ui/shots-dictionary.mjs; English only, from WordNet |
 | F-emoji-search | Search | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | F-emoji-rendering | Rendering | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | F-emoji-categories-pins-and-density | Categories, pins and density | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
@@ -439,7 +439,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-run-shell-command | Run Shell Command | – | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
 | C-create-custom-command | Create Custom Command | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | C-search-custom-commands | Search Custom Commands | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
-| C-define | Define Word | – | to do | – |
+| C-define | Define Word | – | done | crates/app/tests/dictionary.rs, crates/core/tests/dictionary.rs, scripts/ui/shots-dictionary.mjs; English only, from WordNet |
 | C-join-next-meeting | Join Next Meeting | – | to do | – |
 | C-my-schedule | My Schedule | – | to do | – |
 | C-create-event | Create Event | – | to do | – |

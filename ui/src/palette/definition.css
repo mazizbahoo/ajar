@@ -1,0 +1,93 @@
+.definition {
+  /* Sense numbers hang in it, so every definition, bullet and note starts on one line. */
+  --column: calc(var(--space-xxl) + var(--space-sm));
+  padding: calc(var(--size-header-height) + var(--size-header-padding) + var(--space-md)) var(--space-xxl) calc(var(--size-bottom-bar-height) + var(--space-xxl));
+  user-select: text;
+  cursor: text;
+  font-size: var(--type-row-title-size);
+}
+.definition > * {
+  margin: var(--space-md) 0 0;
+}
+.definition > :first-child {
+  margin-top: 0;
+}
+.definition > h1 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-md);
+  font-size: var(--type-calc-result-size);
+  font-weight: 700;
+}
+/* Another word's page follows the one before it, so it needs the room of a new entry. */
+.definition > h1:not(:first-child) {
+  margin-top: calc(var(--space-md) + var(--space-xxxl));
+}
+.definition sup {
+  margin-left: var(--space-xxs);
+  color: var(--color-text-secondary);
+  font-size: var(--type-key-cap-size);
+  font-weight: 400;
+}
+.definition small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-title-size);
+  font-weight: 400;
+}
+.definition > h2 {
+  margin-top: calc(var(--space-md) + var(--space-xl));
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px solid var(--color-separator);
+  color: var(--color-text-tertiary);
+  font-size: var(--type-section-header-size);
+  font-weight: var(--type-section-header-weight);
+}
+.definition > [data-kind='partOfSpeech'] {
+  margin-top: calc(var(--space-md) + var(--space-xs));
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+}
+.definition > [data-kind='sense'],
+.definition > [data-kind='subsense'] {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+.definition > [data-kind='subsense'],
+.definition > [data-kind='paragraph'] {
+  padding-left: var(--column);
+}
+.definition b {
+  flex: none;
+  width: var(--space-xxl);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  text-align: right;
+}
+.definition i {
+  color: var(--color-text-tertiary);
+  font-style: normal;
+}
+.definition > [data-kind='note'] {
+  margin-left: var(--column);
+  padding: var(--space-md) var(--space-xl);
+  border: 1px solid var(--color-card-stroke);
+  border-radius: var(--radius-row);
+  background: var(--color-card-fill);
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+}
+.definition [data-style='example'] {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+.definition [data-style='label'] {
+  color: var(--color-text-secondary);
+}
+.definition [data-style='strong'] {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+.definition [data-style='italic'] {
+  font-style: italic;
+}

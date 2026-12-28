@@ -197,6 +197,7 @@ pub struct Core {
     pub running: HashSet<String>,
     pub calc: calculator::Calculator,
     pub clip: clipboard::Clipboard,
+    pub dictionary: screens::dictionary::Dictionary,
     pub emoji: emoji::Emoji,
     pub files: files::Files,
     pub previews: preview::Previews,
@@ -314,6 +315,7 @@ impl App {
                 running: HashSet::new(),
                 calc,
                 clip: clipboard::Clipboard::new(&data),
+                dictionary: Default::default(),
                 emoji: emoji::Emoji::new(&data.read(FREQUENT_EMOJI), &data.read(PINNED_EMOJI)),
                 files: files::Files::new(data.path()),
                 previews: Default::default(),
@@ -619,7 +621,7 @@ impl Core {
             CommandId::QuickAI | CommandId::AiChat => self.defaults.bool(Key::AiEnabled),
             CommandId::FixGrammar | CommandId::Rewrite | CommandId::Translate | CommandId::Summarize => self.defaults.bool(Key::QuickActionsEnabled),
             // Needs no library: it runs what is typed.
-            CommandId::RunShellCommand => true,
+            CommandId::RunShellCommand | CommandId::Define => true,
             _ => false,
         }
     }
@@ -770,6 +772,7 @@ impl Core {
             CommandId::SearchEmoji => self.toggle_palette(Some(PaletteMode::Emoji)),
             CommandId::SearchFiles => self.toggle_palette(Some(PaletteMode::FileSearch)),
             CommandId::SearchSnippets => self.toggle_palette(Some(PaletteMode::Snippets)),
+            CommandId::Define => self.toggle_palette(Some(PaletteMode::Dictionary)),
             CommandId::CreateSnippet => self.create_snippet_from_selection(),
             CommandId::ShowNotes => self.toggle_notes(),
             CommandId::CreateNote => self.create_note(""),
@@ -834,6 +837,7 @@ impl Core {
             Fallback::Builtin(b) if b.command() == CommandId::SearchFiles => {
                 self.show_palette(PaletteMode::FileSearch, false, Some(&query))
             }
+            Fallback::Builtin(b) if b.command() == CommandId::Define => self.show_palette(PaletteMode::Dictionary, false, Some(&query)),
             Fallback::Builtin(b) if b.command() == CommandId::QuickAI => self.ask_quick_ai(&query),
             Fallback::Builtin(b) if b.command() == CommandId::RunShellCommand => self.run_shell_line(&query),
             Fallback::Builtin(b) => self.run_command(b.command()),

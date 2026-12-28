@@ -14,6 +14,7 @@ pub mod color;
 pub mod custom_commands;
 pub mod date_format;
 pub mod deeplink;
+pub mod dictionary;
 pub mod emoji;
 pub mod extensions;
 pub mod files;

@@ -4,6 +4,7 @@ pub mod calculator_history;
 pub mod chat;
 pub mod clipboard;
 pub mod custom_commands;
+pub mod dictionary;
 pub mod emoji;
 pub mod extension;
 pub mod files;
@@ -148,6 +149,7 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::Launcher => &launcher::Launcher,
         PaletteMode::Clipboard => &clipboard::Clipboard,
         PaletteMode::Emoji => &emoji::EmojiGrid,
+        PaletteMode::Dictionary => &dictionary::Page,
         PaletteMode::FileSearch => &files::Files,
         PaletteMode::CalculatorHistory => &calculator_history::CalculatorHistory,
         PaletteMode::Snippets => &snippets::Browser,

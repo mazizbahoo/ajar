@@ -73,7 +73,18 @@ export type Body =
   | { kind: 'grid'; sections: Section[]; empty: string; columns: number }
   | { kind: 'page'; page: 'form'; data: FormPage }
   | { kind: 'page'; page: 'extension'; data: Drawn }
-  | { kind: 'page'; page: 'chat'; data: QuickChat };
+  | { kind: 'page'; page: 'chat'; data: QuickChat }
+  | { kind: 'page'; page: 'dictionary'; data: DictionaryEntry };
+export type DictionaryRun = { text: string; style: 'plain' | 'example' | 'label' | 'strong' | 'italic' };
+export type DictionaryBlock =
+  | { kind: 'headword'; word: string; homograph: string | null; pronunciation: string | null }
+  | { kind: 'sense'; number: string | null; runs: DictionaryRun[] }
+  | { kind: 'section'; title: string }
+  | { kind: 'partOfSpeech' | 'subsense' | 'note' | 'paragraph'; runs: DictionaryRun[] };
+export interface DictionaryEntry {
+  term: string;
+  blocks: DictionaryBlock[];
+}
 /** Quick AI, as far as the chat itself doesn't tell it. */
 export interface QuickChat {
   empty: { message: string | null } | null;

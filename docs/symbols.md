@@ -56,6 +56,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `bolt.fill` | Zap |
 | `book` | Book |
 | `book.closed` | Book |
+| `text.book.closed` | BookType |
 | `book.closed.fill` | BookText |
 | `bookmark` | Bookmark |
 | `brain` | Brain |
