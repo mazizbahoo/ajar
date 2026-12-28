@@ -175,7 +175,7 @@ impl Core {
     pub(super) fn edit(&mut self, args: &Value) -> Option<Value> {
         let (what, value) = (args["what"].as_str()?, &args["value"]);
         if self.settings.editor.is_none() {
-            return self.edit_extension_panel(what).or_else(|| self.edit_ai_panel(what));
+            return self.edit_extension_panel(what).or_else(|| self.edit_ai_panel(what)).or_else(|| self.edit_calendar_panel(what));
         }
         match what {
             "save" => {

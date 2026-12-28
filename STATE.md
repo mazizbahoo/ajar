@@ -41,15 +41,21 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Quick Actions: the four and the user's own, the result panel, notes as a target, their Settings page and editors, and folder sync of presets, chats,
   actions and MCP servers. Tested here and in Chrome; the Windows steps are 32–35 in `scripts/windows/drive.mjs`.
 
+- The dictionary (Define Word), offline and English only. Tested here and in Chrome (`shots-dictionary.mjs`).
+
 ## Half done
+- Calendar: reading (`ajar-core::calendar`) is done and tested. The app side is written but has no tests or shots of its own:
+  `crates/app/src/calendar`, `screens/schedule.rs`, `settings/calendar.rs`, launcher card and rows, agenda card, tray icon and its panel.
+  Its texts lack translations (`scripts/languages.mjs check` names 120), so the Windows workflow fails until they are written, and
+  `every_page_has_what_the_search_leads_to` fails until the camera brings its Camera Preview switch.
 - A few sentences the Windows side builds itself may still be English.
 - Stage 1: Check for Updates in the tray (stage 7).
 - Memory asleep is not measured.
 
 ## Next step
-- Stage 6: chats, their settings and plan usage are done (`crates/app/src/ai/usage.rs`, the tray panel in `flyout.rs`). Next: Quick Actions, then
-  dictation, calendar (its menu uses the same panel), camera, dictionary, the AI categories of folder sync; add chat, AI settings and plan usage
-  to `scripts/windows/drive.mjs`. New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then write what it names.
+- Stage 6: tests in `crates/app/tests/calendar.rs`, shots on port 4899, translations, Windows steps, DECISIONS and PARITY for the calendar.
+  Then the camera preview, dictation, and the stage's review. New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then write
+  what it names.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,

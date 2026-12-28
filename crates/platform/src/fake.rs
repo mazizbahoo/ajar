@@ -103,6 +103,10 @@ pub struct Fake {
     pub tools: Mutex<BTreeMap<String, Option<PathBuf>>>,
     /// What is selected in File Explorer, when that is in front.
     pub selected: Mutex<Option<Vec<String>>>,
+    /// Links that some app opens.
+    pub schemes: Mutex<BTreeSet<String>>,
+    /// What opens calendar files: its program and its name.
+    pub calendar_app: Mutex<Option<(String, String)>>,
 }
 /// The made-up desktop. Window 1 is in front, on the first of two displays.
 pub struct Desk {
@@ -797,6 +801,12 @@ impl Platform for Fake {
     fn register_links(&self, _: &str, _: &str) -> Result<()> {
         Ok(())
     }
+    fn handles_links(&self, scheme: &str) -> bool {
+        self.schemes.lock().unwrap().contains(scheme)
+    }
+    fn browsers(&self) -> Vec<(String, String)> {
+        [("c:\\firefox\\firefox.exe", "Firefox"), ("c:\\edge\\msedge.exe", "Microsoft Edge")].map(|(i, n)| (i.into(), n.into())).into()
+    }
     fn borrow_links(&self, scheme: &str, _: &str, on: bool) -> Result<()> {
         self.log(format!("borrow {scheme} {on}"));
         Ok(())
@@ -850,6 +860,9 @@ impl Platform for Fake {
         self.selected.lock().unwrap().clone()
     }
     fn opener(&self, path: &str) -> Option<(String, String)> {
+        if path.ends_with(".ics") {
+            return self.calendar_app.lock().unwrap().clone();
+        }
         path.ends_with(".txt").then(|| ("C:\\Windows\\notepad.exe".into(), "Notepad".into()))
     }
     fn set_starts_at_login(&self, on: bool) -> Result<()> {

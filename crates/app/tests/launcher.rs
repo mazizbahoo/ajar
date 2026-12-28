@@ -275,10 +275,10 @@ fn fallbacks_trail_every_query_and_follow_their_features() {
     let r = Rig::expanded();
     assert_eq!(fallbacks(&r), [""; 0], "nothing typed, nothing to pass on");
     r.send("palette.query", json!({ "text": "zzzz" }));
-    assert_eq!(fallbacks(&r), ["Run Shell Command"], "file search is off at first");
+    assert_eq!(fallbacks(&r), ["Run Shell Command", "Define Word"], "file search is off at first");
     r.app.with(|c| c.set_setting(Key::FileSearchEnabled, true.into()));
     r.send("palette.query", json!({ "text": "paint" }));
-    assert_eq!(fallbacks(&r), ["Search Files", "Run Shell Command"]);
+    assert_eq!(fallbacks(&r), ["Search Files", "Run Shell Command", "Define Word"]);
     assert_eq!(r.selected(), "Paint", "a fallback never leads");
 }
 #[test]
@@ -290,13 +290,13 @@ fn their_order_and_switches_are_kept() {
         Fallback::set_order(&mut c.defaults, all);
     });
     r.send("palette.query", json!({ "text": "zzzz" }));
-    assert_eq!(fallbacks(&r), ["Run Shell Command", "Search Files"]);
+    assert_eq!(fallbacks(&r), ["Define Word", "Run Shell Command", "Search Files"]);
     r.app.with(|c| {
         let id = c.fallbacks("x")[0].0.id();
         Fallback::set_enabled(&mut c.defaults, &id, false);
     });
     r.send("palette.query", json!({ "text": "zzz" }));
-    assert_eq!(fallbacks(&r), ["Search Files"]);
+    assert_eq!(fallbacks(&r), ["Run Shell Command", "Search Files"]);
 }
 #[test]
 fn a_fallback_takes_the_query_along() {

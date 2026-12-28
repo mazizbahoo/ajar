@@ -39,6 +39,36 @@ export interface Row {
   drags?: boolean;
   /** When it was, in seconds; its time stands at the end. */
   at?: number;
+  meeting?: Meeting;
+}
+/** What a meeting's row says besides its title. */
+export interface Meeting {
+  color: string | null;
+  range: string;
+  is_live: boolean;
+  pill: string | null;
+  is_imminent: boolean;
+  /** The longest texts the pill can have: their room is always kept. */
+  room: [string, string];
+}
+export interface MeetingCard {
+  kind: 'meeting';
+  symbol: string;
+  title: string;
+  color: string | null;
+  subtitle: string;
+  countdown: string;
+}
+export interface MeetingPage {
+  id: string;
+  symbol: string;
+  title: string;
+  color: string | null;
+  says: string;
+  location: string | null;
+  notes: string | null;
+  attendees: { name: string; symbol: string; tone: string; says: string; role: string | null }[];
+  words: { attendees: string; notes: string };
 }
 /** What stands where rows would be. */
 export type Empty = string | { text: string; detail: string; symbol: string };
@@ -60,7 +90,7 @@ export interface ColorCard {
   leftBadge: string;
   css: string;
 }
-export type Card = CalcCard | ColorCard | { kind: 'widgets' };
+export type Card = CalcCard | ColorCard | MeetingCard | { kind: 'widgets' };
 
 export interface Section {
   title?: string;
@@ -74,7 +104,8 @@ export type Body =
   | { kind: 'page'; page: 'form'; data: FormPage }
   | { kind: 'page'; page: 'extension'; data: Drawn }
   | { kind: 'page'; page: 'chat'; data: QuickChat }
-  | { kind: 'page'; page: 'dictionary'; data: DictionaryEntry };
+  | { kind: 'page'; page: 'dictionary'; data: DictionaryEntry }
+  | { kind: 'page'; page: 'meeting'; data: MeetingPage };
 export type DictionaryRun = { text: string; style: 'plain' | 'example' | 'label' | 'strong' | 'italic' };
 export type DictionaryBlock =
   | { kind: 'headword'; word: string; homograph: string | null; pronunciation: string | null }
@@ -95,6 +126,7 @@ export type FormField = { id: string; title: string } & (
   | { kind: 'text'; value: string; placeholder: string; label: string; hint: string; button?: { id: string; title: string }; note?: string; icon?: { id: string; symbol: string; label: string; help: string; open: boolean } }
   | { kind: 'area'; value: string; label: string; note?: string; menu?: { id: string; title: string }; menuOpen?: boolean; single?: boolean; code?: boolean; preview?: { text: string; symbol?: string; warns?: boolean } | null }
   | { kind: 'check'; value: boolean; hint: string }
+  | { kind: 'note'; text: string }
   | { kind: 'arguments'; rows: { id: string; value: string; optional: boolean }[]; full: boolean; note: string; words: { name: string; optional: string; remove: string; add: string } }
   | { kind: 'choice'; value: string; icon: Icon | null; open: boolean }
   | { kind: 'group'; fields: FormField[] }

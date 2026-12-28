@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Usage,
+    Calendar,
 }
 type Act = Box<dyn Fn(&mut Core) + Send + Sync>;
 
@@ -26,6 +27,11 @@ pub struct Item {
     items: Vec<Row>,
     act: Option<Act>,
     stays: bool,
+    symbol: Option<&'static str>,
+    /// Paints the symbol. Empty is a calendar without a colour.
+    color: Option<String>,
+    /// Also chosen by this key.
+    key: Option<&'static str>,
 }
 impl Item {
     pub fn new(title: impl Into<String>, act: impl Fn(&mut Core) + Send + Sync + 'static) -> Self {
@@ -33,13 +39,21 @@ impl Item {
     }
     /// Only tells something.
     pub fn says(title: impl Into<String>) -> Self {
-        Self { title: title.into(), sub: None, is_on: false, items: vec![], act: None, stays: false }
+        Self { title: title.into(), sub: None, is_on: false, items: vec![], act: None, stays: false, symbol: None, color: None, key: None }
     }
     pub fn more(title: impl Into<String>, items: Vec<Row>) -> Self {
         Self { items, ..Self::says(title) }
     }
     pub fn sub(mut self, sub: String) -> Self {
         self.sub = Some(sub);
+        self
+    }
+    pub fn icon(mut self, symbol: &'static str, color: Option<String>) -> Self {
+        (self.symbol, self.color) = (Some(symbol), color);
+        self
+    }
+    pub fn key(mut self, key: &'static str) -> Self {
+        self.key = Some(key);
         self
     }
     pub fn on(mut self, on: bool) -> Self {
@@ -75,7 +89,8 @@ fn view(rows: &[Row], at: &str) -> Vec<Value> {
             let id = format!("{at}{i}");
             let items = view(&item.items, &format!("{id}."));
             let is_enabled = item.act.is_some() || !items.is_empty();
-            json!({ "k": "item", "id": id, "title": item.title, "sub": item.sub, "on": item.is_on, "enabled": is_enabled, "items": items })
+            json!({ "k": "item", "id": id, "title": item.title, "sub": item.sub, "on": item.is_on, "enabled": is_enabled, "items": items,
+                    "symbol": item.symbol, "color": item.color, "key": item.key })
         }
     };
     rows.iter().enumerate().map(one).collect()
@@ -92,6 +107,7 @@ impl Core {
         self.flyout.open = Some(kind);
         match kind {
             Kind::Usage => self.refresh_usage(false),
+            Kind::Calendar => {}
         }
     }
     pub(crate) fn close_flyout(&mut self) {
@@ -107,6 +123,7 @@ impl Core {
     fn flyout_rows(&self) -> Vec<Row> {
         match self.flyout.open {
             Some(Kind::Usage) => self.usage_rows(),
+            Some(Kind::Calendar) => self.calendar_rows(),
             None => vec![],
         }
     }

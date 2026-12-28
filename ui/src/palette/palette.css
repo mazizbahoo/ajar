@@ -1165,3 +1165,94 @@
   color: var(--color-text-tertiary);
   font-size: var(--type-row-trailing-size);
 }
+
+/* Meetings: the bar of their calendar, their time, and the card of the one to join. */
+.calendar-bar {
+  flex: none;
+  width: var(--size-calendar-bar-width);
+  height: var(--size-calendar-bar-height);
+  border-radius: var(--size-calendar-bar-width);
+}
+.color-dot {
+  flex: none;
+  width: var(--size-color-dot);
+  height: var(--size-color-dot);
+  border-radius: 50%;
+}
+.row[data-style='meeting'] .row-icon .symbol {
+  width: calc(var(--size-result-row-icon) * 0.7);
+  height: calc(var(--size-result-row-icon) * 0.7);
+  color: var(--color-text-secondary);
+}
+.row[data-style='meeting'][data-live] .row-icon .symbol {
+  color: var(--color-primary-action);
+}
+.meeting-timing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-variant-numeric: tabular-nums;
+}
+.meeting-timing[data-live] {
+  color: var(--color-text-primary);
+}
+.meeting-pill {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-xxs) var(--space-sm);
+  border-radius: var(--radius-key-cap);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.meeting-pill > span {
+  grid-area: 1 / 1;
+}
+.meeting-pill [data-room] {
+  visibility: hidden;
+}
+.meeting-pill[data-on] {
+  background: var(--color-control-surface);
+}
+.meeting-pill[data-imminent] {
+  color: var(--color-text-primary);
+}
+.lead-card[data-kind='meeting'] {
+  justify-content: flex-start;
+  gap: var(--space-xl);
+  padding: var(--space-xxl) var(--space-xl);
+}
+.lead-card[data-kind='meeting'] > .symbol {
+  flex: none;
+  width: var(--size-header-icon-slot);
+  height: var(--size-header-icon-slot);
+  color: var(--color-text-secondary);
+}
+.meeting-words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.meeting-says {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: calc(16px * var(--scale));
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+}
+.meeting-says span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meeting-countdown {
+  flex: none;
+  padding: var(--space-xxs) var(--space-md);
+  border-radius: var(--radius-key-cap);
+  background: var(--color-control-surface);
+  font-size: var(--type-row-title-size);
+  font-weight: 500;
+}

@@ -3,6 +3,7 @@
 pub mod ai;
 mod backup;
 pub mod calculator;
+pub mod calendar;
 mod chat_window;
 pub mod clipboard;
 pub mod custom_commands;
@@ -89,6 +90,8 @@ pub trait Host: Send + Sync + 'static {
     fn show_notes_tray(&self, on: bool);
     /// The ring that fills as an AI plan is used, or nothing to take it away.
     fn show_usage_tray(&self, gauge: Option<ai::gauge::Gauge>);
+    /// The calendar's own icon, or none.
+    fn show_calendar_tray(&self, icon: Option<calendar::icon::TrayIcon>);
     /// The icons of extension commands there, all of them each time.
     fn show_command_trays(&self, items: Vec<extensions::TrayItem>);
     /// Gives the note's window the height of its text, or its own where there is none, but never less than `room`.
@@ -220,6 +223,7 @@ pub struct Core {
     pub(crate) backup: backup::Backup,
     pub ai: ai::state::Ai,
     usage: ai::usage::Usage,
+    calendar: calendar::Meetings,
     flyout: flyout::Flyout,
     pub quick: quick_actions::QuickActions,
     pub mcp: mcp::Mcp,
@@ -303,6 +307,7 @@ impl App {
                 sync: Default::default(),
                 ai: ai::state::Ai::new(data.path(), now),
                 usage: Default::default(),
+                calendar: Default::default(),
                 flyout: Default::default(),
                 quick: quick_actions::QuickActions::new(data.path()),
                 mcp: Default::default(),
@@ -380,6 +385,7 @@ impl App {
             c.recover_parked_windows();
             c.background(|p| p.leave_fullscreens(), |_, ()| {});
             c.refresh_apps();
+            c.reload_calendars();
             c.activate_hotkeys();
         });
         app
@@ -620,6 +626,9 @@ impl Core {
             CommandId::ShowNotes | CommandId::CreateNote | CommandId::SearchNotes => self.defaults.bool(Key::NotesEnabled),
             CommandId::QuickAI | CommandId::AiChat => self.defaults.bool(Key::AiEnabled),
             CommandId::FixGrammar | CommandId::Rewrite | CommandId::Translate | CommandId::Summarize => self.defaults.bool(Key::QuickActionsEnabled),
+            CommandId::JoinNextMeeting | CommandId::MySchedule | CommandId::CreateEvent | CommandId::CopyMeetingLink | CommandId::OpenInCalendar => {
+                self.calendar_is_on()
+            }
             // Needs no library: it runs what is typed.
             CommandId::RunShellCommand | CommandId::Define => true,
             _ => false,
@@ -729,6 +738,10 @@ impl Core {
         } else if let Some(id) = Quicklink::id_of(&e.id) {
             // Before the palette goes: one that has to ask first stays up.
             self.open_quicklink(id, false, self.typed_arguments(&e.id));
+        } else if e.kind == Kind::Meeting {
+            if let Some(meeting) = self.meeting_of_entry(&e.id).cloned() {
+                self.join(&meeting, false);
+            }
         } else if let Some(id) = ajar_core::quick_actions::Custom::id_of(&e.id) {
             self.run_own_action(id);
         } else if let Some(id) = CustomCommand::id_of(&e.id) {
@@ -749,7 +762,7 @@ impl Core {
     }
     /// Remembered before the launch, so the next search already knows; a category word teaches nothing.
     fn learn(&mut self, e: &AppEntry) {
-        if e.is_query_driven() {
+        if e.is_query_driven() || e.kind == Kind::Meeting {
             return;
         }
         let query = self.palette.query().to_owned();
@@ -797,6 +810,7 @@ impl Core {
             CommandId::TidyCurrentRoom => self.tidy_current_room(),
             CommandId::QuickAI => self.toggle_quick_ai(),
             CommandId::AiChat => self.toggle_chat_window(),
+            _ if calendar::COMMANDS.contains(&command) => self.run_calendar_command(command),
             _ => {
                 if let Some(action) = BuiltIn::of_command(command) {
                     self.run_quick_action(Action::BuiltIn(action));
@@ -1082,6 +1096,7 @@ impl Core {
         self.extensions_setting_changed(key);
         self.ai_setting_changed(key);
         self.quick_actions_setting_changed(key);
+        self.calendar_setting_changed(key);
         if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
             self.publish_window_commands();
         }

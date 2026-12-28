@@ -627,6 +627,10 @@ pub trait Platform: Send + Sync + 'static {
     fn selected_files(&self, app: &FrontApp) -> Option<Vec<String>>;
     /// The program that opens this file, and what it is called.
     fn opener(&self, path: &str) -> Option<(String, String)>;
+    /// Whether some app opens links that start with `scheme`.
+    fn handles_links(&self, scheme: &str) -> bool;
+    /// The browsers there are, each as `AppInfo::identity` spells it and by its name.
+    fn browsers(&self) -> Vec<(String, String)>;
     /// Takes links that start with `scheme`, but only while no other program does, or gives them back.
     fn borrow_links(&self, scheme: &str, name: &str, on: bool) -> Result<()>;
     /// Reads only the counters of these widgets.

@@ -33,7 +33,7 @@ pub enum OpenMenu {
 
 /// The menu under a form's text, opened like a header control's.
 pub const PLACEHOLDERS: &str = "placeholders";
-const FORM_MENUS: [&str; 5] = [crate::screens::chat::ATTACHMENTS, crate::screens::extension::FIELD_MENU, PLACEHOLDERS, crate::screens::quicklinks::ICON_MENU, crate::screens::quicklinks::APP_MENU];
+const FORM_MENUS: [&str; 7] = [crate::screens::schedule::START_MENU, crate::screens::schedule::DURATION_MENU, crate::screens::chat::ATTACHMENTS, crate::screens::extension::FIELD_MENU, PLACEHOLDERS, crate::screens::quicklinks::ICON_MENU, crate::screens::quicklinks::APP_MENU];
 
 /// What only the palette's own drawing needs, beside `PaletteState`.
 #[derive(Default)]
@@ -409,6 +409,7 @@ impl Core {
         self.sync_switcher();
         self.sync_menus();
         self.sync_uninstall();
+        self.sync_calendar();
         self.sync_widgets();
         self.sync_extension();
         self.sync_quick_chat();

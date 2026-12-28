@@ -11,6 +11,7 @@ import { CompactBar } from './CompactBar';
 import { installKeys } from './keys';
 import { MenuLayer } from './PopoverMenu';
 import { Definition } from './Definition';
+import { MeetingDetails } from './MeetingPage';
 import { Form } from './Form';
 import { Grid } from './Grid';
 import { Results } from './Results';
@@ -85,6 +86,11 @@ export function Palette({ look }: { look: Look }) {
           <Definition key={view.body.data.term} entry={view.body.data} scale={look.scale} />
         </div>
       )}
+      {!compact && view.body?.kind === 'page' && view.body.page === 'meeting' && (
+        <div className="content">
+          <MeetingDetails key={view.body.data.id} meeting={view.body.data} scale={look.scale} />
+        </div>
+      )}
       {!compact && view.body?.kind === 'page' && view.body.page === 'extension' && (
         <div className="content">
           <Suspense>
@@ -110,7 +116,7 @@ export function Palette({ look }: { look: Look }) {
 
 /** The keyboard belongs to the text fields: nothing else that is clicked, a player's buttons included, takes it. */
 function keepFocus(e: React.MouseEvent) {
-  if (!(e.target as Element).closest('input, textarea, [data-selectable], .clip-text, .definition')) e.preventDefault();
+  if (!(e.target as Element).closest('input, textarea, [data-selectable], .clip-text, .definition, .meeting-page')) e.preventDefault();
 }
 /** Files and pictures are attached to a chat; words go into the field. */
 function paste(e: React.ClipboardEvent, mode: string) {

@@ -1,6 +1,7 @@
 use crate::art::{TRAY_DARK, TRAY_LIGHT};
 use crate::shell::Shell;
 use ajar_app::ai::gauge::Gauge;
+use ajar_app::calendar::icon::TrayIcon as Meeting;
 use ajar_app::extensions::{TrayItem, TrayMenu};
 use ajar_app::flyout::Kind;
 use ajar_core::brand;
@@ -108,6 +109,31 @@ pub fn create_usage(app: &AppHandle, shell: &Arc<Shell>, gauge: &Gauge, taskbar_
 pub fn usage_icon(gauge: &Gauge, taskbar_dark: bool) -> Image<'static> {
     let side = unsafe { GetSystemMetrics(SM_CXSMICON) }.clamp(16, 64) as u32;
     Image::new_owned(gauge.draw(taskbar_dark, side), side, side)
+}
+
+/// The next meeting. A click of either button opens the day.
+pub fn create_calendar(app: &AppHandle, shell: &Arc<Shell>, now: &Meeting, taskbar_dark: bool) -> tauri::Result<TrayIcon> {
+    let on_click = shell.clone();
+    TrayIconBuilder::with_id("calendar")
+        .icon(calendar_icon(now, taskbar_dark))
+        .tooltip(tip(&now.tip))
+        .on_tray_icon_event(move |_, event| {
+            if let TrayIconEvent::Click { button_state: MouseButtonState::Up, rect, .. } = event {
+                let (at, size) = (rect.position.to_physical::<f64>(1.0), rect.size.to_physical::<f64>(1.0));
+                on_click.anchor_flyout([at.x, at.y, size.width, size.height]);
+                on_click.later(|app| app.with(|c| c.toggle_flyout(Kind::Calendar)));
+            }
+        })
+        .build(app)
+}
+pub fn calendar_icon(now: &Meeting, taskbar_dark: bool) -> Image<'static> {
+    let side = unsafe { GetSystemMetrics(SM_CXSMICON) }.clamp(16, 64) as u32;
+    Image::new_owned(now.draw(taskbar_dark, side), side, side)
+}
+/// Windows keeps 127 UTF-16 units of a tip.
+pub fn tip(text: &str) -> String {
+    let mut n = 0;
+    text.chars().take_while(|c| { n += c.len_utf16(); n <= 127 }).collect()
 }
 
 // ---- Extension commands

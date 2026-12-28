@@ -56,7 +56,6 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `bolt.fill` | Zap |
 | `book` | Book |
 | `book.closed` | Book |
-| `text.book.closed` | BookType |
 | `book.closed.fill` | BookText |
 | `bookmark` | Bookmark |
 | `brain` | Brain |
@@ -98,6 +97,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `chevron.up.chevron.down` | ChevronsUpDown |
 | `circle` | Circle |
 | `circle.dashed` | CircleDashed |
+| `circle.fill` | Circle |
 | `circle.lefthalf.filled` | Contrast |
 | `clipboard.fill` | Clipboard |
 | `clock` | Clock |
@@ -276,6 +276,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `progress.indicator` | LoaderCircle |
 | `puzzlepiece.extension` | Puzzle |
 | `puzzlepiece.extension.fill` | Puzzle |
+| `questionmark.circle.fill` | CircleQuestionMark |
 | `questionmark.square.dashed` | SquareDashed |
 | `rectangle.3.group` | LayoutDashboard |
 | `rectangle.3.group.fill` | LayoutDashboard |
@@ -335,6 +336,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `terminal.fill` | SquareTerminal |
 | `testtube.2` | TestTubes |
 | `text.alignleft` | TextAlignStart |
+| `text.book.closed` | BookType |
 | `text.bubble` | MessageSquareText |
 | `text.bubble.fill` | MessageSquareText |
 | `text.cursor` | TextCursor |

@@ -54,6 +54,19 @@ pub struct Row {
     /// It can be carried into another app.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub drags: bool,
+    /// Set for a meeting: its calendar before the title, and its time at the end.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meeting: Option<Meeting>,
+}
+#[derive(Serialize, Clone, PartialEq, Debug, Default)]
+pub struct Meeting {
+    pub color: Option<String>,
+    pub range: String,
+    pub is_live: bool,
+    pub pill: Option<String>,
+    pub is_imminent: bool,
+    /// The longest texts a pill can have, whose room is always kept, so pills stand in one column.
+    pub room: [String; 2],
 }
 
 #[derive(Serialize, Clone, PartialEq, Debug, Default)]

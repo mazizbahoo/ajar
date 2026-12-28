@@ -523,3 +523,34 @@
   width: 22px;
   height: 22px;
 }
+
+.widget-meeting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.widget-meeting > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+.widget-meeting[data-narrow] > span {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xxs);
+}
+.widget-meeting[data-narrow] .cut {
+  font-weight: 500;
+}
+.widget-meeting small {
+  flex: none;
+  display: flex;
+  gap: var(--space-xs);
+  font-size: var(--type-key-cap-size);
+  font-variant-numeric: tabular-nums;
+}
+.widget-meeting [data-soon] {
+  color: var(--color-text-primary);
+}

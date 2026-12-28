@@ -31,6 +31,11 @@ interface Item {
   on: boolean;
   enabled: boolean;
   items: Row[];
+  symbol: string | null;
+  /** Paints the symbol; empty is a calendar without a colour. */
+  color: string | null;
+  /** The key that chooses it. */
+  key: string | null;
 }
 /** Mirrors `crates/app/src/flyout.rs`. */
 type Row = { k: 'card'; card: Card } | { k: 'heading'; title: string } | { k: 'line' } | Item;
@@ -76,6 +81,7 @@ export function Flyout() {
     setLit(null);
   };
   const press = (item: Item) => (item.items.length ? enter(item.id) : void send('flyout.choose', { id: item.id }));
+  const byKey = (key: string) => shown.filter(isItem).find((r) => r.key?.toLowerCase() === key.toLowerCase());
   const onKeyDown = (e: React.KeyboardEvent) => {
     const all = shown.filter(isItem);
     const at = all.findIndex((i) => i.id === lit);
@@ -90,7 +96,8 @@ export function Flyout() {
     else if (e.key === 'Escape') {
       if (page) enter(null);
       else void send('flyout.close');
-    } else return;
+    } else if (!e.ctrlKey && !e.altKey && !e.metaKey && byKey(e.key)) press(byKey(e.key)!);
+    else return;
     e.preventDefault();
   };
   return (
@@ -118,11 +125,17 @@ export function Flyout() {
             onPointerMove={() => setLit(row.enabled ? row.id : null)}
             onClick={() => press(row)}
           >
+            {row.symbol && (
+              <span className="flyout-icon" data-tint={!!row.color || undefined} style={{ color: row.color || undefined }}>
+                <Symbol name={row.symbol} />
+              </span>
+            )}
             {page && <span className="flyout-check">{row.on && <Symbol name="checkmark" weight={2.4} />}</span>}
             <span>
               <span>{row.title}</span>
               {row.sub && <small>{row.sub}</small>}
             </span>
+            {row.key && <kbd>{row.key}</kbd>}
             {row.items.length > 0 && <Symbol name="chevron.right" />}
           </button>
         );

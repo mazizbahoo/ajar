@@ -156,3 +156,18 @@
 .flyout .usage-warning {
   color: var(--color-warning);
 }
+
+.flyout-item kbd {
+  color: var(--color-text-tertiary);
+  font: inherit;
+}
+.flyout-item > .flyout-icon {
+  flex: none;
+  display: flex;
+}
+.flyout-item > [data-tint] > .symbol {
+  color: inherit;
+}
+.flyout-item [data-symbol='circle.fill'] {
+  fill: currentColor;
+}

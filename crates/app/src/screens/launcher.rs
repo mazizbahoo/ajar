@@ -7,6 +7,7 @@ use crate::strip::Strip;
 use crate::view::{Body, Row as RowView, Section};
 use crate::Core;
 use ajar_core::calc::CalcResult;
+use ajar_core::calendar::Event;
 use ajar_core::color::{ColorFormat, ColorValue};
 use ajar_core::custom_commands::CustomCommand;
 use ajar_core::files::FileResult;
@@ -27,6 +28,8 @@ pub enum Row {
     Widgets,
     Calc(CalcResult),
     Color(ColorValue),
+    /// The meeting to join now.
+    Meeting(Event),
     Entry(AppEntry),
     File(FileResult),
     Fallback(Fallback, AppEntry),
@@ -38,6 +41,7 @@ impl Row {
             Row::Widgets => "launcher-widgets".into(),
             Row::Calc(_) => "calc-card".into(),
             Row::Color(_) => "color-card".into(),
+            Row::Meeting(_) => "meeting-card".into(),
             Row::Entry(e) => e.id.clone(),
             // An app can have the same path as a file that was found.
             Row::File(f) => format!("file-{}", f.path),
@@ -47,7 +51,7 @@ impl Row {
     /// What Favorites keeps it by, for a row that can be one.
     fn favorite_key(&self) -> Option<String> {
         match self {
-            Row::Entry(e) if !e.is_query_driven() => Some(e.preference_key().into()),
+            Row::Entry(e) if !e.is_query_driven() && e.kind != Kind::Meeting => Some(e.preference_key().into()),
             Row::File(f) => Some(f.favorite_key()),
             _ => None,
         }
@@ -71,7 +75,7 @@ impl Rows {
     }
 }
 
-type CacheKey = (String, [u64; 7]);
+type CacheKey = (String, [u64; 8]);
 #[derive(Default)]
 pub struct Cache(std::cell::RefCell<Option<(CacheKey, Arc<Rows>)>>);
 
@@ -85,6 +89,7 @@ fn rows(c: &Core) -> Arc<Rows> {
         c.calc.rates.revision,
         c.calc.region_revision,
         c.files.revision,
+        c.calendar.revision,
         minute,
     ];
     let key = (format!("{}\0{}", c.palette.query(), c.palette.argument_entry.as_deref().unwrap_or("")), moved);
@@ -127,6 +132,9 @@ fn build(c: &Core) -> Rows {
     } else if let Some(color) = ColorValue::parse(query) {
         out.sections.push((tr!("Color"), 0, false));
         out.rows.push(Row::Color(color));
+    } else if let Some(meeting) = c.carded_meeting().filter(|_| query.trim().is_empty()) {
+        out.sections.push((tr!("Meeting"), out.rows.len(), false));
+        out.rows.push(Row::Meeting(meeting.clone()));
     }
     out.first = out.rows.len();
     let mut r = r;
@@ -224,6 +232,14 @@ impl Launcher {
     fn file(&self, c: &Core, i: usize) -> Option<FileResult> {
         match rows(c).rows.get(i) {
             Some(Row::File(f)) => Some(f.clone()),
+            _ => None,
+        }
+    }
+    /// The card's meeting, or a row's.
+    fn meeting(&self, c: &Core, i: usize) -> Option<Event> {
+        match rows(c).rows.get(i) {
+            Some(Row::Meeting(e)) => Some(e.clone()),
+            Some(Row::Entry(e)) if e.kind == Kind::Meeting => c.meeting_of_entry(&e.id).cloned(),
             _ => None,
         }
     }
@@ -336,6 +352,7 @@ impl Screen for Launcher {
                 Row::Widgets => Some(serde_json::json!({ "kind": "widgets" })),
                 Row::Calc(r) => Some(c.calc_card(r)),
                 Row::Color(v) => Some(color_card(v)),
+                Row::Meeting(e) => Some(c.meeting_card(e)),
                 _ => None,
             };
             let (Row::Entry(e) | Row::Fallback(_, e)) = row else {
@@ -349,7 +366,8 @@ impl Screen for Launcher {
                 subtitle: e.subtitle.clone(),
                 alias: Aliases::get(&c.defaults, e.preference_key()).map(|a| a.trim().to_owned()),
                 caps: c.hotkey_caps(e).unwrap_or_default(),
-                trailing: Some(e.kind.label()),
+                trailing: Some(e.kind.label()).filter(|_| e.kind != Kind::Meeting),
+                meeting: c.meeting_of_entry(&e.id).map(|m| c.meeting_view(m)),
                 slot: made.favorite(i).and_then(favorite_digit),
                 running: is_entry && c.is_running(e),
                 drags: is_entry && dragged(e).is_some(),
@@ -381,6 +399,8 @@ impl Screen for Launcher {
             Some(Row::Calc(r)) if !r.is_actionable() => return None,
             Some(Row::Calc(_)) => tr!("Copy Answer"),
             Some(Row::Color(_)) => tr!("Copy Color"),
+            Some(Row::Meeting(e)) => Core::meeting_verb(e),
+            Some(Row::Entry(e)) if e.kind == Kind::Meeting => c.meeting_of_entry(&e.id).map_or_else(|| e.kind.open_verb(), Core::meeting_verb),
             Some(Row::Entry(e)) => e.kind.open_verb(),
             Some(Row::File(f)) if f.is_directory => tr!("Open Folder"),
             Some(Row::File(_)) => tr!("Open File"),
@@ -398,6 +418,7 @@ impl Screen for Launcher {
             }
             Some(Row::Calc(r)) => c.copy_answer(&r),
             Some(Row::Color(v)) => c.copy(&ColorFormat::primary(&v).write(&v)),
+            Some(Row::Meeting(e)) => c.join(&e, false),
             Some(Row::Entry(e)) => c.launch(&e),
             Some(Row::File(f)) => c.open_file(&f),
             Some(Row::Fallback(f, _)) => c.run_fallback(&f),
@@ -408,6 +429,9 @@ impl Screen for Launcher {
     fn secondary(&self, c: &mut Core, i: usize) -> bool {
         if let Some(r) = self.calc(c, i) {
             return c.chain_answer(&r);
+        }
+        if let Some(e) = self.meeting(c, i) {
+            return c.meeting_secondary(&e);
         }
         if let Some(f) = self.file(c, i) {
             c.reveal(&f.native());
@@ -438,6 +462,9 @@ impl Screen for Launcher {
     }
 
     fn perform(&self, c: &mut Core, s: Shortcut, i: usize) -> bool {
+        if let Some(e) = self.meeting(c, i).filter(|_| !matches!(s, Shortcut::FavoriteSlot(_))) {
+            return c.meeting_shortcut(s, &e, true);
+        }
         // Favorites are the launcher's own to toggle: it keeps the highlight among them.
         if let Some(f) = self.file(c, i).filter(|_| s != Shortcut::ToggleFavorite) {
             if files::perform(c, s, &f) {
@@ -493,10 +520,14 @@ impl Screen for Launcher {
 
     fn actions(&self, c: &Core, i: usize) -> Option<Menu> {
         let made = rows(c);
+        if let Some(e) = self.meeting(c, i) {
+            return Some(Core::meeting_menu(&e, true));
+        }
         let e = match made.rows.get(i)? {
             Row::Widgets => return c.widget_menu(),
             Row::Calc(r) => return r.is_actionable().then(|| c.calc_menu(r)),
             Row::Color(v) => return Some(color_menu(v)),
+            Row::Meeting(_) => return None,
             Row::Entry(e) => e.clone(),
             Row::File(f) => return Some(files::menu(c, f, Some(favorite_items(c, &made, i)))),
             Row::Fallback(f, e) => {

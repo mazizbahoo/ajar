@@ -225,3 +225,9 @@ pub fn add(home: &str, calendar: &str, uid: &str, text: String, ask: Ask) -> Res
     let url = format!("{}/{uid}.ics", calendar.trim_end_matches('/'));
     send(ask, &home, Request { method: "PUT", url, depth: None, kind: "text/calendar; charset=utf-8", body: text }).map(|_| ())
 }
+
+/// The header a name and a password go along in.
+pub fn authorization(user: &str, password: &str) -> String {
+    use base64::Engine;
+    format!("Basic {}", base64::engine::general_purpose::STANDARD.encode(format!("{user}:{password}")))
+}

@@ -1,17 +1,19 @@
 import { send } from '../bridge';
 import { Symbol } from '../Symbol';
-import type { CalcCard, ColorCard, Runs } from '../types';
+import type { CalcCard, ColorCard, MeetingCard, Runs } from '../types';
 
 /** A card is its padding and one line, with room for the badges and a gap to what follows. */
-export function cardHeight(card: CalcCard | ColorCard, px: (n: number) => number): number {
+export function cardHeight(card: CalcCard | ColorCard | MeetingCard, px: (n: number) => number): number {
+  if (card.kind === 'meeting') return 2 * px(20) + px(27) + px(4) + px(16) + px(4);
   const badged = card.kind === 'color' || card.leftBadge || card.rightBadge;
   return 2 * px(28) + px(card.left ? 27 : 16) + (badged ? px(8) + px(13) + 2 * px(2) : 0) + px(4);
 }
 
-export function LeadCard({ card, index, top, selected }: { card: CalcCard | ColorCard; index: number; top: number; selected: boolean }) {
+export function LeadCard({ card, index, top, selected }: { card: CalcCard | ColorCard | MeetingCard; index: number; top: number; selected: boolean }) {
   return (
     <div
       className="lead-card"
+      data-kind={card.kind}
       role="option"
       id={`row-${index}`}
       aria-selected={selected}
@@ -22,7 +24,7 @@ export function LeadCard({ card, index, top, selected }: { card: CalcCard | Colo
         send('palette.actionsAt', { i: index });
       }}
     >
-      {card.kind === 'color' ? <ColorBody card={card} /> : <CalcBody card={card} />}
+      {card.kind === 'color' ? <ColorBody card={card} /> : card.kind === 'meeting' ? <MeetingBody card={card} /> : <CalcBody card={card} />}
     </div>
   );
 }
@@ -37,6 +39,24 @@ function Column({ runs, badge, strong }: { runs: Runs; badge?: string | null; st
       </span>
       {badge && <span className="card-badge">{badge}</span>}
     </div>
+  );
+}
+
+function MeetingBody({ card }: { card: MeetingCard }) {
+  return (
+    <>
+      <Symbol name={card.symbol} />
+      <div className="meeting-words">
+        <span className="card-text" data-strong style={{ '--shrink': Math.min(1, Math.max(0.6, 42 / card.title.length)) } as React.CSSProperties}>
+          {card.title}
+        </span>
+        <span className="meeting-says">
+          {card.color && <i className="color-dot" style={{ background: card.color }} />}
+          <span>{card.subtitle}</span>
+        </span>
+      </div>
+      <span className="meeting-countdown">{card.countdown}</span>
+    </>
   );
 }
 

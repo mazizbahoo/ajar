@@ -90,6 +90,8 @@ fn read(agent: &Agent, request: http::Request<Vec<u8>>, patience: Duration, tell
     let request = agent
         .configure_request(request)
         .http_status_as_error(false)
+        // Calendar servers are asked with methods of their own.
+        .allow_non_standard_methods(true)
         .max_redirects(0)
         .max_redirects_will_error(false)
         .timeout_connect(Some(patience))
@@ -181,6 +183,11 @@ mod tests {
             true
         });
         assert_eq!((head.unwrap().status, &body[..]), (401, &b"bad"[..]));
+        let (url, served) = server(&["HTTP/1.1 207 Multi\r\nContent-Length: 0\r\n\r\n"], Duration::ZERO);
+        let report = Ask::new("REPORT", &url).body("<x/>");
+        assert_eq!(ask(&local_agent(), &report, &Stop::default(), &mut |_, _| true).unwrap().status, 207);
+        let asked = served.join().unwrap();
+        assert!(asked.starts_with("REPORT /v1 "), "{asked}");
         let (url, _served) = server(&["HTTP/1.1 302 Go\r\nLocation: http://127.0.0.1:1/\r\nContent-Length: 0\r\n\r\n"], Duration::ZERO);
         assert_eq!(ask(&local_agent(), &Ask::new("GET", &url), &Stop::default(), &mut |_, _| true).unwrap().status, 302);
     }

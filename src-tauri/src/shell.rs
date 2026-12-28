@@ -5,6 +5,7 @@ use crate::windows_::{Dialog, Hud, Overlay, Palette, Preview};
 use crate::notes::NotesWindow;
 use crate::{drag, drop, framed, intro, tray};
 use ajar_app::ai::gauge::Gauge;
+use ajar_app::calendar::icon::TrayIcon as Meeting;
 use ajar_app::extensions::TrayItem;
 use ajar_app::deep_links::link_in;
 use ajar_app::view::Look;
@@ -71,6 +72,7 @@ thread_local! {
     /// Of extension commands, by the item's id, with what each shows.
     static COMMAND_TRAYS: RefCell<tray::Commands> = RefCell::default();
     static NOTES_TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
+    static CALENDAR_TRAY: RefCell<Option<(TrayIcon, Meeting)>> = const { RefCell::new(None) };
     static USAGE_TRAY: RefCell<Option<(TrayIcon, Gauge)>> = const { RefCell::new(None) };
 }
 
@@ -278,6 +280,7 @@ impl Host for Bridge {
                 }
             });
             NOTES_TRAY.with(|t| t.borrow().as_ref().map(|t| t.set_icon(Some(tray::notes_icon(taskbar_dark)))));
+            CALENDAR_TRAY.with(|t| t.borrow().as_ref().map(|(t, m)| t.set_icon(Some(tray::calendar_icon(m, taskbar_dark)))));
             USAGE_TRAY.with(|t| t.borrow().as_ref().map(|(t, g)| t.set_icon(Some(tray::usage_icon(g, taskbar_dark)))));
             s.taskbar_dark.store(taskbar_dark, Ordering::SeqCst);
         });
@@ -299,6 +302,28 @@ impl Host for Bridge {
                 s.handle.remove_tray_by_id("notes");
                 NOTES_TRAY.with(|t| t.borrow_mut().take());
             }
+        });
+    }
+    fn show_calendar_tray(&self, now: Option<Meeting>) {
+        self.0.on_main(move |s| {
+            let dark = s.taskbar_dark.load(Ordering::SeqCst);
+            let Some(now) = now else {
+                s.handle.remove_tray_by_id("calendar");
+                return CALENDAR_TRAY.with(|t| drop(t.borrow_mut().take()));
+            };
+            CALENDAR_TRAY.with(|cell| {
+                let mut cell = cell.borrow_mut();
+                if let Some((icon, was)) = &mut *cell {
+                    let _ = icon.set_icon(Some(tray::calendar_icon(&now, dark)));
+                    let _ = icon.set_tooltip(Some(tray::tip(&now.tip)));
+                    *was = now;
+                } else {
+                    match tray::create_calendar(&s.handle, s, &now, dark) {
+                        Ok(icon) => *cell = Some((icon, now)),
+                        Err(e) => eprintln!("calendar tray: {e}"),
+                    }
+                }
+            });
         });
     }
     fn show_usage_tray(&self, gauge: Option<Gauge>) {

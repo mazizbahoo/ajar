@@ -56,6 +56,7 @@ export type Content =
       }[];
       dated: boolean;
     }
+  | { k: 'agenda'; rows: { id: string; title: string; color: string | null; at: string; pill: string | null; soon: boolean }[]; narrow: boolean }
   | { k: 'usage'; rows: UsageView[]; listed: boolean }
   | {
       k: 'player';

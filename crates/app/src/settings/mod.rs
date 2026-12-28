@@ -4,6 +4,7 @@
 mod advanced;
 mod ai;
 pub(crate) mod backup;
+mod calendar;
 mod editor;
 pub(crate) mod extensions;
 mod features;
@@ -52,6 +53,7 @@ pub struct Settings {
     layouts: Vec<(String, String)>,
     preset: Option<ajar_core::window_management::presets::ShortcutPreset>,
     ai: ai::Panels,
+    calendar: calendar::Panels,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -71,6 +73,7 @@ impl Default for Settings {
             layouts: vec![],
             preset: None,
             ai: ai::Panels::default(),
+            calendar: Default::default(),
         }
     }
 }
@@ -311,7 +314,7 @@ impl Core {
         matches!(
             tab,
             General | FolderSync | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
-                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Ai | QuickActions | Extensions | Permissions | Backup | About
+                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Ai | QuickActions | Extensions | Calendar | Permissions | Backup | About
         )
     }
     /// What the sidebar's search finds, without what a page can't show on this PC.
@@ -329,6 +332,7 @@ impl Core {
         match self.settings.history.current() {
             SettingsTab::Extensions => self.extension_panel(),
             SettingsTab::Ai | SettingsTab::QuickActions => self.ai_panel(),
+            SettingsTab::Calendar => self.calendar_panel(),
             _ => (Value::Null, HashMap::new()),
         }
     }
@@ -342,6 +346,7 @@ impl Core {
         self.leave_backup();
         self.leave_extension_panel();
         self.leave_ai_panels();
+        self.settings.calendar.draft = None;
         self.settings.filter.clear();
         self.settings.reveal = None;
         self.settings.editor = None;
@@ -386,6 +391,7 @@ impl Core {
             Extensions => p.extensions(),
             Ai => p.ai(),
             QuickActions => p.quick_actions(),
+            Calendar => p.calendar(),
             About => p.about(),
             _ => {}
         }
@@ -623,6 +629,10 @@ impl Core {
         }
         if self.settings.history.current() == SettingsTab::Ai {
             return self.prepare_models();
+        }
+        if self.settings.history.current() == SettingsTab::Calendar {
+            self.reload_calendars();
+            return self.background(|p| p.browsers(), |c, all| c.settings.calendar.browsers = all);
         }
         self.settings.looked += 1;
         let turn = self.settings.looked;

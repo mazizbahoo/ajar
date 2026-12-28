@@ -142,6 +142,13 @@ function Field({ field: f }: { field: FormField }) {
         </div>
       );
     }
+    case 'note':
+      return (
+        <div className="form-field" data-tall>
+          <span className="form-title" />
+          <p className="form-note">{f.text}</p>
+        </div>
+      );
     case 'choice':
       return (
         <div className="form-field">

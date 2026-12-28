@@ -5,6 +5,7 @@ use crate::notes::NotesSource;
 use crate::{calculator, Core};
 use ajar_core::ai::chat::Conversation;
 use ajar_core::calc::{date, Zone};
+use ajar_core::calendar::Event;
 use ajar_core::launcher::{CommandId, Icon, IconTint};
 use ajar_core::notes::{Repository, Summary};
 use ajar_core::palette::{PaletteMode, Presentation};
@@ -292,7 +293,7 @@ impl Core {
         let shows = self.palette.mode() == PaletteMode::Launcher && self.palette.query().is_empty();
         let nav = shows.then(|| Navigation {
             slots: layout.visible().to_vec(),
-            meeting: None,
+            meeting: self.carded_meeting().map(|e| e.id.clone()),
             popped_to_root: self.palette.is_popped_to_root(),
         });
         let old = std::mem::replace(&mut self.widgets.nav, nav.clone());
@@ -455,9 +456,15 @@ impl Core {
             Widget::Notes if !layout.hide_titles => self.widget_notes().len(),
             Widget::ChatSessions if !layout.hide_titles => self.ai.history.conversations.len(),
             Widget::AiUsage => self.usage_shown().len(),
+            Widget::Agenda => self.widget_agenda().len(),
             _ => return 1,
         };
         count.div_ceil(self.widget_capacity(kind)).clamp(1, 4)
+    }
+    /// Without the meeting the card shows, which stands right below.
+    fn widget_agenda(&self) -> Vec<&Event> {
+        let carded = self.carded_meeting().map(|e| &e.id);
+        self.agenda().into_iter().filter(|e| Some(&e.id) != carded).collect()
     }
     fn widget_page(&self, kind: &Widget) -> usize {
         self.widgets.pages.get(kind).copied().unwrap_or(0).min(self.widget_pages(kind) - 1)
@@ -572,6 +579,8 @@ impl Core {
                 Playback::Idle => tr!("Open Media Player"),
                 Playback::Track(track) => toggle_title(track),
             },
+            Widget::Agenda if self.widget_capacity(kind) == 1 && !self.widget_agenda().is_empty() => tr!("Show Details"),
+            Widget::Agenda => ajar_core::l10n::name(CommandId::MySchedule.name()),
             Widget::Cpu | Widget::Memory | Widget::Network => tr!("Open Task Manager"),
             _ => kind.title(),
         }
@@ -599,6 +608,14 @@ impl Core {
             Widget::NowPlaying => {
                 let shown = self.widgets.playback.state.clone();
                 self.control_player(&shown, Command::Toggle);
+            }
+            Widget::Agenda => {
+                let agenda = self.widget_agenda();
+                let one = self.on_page(&agenda, kind).first().filter(|_| self.widget_capacity(kind) == 1);
+                match one.map(|e| e.id.clone()) {
+                    Some(id) => self.show_meeting(&id),
+                    None => self.navigate(PaletteMode::Schedule),
+                }
             }
             Widget::Cpu | Widget::Memory | Widget::Network => self.leave_for("taskmgr.exe".into()),
             _ => {}
@@ -688,6 +705,12 @@ impl Core {
                         items.push(item(chat.display_title().to_owned(), "bubble.left", Box::new(move |c| c.show_widget_chat(&id))));
                     }
                 }
+                Widget::Agenda if self.widget_capacity(kind) > 1 => {
+                    for e in self.on_page(&self.widget_agenda(), kind) {
+                        let id = e.id.clone();
+                        items.push(item(e.title.clone(), "calendar", Box::new(move |c| c.show_meeting(&id))));
+                    }
+                }
                 Widget::AiUsage => {
                     items.push(item(ajar_core::l10n::tr(SettingsTab::Ai.title()), "gearshape", Box::new(Core::show_usage_settings)));
                 }
@@ -765,6 +788,7 @@ impl Core {
             "zone" => self.copy_time(&Zone::get(text?)?),
             "note" => self.show_widget_note(text?, &self.notes_folder()),
             "chat" => self.show_widget_chat(text?),
+            "meeting" => self.show_meeting(text?),
             "player" => {
                 let shown = self.widgets.playback.state.clone();
                 let command = match text? {
@@ -866,7 +890,20 @@ impl Core {
             }
             Widget::NowPlaying => self.player_card(span),
             Widget::Network | Widget::Memory | Widget::Cpu => graph(kind, &self.widgets.history.points, span, self.calc.region.percent),
-            Widget::Agenda => placeholder(kind, Status::no_events()),
+            Widget::Agenda => {
+                let agenda = self.widget_agenda();
+                if agenda.is_empty() {
+                    let is_carded = self.carded_meeting().is_some();
+                    return placeholder(kind, if is_carded { Status::new(kind.title(), tr!("No other meetings")) } else { Status::no_events() });
+                }
+                let row = |e: &&Event| {
+                    let view = self.meeting_view(e);
+                    let at = self.calc.calendar.clock(e.start, false);
+                    json!({ "id": e.id, "title": e.title, "color": view.color, "at": at, "pill": view.pill, "soon": view.is_imminent })
+                };
+                let rows: Vec<Value> = self.on_page(&agenda, kind).iter().map(row).collect();
+                json!({ "k": "agenda", "rows": rows, "narrow": self.widget_capacity(kind) == 1 })
+            }
             _ => placeholder(kind, Status::no_usage()),
         }
     }

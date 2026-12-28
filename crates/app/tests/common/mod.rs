@@ -60,6 +60,10 @@ impl Host for Shell {
         let says = gauge.map_or("none".into(), |g| format!("{} {:.2} {:?}", g.tip, g.fraction, g.level));
         self.0.lock().unwrap().push(format!("usage tray {says}"));
     }
+    fn show_calendar_tray(&self, icon: Option<ajar_app::calendar::icon::TrayIcon>) {
+        let says = icon.map_or("none".into(), |i| format!("{} {:?} {}", i.symbol, i.dot, i.tip));
+        self.0.lock().unwrap().push(format!("calendar tray {says}"));
+    }
     fn show_notes_tray(&self, on: bool) {
         self.0.lock().unwrap().push(format!("notes tray {on}"));
     }

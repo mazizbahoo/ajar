@@ -140,6 +140,12 @@ impl Platform for Windows {
     fn opener(&self, path: &str) -> Option<(String, String)> {
         explorer::opener(path)
     }
+    fn handles_links(&self, scheme: &str) -> bool {
+        links::has_owner(scheme)
+    }
+    fn browsers(&self) -> Vec<(String, String)> {
+        links::browsers()
+    }
     fn borrow_links(&self, scheme: &str, name: &str, on: bool) -> Result<()> {
         links::borrow(scheme, name, on)
     }

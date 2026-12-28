@@ -12,6 +12,7 @@ pub mod launcher;
 pub mod menus;
 pub mod quicklinks;
 pub mod rooms;
+pub mod schedule;
 pub mod snippets;
 pub mod switcher;
 mod uninstall;
@@ -166,6 +167,10 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::ExtensionCommand => &extension::Command,
         PaletteMode::Ai => &chat::QuickAi,
         PaletteMode::AiHistory => &chat::History,
+        PaletteMode::Schedule => &schedule::Schedule,
+        PaletteMode::MeetingDetails => &schedule::Meeting,
+        PaletteMode::EventEditor => &schedule::Editor,
+        #[allow(unreachable_patterns)]
         _ => &Missing,
     }
 }

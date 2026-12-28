@@ -42,6 +42,23 @@ export function CardContent({ content: c, act }: { content: Content; act: Act })
           )}
         </Columns>
       );
+    case 'agenda':
+      return (
+        <Columns items={c.rows} rows={2}>
+          {(r) => (
+            <button key={r.id} className="widget-meeting" title={r.title} tabIndex={-1} data-narrow={c.narrow || undefined} onClick={() => act('meeting', r.id)}>
+              <i className="calendar-bar" style={{ background: r.color ?? undefined }} />
+              <span>
+                <small className="dim">
+                  {r.at}
+                  {r.pill && <span data-soon={r.soon || undefined}>{r.pill}</span>}
+                </small>
+                <span className="cut">{r.title}</span>
+              </span>
+            </button>
+          )}
+        </Columns>
+      );
     case 'usage':
       return (
         <button className="widget-usage" tabIndex={-1} onClick={() => act('activate')}>

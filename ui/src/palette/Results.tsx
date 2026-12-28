@@ -4,7 +4,7 @@ import { IconView } from '../IconView';
 import { KeyCaps } from '../KeyCaps';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
-import type { Empty, PaletteView, Row, Section } from '../types';
+import type { Empty, Meeting, PaletteView, Row, Section } from '../types';
 import { Middle } from '../Middle';
 import { WidgetRow } from '../widgets/WidgetRow';
 import { timeOf } from '../chat/model';
@@ -114,6 +114,23 @@ function Box({ check, index }: { check: NonNullable<Row['check']>; index: number
   );
 }
 
+/** The time, then a pill in a slot of one width, so that pills stand in one straight column. */
+function Timing({ of: m }: { of: Meeting }) {
+  return (
+    <span className="row-kind meeting-timing" data-live={m.is_live || undefined}>
+      <span>{m.range}</span>
+      <span className="meeting-pill" data-on={m.pill !== null || undefined} data-imminent={m.is_imminent || undefined}>
+        {m.room.map((text) => (
+          <span key={text} aria-hidden data-room>
+            {text}
+          </span>
+        ))}
+        <span>{m.pill}</span>
+      </span>
+    </span>
+  );
+}
+
 const ResultRow = memo(
   function ResultRow({ row, index, top, selected }: { row: Row; index: number; top: number; selected: boolean }) {
     if (row.card && row.card.kind !== 'widgets') {
@@ -123,6 +140,7 @@ const ResultRow = memo(
       <div
         className="row"
         data-style={row.style}
+        data-live={row.meeting?.is_live || undefined}
         role="option"
         id={`row-${index}`}
         aria-selected={selected}
@@ -147,6 +165,7 @@ const ResultRow = memo(
             {row.running && <i className="running-dot" />}
           </span>
         )}
+        {row.meeting && <i className="calendar-bar" style={{ background: row.meeting.color ?? undefined }} />}
         <span className="row-title">
           {row.prefix && <span className="row-prefix">{row.prefix}</span>}
           {row.style && OF_WINDOWS.includes(row.style) ? <Middle text={row.title} keep={14} /> : row.title}
@@ -164,6 +183,7 @@ const ResultRow = memo(
         {row.at !== undefined && <time className="row-time">{timeOf(row.at)}</time>}
         <span className="row-trailing" data-slot={row.slot !== undefined || undefined}>
           {row.trailing && <span className="row-kind">{row.trailing}</span>}
+          {row.meeting && <Timing of={row.meeting} />}
           {row.slot && (
             <span className="row-slot">
               <KeyCaps caps={['Ctrl', row.slot]} />
