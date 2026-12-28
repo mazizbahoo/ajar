@@ -16,7 +16,7 @@ Tap the <kbd>⊞ Windows</kbd> key, type a few letters, and you are there.
 
 **[Download](#download)** · **[Features](#what-it-does)** · **[Ajar and Raycast](#ajar-and-raycast)** · **[Docs](website/content/docs/index.md)** · **[Build it](#build-it-yourself)**
 
-<img src="website/public/shots/launcher.webp" width="860" alt="The launcher over a purple wallpaper, with suggestions and applications">
+<img src="docs/images/launcher.webp" width="860" alt="The launcher as clear dark glass in front of a planet, with suggestions and applications">
 
 </div>
 
@@ -65,12 +65,12 @@ About 30 ms from the key press to the window, measured on Windows. It never goes
 
 <table>
 <tr>
-<td width="50%"><img src="website/public/shots/clipboard.webp" alt="The clipboard history with a picture selected and its details"><br><p align="center"><b>Clipboard history</b></p></td>
-<td width="50%"><img src="website/public/shots/files.webp" alt="File search with a preview of the selected file"><br><p align="center"><b>File search</b></p></td>
+<td width="50%"><img src="docs/images/clipboard.webp" alt="The clipboard history with a picture selected and its details"><br><p align="center"><b>Clipboard history</b></p></td>
+<td width="50%"><img src="docs/images/files.webp" alt="File search with a preview of the selected file"><br><p align="center"><b>File search</b></p></td>
 </tr>
 <tr>
-<td width="50%"><img src="website/public/shots/widgets.webp" alt="The launcher with a row of widgets"><br><p align="center"><b>Widgets</b></p></td>
-<td width="50%"><img src="website/public/shots/extension.webp" alt="An extension with a list of boats and the details of one"><br><p align="center"><b>Extensions</b></p></td>
+<td width="50%"><img src="docs/images/widgets.webp" alt="The launcher with a row of widgets"><br><p align="center"><b>Widgets</b></p></td>
+<td width="50%"><img src="docs/images/extension.webp" alt="An extension with a list of boats and the details of one"><br><p align="center"><b>Extensions</b></p></td>
 </tr>
 </table>
 

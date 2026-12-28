@@ -1,6 +1,6 @@
 // The interface in Chrome against the dev core, for the screenshot scripts beside this file.
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -59,7 +59,7 @@ export async function shots(port, story) {
   await new Promise((ready) => core.stdout.once('data', ready));
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream=device-count=2'] });
   try {
-    const page = await browser.newPage({ viewport: { width: 1000, height: 560 }, deviceScaleFactor: 2 });
+    const page = await browser.newPage({ viewport: process.env.AJAR_VIEWPORT ? JSON.parse(process.env.AJAR_VIEWPORT) : { width: 1000, height: 560 }, deviceScaleFactor: 2 });
     page.setDefaultTimeout(5000);
     // A 404 is a picture this computer can't draw; the interface shows a glyph then.
     const problems = [];
@@ -67,8 +67,9 @@ export async function shots(port, story) {
     const seen = new Set();
     const audits = process.env.AJAR_TEXTS;
     const watch = async (p) => {
-      // The website's pictures stand on its own evening sky.
-      if (process.env.AJAR_BACKDROP) await p.addInitScript((css) => window.addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))), `html[data-host='browser']:not([data-view='chat'], [data-view='settings']) body { background: ${process.env.AJAR_BACKDROP} !important; }`);
+      // The website's pictures stand on its own evening sky, and the README's on a picture, which is too large for the environment.
+      const backdrop = process.env.AJAR_BACKDROP?.replace(/url\((.+?)\)/, (_, file) => `url(data:image/png;base64,${readFileSync(file, 'base64')})`);
+      if (backdrop) await p.addInitScript((css) => window.addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))), `html[data-host='browser']:not([data-view='chat'], [data-view='settings']) body { background: ${backdrop} !important; } ${process.env.AJAR_STYLE ?? ''}`);
       if (audits) {
         await p.exposeFunction('seenText', (all) => all.forEach((t) => seen.add(t)));
         await p.addInitScript(listenToTexts);
