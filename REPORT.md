@@ -50,7 +50,7 @@ minutes without use, and the next summon then took about a second. Now it stays 
 
 Nothing here could be tried where it was built.
 
-1. **Blur**: how the palette looks over bright and dark windows, and with Transparency effects off in Windows while Ajar is set to Translucent.
+1. **Blur** and the **Windows key**: the owner saw both work on their PC on 28 December 2026.
 2. **Sound**: a real microphone and headset for Dictation, volume and mute, play and pause.
 3. **Camera** and joining a real meeting. **Bluetooth** on and off. **Ejecting** a USB stick.
 4. **Two displays**, best with different scaling: which one the palette opens on, and moving windows between them.

@@ -93,5 +93,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           beta=()
-          [ "${{ needs.key.outputs.channel }}" = beta ] && beta=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Ajar ${GITHUB_REF_NAME#v}" --notes-file notes.md "${beta[@]}"
+          title="Ajar ${GITHUB_REF_NAME}"
+          if [ "${{ needs.key.outputs.channel }}" = beta ]; then
+            beta=(--prerelease)
+            title="Ajar Beta ${GITHUB_REF_NAME}"
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$title" --notes-file notes.md "${beta[@]}"
