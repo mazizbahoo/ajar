@@ -1,0 +1,45 @@
+/* The desktop behind the panel: the brand's violet as evening light through a door. */
+[data-host='browser'][data-view='palette'] body {
+  background:
+    radial-gradient(60% 90% at 78% 0%, #c4a7ff 0%, transparent 60%),
+    radial-gradient(70% 90% at 10% 100%, #3b1d8f 0%, transparent 70%),
+    linear-gradient(115deg, #2a1467 0%, #6b34d6 55%, #f0a58f 130%);
+}
+[data-host='browser'][data-view='palette'] #root {
+  padding-top: 0;
+  place-items: center;
+}
+/* A readout like the app's own, for what the page can't really do. */
+.demo-says {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  max-width: calc(100% - 32px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  translate: -50% 0;
+  background: rgb(20 14 34 / 0.82);
+  color: #fff;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.demo-says[data-on] {
+  opacity: 1;
+}
+@media (max-width: 800px) {
+  .panel {
+    width: calc(100% - 24px);
+  }
+  .content[data-split] > .scroll-area {
+    width: 100%;
+  }
+  .clip-preview {
+    display: none;
+  }
+}

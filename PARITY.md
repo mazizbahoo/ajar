@@ -261,7 +261,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-updates-the-pill | The pill | updates | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
 | F-updates-channel-and-version | Channel and version | updates | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
 | F-updates-checking | Checking | updates | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
-| F-updates-installing | Installing | updates | done | app/tests/updates.rs, core updates.rs;  installs and replaces a running copy |
+| F-updates-installing | Installing | updates | done | app/tests/updates.rs, core updates.rs; the Package run installs over a running copy |
 | F-updates-releasing-into-it | Releasing into it | updates | to do | – |
 | F-widgets-arrange-a-row | Arrange a row | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | F-widgets-keyboard-and-pointer | Keyboard and pointer | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |

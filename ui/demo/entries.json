@@ -1,0 +1,627 @@
+[
+ {
+  "title": "Suggestions",
+  "rows": [
+   {
+    "id": "command:clipboard-history",
+    "icon": {
+     "t": "tile",
+     "symbol": "list.clipboard.fill",
+     "tint": "indigo"
+    },
+    "title": "Clipboard History",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:search-emoji",
+    "icon": {
+     "t": "tile",
+     "symbol": "face.smiling.inverse",
+     "tint": "orange"
+    },
+    "title": "Search Emoji & Symbols",
+    "trailing": "Command"
+   }
+  ]
+ },
+ {
+  "title": "Applications",
+  "rows": [
+   {
+    "id": "app:Calculator",
+    "icon": {
+     "t": "file",
+     "key": "Calculator"
+    },
+    "title": "Calculator",
+    "trailing": "Application"
+   },
+   {
+    "id": "app:Calendar",
+    "icon": {
+     "t": "file",
+     "key": "Calendar"
+    },
+    "title": "Calendar",
+    "trailing": "Application"
+   },
+   {
+    "id": "app:File Explorer",
+    "icon": {
+     "t": "file",
+     "key": "File Explorer"
+    },
+    "title": "File Explorer",
+    "trailing": "Application"
+   },
+   {
+    "id": "app:Microsoft Edge",
+    "icon": {
+     "t": "file",
+     "key": "Microsoft Edge"
+    },
+    "title": "Microsoft Edge",
+    "trailing": "Application",
+    "running": true
+   },
+   {
+    "id": "app:Notepad",
+    "icon": {
+     "t": "file",
+     "key": "Notepad"
+    },
+    "title": "Notepad",
+    "trailing": "Application"
+   },
+   {
+    "id": "app:Paint",
+    "icon": {
+     "t": "file",
+     "key": "Paint"
+    },
+    "title": "Paint",
+    "trailing": "Application"
+   },
+   {
+    "id": "app:Photos",
+    "icon": {
+     "t": "file",
+     "key": "Photos"
+    },
+    "title": "Photos",
+    "trailing": "Application"
+   },
+   {
+    "id": "app:Snipping Tool",
+    "icon": {
+     "t": "file",
+     "key": "Snipping Tool"
+    },
+    "title": "Snipping Tool",
+    "trailing": "Application"
+   },
+   {
+    "id": "app:Spotify",
+    "icon": {
+     "t": "file",
+     "key": "Spotify"
+    },
+    "title": "Spotify",
+    "trailing": "Application"
+   },
+   {
+    "id": "app:Task Manager",
+    "icon": {
+     "t": "file",
+     "key": "Task Manager"
+    },
+    "title": "Task Manager",
+    "trailing": "Application"
+   },
+   {
+    "id": "app:Visual Studio Code",
+    "icon": {
+     "t": "file",
+     "key": "Visual Studio Code"
+    },
+    "title": "Visual Studio Code",
+    "trailing": "Application",
+    "running": true
+   },
+   {
+    "id": "app:Windows Terminal",
+    "icon": {
+     "t": "file",
+     "key": "Windows Terminal"
+    },
+    "title": "Windows Terminal",
+    "trailing": "Application"
+   }
+  ]
+ },
+ {
+  "title": "System Settings",
+  "rows": [
+   {
+    "id": "ms-settings:bluetooth",
+    "icon": {
+     "t": "tile",
+     "symbol": "gearshape",
+     "tint": "gray"
+    },
+    "title": "Bluetooth & devices",
+    "trailing": "System Setting"
+   },
+   {
+    "id": "ms-settings:display",
+    "icon": {
+     "t": "tile",
+     "symbol": "gearshape",
+     "tint": "gray"
+    },
+    "title": "Display",
+    "trailing": "System Setting"
+   },
+   {
+    "id": "ms-settings:personalization",
+    "icon": {
+     "t": "tile",
+     "symbol": "gearshape",
+     "tint": "gray"
+    },
+    "title": "Personalization",
+    "trailing": "System Setting"
+   },
+   {
+    "id": "ms-settings:sound",
+    "icon": {
+     "t": "tile",
+     "symbol": "gearshape",
+     "tint": "gray"
+    },
+    "title": "Sound",
+    "trailing": "System Setting"
+   }
+  ]
+ },
+ {
+  "title": "System Actions",
+  "rows": [
+   {
+    "id": "system-action:dismiss-notifications",
+    "icon": {
+     "t": "tile",
+     "symbol": "bell.slash.fill",
+     "tint": "red"
+    },
+    "title": "Dismiss Notifications",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:eject-all-disks",
+    "icon": {
+     "t": "tile",
+     "symbol": "eject.fill",
+     "tint": "gray"
+    },
+    "title": "Eject All Disks",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:empty-trash",
+    "icon": {
+     "t": "tile",
+     "symbol": "trash.slash.fill",
+     "tint": "red"
+    },
+    "title": "Empty Recycle Bin",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:hide-all-apps-except-frontmost",
+    "icon": {
+     "t": "tile",
+     "symbol": "eye.slash.circle.fill",
+     "tint": "blue"
+    },
+    "title": "Hide All Apps Except Frontmost",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:lock-screen",
+    "icon": {
+     "t": "tile",
+     "symbol": "lock.fill",
+     "tint": "graphite"
+    },
+    "title": "Lock Screen",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:log-out",
+    "icon": {
+     "t": "tile",
+     "symbol": "rectangle.portrait.and.arrow.right.fill",
+     "tint": "gray"
+    },
+    "title": "Log Out",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:next-track",
+    "icon": {
+     "t": "tile",
+     "symbol": "forward.end.fill",
+     "tint": "pink"
+    },
+    "title": "Next Track",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:open-trash",
+    "icon": {
+     "t": "tile",
+     "symbol": "trash.fill",
+     "tint": "gray"
+    },
+    "title": "Open Recycle Bin",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:play-pause",
+    "icon": {
+     "t": "tile",
+     "symbol": "playpause.fill",
+     "tint": "pink"
+    },
+    "title": "Play / Pause",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:previous-track",
+    "icon": {
+     "t": "tile",
+     "symbol": "backward.end.fill",
+     "tint": "pink"
+    },
+    "title": "Previous Track",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:quit-all-apps",
+    "icon": {
+     "t": "tile",
+     "symbol": "xmark.circle.fill",
+     "tint": "red"
+    },
+    "title": "Quit All Applications",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:restart",
+    "icon": {
+     "t": "tile",
+     "symbol": "arrow.clockwise",
+     "tint": "orange"
+    },
+    "title": "Restart",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:volume-0",
+    "icon": {
+     "t": "tile",
+     "symbol": "speaker.fill",
+     "tint": "red"
+    },
+    "title": "Set Volume to 0%",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:volume-25",
+    "icon": {
+     "t": "tile",
+     "symbol": "speaker.wave.1.fill",
+     "tint": "red"
+    },
+    "title": "Set Volume to 25%",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:volume-50",
+    "icon": {
+     "t": "tile",
+     "symbol": "speaker.wave.2.fill",
+     "tint": "red"
+    },
+    "title": "Set Volume to 50%",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:volume-75",
+    "icon": {
+     "t": "tile",
+     "symbol": "speaker.wave.3.fill",
+     "tint": "red"
+    },
+    "title": "Set Volume to 75%",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:volume-100",
+    "icon": {
+     "t": "tile",
+     "symbol": "speaker.wave.3.fill",
+     "tint": "red"
+    },
+    "title": "Set Volume to 100%",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:set-volume",
+    "icon": {
+     "t": "tile",
+     "symbol": "speaker.wave.2.fill",
+     "tint": "red"
+    },
+    "title": "Set Volume…",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:show-desktop",
+    "icon": {
+     "t": "tile",
+     "symbol": "macwindow.on.rectangle",
+     "tint": "blue"
+    },
+    "title": "Show Desktop",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:show-screen-saver",
+    "icon": {
+     "t": "tile",
+     "symbol": "rectangle.inset.filled",
+     "tint": "cyan"
+    },
+    "title": "Show Screen Saver",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:shut-down",
+    "icon": {
+     "t": "tile",
+     "symbol": "power",
+     "tint": "red"
+    },
+    "title": "Shut Down",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:sleep",
+    "icon": {
+     "t": "tile",
+     "symbol": "moon.zzz.fill",
+     "tint": "indigo"
+    },
+    "title": "Sleep",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:sleep-displays",
+    "icon": {
+     "t": "tile",
+     "symbol": "display",
+     "tint": "indigo"
+    },
+    "title": "Sleep Displays",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:toggle-bluetooth",
+    "icon": {
+     "t": "tile",
+     "symbol": "bluetooth",
+     "tint": "blue"
+    },
+    "title": "Toggle Bluetooth",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:toggle-hidden-files",
+    "icon": {
+     "t": "tile",
+     "symbol": "eye.slash.fill",
+     "tint": "blue"
+    },
+    "title": "Toggle Hidden Files",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:toggle-microphone-mute",
+    "icon": {
+     "t": "tile",
+     "symbol": "mic.slash.fill",
+     "tint": "red"
+    },
+    "title": "Toggle Microphone Mute",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:toggle-mute",
+    "icon": {
+     "t": "tile",
+     "symbol": "speaker.slash.fill",
+     "tint": "red"
+    },
+    "title": "Toggle Mute",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:toggle-system-appearance",
+    "icon": {
+     "t": "tile",
+     "symbol": "circle.lefthalf.filled",
+     "tint": "graphite"
+    },
+    "title": "Toggle System Appearance",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:volume-down",
+    "icon": {
+     "t": "tile",
+     "symbol": "speaker.minus.fill",
+     "tint": "red"
+    },
+    "title": "Turn Volume Down",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:volume-up",
+    "icon": {
+     "t": "tile",
+     "symbol": "speaker.plus.fill",
+     "tint": "red"
+    },
+    "title": "Turn Volume Up",
+    "trailing": "System Action"
+   },
+   {
+    "id": "system-action:unhide-all-hidden-apps",
+    "icon": {
+     "t": "tile",
+     "symbol": "eye.circle.fill",
+     "tint": "blue"
+    },
+    "title": "Unhide All Hidden Apps",
+    "trailing": "System Action"
+   }
+  ]
+ },
+ {
+  "title": "Commands",
+  "rows": [
+   {
+    "id": "command:about",
+    "icon": {
+     "t": "tile",
+     "symbol": "info.circle.fill",
+     "tint": "gray"
+    },
+    "title": "About Ajar",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:settings",
+    "icon": {
+     "t": "tile",
+     "symbol": "gearshape.fill",
+     "tint": "gray"
+    },
+    "title": "Ajar Settings",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:calculator-history",
+    "icon": {
+     "t": "tile",
+     "symbol": "plus.forwardslash.minus",
+     "tint": "green"
+    },
+    "title": "Calculator History",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:define",
+    "icon": {
+     "t": "tile",
+     "symbol": "book.closed.fill",
+     "tint": "brown"
+    },
+    "title": "Define Word",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:export-settings",
+    "icon": {
+     "t": "tile",
+     "symbol": "square.and.arrow.up.fill",
+     "tint": "cyan"
+    },
+    "title": "Export Backup",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:import-settings",
+    "icon": {
+     "t": "tile",
+     "symbol": "square.and.arrow.down.fill",
+     "tint": "cyan"
+    },
+    "title": "Import Backup",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:import-from-raycast",
+    "icon": {
+     "t": "tile",
+     "symbol": "arrow.down.doc.fill",
+     "tint": "cyan"
+    },
+    "title": "Import from Raycast",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:manage-widgets",
+    "icon": {
+     "t": "tile",
+     "symbol": "rectangle.3.group.fill",
+     "tint": "indigo"
+    },
+    "title": "Manage Widgets",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:open-camera",
+    "icon": {
+     "t": "tile",
+     "symbol": "camera.fill",
+     "tint": "gray"
+    },
+    "title": "Open Camera",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:paste-sequentially",
+    "icon": {
+     "t": "tile",
+     "symbol": "arrow.right.doc.on.clipboard",
+     "tint": "indigo"
+    },
+    "title": "Paste Sequentially",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:quit",
+    "icon": {
+     "t": "tile",
+     "symbol": "power",
+     "tint": "red"
+    },
+    "title": "Quit Ajar",
+    "trailing": "Command"
+   },
+   {
+    "id": "command:run-shell-command",
+    "icon": {
+     "t": "tile",
+     "symbol": "terminal.fill",
+     "tint": "graphite"
+    },
+    "title": "Run Shell Command",
+    "trailing": "Command"
+   }
+  ]
+ }
+]

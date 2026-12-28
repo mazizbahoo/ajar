@@ -8,3 +8,4 @@ dist
 *.log
 /ci-out
 /ci-out-data
+/website/public/demo
