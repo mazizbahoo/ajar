@@ -21,10 +21,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-ai-web-search-and-attachments | Web search and attachments | ai | done | crates/app/tests/chat.rs |
 | F-ai-chat-presets | Chat presets | ai | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | F-ai-settings-and-backup-boundary | Settings and backup boundary | ai | done | crates/app/tests/ai_settings.rs, crates/core/tests/backup.rs what_lets_the_app_do_more_stays_out |
-| F-apple-shortcuts-discovery | Discovery | apple-shortcuts | to do | – |
-| F-apple-shortcuts-sweeping-deleted-shortcuts | Sweeping deleted shortcuts | apple-shortcuts | to do | – |
-| F-apple-shortcuts-running | Running | apple-shortcuts | to do | – |
-| F-apple-shortcuts-launcher-and-settings | Launcher and Settings | apple-shortcuts | to do | – |
+| F-apple-shortcuts-discovery | Discovery | apple-shortcuts | impossible | Shortcuts is macOS only, and Power Automate gives other apps no list of its flows. A flow's own run link works as a quicklink (DECISIONS) |
+| F-apple-shortcuts-sweeping-deleted-shortcuts | Sweeping deleted shortcuts | apple-shortcuts | impossible | Shortcuts is macOS only, and Power Automate gives other apps no list of its flows. A flow's own run link works as a quicklink (DECISIONS) |
+| F-apple-shortcuts-running | Running | apple-shortcuts | impossible | Shortcuts is macOS only, and Power Automate gives other apps no list of its flows. A flow's own run link works as a quicklink (DECISIONS) |
+| F-apple-shortcuts-launcher-and-settings | Launcher and Settings | apple-shortcuts | impossible | Shortcuts is macOS only, and Power Automate gives other apps no list of its flows. A flow's own run link works as a quicklink (DECISIONS) |
 | F-backup-inside-the-file | Inside the file | backup | done | core/tests/backup.rs, app/tests/backup.rs, shots-backup.mjs |
 | F-backup-coverage-and-why-it-is-spelled-out | Coverage, and why it is spelled out | backup | done | core/tests/backup.rs, app/tests/backup.rs, shots-backup.mjs |
 | F-backup-importing | Importing | backup | done | core/tests/backup.rs, app/tests/backup.rs, shots-backup.mjs |
@@ -153,7 +153,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-window-layouts | Window layouts | launcher | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
 | F-launcher-rooms | Rooms | launcher | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
 | F-launcher-quicklinks | Quicklinks | launcher | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
-| F-launcher-apple-shortcuts | Apple Shortcuts | launcher | to do | – |
+| F-launcher-apple-shortcuts | Apple Shortcuts | launcher | impossible | Shortcuts is macOS only, and Power Automate gives other apps no list of its flows. A flow's own run link works as a quicklink (DECISIONS) |
 | F-launcher-extension-commands | Extension commands | launcher | done | crates/app/tests/extensions.rs, scripts/ui/shots-extensions.mjs |
 | F-launcher-the-extension-screen | The extension screen | launcher | done | crates/app/tests/extensions.rs, crates/extension/host/tests/host.test.mjs, scripts/ui/shots-extensions.mjs |
 | F-launcher-custom-commands | Custom commands | launcher | done | app/tests/custom_commands.rs; shots-commands.mjs |
@@ -361,7 +361,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-quicklinkOpensNewWindow | quicklinkOpensNewWindow | – | done | Windows run 51844656623 (apps, files, folders); app/tests/quicklinks.rs |
 | S-quicklinkPassesSelectedText | quicklinkPassesSelectedText | – | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
 | S-quicklinkConfirmsBeforeDelete | quicklinkConfirmsBeforeDelete | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
-| S-appleShortcutsEnabled | appleShortcutsEnabled | – | to do | – |
+| S-appleShortcutsEnabled | appleShortcutsEnabled | – | impossible | Shortcuts is macOS only, and Power Automate gives other apps no list of its flows. A flow's own run link works as a quicklink (DECISIONS) |
 | S-calendarEnabled | calendarEnabled | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
 | S-calendarShowInLauncher | calendarShowInLauncher | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
 | S-calendarLauncherLimit | calendarLauncherLimit | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |

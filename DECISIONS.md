@@ -437,3 +437,6 @@ Redux is NVIDIA's small FastConformer (10 languages), Ultra is Parakeet TDT 0.6B
 Windows tells when a shortcut goes down but not up, so holding to talk looks at the keys until they are up.
 
 **The two sounds of Dictation are our own, made from tones when the app needs them.** The original's come with macOS.
+
+**Power Automate has no section of its own.** It tells other apps neither which flows there are nor when one is gone, and reading its private files would break with any update, so the page is not offered.
+A flow still runs from the launcher and by a global shortcut: its `ms-powerautomate:` run link is made a quicklink.
