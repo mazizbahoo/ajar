@@ -52,6 +52,8 @@ jobs:
           Stop-Process -Name explorer -Force
           Start-Sleep 8
           if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer; Start-Sleep 5 }
+          # The notice about the paging file, which Windows shows when its shell starts.
+          Stop-Process -Name SystemPropertiesPerformance -Force -ErrorAction SilentlyContinue
           Get-Process dwm, explorer | Format-Table Name, Id, StartTime
       - name: Take the pictures
         shell: pwsh
