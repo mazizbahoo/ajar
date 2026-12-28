@@ -1,10 +1,8 @@
 # Pictures of the real app over a wallpaper, kept in `pictures/` on the branch ci-results.
+# Started by hand, on a branch that has a picture at scripts/windows/wallpaper.png. Don't merge that picture: it has an owner.
 name: Pictures
 
 on:
-  push:
-    branches: ['claude/**']
-    paths: ['.github/workflows/pictures.yml', 'scripts/windows/pictures.mjs', 'scripts/windows/wallpaper.png']
   workflow_dispatch:
 
 concurrency:
@@ -70,7 +68,7 @@ jobs:
 
   # Alone in having the right to write: the job above runs extensions and libraries that others wrote.
   keep:
-    if: always()
+    if: needs.windows.result == 'success'
     needs: windows
     runs-on: ubuntu-latest
     permissions:
