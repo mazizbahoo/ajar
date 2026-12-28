@@ -38,6 +38,9 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   the AI Chat window with replies as Markdown, maths and coloured code (`crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs`); not seen on
   Windows yet.
 
+- Quick Actions: the four and the user's own, the result panel, notes as a target, their Settings page and editors, and folder sync of presets, chats,
+  actions and MCP servers. Tested here and in Chrome; the Windows steps are 32–35 in `scripts/windows/drive.mjs`.
+
 ## Half done
 - A few sentences the Windows side builds itself may still be English.
 - Stage 1: Check for Updates in the tray (stage 7).

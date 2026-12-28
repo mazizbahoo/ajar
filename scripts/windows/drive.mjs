@@ -3,6 +3,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -538,6 +539,75 @@ try {
     await ask('press ctrl+a');
     await runSnippet('Quote');
     await holds('> tide / ebb');
+  });
+  // A model server on this PC, as Ollama is one: it answers what the last question asks for.
+  const model = createServer((ask, answer) => {
+    if (ask.url.endsWith('/models')) return answer.end(JSON.stringify({ data: [{ id: 'harbour' }] }));
+    let body = '';
+    ask.on('data', (d) => (body += d));
+    ask.on('end', async () => {
+      const text = body.includes('teh tide') ? 'the tide is out' : body.includes('French') ? 'la marée est basse' : 'The **tide** turns twice a day.\n\n- high water\n- low water';
+      answer.writeHead(200, { 'content-type': 'text/event-stream' });
+      for (const content of text.split(/(?<= )/)) {
+        answer.write(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`);
+        await wait(40);
+      }
+      answer.end('data: [DONE]\n\n');
+    });
+  });
+  await new Promise((ready) => model.listen(11435, '127.0.0.1', ready));
+  model.unref();
+  const quick = async (title) => {
+    await type(title.toLowerCase());
+    await first(title);
+    await page.keyboard.press('Enter');
+    await gone();
+  };
+  await step('a Quick Action corrects what is selected in Notepad', async () => {
+    await set('aiLocalAddress', 'http://localhost:11435/v1');
+    await set('quickActionsEnabled', true);
+    await ask('press ctrl+a');
+    await ask('type teh tide is out');
+    await ask('press ctrl+a');
+    await quick('Fix Grammar');
+    await wait(3000);
+    await shot('32-quick-action-done');
+    await holds('the tide is out');
+  });
+  await step('a Quick Action shows its result first, and Enter puts it in place', async () => {
+    await set('quickActionLanguage', 'fr');
+    await ask('press ctrl+a');
+    await quick('Translate');
+    const panel = () => other('quickaction');
+    await until('the result', async () => (await panel()?.evaluate(() => document.querySelector('.quickaction-words')?.textContent)) === 'la marée est basse', 15000);
+    await wait(500);
+    await shot('33-quick-action-panel');
+    await ask('press enter');
+    await wait(1500);
+    await holds('la marée est basse');
+  });
+  await step('Quick AI answers from a model on this PC, and goes on in the chat window', async () => {
+    await set('aiEnabled', true);
+    await type('quick ai');
+    await first('Quick AI');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.panel[data-mode=ai]');
+    await page.keyboard.type('When does the tide turn?');
+    await page.keyboard.press('Enter');
+    await until('the answer', () => page.evaluate(() => document.querySelector('.panel')?.textContent.includes('low water')), 15000);
+    await shot('34-quick-ai');
+    await leave();
+    await type('ai chat');
+    await until('the command', async () => (await titles()).includes('AI Chat'));
+    await first('AI Chat');
+    await page.keyboard.press('Enter');
+    await until('the window', async () => !!(await other('chat')?.$('.composer')), 15000);
+    await wait(1200);
+    await shot('35-chat-window');
+    await ask('press alt+f4');
+    await until('the window to go', async () => !other('chat'));
+    await set('aiEnabled', false);
+    await set('quickActionsEnabled', false);
   });
   const files = resolve('ci-out-files');
   const status = () => call('fileIndex');
