@@ -466,6 +466,48 @@ mod tests {
         heard.dedup();
         assert_eq!(heard, [true, false, true, false]);
     }
+    thread_local! {
+        static SEEN: RefCell<Vec<(u16, bool)>> = const { RefCell::new(vec![]) };
+    }
+    unsafe extern "system" fn witness(code: i32, message: WPARAM, data: LPARAM) -> LRESULT {
+        let k = unsafe { &*(data.0 as *const KBDLLHOOKSTRUCT) };
+        SEEN.with(|s| s.borrow_mut().push((k.vkCode as u16, !k.flags.contains(LLKHF_UP))));
+        unsafe { CallNextHookEx(None, code, message, data) }
+    }
+    /// What reaches Windows when these are pressed: a hook from before ours hears only what ours lets through.
+    fn passed_on(bound: HotKeyBinding, press: impl FnOnce()) -> Vec<(u16, bool)> {
+        let module = unsafe { GetModuleHandleW(None) }.unwrap_or_default();
+        let before = unsafe { SetWindowsHookExW(WH_KEYBOARD_LL, Some(witness), Some(module.into()), 0) }.unwrap();
+        let center = Center::start(std::sync::Arc::new(|_| {}));
+        center.listen(BTreeSet::from([bound]));
+        center.is_free(odd(vk::F1 + 21));
+        press();
+        let until = Instant::now() + Duration::from_millis(700);
+        let mut message = MSG::default();
+        while Instant::now() < until {
+            while unsafe { PeekMessageW(&mut message, None, 0, 0, PM_REMOVE) }.as_bool() {}
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let _ = unsafe { UnhookWindowsHookEx(before) };
+        SEEN.with(RefCell::take)
+    }
+    #[test]
+    fn start_never_sees_a_bound_windows_key_alone() {
+        let _alone = KEYBOARD.lock().unwrap_or_else(|e| e.into_inner());
+        const NOTHING: u16 = 0xE8;
+        let win = VK_LWIN.0;
+        let bound = HotKeyBinding::Modifier(ModifierKey::LeftWin);
+        let tapped = passed_on(bound, || {
+            // Apart, for the hooks answer on this thread and on the other.
+            std::thread::spawn(|| {
+                input::by_hand(&[(VK_LWIN, false)]);
+                std::thread::sleep(Duration::from_millis(40));
+                input::by_hand(&[(VK_LWIN, true)]);
+            });
+        });
+        assert_eq!(tapped, [(win, true), (NOTHING, true), (NOTHING, false), (win, false)], "between, or Start opens");
+        assert!(unsafe { GetAsyncKeyState(win as i32) } >= 0, "it is up again");
+    }
     #[test]
     fn caps_lock_holds_the_chord_and_stops_being_caps_lock() {
         let _alone = KEYBOARD.lock().unwrap_or_else(|e| e.into_inner());

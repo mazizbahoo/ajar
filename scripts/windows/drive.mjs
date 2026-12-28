@@ -194,7 +194,8 @@ try {
     // Another one, then the usual one again, then a try.
     await ask('press ctrl+shift+f8');
     await until('the new shortcut', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 3));
-    await ask('press win');
+    // The guide takes no key alone as a new shortcut: whoever types on would set one unawares.
+    await call('hotkeys.set', { action: 'hotkey.togglePalette', text: 'left win' });
     await until('the old one', () => guide.evaluate(() => document.querySelectorAll('.onboarding-keys kbd').length === 1));
     await ask('press win');
     await until('the launcher', visible);
