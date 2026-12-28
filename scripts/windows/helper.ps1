@@ -74,6 +74,10 @@ while ($true) {
         $names = @{ 0xA0 = 'left Shift'; 0xA1 = 'right Shift'; 0xA2 = 'left Ctrl'; 0xA3 = 'right Ctrl'; 0xA4 = 'left Alt'; 0xA5 = 'right Alt'; 0x5B = 'left Win'; 0x5C = 'right Win' }
         $down = @($names.Keys | Where-Object { [Native]::GetAsyncKeyState($_) -lt 0 })
         foreach ($k in $down) { [Native]::keybd_event([byte]$k, 0, 2 + [int]($k -in 0xA3, 0xA5, 0x5B, 0x5C), [UIntPtr]::Zero) }
+        if ([Console]::CapsLock) {
+          $down += 0x14; $names[0x14] = 'Caps Lock is on'
+          [Native]::keybd_event(0x14, 0, 0, [UIntPtr]::Zero); [Native]::keybd_event(0x14, 0, 2, [UIntPtr]::Zero)
+        }
         $answer = ($down | ForEach-Object { $names[$_] }) -join ', '
       }
       'front' {

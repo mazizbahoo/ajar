@@ -791,6 +791,9 @@ pub fn data_place() -> DataDir {
 pub fn run() {
     let platform = Arc::new(Windows::with_helper(std::env::current_exe().ok()));
     tauri::Builder::default()
+        // It would listen for raw input whenever one of our windows has the focus, and a program that does is
+        // told of no key by its own keyboard hook: the Hyper Key would go down there and never come up.
+        .device_event_filter(tauri::DeviceEventFilter::Always)
         .plugin(tauri_plugin_single_instance::init(|handle, args, _cwd| {
             if let Some(shell) = handle.try_state::<Arc<Shell>>() {
                 shell.later(move |app| match link_in(&args) {

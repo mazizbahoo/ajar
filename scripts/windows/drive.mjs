@@ -116,12 +116,19 @@ let why;
 let page;
 /** Edge may freeze a page nobody sees, and a frozen one answers nothing until it is shown. The app never waits for one. */
 async function keepAwake() {
+  page.plain = page.evaluate.bind(page);
   for (const name of ['evaluate', '$', '$$']) {
     const plain = page[name].bind(page);
     page[name] = async (...args) => {
       // More than once, for it may freeze again, or the first word may get lost.
+      let turns = 0;
       const timer = setInterval(async () => {
         results.thawed = (results.thawed ?? 0) + 1;
+        // Nothing else helped: the shortcut shows the page, and so wakes it.
+        if (++turns === 3) {
+          results.summoned = (results.summoned ?? 0) + 1;
+          await ask('press alt+space').catch(() => {});
+        }
         const session = await page.context().newCDPSession(page).catch(() => null);
         await session?.send('Page.setWebLifecycleState', { state: 'active' }).catch(() => {});
       }, 3000);
@@ -142,7 +149,13 @@ async function answer(ask) {
   results.askedAgain = (results.askedAgain ?? 0) + 1;
   return ask();
 }
-const visible = () => answer(() => page.evaluate(() => !!document.querySelector('.panel[data-visible]')));
+/** A frozen page says nothing, and only a hidden one is ever frozen. */
+const visible = async () => {
+  const asked = page.plain(() => !!document.querySelector('.panel[data-visible]'));
+  asked.catch(() => {});
+  const said = await Promise.race([asked.then((value) => ({ value })), wait(6000)]);
+  return said?.value ?? false;
+};
 const call = (command, args = {}) => page.evaluate(([command, args]) => window.__TAURI_INTERNALS__.invoke('call', { command, args }), [command, args]);
 const set = (key, value) => answer(() => call('settings.set', { key, value }));
 const titles = () => page.evaluate(() => [...document.querySelectorAll('.row-title')].map((e) => e.textContent));
@@ -1052,9 +1065,9 @@ try {
     };
     await ask('press ctrl+win+d');
     await until('a second desktop', async () => (await ask('desktops')) === '2 1');
-    await go('Switch to Previous Space');
+    await go('Switch to Previous Desktop');
     await until('the first', async () => (await ask('desktops')) === '2 0');
-    await go('Switch to Next Space');
+    await go('Switch to Next Desktop');
     await until('the second', async () => (await ask('desktops')) === '2 1');
     await ask('press ctrl+win+f4');
     await until('one desktop', async () => (await ask('desktops')).startsWith('1 '));
