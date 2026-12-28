@@ -1,5 +1,6 @@
 //! What is installed, what may go, and the uninstallers apps bring along.
 
+use ajar_core::tr;
 use crate::windows::wide;
 use crate::{Error, Result};
 use ajar_core::uninstall::{is_inside, split_command, Facts, Folders, Registration};
@@ -181,7 +182,7 @@ const AFTERWARDS: Duration = Duration::from_secs(10);
 
 /// Runs the uninstaller and waits for it and for all that it starts: many copy themselves elsewhere and end.
 pub fn run(app: &Registration) -> Result<bool> {
-    let failed = || Error(format!("The uninstaller of {} could not be started.", app.name));
+    let failed = || Error(tr!("The uninstaller of %@ could not be started.", app.name));
     let command = app.command().ok_or_else(failed)?;
     let (program, rest) = split_command(&command, &|p| std::path::Path::new(p).is_file()).ok_or_else(failed)?;
     let (file, arguments) = (wide(program), wide(rest));
@@ -287,7 +288,7 @@ pub fn package(identity: &str) -> Option<Registration> {
     })
 }
 pub fn remove_package(app: &Registration) -> Result<bool> {
-    let failed = |why: String| Error(format!("Windows could not remove {}. {why}", app.name).trim_end().into());
+    let failed = |why: String| Error(format!("{} {why}", tr!("Windows could not remove %@.", app.name)).trim_end().into());
     let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
     let result = PackageManager::new()
         .and_then(|m| m.RemovePackageAsync(&HSTRING::from(&app.key)))

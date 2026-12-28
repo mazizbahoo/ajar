@@ -1,5 +1,6 @@
 //! Reading, writing and watching the clipboard.
 
+use ajar_core::tr;
 use super::wide;
 use crate::{Clip, Copy, Error, Result};
 use ajar_core::clipboard::capture::ImageData;
@@ -168,7 +169,7 @@ pub fn drop_list(paths: &[&str]) -> Vec<u8> {
 pub fn write(clip: &Clip, marked: bool) -> Result<u32> {
     if let Clip::File(path) = clip {
         if !Path::new(path).exists() {
-            return Err(Error("That file has moved or been deleted.".into()));
+            return Err(Error(tr!("That file has moved or been deleted.")));
         }
     }
     // Windows apps expect their own line breaks.
@@ -195,7 +196,7 @@ pub fn write(clip: &Clip, marked: bool) -> Result<u32> {
         }
         Some(())
     })
-    .ok_or_else(|| Error("The clipboard is in use by another app.".into()))?;
+    .ok_or_else(|| Error(tr!("The clipboard is in use by another app.")))?;
     Ok(change())
 }
 

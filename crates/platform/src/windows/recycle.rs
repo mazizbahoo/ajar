@@ -1,3 +1,4 @@
+use ajar_core::tr;
 use crate::windows::wide;
 use crate::{Error, Result};
 use windows::core::{implement, Ref, HRESULT, PCWSTR};
@@ -25,9 +26,9 @@ pub fn recycle(path: &str) -> Result<()> {
                 Err(Error(format!("{name} is open in another app.")))
             }
             Err(e) if e.code() == HRESULT::from_win32(ERROR_ACCESS_DENIED.0) => {
-                Err(Error(format!("You don’t have permission to move {name}.")))
+                Err(Error(tr!("You don’t have permission to move %@.", name)))
             }
-            _ => Err(Error(format!("Windows could not move {name} to the Recycle Bin."))),
+            _ => Err(Error(tr!("Windows could not move %@ to the Recycle Bin.", name))),
         }
     }
 }

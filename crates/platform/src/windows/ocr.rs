@@ -1,5 +1,6 @@
 //! Words in pictures and PDFs, read by Windows itself on this computer.
 
+use ajar_core::tr;
 use crate::{Error, Result};
 use windows::core::HSTRING;
 use windows::Data::Pdf::{PdfDocument, PdfPageRenderOptions};
@@ -23,7 +24,7 @@ pub fn read(path: &str, is_pdf: bool) -> Result<String> {
         return Ok(String::new());
     }
     let text = if is_pdf { pdf(path) } else { picture(path) };
-    text.map_err(|e| Error(format!("The text could not be read ({:#010x}).", e.code().0)))
+    text.map_err(|e| Error(tr!("The text could not be read (%@).", format!("{:#010x}", e.code().0))))
 }
 
 fn picture(path: &str) -> windows::core::Result<String> {

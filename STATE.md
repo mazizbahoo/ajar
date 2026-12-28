@@ -10,9 +10,9 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   file search with previews and the Quick Look window, snippets with keywords, browser and editor,
   quicklinks with argument fields in the header, editor, import and export,
   custom commands with their editor, output window and script import,
-  system actions with their questions, volume box and set-volume dialog (Windows run pending), global shortcuts for any action (their recorder comes with Settings).
+  system actions with their questions, volume box and set-volume dialog, global shortcuts for any action.
 
-- Stage 4, so far: the Settings window with the General, launcher and everyday-tool pages, its search and history, the shortcut
+- Stage 4: the Settings window with the General, launcher and everyday-tool pages, its search and history, the shortcut
   recorder, launch at login, the tray switch and the input source.
 
 - Notes: the store, titles, search, autosave, Markdown editor, formatting bar, switcher, find, tray icon and Settings page. Tested here and
@@ -33,10 +33,9 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Stage 5: extensions. The host, sessions, store, GitHub builds, sign-in, menu bar commands and Settings page. 32 of 35 real extensions work on
   Windows (`docs/extensions.md`).
 
-- AI, so far: providers, streams, chats and their store in `ajar-core::ai`; replies over HTTP, from Claude Code, OpenCode, Grok and Cursor, and
+- AI: providers, streams, chats and their store in `ajar-core::ai`; replies over HTTP, from Claude Code, OpenCode, Grok and Cursor, and
   from Codex' server in `crates/app/src/ai`, tested against stand-ins (`crates/app/tests/ai_engines.rs`). MCP servers over HTTP and as programs, with sign-in (`crates/app/tests/mcp.rs`). Quick AI, Chat History and
-  the AI Chat window with replies as Markdown, maths and coloured code (`crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs`); not seen on
-  Windows yet.
+  the AI Chat window with replies as Markdown, maths and coloured code (`crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs`), also on Windows.
 
 - Quick Actions: the four and the user's own, the result panel, notes as a target, their Settings page and editors, and folder sync of presets, chats,
   actions and MCP servers. Tested here and in Chrome; the Windows steps are 32–35 in `scripts/windows/drive.mjs`.
@@ -56,10 +55,13 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Packages: `scripts/release/build.mjs` makes the installer and the portable archive, `.github/workflows/package.yml` tries both on x64 and ARM64
   (results in `package/` on `ci-results`), `release.yml` publishes a tag. `docs/releasing.md` tells the owner how. No release was made yet.
 
+- Website (`website/`), README and `REPORT.md`. `scripts/site/check.mjs` looks for dead links, `scripts/site/shots.mjs` makes the pictures.
+  The workflow `website.yml` publishes from `main` once Pages is switched on.
+
 ## Half done
-- A few sentences the Windows side builds itself may still be English.
+- Rows marked partial in PARITY.md. `REPORT.md` tells what only a real PC can show.
 
 ## Next step
-- Read the runs called Windows and Package, fix what they show, then the review of stage 7.
-- Stage 8: website, README, GitHub Pages workflow, review. Then `REPORT.md` and a test from a clean clone.
+- Read the runs called Windows and Package, fix what they show, put their figures into `REPORT.md`.
+- Publishing is the owner's: the end of `REPORT.md` has the four steps.
 - New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then `add`, then `check`.

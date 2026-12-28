@@ -187,13 +187,13 @@ pub fn unhide_all() -> usize {
 pub fn quit(identity: &str, mode: QuitMode) -> Result<()> {
     let mine: Vec<_> = of(identity).collect();
     if mine.is_empty() {
-        return Err(Error("The app is not running.".into()));
+        return Err(Error(tr!("The app is not running.")));
     }
     let refused = |e: windows::core::Error| {
         Error(if e.code() == HRESULT_FROM_WIN32(ERROR_ACCESS_DENIED) {
-            concat!("That app runs as administrator, so ", ajar_core::brand!(), " can't close it.").into()
+            tr!("That app runs as administrator, so %@ can’t close it.", ajar_core::brand::NAME)
         } else {
-            "The app could not be closed.".into()
+            tr!("The app could not be closed.")
         })
     };
     match mode {

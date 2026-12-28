@@ -1,3 +1,4 @@
+use ajar_core::tr;
 use crate::windows::wide;
 use crate::{Error, FileFacts, Result};
 use windows::core::{w, HRESULT, PCWSTR, PWSTR};
@@ -40,7 +41,7 @@ fn start(target: &str, arguments: Option<&str>) -> Result<()> {
                 format!("{name} is no longer there.")
             }
             c if c == HRESULT::from_win32(ERROR_NO_ASSOCIATION.0) => {
-                format!("No app is set to open {name}.")
+                tr!("No app is set to open %@.", name)
             }
             _ => format!("{name} could not be opened."),
         })
@@ -96,7 +97,7 @@ fn open_in_store_app(target: &str, app: &str) -> Result<()> {
         };
         activate()
     };
-    opened.map(drop).map_err(|_| Error(format!("The app does not open {}.", short(target))))
+    opened.map(drop).map_err(|_| Error(tr!("The app does not open %@.", short(target))))
 }
 pub fn is_installed(app: &str) -> bool {
     if is_program(app) {
@@ -117,7 +118,7 @@ pub fn reveal(path: &str) -> Result<()> {
         SHParseDisplayName(PCWSTR(name.as_ptr()), None, &mut item, 0, None).map_err(|_| gone())?;
         let shown = SHOpenFolderAndSelectItems(item, None, 0);
         ILFree(Some(item));
-        shown.map_err(|_| Error("File Explorer could not be opened.".into()))
+        shown.map_err(|_| Error(tr!("File Explorer could not be opened.")))
     }
 }
 
@@ -125,7 +126,7 @@ pub fn properties(path: &str) -> Result<()> {
     let name = wide(path);
     unsafe { SHObjectProperties(None, SHOP_FILEPATH, PCWSTR(name.as_ptr()), None) }
         .ok()
-        .map_err(|_| Error(format!("The properties of {} could not be shown.", short(path))))
+        .map_err(|_| Error(tr!("The properties of %@ could not be shown.", short(path))))
 }
 
 pub fn facts(path: &str) -> FileFacts {

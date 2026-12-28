@@ -37,6 +37,7 @@ mod system;
 mod uninstall;
 mod windows_of;
 
+use ajar_core::tr;
 use crate::*;
 use ::windows::Win32::System::Com::{
     CoInitializeEx, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
@@ -430,7 +431,7 @@ impl Platform for Windows {
             Removal::Recycle => Ok(true),
         })
         .join()
-        .unwrap_or_else(|_| Err(Error("Windows could not remove the app.".into())))
+        .unwrap_or_else(|_| Err(Error(tr!("Windows could not remove the app."))))
     }
     fn show_properties(&self, path: &str) -> Result<()> {
         com();

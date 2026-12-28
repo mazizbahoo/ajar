@@ -1,5 +1,6 @@
 //! What Windows lets this app do, and what else on this PC changes keys.
 
+use ajar_core::tr;
 use super::{input, wide};
 use crate::{Error, HyperConflicts, Result};
 use ajar_core::hotkeys::conflicts;
@@ -74,7 +75,7 @@ pub fn end(start: &str) -> Result<()> {
             }
             let _ = RmEndSession(session);
         }
-        if done == ERROR_SUCCESS { Ok(()) } else { Err(Error("The app could not be closed.".into())) }
+        if done == ERROR_SUCCESS { Ok(()) } else { Err(Error(tr!("The app could not be closed."))) }
     }
 }
 /// A process as Windows tells it from a later one with the same number.
