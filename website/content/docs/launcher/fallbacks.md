@@ -1,6 +1,6 @@
 ---
 title: Fallbacks
-description: Send what you typed to Quick AI, file search, the dictionary, PowerShell or a quicklink.
+description: When nothing fits, pass your words on to AI, your files, the dictionary, PowerShell or a website.
 ---
 
 Below every search stand a few rows under **Use "…" with…**. Each passes your text on.

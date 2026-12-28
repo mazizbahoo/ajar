@@ -20,7 +20,9 @@
 !macro NSIS_HOOK_PREUNINSTALL
   ${If} $UpdateMode <> 1
   ${AndIf} $DeleteAppDataCheckboxState = 1
-    ExecWait '"$INSTDIR\${MAINBINARYNAME}.exe" --forget-secrets'
+    ; Kept for the end: until then the removal can still be called off.
+    InitPluginsDir
+    CopyFiles /SILENT "$INSTDIR\${MAINBINARYNAME}.exe" "$PLUGINSDIR\forget.exe"
   ${EndIf}
   !insertmacro StopHelper
 !macroend
@@ -31,11 +33,30 @@
     !insertmacro ForgetLinks "raycast"
     !insertmacro ForgetLinks "com.raycast"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "${PRODUCTNAME}"
-    ; An update may have brought files that this uninstaller has never heard of.
+    ; An update may have brought files that this uninstaller has never heard of. It wrote them down.
+    ClearErrors
+    FileOpen $R1 "$INSTDIR\.ajar-files" r
+    ${IfNot} ${Errors}
+      ${Do}
+        ClearErrors
+        FileRead $R1 $R2
+        ${If} ${Errors}
+          ${ExitDo}
+        ${EndIf}
+        ; Without the end of its line.
+        StrCpy $R2 $R2 -2
+        ${If} $R2 != ""
+          Delete "$INSTDIR\$R2"
+        ${EndIf}
+      ${Loop}
+      FileClose $R1
+      Delete "$INSTDIR\.ajar-files"
+    ${EndIf}
     Delete "$INSTDIR\*.old"
     Delete "$INSTDIR\*.new"
     RMDir "$INSTDIR"
     ${If} $DeleteAppDataCheckboxState = 1
+      ExecWait '"$PLUGINSDIR\forget.exe" --forget-secrets'
       SetShellVarContext current
       RMDir /r "$APPDATA\${PRODUCTNAME}"
       RMDir /r "$LOCALAPPDATA\${BUNDLEID}"

@@ -170,7 +170,7 @@ kbd {
   color: var(--ink);
   text-decoration: none;
 }
-.search li a[aria-current='true'] {
+.search li a[aria-selected="true"] {
   background: var(--raised);
 }
 .search li span {

@@ -42,6 +42,7 @@ fn each_key_has_one_section_and_one_name() {
         "appleShortcuts",
         "ai",
         "quickActions",
+        "dictation",
         "fileSearch",
         "notes",
         "snippets",

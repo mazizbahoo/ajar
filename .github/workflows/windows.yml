@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   windows:
@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -93,21 +95,40 @@ jobs:
         run: |
           set -o pipefail
           node scripts/languages.mjs check 2>&1 | tee ci-out/languages.log
-      # Logs can't be read from everywhere, so what happened is also kept on a branch of its own.
-      - name: Keep the results
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: windows
+          path: ci-out
+
+  # Alone in having the right to write: the job above runs extensions and libraries that others wrote.
+  keep:
+    if: always()
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: found
+      - name: Keep the results
         shell: bash
         run: |
-          echo "commit ${GITHUB_SHA} run ${GITHUB_RUN_ID} status ${{ job.status }}" > ci-out/status.txt
-          results="$(mktemp -d)"
+          echo "commit ${GITHUB_SHA} run ${GITHUB_RUN_ID} status ${{ needs.windows.result }}" > found/status.txt
           url="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
-          git clone -q --depth 1 --branch ci-results "$url" "$results" || git init -q -b ci-results "$results"
-          # Each run replaces its own files and keeps the history. `package` and `pictures` belong to others.
-          find "$results" -mindepth 1 -maxdepth 1 ! -name .git ! -name package ! -name pictures -exec rm -rf {} +
-          cp -r ci-out/. "$results"
-          cd "$results"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -qm "Results for ${GITHUB_SHA}"
-          git push -q "$url" ci-results || { git pull -q --rebase "$url" ci-results && git push -q "$url" ci-results; }
+          for turn in 1 2 3 4 5; do
+            results="$(mktemp -d)"
+            git clone -q --depth 1 --branch ci-results "$url" "$results" || git init -q -b ci-results "$results"
+            # Each run replaces its own files and keeps the history. `package` and `pictures` belong to others.
+            find "$results" -mindepth 1 -maxdepth 1 ! -name .git ! -name package ! -name pictures -exec rm -rf {} +
+            cp -r found/. "$results"
+            git -C "$results" config user.name "github-actions[bot]"
+            git -C "$results" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$results" add -A
+            git -C "$results" commit -qm "Results for ${GITHUB_SHA}"
+            git -C "$results" push -q "$url" ci-results && exit 0
+            sleep $((turn * 3))
+          done
+          exit 1

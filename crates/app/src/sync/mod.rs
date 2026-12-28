@@ -97,12 +97,11 @@ impl Core {
     }
     pub(crate) fn includes(&self, category: Category) -> bool {
         let lists = |key: Key| self.defaults.get(key).as_array().is_some_and(|a| a.iter().any(|v| v.as_str() == Some(&category.raw())));
-        category.is_ready()
-            && match category {
-                c if !c.is_optional() => true,
-                c if c.is_opt_in() => lists(Key::FolderSyncOptedInCategories),
-                _ => !lists(Key::FolderSyncDisabledCategories),
-            }
+        match category {
+            c if !c.is_optional() => true,
+            c if c.is_opt_in() => lists(Key::FolderSyncOptedInCategories),
+            _ => !lists(Key::FolderSyncDisabledCategories),
+        }
     }
     pub(crate) fn syncs_clipboard(&self) -> bool {
         self.defaults.bool(Key::FolderSyncEnabled) && (self.includes(Category::ClipboardText) || self.includes(Category::ClipboardImages))

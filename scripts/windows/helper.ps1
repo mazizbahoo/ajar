@@ -19,7 +19,7 @@ public static class Native {
 }
 '@
 [void][Native]::SetProcessDPIAware()
-$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; p = 0x50; w = 0x57; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56; a = 0x41; e = 0x45; k = 0x4B; n = 0x4E; f9 = 0x78; f8 = 0x77; f4 = 0x73; rctrl = 0xA3; left = 0x25; right = 0x27; up = 0x26; enterkey = 0x0D }
+$keys = @{ ctrl = 0x11; alt = 0x12; shift = 0x10; space = 0x20; escape = 0x1B; p = 0x50; w = 0x57; enter = 0x0D; win = 0x5B; d = 0x44; x = 0x58; c = 0x43; v = 0x56; a = 0x41; e = 0x45; k = 0x4B; n = 0x4E; f9 = 0x78; f8 = 0x77; f4 = 0x73; rctrl = 0xA3; capslock = 0x14; left = 0x25; right = 0x27; up = 0x26; enterkey = 0x0D }
 $in = New-Object System.IO.StreamReader ([Console]::OpenStandardInput())
 while ($true) {
   # Messages keep flowing while nothing is asked. Windows waits for the last copy's owner before anyone may copy next.
@@ -153,6 +153,14 @@ while ($true) {
         Add-Type -Namespace U -Name P -ErrorAction SilentlyContinue -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool SystemParametersInfo(uint what, uint n, string value, uint how);'
         [void][U.P]::SystemParametersInfo(20, 0, $rest, 3)
       }
+      'desktops' {
+        # How many virtual desktops there are, and which of them is up.
+        $kept = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops
+        $hex = { param($bytes) [Convert]::ToHexString($bytes) }
+        $all = & $hex $kept.VirtualDesktopIDs
+        $answer = "$($all.Length / 32) $($all.IndexOf((& $hex $kept.CurrentVirtualDesktop)) / 32)"
+      }
+      'capslock' { $answer = "$([Console]::CapsLock)" }
       'clear' { (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep -Milliseconds 1500 }
       'copyimagefile' {
         $image = [System.Drawing.Image]::FromFile($rest)

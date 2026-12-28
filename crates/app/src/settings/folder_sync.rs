@@ -121,7 +121,7 @@ impl Page<'_> {
 }
 
 fn categories(c: &Core, group: Group) -> Vec<Line> {
-    Category::ALL.into_iter().filter(|t| t.group() == group && t.is_ready()).map(|t| category(c, t)).collect()
+    Category::ALL.into_iter().filter(|t| t.group() == group).map(|t| category(c, t)).collect()
 }
 fn category(c: &Core, t: Category) -> Line {
     let (symbol, tint) = t.tile();

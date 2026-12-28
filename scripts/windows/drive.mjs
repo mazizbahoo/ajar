@@ -673,6 +673,32 @@ try {
     await gone();
     await until('the file in Notepad', async () => (await ask('title')).startsWith('tide notes'), 15000);
   });
+  await step('a file and an app are dragged onto the desktop', async () => {
+    const desktop = `${process.env.USERPROFILE}\\Desktop`;
+    const drag = async (name, came) => {
+      const from = await page.evaluate((name) => {
+        const r = [...document.querySelectorAll('.row')].find((row) => row.textContent.includes(name)).getBoundingClientRect();
+        return [(screenX + r.x + 60) * devicePixelRatio, (screenY + r.y + r.height / 2) * devicePixelRatio].map(Math.round);
+      }, name);
+      await ask(`drag ${from.join(' ')} 960 640`);
+      await until(`${name} on the desktop`, () => readdirSync(desktop).some((f) => f.startsWith(came)));
+    };
+    await leave();
+    await ask('press win+d');
+    await wait(800);
+    await searchFiles('tide');
+    await until('three files', async () => (await titles()).length === 3);
+    await drag('tide notes', 'tide notes');
+    if (!existsSync(`${files}/harbour/tide notes.txt`)) throw new Error('it was moved instead of copied');
+    await leave();
+    await type('calculator');
+    await first('Calculator');
+    const before = readdirSync(desktop);
+    await drag('Calculator', 'Calculator');
+    results.draggedApp = readdirSync(desktop).filter((f) => !before.includes(f));
+    await shot('26-dragged-out');
+    await leave();
+  });
   await step('a copied PDF is found by its words and opens in Quick Look', async () => {
     await set('clipboardTextSearchEnabled', true);
     await ask(`copyfile ${files}\\harbour\\tide table.pdf`);
@@ -952,6 +978,41 @@ try {
     // What Windows keeps for itself is refused with a reason.
     results.hotkeyOwner = (await bind('hotkey.command:search-emoji', 'win+d')).owner;
     if (!results.hotkeyOwner) throw new Error('Win D was given away');
+  });
+  await step('a held Caps Lock is the Hyper Key, and a tap of it is Escape', async () => {
+    await leave();
+    await set('hyperKeyPhysicalKey', 'capsLock');
+    await set('hyperKeyQuickPress', 'escape');
+    await wait(500);
+    const { owner } = await call('hotkeys.set', { action: 'hotkey.command:search-emoji', text: 'ctrl+alt+shift+win+e' });
+    if (owner) throw new Error(`it belongs to ${owner}`);
+    await ask('press capslock+e');
+    await until('the emoji', () => page.$('.panel[data-mode=emoji]'));
+    await wait(300);
+    await ask('press capslock');
+    await until('a step back by the tap', async () => !(await visible()) || !(await page.$('.panel[data-mode=emoji]')));
+    if ((await ask('capslock')) !== 'False') throw new Error('Caps Lock itself went on');
+    await leave();
+    await call('hotkeys.set', { action: 'hotkey.command:search-emoji' });
+    await set('hyperKeyPhysicalKey', 'none');
+  });
+  await step('a command goes to the next desktop and back', async () => {
+    await leave();
+    await set('windowManagementEnabled', true);
+    const go = async (title) => {
+      await type(title.toLowerCase());
+      await first(title);
+      await page.keyboard.press('Enter');
+      await gone();
+    };
+    await ask('press ctrl+win+d');
+    await until('a second desktop', async () => (await ask('desktops')) === '2 1');
+    await go('Switch to Previous Space');
+    await until('the first', async () => (await ask('desktops')) === '2 0');
+    await go('Switch to Next Space');
+    await until('the second', async () => (await ask('desktops')) === '2 1');
+    await ask('press ctrl+win+f4');
+    await until('one desktop', async () => (await ask('desktops')).startsWith('1 '));
   });
   await step('windows are halved, maximized, covered and put back', async () => {
     await leave();

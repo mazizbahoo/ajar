@@ -26,10 +26,6 @@ impl Category {
     pub fn raw(self) -> String {
         serde_json::to_value(self).ok().and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default()
     }
-    /// Whether there is something of it to sync yet.
-    pub fn is_ready(self) -> bool {
-        self != Dictation
-    }
     pub fn group(self) -> Group {
         match self {
             LaunchAtLogin | ShowInMenuBar | Appearance | InterfaceSize | WindowMode => Group::General,

@@ -42,13 +42,13 @@ Items that password managers mark as secret are never kept. You can also leave o
 
 | Feature | Asks |
 | --- | --- |
-| Update check | GitHub, once a day |
+| Update check | GitHub, twice a day |
 | Currencies in the calculator | Coinbase's public rate table, when a sum needs one |
 | Weather widget | MET Norway for the forecast, Open-Meteo to find your city |
 | AI, MCP servers | The provider you connected |
 | Calendars | The servers you added |
-| Extensions | Raycast's public store and GitHub, and whatever the extension itself does |
+| Extensions | Raycast's public store and GitHub, nodejs.org and registry.npmjs.org for the tools they run on, and whatever the extension itself does |
 | Dictation models | GitHub, once, when you download one |
 
-Each of them is off until you use it, and the update check has its own switch. Keys, passwords and sign-ins are kept in
+The update check is on from the start and has its own switch. Each of the others is off until you use it. Keys, passwords and sign-ins are kept in
 the Windows Credential Manager.

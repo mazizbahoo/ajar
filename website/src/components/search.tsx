@@ -68,6 +68,10 @@ export function Search() {
       <dialog ref={dialog} className="search" aria-label="Search the docs" onClose={() => setQuery('')} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
         <input
           type="search"
+          role="combobox"
+          aria-expanded={found.length > 0}
+          aria-controls="found"
+          aria-activedescendant={found.length ? `found-${at}` : undefined}
           autoFocus
           placeholder="Search the docs"
           aria-label="Search the docs"
@@ -81,17 +85,19 @@ export function Search() {
             e.preventDefault();
           }}
         />
-        <ul>
+        <ul id="found" role="listbox" aria-label="Results">
           {found.map((e, i) => (
-            <li key={e.href}>
-              <a href={`${base}${e.href}`} aria-current={i === at} onMouseMove={() => setAt(i)} onClick={(c) => (c.preventDefault(), go(e))}>
+            <li key={e.href} role="presentation">
+              <a id={`found-${i}`} role="option" tabIndex={-1} href={`${base}${e.href}`} aria-selected={i === at} onMouseMove={() => setAt(i)} onClick={(c) => (c.preventDefault(), go(e))}>
                 {e.title}
                 {e.page !== e.title && <span>{e.page}</span>}
               </a>
             </li>
           ))}
         </ul>
-        {entries === 'failed' ? <p>The search couldn’t be loaded. Check your connection and open it again.</p> : query && Array.isArray(entries) && !found.length ? <p>Nothing about “{query}”. Try another word.</p> : null}
+        <div role="status">
+          {entries === 'failed' ? <p>The search couldn’t be loaded. Check your connection and open it again.</p> : query && Array.isArray(entries) && !found.length ? <p>Nothing about “{query}”. Try another word.</p> : null}
+        </div>
       </dialog>
     </>
   );

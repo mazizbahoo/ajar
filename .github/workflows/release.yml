@@ -45,7 +45,12 @@ jobs:
             echo "::error::The secret AJAR_SIGNING_KEY is missing. docs/releasing.md tells how to make it."
             exit 1
           fi
-          echo "public=$(node scripts/release/sign.mjs --public)" >> "$GITHUB_OUTPUT"
+          # On a line of its own, for a failure inside `echo` would go unnoticed.
+          public="$(node scripts/release/sign.mjs --public)"
+          [ -n "$public" ]
+          echo "public=$public" >> "$GITHUB_OUTPUT"
+      - name: The changelog tells about this version
+        run: node scripts/release/notes.mjs "$GITHUB_REF_NAME"
 
   package:
     needs: key

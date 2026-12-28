@@ -443,10 +443,14 @@ impl Bridge {
             if again {
                 // The new one would find this one still there and step back.
                 tauri_plugin_single_instance::destroy(&handle);
-                handle.request_restart();
-            } else {
-                handle.exit(0);
+                // Without the link that may have started this one, which would run once more.
+                let quietly = std::env::args().filter(|a| a == "--background");
+                let begun = tauri::process::current_binary(&handle.env()).and_then(|p| std::process::Command::new(p).args(quietly).spawn());
+                if let Err(e) = begun {
+                    eprintln!("relaunch: {e}");
+                }
             }
+            handle.exit(0);
         });
     }
 }
@@ -952,7 +956,14 @@ pub fn run() {
         })
         .build(tauri::generate_context!())
         .expect("start Ajar")
-        .run(|_, event| {
+        .run(|handle, event| {
+            // Signing out and shutting down end here without a word from anybody. After Quit there is nothing left to do.
+            if let tauri::RunEvent::Exit = event {
+                if let Some(app) = handle.try_state::<Arc<Shell>>().and_then(|s| s.app.get().cloned()) {
+                    app.flush();
+                    app.install_staged_update();
+                }
+            }
             // Closing a window never ends the app; only Quit does.
             if let tauri::RunEvent::ExitRequested { api, code: None, .. } = event {
                 api.prevent_exit();

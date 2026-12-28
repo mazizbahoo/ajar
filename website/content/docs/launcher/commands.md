@@ -7,7 +7,7 @@ description: The built-in commands, and PowerShell commands of your own.
 
 A feature's commands are on that feature's page in Settings and exist while it is on. The rest are under
 **Settings → Commands**: Calculator History, Define Word, Open Camera, Export Backup, Import Backup, Import from Raycast,
-Check for Updates, Ajar Settings, About Ajar and Quit Ajar.
+Manage Widgets, Check for Updates, Ajar Settings, About Ajar and Quit Ajar.
 
 Each can be hidden from search, given an [alias](/docs/launcher/aliases) and, with few exceptions, a
 [global shortcut](/docs/reference/hotkeys). Pressing the shortcut of a screen again closes it.
@@ -23,7 +23,7 @@ Turn on **Settings → Commands → Enable custom commands**, then name a comman
 | Arguments | Values to ask for first |
 | Run In | The folder it starts in; your own folder if empty |
 | Load shell environment | Loads your PowerShell profile. Slower to start |
-| Needs confirmation | Asks first. On by default |
+| Needs confirmation | Asks first. Off unless you tick it |
 | Show output | A window with everything it prints, in color, with **Stop** and **Run Again** |
 | Show confirmation | A short message when it worked |
 

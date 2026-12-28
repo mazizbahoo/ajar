@@ -217,7 +217,7 @@ fn time_of(meta: &std::fs::Metadata) -> u64 {
 
 /// Tells one version's list of what it syncs from another's.
 pub(super) fn catalog() -> String {
-    let categories = Category::ALL.iter().filter(|c| c.is_ready()).map(|c| c.raw());
+    let categories = Category::ALL.iter().map(|c| c.raw());
     let settings = super::synced_settings().map(str::to_owned);
     let sources = super::SourceId::ALL.iter().map(|s| s.raw().to_owned());
     let all: Vec<String> = sources.chain(settings).chain(categories).collect();

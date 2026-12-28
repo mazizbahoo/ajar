@@ -19,7 +19,7 @@ pub(crate) mod job;
 mod insert;
 mod keys;
 mod layouts;
-mod links;
+pub mod links;
 mod login;
 mod media;
 mod menus;

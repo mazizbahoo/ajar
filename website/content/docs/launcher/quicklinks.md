@@ -36,13 +36,13 @@ the link or moves to the first one still missing. A link with `{selection}` open
 | Action | Shortcut |
 | --- | --- |
 | Open | [[Enter]] |
-| Open With Default App | [[Ctrl Enter]] |
+| Open With Default App, if the quicklink opens in an app you chose | [[Ctrl Enter]] |
 | Copy Link | [[Ctrl Alt Shift C]] |
 | Edit | [[Ctrl E]] |
 | Duplicate | [[Ctrl D]] |
 | Pin or unpin | [[Ctrl .]] |
 | Show in Explorer | [[Ctrl F]] |
-| Delete | [[Ctrl Backspace]] |
+| Delete | [[Ctrl Alt X]] |
 
 Pinned quicklinks lead their section. Every quicklink with an `{argument}` is also a
 [fallback](/docs/launcher/fallbacks). **Show in root search** keeps one out of the launcher but in this list.

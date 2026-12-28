@@ -4,7 +4,7 @@ Every released version, newest first. A release's page on GitHub shows its secti
 
 ## 0.1.0
 
-The first beta. Ajar brings the whole of Tinycast's launcher to Windows 11:
+The first beta. Ajar brings Tinycast's launcher to Windows 11, apart from a few parts Windows has no place for:
 
 - **Launcher** with apps, commands, fallbacks, aliases, favorites, a calculator with units, currencies, dates and time
   zones, a dictionary, and widgets.

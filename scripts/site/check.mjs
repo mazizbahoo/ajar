@@ -57,7 +57,7 @@ const visit = async (width, dark) => {
   }
   if (width > 1000) {
     await tab.keyboard.press('Control+k');
-    await tab.getByRole('searchbox').fill('hyper');
+    await tab.getByRole('combobox').fill('hyper');
     await tab.keyboard.press('Enter');
     await tab.waitForURL(/hotkeys/, { timeout: 5000 }).catch(() => problems.push('The search does not lead to Hotkeys'));
   }

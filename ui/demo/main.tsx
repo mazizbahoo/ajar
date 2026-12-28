@@ -22,6 +22,9 @@ window.addEventListener('pointerdown', () => {
   setTimeout(() => document.querySelector<HTMLInputElement>('.menu input, input.search')?.focus());
 }, true);
 
+// On a page Tab goes on to the next link, and a palette that keeps it would be a trap.
+window.addEventListener('keydown', (e) => e.key === 'Tab' && e.stopImmediatePropagation(), true);
+
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const lookNow = (): Look => ({

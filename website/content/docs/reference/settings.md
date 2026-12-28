@@ -33,4 +33,5 @@ A row's box hides it from search. The switch at the top of a page turns the whol
 | Window mode | Compact |
 | Background | Follow Windows |
 | Clipboard history | On, kept for 3 months |
+| Emoji & Symbols | On |
 | Every other feature | Off |

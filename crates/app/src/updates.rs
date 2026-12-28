@@ -10,7 +10,7 @@ use ajar_platform::{Fetch, NetError, Platform};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::Arc;
@@ -29,6 +29,8 @@ const CHECKS: &str = "update-check.json";
 const PROGRAM: &str = "ajar.exe";
 /// Marks the portable copy. The archive carries it, an installed copy must not get it.
 const PORTABLE: &str = "portable";
+/// What an update put beside the program, a name a line. The uninstaller knows only its own version's files and reads it.
+const LIST: &str = ".ajar-files";
 
 /// Where this copy came from. Without one, or without a key, it is a local build that never updates itself.
 #[derive(Clone, Debug)]
@@ -112,6 +114,8 @@ pub(crate) struct Updates {
     /// Moves when the automatic checks start or stop, so that older ones end.
     turn: u64,
     stop: Arc<AtomicBool>,
+    /// Counts the downloads. A cancelled one may still be busy, so each has a folder of its own.
+    attempt: u32,
     staged: Option<Staged>,
     /// The program's size and age at the start: another install meanwhile must not be undone.
     program: Option<(u64, SystemTime)>,
@@ -124,6 +128,7 @@ impl Updates {
         let program = origin.as_ref().and_then(|o| stamp(&o.0.folder));
         if let Some((o, _)) = &origin {
             clear(&o.folder);
+            let _ = std::fs::remove_dir_all(cache.join("Updates"));
         }
         Self {
             origin,
@@ -135,6 +140,7 @@ impl Updates {
             announced: None,
             turn: 0,
             stop: Default::default(),
+            attempt: 0,
             staged: None,
             program,
         }
@@ -324,7 +330,8 @@ impl Core {
         self.updates.stop = stop.clone();
         self.updates.staged = None;
         self.updates.stage = Stage::Installing(release.clone(), Phase::Downloading(0.0));
-        let (app, folder) = (self.cx.app.clone(), self.updates.cache.join("Updates"));
+        self.updates.attempt += 1;
+        let (app, folder) = (self.cx.app.clone(), self.updates.cache.join("Updates").join(self.updates.attempt.to_string()));
         let (mine, version) = (stop.clone(), release.version);
         let tell = {
             let (release, stop) = (release.clone(), stop.clone());
@@ -348,8 +355,6 @@ impl Core {
                 match done {
                     Ok((archive, hash)) => {
                         c.updates.staged = Some(Staged { archive, hash, version });
-                        c.updates.kept.installed_version = Some(version);
-                        c.updates.save();
                         c.updates.stage = Stage::Ready;
                     }
                     Err(why) => c.updates.stage = Stage::Failed(why),
@@ -375,6 +380,9 @@ impl App {
     pub fn install_staged_update(&self) {
         let staged = self.with(|c| {
             let staged = c.updates.staged.take()?;
+            // From here on it counts as tried, and the next start tells how it went.
+            c.updates.kept.installed_version = Some(staged.version);
+            c.updates.save();
             Some((staged, c.updates.origin.clone()?.0.folder, c.updates.program))
         });
         let Some((staged, folder, program)) = staged else { return };
@@ -421,6 +429,10 @@ fn prepare(
     })
     .map_err(lost)?;
     let checked = (|| {
+        // Told to nobody, for it was cancelled.
+        if stop.load(SeqCst) {
+            return Err(Failure::Download(String::new()));
+        }
         tell(Phase::Verifying);
         let bytes = std::fs::read(&archive).map_err(broken)?;
         let signature = release.signature_url.as_ref().and_then(|url| p.fetch(&request(url)).ok()).map(|r| r.body).unwrap_or_default();
@@ -456,6 +468,8 @@ fn files_in(archive: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
         file.read_to_end(&mut bytes).map_err(|e| e.to_string())?;
         files.push((name, bytes));
     }
+    // The program goes last: until then the old one still stands there whole.
+    files.sort_by_key(|(name, _)| (name == PROGRAM, name.clone()));
     Ok(files)
 }
 
@@ -468,7 +482,7 @@ fn place(staged: &Staged, folder: &Path) -> Result<(), String> {
     }
     let files = files_in(&bytes)?;
     let (new, old) = (|n: &str| folder.join(format!("{n}.new")), |n: &str| folder.join(format!("{n}.old")));
-    let written = files.iter().try_for_each(|(name, bytes)| std::fs::write(new(name), bytes));
+    let written = files.iter().try_for_each(|(name, bytes)| write_through(&new(name), bytes));
     let mut moved = vec![];
     let done = written.and_then(|()| {
         files.iter().try_for_each(|(name, _)| {
@@ -476,25 +490,44 @@ fn place(staged: &Staged, folder: &Path) -> Result<(), String> {
             let _ = std::fs::remove_file(old(name));
             let had = place.exists();
             if had {
-                std::fs::rename(&place, old(name))?;
+                rename(&place, &old(name))?;
             }
             moved.push((name, had));
-            std::fs::rename(new(name), &place)
+            rename(&new(name), &place)
         })
     });
     if done.is_err() {
         for (name, had) in moved.iter().rev() {
             let _ = std::fs::remove_file(folder.join(name));
             if *had {
-                let _ = std::fs::rename(old(name), folder.join(name));
+                let _ = rename(&old(name), &folder.join(name));
             }
         }
         files.iter().for_each(|(name, _)| drop(std::fs::remove_file(new(name))));
     } else {
         // The program itself is still open; the next start clears it away.
         files.iter().for_each(|(name, _)| drop(std::fs::remove_file(old(name))));
+        let list: String = files.iter().map(|(name, _)| format!("{name}\r\n")).collect();
+        let _ = std::fs::write(folder.join(LIST), list);
     }
     done.map_err(|e| e.to_string())
+}
+/// On the disk before anything old goes away, in case the power does.
+fn write_through(to: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut file = std::fs::File::create(to)?;
+    file.write_all(bytes)?;
+    file.sync_all()
+}
+/// A virus scanner holds a new file for a moment.
+fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
+    let mut tries = 0;
+    loop {
+        match std::fs::rename(from, to) {
+            Err(e) if tries < 15 && e.kind() == std::io::ErrorKind::PermissionDenied => tries += 1,
+            done => return done,
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
 }
 fn clear(folder: &Path) {
     for name in [PROGRAM, "ajar-dictation.exe"] {

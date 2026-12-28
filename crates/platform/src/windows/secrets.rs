@@ -3,6 +3,7 @@
 use crate::windows::wide;
 use crate::{Error, Result};
 use ajar_core::{brand, tr};
+use std::sync::LazyLock;
 use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::Security::Credentials::*;
 
@@ -10,7 +11,15 @@ use windows::Win32::Security::Credentials::*;
 const PART: usize = CRED_MAX_CREDENTIAL_BLOB_SIZE as usize;
 fn part(name: &str, i: usize) -> Vec<u16> {
     let more = if i == 0 { String::new() } else { format!("#{i}") };
-    wide(&format!("{}/{name}{more}", brand::NAME))
+    wide(&format!("{}{name}{more}", start()))
+}
+/// A portable copy keeps its own, so that removing an installed one leaves them alone.
+fn start() -> &'static str {
+    static START: LazyLock<String> = LazyLock::new(|| {
+        let is_portable = std::env::current_exe().is_ok_and(|p| p.with_file_name("portable").exists());
+        format!("{}{}/", brand::NAME, if is_portable { " portable" } else { "" })
+    });
+    &START
 }
 fn read_part(name: &str, i: usize) -> Option<Vec<u8>> {
     let target = part(name, i);
@@ -70,7 +79,7 @@ pub fn write(name: &str, secret: Option<&str>) -> Result<()> {
 pub const FORGET: &str = "--forget-secrets";
 /// Every one of them is gone afterwards.
 pub fn forget_all() {
-    forget(&format!("{}/", brand::NAME));
+    forget(start());
 }
 fn forget(start: &str) {
     let filter = wide(&format!("{start}*"));

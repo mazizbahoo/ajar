@@ -54,7 +54,8 @@ const scoop = {
   shortcuts: [[`${brand.executable}.exe`, brand.name]],
   // The portable copy keeps everything there, so a new version finds it again.
   persist: 'data',
-  checkver: { github: brand.repository },
+  // Not the page of the latest release, for that leaves betas out.
+  checkver: { url: `${brand.repository.replace('github.com', 'api.github.com/repos')}/releases`, regex: '"tag_name":\\s*"v([\\d.]+(?:-[\\w.]+)?)"' },
   autoupdate: { architecture: { '64bit': next('x64'), arm64: next('arm64') } },
 };
 writeFileSync(join(out, 'scoop', `${brand.executable}.json`), `${JSON.stringify(scoop, null, 4)}\n`);

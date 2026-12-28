@@ -193,7 +193,8 @@ impl Stores<'_> {
             Rule::Shortcut(_) => {
                 let (Some(action), true) = (key.rule().action(), value.is_null() || value.is_string()) else { return refused };
                 let text = value.as_str().map(str::to_owned);
-                self.bind(key, vec![(action, text, tr!("App Launcher"))], held)
+                let name = if key == FileKey::DictationShortcut { tr!("Dictation") } else { tr!("App Launcher") };
+                self.bind(key, vec![(action, text, name)], held)
             }
             Rule::Category(kind) => {
                 let Some(on) = value.as_bool() else { return refused };

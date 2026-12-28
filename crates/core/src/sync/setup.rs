@@ -13,6 +13,7 @@ pub fn setup_features(key: FileKey, value: &Value) -> Option<SetupFeature> {
         Rule::OneOf(..) if key == FileKey::HyperKey => {
             value.as_str().filter(|k| *k != "none" && !k.is_empty()).map(|_| SetupFeature::HyperKey)
         }
+        Rule::Shortcut(_) if key == FileKey::DictationShortcut => pane(SettingsTab::Dictation, value.is_string()),
         Rule::WindowSizes | Rule::WindowLayouts | Rule::WindowRooms => {
             pane(SettingsTab::WindowManagement, value.as_array().is_some_and(|a| !a.is_empty()))
         }

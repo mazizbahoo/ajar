@@ -107,7 +107,7 @@ fn an_update_is_found_fetched_and_put_in_place_on_the_way_out() {
     assert!(c.r.shell.0.lock().unwrap().iter().any(|e| e == "relaunch"));
     c.r.app.install_staged_update();
     assert_eq!((c.read("ajar.exe"), c.read("ajar-dictation.exe"), c.read("LICENSE")), ("new program".into(), "new ears".into(), "new licence".into()));
-    assert_eq!(c.names(), ["LICENSE", "ajar-dictation.exe", "ajar.exe"], "no leftovers, no mark of the portable copy, nothing from outside");
+    assert_eq!(c.names(), [".ajar-files", "LICENSE", "ajar-dictation.exe", "ajar.exe"], "no leftovers, no mark of the portable copy, nothing from outside");
     assert!(!Path::new(&c.folder).parent().unwrap().join("evil.txt").exists());
     assert!(c.r.fake.calls.lock().unwrap().iter().any(|l| l.starts_with("installed update") && l.ends_with("0.2.0")));
 
@@ -129,10 +129,47 @@ fn an_older_start_says_that_the_update_did_not_get_its_place() {
     c.until_pill("v0.2.0");
     c.r.send("palette.update", json!({}));
     c.until_pill("Update ready");
+    // Another installer was here meanwhile, so the attempt fails.
+    std::fs::write(c.folder.join("ajar.exe"), "an even newer program").unwrap();
+    c.r.app.install_staged_update();
     let Copy { r, .. } = c;
     let next = copy(r._dir, "0.1.0");
     next.r.app.start(true);
     assert!(next.huds().contains("Ajar 0.2.0 could not be installed."));
+}
+
+/// The computer may go off without asking anyone.
+#[test]
+fn an_update_nobody_tried_to_install_is_no_failure_and_leaves_nothing_behind() {
+    let c = fresh();
+    c.publish("0.2.0", &whole(), KEY);
+    c.ask();
+    c.until_pill("v0.2.0");
+    c.r.send("palette.update", json!({}));
+    c.until_pill("Update ready");
+    let Copy { r, .. } = c;
+    let next = copy(r._dir, "0.1.0");
+    next.r.app.start(true);
+    assert_eq!(next.huds(), "");
+    assert!(!next.r._dir.path().join("data/Updates").exists());
+}
+
+#[test]
+fn one_that_was_cancelled_does_not_get_in_the_way_of_the_next() {
+    let c = fresh();
+    c.publish("0.2.0", &whole(), KEY);
+    c.ask();
+    c.until_pill("v0.2.0");
+    for _ in 0..5 {
+        c.r.send("palette.update", json!({}));
+        c.r.send("palette.updateLater", json!({}));
+    }
+    c.until_pill("v0.2.0");
+    c.r.send("palette.update", json!({}));
+    c.until_pill("Update ready");
+    c.r.app.install_staged_update();
+    assert_eq!(c.read("ajar.exe"), "new program");
+    assert_eq!(c.read(".ajar-files"), "LICENSE\r\najar-dictation.exe\r\najar.exe\r\n", "for the uninstaller, which knows only its own version's");
 }
 
 #[test]
@@ -187,7 +224,7 @@ fn a_changed_archive_or_a_changed_program_ends_it() {
         c
     };
     let c = ready();
-    std::fs::write(c.r._dir.path().join("data/Updates/Ajar-0.2.0-x64.zip"), archive(&[("ajar.exe", "someone else's")])).unwrap();
+    std::fs::write(c.r._dir.path().join("data/Updates/1/Ajar-0.2.0-x64.zip"), archive(&[("ajar.exe", "someone else's")])).unwrap();
     c.r.app.install_staged_update();
     assert_eq!(c.read("ajar.exe"), "old program");
     // Another installer was here meanwhile.

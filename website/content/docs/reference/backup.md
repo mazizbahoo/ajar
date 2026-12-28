@@ -11,7 +11,7 @@ launcher has **Export Backup** and **Import Backup** too.
 
 | Part | On import |
 | --- | --- |
-| Settings & Shortcuts, quicklinks, window layouts, custom commands | Replaces yours. Commands are asked about first |
+| Settings & Shortcuts, quicklinks, window management (layouts, rooms and sizes), custom commands | Replaces yours. Commands are asked about first |
 | Snippets, notes, clipboard history | Added to yours |
 | What the launcher learned | Replaces yours |
 
@@ -25,7 +25,7 @@ know is refused as a whole.
 
 ## Settings file
 
-**Sync settings file** keeps your settings in `~/.config/ajar/settings.json`, in both directions: change something in the app
+**Sync settings file** keeps your settings in `~/.config/ajar/settings.json`, or in the `data` folder of a portable copy, in both directions: change something in the app
 and the file follows, save the file and the app does. It may be a link into a dotfiles repository.
 
 ```json

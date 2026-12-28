@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   # The name that the Windows workflow gives its job, whose compiled parts are used again.
@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,17 +60,34 @@ jobs:
           npm install --no-save --no-package-lock playwright-core@1 2>&1 | Select-Object -Last 2
           node scripts/windows/pictures.mjs 2>&1 | Tee-Object -FilePath ci-out/pictures/log.txt
           exit $LASTEXITCODE
-      - name: Keep the pictures
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: pictures
+          path: ci-out/pictures
+
+  # Alone in having the right to write: the job above runs extensions and libraries that others wrote.
+  keep:
+    if: always()
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pictures
+          path: found
+      - name: Keep the results
         shell: bash
         run: |
-          echo "commit ${GITHUB_SHA} run ${GITHUB_RUN_ID} status ${{ job.status }}" > ci-out/pictures/status.txt
+          echo "commit ${GITHUB_SHA} run ${GITHUB_RUN_ID} status ${{ needs.windows.result }}" > found/status.txt
           url="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
           for turn in 1 2 3 4 5; do
             results="$(mktemp -d)"
-            git clone -q --depth 1 --branch ci-results "$url" "$results"
+            git clone -q --depth 1 --branch ci-results "$url" "$results" || git init -q -b ci-results "$results"
             rm -rf "$results/pictures"
-            cp -r ci-out/pictures "$results"
+            cp -r found "$results/pictures"
             git -C "$results" config user.name "github-actions[bot]"
             git -C "$results" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git -C "$results" add -A

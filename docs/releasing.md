@@ -62,4 +62,4 @@ started them. That takes a certificate in your name; with one, set `bundle.windo
 ## winget and Scoop
 
 The run keeps drafts of both as `winget-and-scoop-drafts`. Nothing submits them. winget takes no pre-release under a
-package's ordinary name, so wait for 1.0 or use a name that ends in `.Beta`.
+package's ordinary name, so wait for 1.0 or use a name that ends in `.Beta`. The Scoop draft finds betas too.

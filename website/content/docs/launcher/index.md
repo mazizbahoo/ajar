@@ -66,7 +66,8 @@ instead of starting twice. You can drag an app out of the list to make a shortcu
 ## Hide or switch off
 
 [[Ctrl Shift H]] hides an entry from search; its shortcut, alias and favorite go on working. Tick it again in Settings to
-bring it back. The switch at the top of **Applications**, **Windows Settings**, **System Actions** or **Commands** turns a
+bring it back; a quicklink or a command of your own has **Show in root search** in its editor. The switch at the top of
+**Applications**, **System Settings**, **System Actions** or **Commands** turns a
 whole kind off, shortcuts included.
 
 Every app can have a [global shortcut](/docs/reference/hotkeys) under **Settings → Applications**: press it to bring the

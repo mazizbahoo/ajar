@@ -103,15 +103,18 @@ pub fn category_of(key: FileKey) -> Option<Category> {
         // A feature is switched on at each PC, and a folder, a scope or a device names this one.
         Language | ApplicationsEnabled | SearchScopes | SystemSettingsEnabled | SystemActionsEnabled | BuiltInCommandsEnabled
         | CustomCommandsEnabled | QuicklinksEnabled | AppleShortcutsEnabled | AiEnabled | FileSearchEnabled | FileSearchScopes
-        | NotesEnabled | NotesFolder | SnippetsFolder | NavigationEnabled | WindowManagementEnabled | ClipboardEnabled | EmojiEnabled => return None,
+        | NotesEnabled | NotesFolder | SnippetsFolder | NavigationEnabled | WindowManagementEnabled | ClipboardEnabled | EmojiEnabled
+        | DictationModel | DictationMicrophone => return None,
         ShowInMenuBar => Category::ShowInMenuBar,
         Appearance | Background | AnimationsEnabled | IconStyle => Category::Appearance,
         InterfaceSize => Category::InterfaceSize,
         CompactMode | ShowWidgetsInCompactMode | CompactBarCommands | WidgetLayout => Category::WindowMode,
         AiSystemPrompt | AiSystemPromptEnabled => Category::AiCommands,
         AiRetention => Category::AiChats,
+        DictationMode | DictationPlaysSounds | DictationDestination | DictationAdaptsCapitalization | DictationLiveInsertion
+        | DictationIdleRelease | DictationLanguage => Category::Dictation,
         CustomWindowSizes | WindowLayouts | WindowRooms => Category::WindowLayouts,
-        LauncherShortcut | HyperKey | HyperKeyIncludesShift | HyperKeyQuickPress | Applications | SystemSettings | SystemActions
+        LauncherShortcut | DictationShortcut | HyperKey | HyperKeyIncludesShift | HyperKeyQuickPress | Applications | SystemSettings | SystemActions
         | BuiltInCommands | QuicklinkCommands | AiCommands | QuickActionCommands | FileSearchCommands | NotesCommands
         | SnippetsCommands | NavigationCommands | WindowShortcuts | WindowAliases | WindowManagementCommands | ClipboardCommands
         | EmojiCommands | CalendarCommands => Category::HotkeysAndAliases,

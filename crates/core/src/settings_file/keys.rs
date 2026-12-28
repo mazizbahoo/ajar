@@ -1,5 +1,6 @@
 //! Every key the file has, in its order, and what may stand there.
 
+use crate::dictation::Language;
 use crate::files;
 use crate::hotkeys::HotKeyAction;
 use crate::launcher::scopes;
@@ -10,6 +11,7 @@ use serde_json::Value;
 
 const HYPER_KEYS: &[&str] =
     &["none", "capsLock", "leftControl", "rightControl", "leftAlt", "rightAlt", "leftShift", "rightShift", "leftWin", "rightWin"];
+const DICTATION_MODELS: &[&str] = &["redux", "ultra", "qwen-0.6b"];
 const QUICK_PRESSES: &[&str] = &["none", "originalKey", "escape"];
 
 /// Where a key's value lives and which values it takes.
@@ -31,6 +33,7 @@ pub enum Rule {
     Scopes,
     CompactBar,
     Widgets,
+    SpokenLanguage,
     Shortcut(&'static str),
     Category(Kind),
     Apps,
@@ -119,6 +122,16 @@ keys! {
     AiCommands = "ai.commands", Commands(Some(SettingsTab::Ai));
     QuickActionLanguage = "quickActions.targetLanguage", Text(Key::QuickActionLanguage);
     QuickActionCommands = "quickActions.commands", Commands(Some(SettingsTab::QuickActions));
+    DictationMode = "dictation.mode", OneOf(Key::DictationMode, &["pushToTalk", "toggle"]);
+    DictationShortcut = "dictation.shortcut", Shortcut("hotkey.dictation");
+    DictationPlaysSounds = "dictation.playsSounds", Bool(Key::DictationPlaysSounds);
+    DictationModel = "dictation.model", OneOf(Key::DictationModel, DICTATION_MODELS);
+    DictationMicrophone = "dictation.microphone", Maybe(Key::DictationMicrophone);
+    DictationDestination = "dictation.destination", OneOf(Key::DictationDestination, &["paste", "copy", "both"]);
+    DictationAdaptsCapitalization = "dictation.adaptsCapitalization", Bool(Key::DictationAdaptsCapitalization);
+    DictationLiveInsertion = "dictation.liveInsertion", Bool(Key::DictationLiveInsertion);
+    DictationIdleRelease = "dictation.releaseAfterMinutes", Number(Key::DictationIdleRelease, &[0, 1, 2, 5, 10, 15, 20, 30, 60]);
+    DictationLanguage = "dictation.language", SpokenLanguage;
     FileSearchEnabled = "fileSearch.enabled", Bool(Key::FileSearchEnabled);
     FileSearchScopes = "fileSearch.scopes", List(Key::FileSearchScopes);
     FileSearchIncludesHiddenFiles = "fileSearch.includesHiddenFiles", Bool(Key::FileSearchIncludesHiddenFiles);
@@ -195,6 +208,7 @@ impl Rule {
             Self::Scopes => Some(Key::SearchScopes),
             Self::CompactBar => Some(Key::CompactBarCommands),
             Self::Widgets => Some(Key::WidgetLayout),
+            Self::SpokenLanguage => Some(Key::DictationLanguage),
             _ => None,
         }
     }
@@ -235,6 +249,7 @@ impl Rule {
             Self::Folder(_) => (value.is_null() || value.as_str().is_some_and(files::is_folder_path)).then(|| value.clone()),
             Self::Scopes => texts().map(|all| scopes::normalize(&all, home).into()),
             Self::CompactBar => texts().filter(|all| CommandId::compact_bar_commands(all).is_some()).map(Value::from),
+            Self::SpokenLanguage => (value.is_null() || Language::from_raw(value.as_str()?).is_some()).then(|| value.clone()),
             Self::Widgets => Layout::from_settings(value).map(|l| l.to_stored()),
             _ => None,
         }

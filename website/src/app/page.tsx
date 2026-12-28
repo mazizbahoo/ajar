@@ -38,7 +38,7 @@ export default function Home() {
           <iframe src={`${base}/demo/index.html`} title={`The ${brand.name} palette, with sample apps to try`} />
         </div>
         <p className="under-jar">
-          This is the real interface with sample apps. Click it and type <kbd>12% of 80</kbd>, <kbd>clip</kbd> or <kbd>emoji</kbd>.
+          This is the real interface with sample apps. Click it and type <kbd>12% of 80</kbd>, <kbd>clip</kbd> or <kbd>emoji</kbd>. <kbd>Tab</kbd> leaves it.
         </p>
       </section>
 

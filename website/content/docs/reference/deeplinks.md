@@ -3,7 +3,7 @@ title: Deeplinks
 description: Run anything in Ajar from a link, a script or a Stream Deck.
 ---
 
-Whatever can have a shortcut can also have a link, and so can a note:
+Almost everything that can have a shortcut can also have a link, and so can a note:
 
 ```powershell
 start "ajar://command/clipboard-history"

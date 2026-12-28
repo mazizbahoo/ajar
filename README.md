@@ -27,7 +27,8 @@ start: choose **More info**, then **Run anyway**.
 - **Extensions** made for Raycast: [32 of the 35 we tried](docs/extensions.md) work
 - **Backup, folder sync** and signed updates
 
-No account and no telemetry. A feature you don't turn on neither scans, listens nor goes online.
+No account and no telemetry. A feature you don't turn on neither scans, listens nor goes online; the check for updates is on and
+has its own switch.
 
 The [docs](website/content/docs/index.md) explain each part. [PARITY.md](PARITY.md) lists every feature of the original with the test
 that proves it, and [REPORT.md](REPORT.md) what was measured and what still needs a real PC.

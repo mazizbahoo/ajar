@@ -38,4 +38,4 @@ OneDrive keeps online are listed and not downloaded.
 
 Changes are picked up as they happen. The first index is built by a helper at low priority that ends when it is done.
 
-**Show in launcher** adds up to five files to every search of three letters or more.
+**Include file results in the launcher**, off at first, adds up to five files to every search of three letters or more.

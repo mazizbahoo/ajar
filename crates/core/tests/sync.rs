@@ -241,7 +241,7 @@ fn what_belongs_to_one_pc_stays_there() {
         assert_eq!(category_of(*key), None, "{key:?}");
     }
     use FileKey::*;
-    for key in [Language, NotesFolder, SnippetsFolder, FileSearchScopes, SearchScopes] {
+    for key in [Language, NotesFolder, SnippetsFolder, DictationModel, DictationMicrophone, FileSearchScopes, SearchScopes] {
         assert_eq!(category_of(key), None, "{key:?}");
     }
     assert_eq!(setting_category(LAUNCH_AT_LOGIN), Some(Category::LaunchAtLogin));
@@ -250,6 +250,10 @@ fn what_belongs_to_one_pc_stays_there() {
     for key in [CustomWindowSizes, WindowLayouts, WindowRooms] {
         assert_eq!(category_of(key), Some(Category::WindowLayouts));
     }
+    for key in [DictationMode, DictationPlaysSounds, DictationDestination, DictationLiveInsertion, DictationIdleRelease, DictationLanguage] {
+        assert_eq!(category_of(key), Some(Category::Dictation));
+    }
+    assert_eq!(category_of(DictationShortcut), Some(Category::HotkeysAndAliases));
 }
 #[test]
 fn apps_of_the_user_and_snippets_take_the_destination_pcs_folders() {

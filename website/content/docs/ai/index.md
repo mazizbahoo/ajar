@@ -58,7 +58,8 @@ Off at first. It works with Codex and OpenRouter, and shows what was searched fo
 ## Settings worth knowing
 
 - **Opens to** and **Start a new conversation after** decide whether you come back to the last chat.
-- **System prompt** adds your own instructions to every chat.
-- **Keep conversations** deletes old chats after 7 days, 30 days or 3 months. Pinned ones stay.
+- **System prompt** adds your own instructions to every chat, except with the model on your PC. A chat preset's
+  instructions take their place.
+- Chats are kept until you delete them, unless **Keep conversations** says 7 days, 30 days or 3 months. Pinned ones stay.
 
 [MCP servers](/docs/ai/mcp) give a model tools. No AI setting is part of a [backup](/docs/reference/backup).

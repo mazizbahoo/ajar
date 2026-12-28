@@ -25,7 +25,7 @@ Get-FileHash .\Ajar-0.1.0-x64-setup.exe
 
 ## Updates
 
-A released copy looks for a new version once a day and shows it as a small pill in the launcher. **Update** downloads it,
+A released copy looks for a new version twice a day and shows it as a small pill in the launcher. **Update** downloads it,
 **Relaunch** starts it. Nothing is installed unless its signature is right. More in [Updates](/docs/reference/updates).
 
 ## Remove it
@@ -34,6 +34,7 @@ A released copy looks for a new version once a day and shows it as a small pill 
 notes kept in Ajar's own folder, clipboard history, chats, and the keys and passwords it stored in the Windows Credential
 Manager. Without that tick everything stays for the next time.
 
-For the portable copy, quit Ajar and delete its folder.
+For the portable copy, turn **Launch at login** off, quit Ajar, and run `ajar.exe --forget-secrets` in its folder. That removes
+its keys and passwords from the Credential Manager and its links from Windows. Then delete the folder.
 
 To remove another app and what it leaves behind, use [Uninstall an app](/docs/launcher/uninstall).
