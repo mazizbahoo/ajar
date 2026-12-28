@@ -59,32 +59,32 @@ ok    memory is measured warm
 ok    another language comes with a relaunch
 {
   "warmShowMs": {
-    "median": 33,
-    "worst": 35,
+    "median": 31,
+    "worst": 34,
     "all": [
-      19,
+      21,
       27,
+      27,
+      30,
+      30,
       31,
       31,
-      32,
-      33,
-      34,
-      34,
-      35,
-      35
+      31,
+      31,
+      34
     ]
   },
-  "apps": 7,
+  "apps": 6,
   "keystrokeMs": {
-    "median": 9.4,
-    "worst": 11.9
+    "median": 11.2,
+    "worst": 16.3
   },
-  "currencyCard": "100 USDUS Dollar93.49 EUREuroUpdated today at 6:52 AM",
-  "timeCard": "6:52 AMUTC3:52 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.60 EUREuroUpdated today at 7:26 AM",
+  "timeCard": "7:26 AMUTC4:26 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 6:52:39 AM"
+    "Copied": "Today at 7:26:17 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -92,11 +92,11 @@ ok    another language comes with a relaunch
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 6:52:48 AM"
+    "Copied": "Today at 7:26:26 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 47,
+    "ms": 91,
     "items": 62
   },
   "fileDetails": {
@@ -104,15 +104,15 @@ ok    another language comes with a relaunch
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 6:53 AM",
-    "Modified": "Today at 6:53 AM"
+    "Created": "Today at 7:26 AM",
+    "Modified": "Today at 7:26 AM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
   "eject": "No Disks to Eject",
   "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
-  "tapTries": 3,
+  "tapTries": 2,
   "hotkeyOwner": "Windows or another app",
   "menus": [
     "New",
@@ -165,7 +165,7 @@ ok    another language comes with a relaunch
       260
     ]
   },
-  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798440881.7195728,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798442901.6953163,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -185,42 +185,42 @@ ok    another language comes with a relaunch
     "low tide.txt - Notepad"
   ],
   "room": {
+    "frame": [
+      0,
+      0,
+      512,
+      720
+    ],
     "area": [
       0,
       0,
       1024,
       720
     ],
+    "zoomed": false,
     "display": [
       0,
       0,
       1024,
       768
-    ],
-    "zoomed": false,
-    "frame": [
-      0,
-      0,
-      512,
-      720
     ]
   },
   "memoryWarmMB": {
-    "total": 272.1,
+    "total": 284.7,
     "parts": [
-      "ajar:51.2",
-      "msedgewebview2:35.4",
+      "ajar:51.8",
+      "msedgewebview2:35",
       "msedgewebview2:1.8",
-      "msedgewebview2:9.6",
-      "msedgewebview2:6.9",
+      "msedgewebview2:9.9",
+      "msedgewebview2:6.7",
       "msedgewebview2:2.1",
-      "msedgewebview2:78",
-      "msedgewebview2:21.9",
-      "msedgewebview2:19.7",
-      "notepad:2.6",
-      "notepad:2.6",
-      "msedgewebview2:19",
-      "msedgewebview2:21.3"
+      "msedgewebview2:83.4",
+      "msedgewebview2:24.6",
+      "msedgewebview2:22.3",
+      "notepad:2.5",
+      "notepad:2.5",
+      "msedgewebview2:18.7",
+      "msedgewebview2:23.4"
     ]
   },
   "failures": []
