@@ -85,7 +85,7 @@ impl Core {
     }
 
     pub(super) fn editor_view(&self) -> Value {
-        let Some(e) = &self.settings.editor else { return self.extension_panel().0 };
+        let Some(e) = &self.settings.editor else { return self.panel().0 };
         let mut view = match &e.draft {
             Draft::Size(size) => size_view(size, e.is_new),
             Draft::Layout { draft, is_capture } => self.layout_view(e, draft, *is_capture),
@@ -175,7 +175,7 @@ impl Core {
     pub(super) fn edit(&mut self, args: &Value) -> Option<Value> {
         let (what, value) = (args["what"].as_str()?, &args["value"]);
         if self.settings.editor.is_none() {
-            return self.edit_extension_panel(what);
+            return self.edit_extension_panel(what).or_else(|| self.edit_ai_panel(what));
         }
         match what {
             "save" => {

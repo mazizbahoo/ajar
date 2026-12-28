@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { send } from '../bridge';
 import { IconView } from '../IconView';
+import { t } from '../t';
+import { Middle } from '../Middle';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import { symbols } from '../symbols.gen';
-import { Popup } from './Popup';
+import { Bubble, Popup } from './Popup';
 import { RecorderField } from './Recorder';
 import type { Control, Line, Option, Recording, Way } from './types';
 
@@ -45,7 +47,7 @@ export function One({ control: c, line }: { control: Control; line: Line }) {
       return <Pick control={c} label={line.title} />;
     case 'segments':
       return (
-        <span className="settings-segments" role="radiogroup" aria-label={line.title}>
+        <span className="settings-segments" role="radiogroup" aria-label={line.title || undefined} data-words={c.options.some((o) => o.text === o.title) || undefined}>
           {c.options.map((o) => (
             <button key={String(o.value)} role="radio" aria-checked={o.value === c.value} aria-label={o.title} title={o.title} style={{ fontSize: o.points }} onClick={() => act(c, o.value)}>
               {o.text}
@@ -122,6 +124,20 @@ export function One({ control: c, line }: { control: Control; line: Line }) {
       );
     case 'field':
       return <Field control={c} />;
+    case 'area':
+      return <Area control={c} tall={line.tall} />;
+    case 'code':
+      return (
+        <span className="settings-code">
+          <Middle text={c.text} />
+        </span>
+      );
+    case 'choose':
+      return null;
+    case 'models':
+      return <Models control={c} />;
+    case 'icon':
+      return <IconChoice control={c} />;
     case 'tints':
       return (
         <span className="settings-tints" role="radiogroup">
@@ -169,6 +185,7 @@ function Pick({ control: c, label }: { control: Of<'pick'>; label: string }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const now = c.options.find((o) => o.value === c.value);
+  const isGlyph = c.title === '';
   const close = () => {
     setOpen(false);
     button.current?.focus();
@@ -179,10 +196,12 @@ function Pick({ control: c, label }: { control: Of<'pick'>; label: string }) {
         ref={button}
         className="settings-pick"
         data-plain={c.plain}
-        data-adds={c.title ? true : undefined}
+        data-adds={c.title !== undefined || undefined}
+        data-glyph={isGlyph || undefined}
+        title={c.label}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={c.title ? undefined : label || now?.title}
+        aria-label={c.label ?? (c.title ? undefined : label || now?.title)}
         disabled={c.off}
         onClick={() => setOpen(!open)}
         onKeyDown={(e) => {
@@ -198,18 +217,19 @@ function Pick({ control: c, label }: { control: Of<'pick'>; label: string }) {
             <IconView icon={now.icon} points={20} />
           </span>
         )}
-        <span>{c.title ?? now?.title}</span>
-        {!c.title && <Symbol name="chevron.up.chevron.down" size={12} />}
+        {!isGlyph && <span>{c.title ?? now?.title}</span>}
+        {c.title === undefined && <Symbol name="chevron.up.chevron.down" size={12} />}
       </button>
       {open && (
         <Popup
           anchor={button}
           options={c.options}
-          value={c.title ? undefined : c.value}
+          value={c.title === undefined ? c.value : undefined}
           prompt={c.prompt}
+          many={c.many}
           onClose={close}
           onPick={(value) => {
-            close();
+            if (!c.many) close();
             act(c, value);
           }}
         />
@@ -405,11 +425,24 @@ function Field({ control: c }: { control: Of<'field'> }) {
   useEffect(() => {
     if (c.value !== own.current && document.activeElement !== field.current) setText((own.current = c.value));
   }, [c.value]);
+  const epoch = useRef(c.epoch);
+  useEffect(() => {
+    if (epoch.current === c.epoch) return;
+    epoch.current = c.epoch;
+    setText((own.current = ''));
+  }, [c.epoch]);
   const field = useRef<HTMLInputElement>(null);
+  const said = useRef(c.value);
+  const leave = () => {
+    if (!c.late || said.current === own.current) return;
+    act(c, (said.current = own.current));
+  };
   return (
     <input
       ref={field}
       className="settings-field"
+      data-mono={c.mono}
+      data-short={c.short}
       type={c.secret ? 'password' : 'text'}
       value={text}
       placeholder={c.prompt}
@@ -419,7 +452,15 @@ function Field({ control: c }: { control: Of<'field'> }) {
       autoComplete="off"
       onChange={(e) => {
         setText((own.current = e.target.value));
-        act(c, e.target.value);
+        if (!c.late) act(c, e.target.value);
+      }}
+      onBlur={leave}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' || e.ctrlKey || !(c.submits || c.late)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (c.submits) act(c, null);
+        else leave();
       }}
     />
   );
@@ -452,5 +493,95 @@ function Symbols({ control: c }: { control: Of<'symbols'> }) {
         <p>{c.none}</p>
       )}
     </span>
+  );
+}
+
+function Area({ control: c, tall }: { control: Of<'area'>; tall?: boolean }) {
+  const [text, setText] = useState(c.value);
+  const [shown, setShown] = useState(!c.hides || !c.value.trim());
+  const own = useRef(c.value);
+  const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (c.value !== own.current && document.activeElement !== field.current) setText((own.current = c.value));
+  }, [c.value]);
+  const word = shown ? t('Hide the prompt') : t('Show the prompt');
+  return (
+    <span className="settings-area" data-tall={tall}>
+      {c.hides && (
+        <span className="settings-area-head">
+          <small>{text.trim() ? t('Added to every message') : t('Nothing added')}</small>
+          <button title={word} aria-label={word} aria-pressed={shown} disabled={!text.trim()} onClick={() => setShown(!shown)}>
+            <Symbol name={shown ? 'eye.slash' : 'eye'} size={14} />
+          </button>
+        </span>
+      )}
+      <textarea
+        ref={field}
+        value={text}
+        placeholder={c.prompt}
+        aria-label={c.label}
+        data-hidden={!shown || undefined}
+        readOnly={!shown}
+        tabIndex={shown ? undefined : -1}
+        spellCheck={false}
+        onChange={(e) => {
+          setText((own.current = e.target.value));
+          act(c, e.target.value);
+        }}
+      />
+    </span>
+  );
+}
+
+function Models({ control: c }: { control: Of<'models'> }) {
+  return (
+    <ScrollArea className="settings-models">
+      <div role="group" aria-label={c.label}>
+        {c.options.map((o) => (
+          <button key={String(o.value)} aria-label={o.label} onClick={() => act(c, o.value)}>
+            <span>
+              <span>{o.title}</span>
+              {o.title !== o.value && <small>{o.value}</small>}
+            </span>
+            <Symbol name="plus.circle" size={16} />
+          </button>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}
+
+function IconChoice({ control: c }: { control: Of<'icon'> }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const pick = (value: Option['value']) => {
+    setOpen(false);
+    button.current?.focus();
+    act(c, value);
+  };
+  return (
+    <>
+      <button ref={button} className="settings-pick" aria-label={c.label} title={c.label} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Symbol name={c.value ?? c.fallback} size={14} />
+        <span>{c.value ? c.custom : c.automatic}</span>
+        <Symbol name="chevron.up.chevron.down" size={12} />
+      </button>
+      {open && (
+        <Bubble anchor={button} onClose={() => setOpen(false)}>
+          <button className="editor-automatic" onClick={() => pick(null)}>
+            <Symbol name={c.fallback} size={15} />
+            {c.automatic}
+          </button>
+          <hr />
+          <div className="editor-symbols">
+            {c.options.map((o) => (
+              <button key={String(o.value)} aria-label={o.title} aria-pressed={o.value === c.value} onClick={() => pick(o.value)}>
+                <Symbol name={String(o.value)} size={16} />
+              </button>
+            ))}
+          </div>
+        </Bubble>
+      )}
+    </>
   );
 }

@@ -44,10 +44,10 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Memory asleep is not measured.
 
 ## Next step
-- Stage 6: the AI and MCP settings pages (`Core::save_preset`, `save_mcp` and the like wait for them), plan usage, Quick Actions, dictation,
+- Stage 6: the AI settings page is done (`crates/app/src/settings/ai.rs`); now plan usage, Quick Actions, dictation,
   calendar, camera, dictionary; then translate the AI texts and add the chat to `scripts/windows/drive.mjs`.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs`, `shots-sync.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs`, `shots-sync.mjs`, `shots-chat.mjs`, `shots-ai-settings.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

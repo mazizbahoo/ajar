@@ -451,7 +451,7 @@ button.editor-field > .symbol:last-child,
   gap: var(--space-lg);
   padding: var(--space-xxl) var(--space-xxl) var(--space-md);
 }
-.editor[data-kind='panel'] > header > span:nth-child(2) {
+.editor[data-kind='panel'] > header > .editor-title {
   flex: 1;
   min-width: 0;
 }
@@ -548,4 +548,106 @@ button.editor-field > .symbol:last-child,
   padding: var(--space-xl);
   color: var(--color-text-secondary);
   text-align: center;
+}
+
+/* What is typed here is long: addresses, commands, models. */
+.editor[data-kind='panel'][data-long] {
+  width: min(620px, 100vw - 32px);
+  height: min(620px, 100vh - 32px);
+}
+.editor[data-long] .settings-line:not([data-kind='bar']) .settings-field {
+  width: 320px;
+}
+
+/* ---- The providers: a list at the side, and the chosen one beside it */
+.editor[data-kind='panel'][data-wide] {
+  width: min(840px, 100vw - 32px);
+  height: min(640px, 100vh - 32px);
+}
+.editor[data-wide] > header {
+  border-bottom: 1px solid var(--color-separator);
+}
+.editor-split {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.editor-aside {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 262px;
+  border-right: 1px solid var(--color-separator);
+}
+.editor-routes {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-md);
+}
+.editor-aside .settings-group,
+.editor-head .settings-group {
+  margin: 0;
+}
+.editor-aside .settings-group + .settings-group {
+  margin-top: var(--space-md);
+}
+.editor-aside .settings-card,
+.editor-head .settings-card {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.editor-aside > .settings-group {
+  flex: none;
+  border-top: 1px solid var(--color-separator);
+}
+.editor-aside .settings-group > h2 {
+  padding: var(--space-xs) 8px;
+  color: var(--color-text-secondary);
+  font: 500 11px / 14px var(--font);
+}
+.editor-aside [role='listbox'] .settings-line {
+  min-height: 28px;
+  padding: 4px 8px;
+  color: var(--color-text-secondary);
+}
+.editor-aside > .settings-group .settings-line {
+  min-height: 32px;
+  padding: 4px 8px;
+}
+.editor-aside > .settings-group .settings-controls {
+  gap: 2px;
+}
+.editor-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.editor-head {
+  flex: none;
+  padding: var(--space-xl) var(--space-xxl) 0;
+}
+.editor-head .settings-line {
+  padding: 0;
+}
+.editor-head .settings-line[data-kind='bar'] {
+  justify-content: center;
+  margin-top: var(--space-lg);
+}
+.editor-head .settings-line[data-kind='bar'] > .settings-controls {
+  flex: 1;
+  justify-content: center;
+  margin: 0;
+}
+.editor-head .settings-title {
+  font: var(--type-panel-title-weight) var(--type-panel-title-size) / 1.25 var(--font);
+}
+.editor-head .settings-line > .settings-icon {
+  width: 30px;
+  height: 30px;
+}
+.editor-head .settings-line > .settings-icon > * {
+  width: 30px;
+  height: 30px;
 }

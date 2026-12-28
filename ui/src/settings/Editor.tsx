@@ -1,11 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { send } from '../bridge';
 import { IconView } from '../IconView';
 import { ScrollArea } from '../ScrollArea';
 import { Symbol } from '../Symbol';
 import type { Icon } from '../types';
-import { Popup } from './Popup';
+import { Bubble, Popup } from './Popup';
 import type { Group, Option } from './types';
 import '../dialog/dialog.css';
 import './editor.css';
@@ -90,6 +89,12 @@ interface Panel {
   error: string | null;
   /** What it was changed to waits for Save. */
   saves: boolean;
+  /** Not yet: something it needs is missing. */
+  off?: boolean;
+  /** A plain Enter does what the last button does. */
+  enters?: boolean;
+  /** A list at the side, and what is chosen there beside it. */
+  wide?: boolean;
   uninstall?: string;
   words: { cancel: string; save: string };
   groups: Group[];
@@ -99,22 +104,25 @@ export type Editing = Size | Layout | Panel;
 const edit = (what: string, value?: unknown, finished = false) => send('settings.edit', { what, value, finished });
 
 /** A panel over the page with one thing to edit. The page behind it waits. */
-export function Editor({ editing: e, children }: { editing: Editing; children?: ReactNode }) {
+export function Editor({ editing: e, aside, head, children }: { editing: Editing; aside?: ReactNode; head?: ReactNode; children?: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const before = document.activeElement;
-    panel.current?.querySelector('input')?.focus();
+    panel.current?.querySelector<HTMLElement>('input, [aria-selected="true"]')?.focus();
     return () => void (before instanceof HTMLElement && before.focus());
   }, []);
+  const [saves, off] = e.kind === 'panel' ? [e.saves, e.off] : [true, false];
   // Heard wherever the focus is, also when what had it is gone.
   useEffect(() => {
     const keys = (k: KeyboardEvent) => {
       if (k.isComposing) return;
-      if (k.key === 'Escape') void edit('cancel');
+      const last = e.kind === 'panel' && !e.saves ? 'cancel' : 'save';
+      if (k.key === 'Escape') leave();
+      else if (k.key === 'Enter' && e.kind === 'panel' && e.enters && k.target instanceof HTMLInputElement) last === 'save' ? !e.off && void edit(last) : leave();
       // In a layout a plain Enter belongs to the field it is pressed in.
-      else if (k.key === 'Enter' && (e.kind !== 'panel' || e.saves) && (k.ctrlKey || (e.kind === 'size' && !(k.target instanceof HTMLButtonElement)))) void edit('save');
+      else if (k.key === 'Enter' && (e.kind !== 'panel' || (e.saves && !e.off)) && (k.ctrlKey || (e.kind === 'size' && !(k.target instanceof HTMLButtonElement)))) void edit('save');
       else if (k.key === 'Tab') {
-        const all = [...panel.current!.querySelectorAll<HTMLElement>('input, button:not(:disabled)')];
+        const all = [...panel.current!.querySelectorAll<HTMLElement>('input, textarea, button:not(:disabled)')];
         const [from, to] = k.shiftKey ? [all[0], all[all.length - 1]] : [all[all.length - 1], all[0]];
         if (document.activeElement !== from && panel.current!.contains(document.activeElement)) return;
         to?.focus();
@@ -123,30 +131,48 @@ export function Editor({ editing: e, children }: { editing: Editing; children?: 
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  }, [e.kind]);
+  }, [e.kind, saves, off]);
   return (
     <div className="editor-veil">
-      <div ref={panel} className="editor" data-kind={e.kind} role="dialog" aria-modal="true" aria-label={e.title}>
-        {e.kind === 'size' ? <SizeEditor e={e} /> : e.kind === 'layout' ? <LayoutEditor e={e} /> : <PanelEditor e={e}>{children}</PanelEditor>}
+      <div ref={panel} className="editor" data-kind={e.kind} data-wide={(e.kind === 'panel' && e.wide) || undefined} data-long={(e.kind === 'panel' && e.enters && !e.wide) || undefined} role="dialog" aria-modal="true" aria-label={e.title}>
+        {e.kind === 'size' ? <SizeEditor e={e} /> : e.kind === 'layout' ? <LayoutEditor e={e} /> : <PanelEditor e={e} aside={aside} head={head}>{children}</PanelEditor>}
       </div>
     </div>
   );
 }
 
-function PanelEditor({ e, children }: { e: Panel; children: ReactNode }) {
+/** What is only said when its field is left is said first. */
+function leave() {
+  if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+  void edit('cancel');
+}
+
+function PanelEditor({ e, aside, head, children }: { e: Panel; aside?: ReactNode; head?: ReactNode; children: ReactNode }) {
   return (
     <>
       <header>
-        <span className="editor-badge">{e.icon ? <IconView icon={e.icon} points={36} /> : <Symbol name={e.symbol!} size={24} />}</span>
-        <span>
+        {(e.icon || e.symbol) && <span className="editor-badge">{e.icon ? <IconView icon={e.icon} points={36} /> : <Symbol name={e.symbol!} size={24} />}</span>}
+        <span className="editor-title">
           <h2>{e.title}</h2>
-          <p>{e.subtitle}</p>
+          {e.subtitle && <p>{e.subtitle}</p>}
         </span>
         {e.busy && <Symbol name="progress.indicator" size={16} />}
       </header>
-      <ScrollArea className="editor-lines">
-        <div className="settings-form">{children}</div>
-      </ScrollArea>
+      {aside ? (
+        <div className="editor-split">
+          <div className="editor-aside">{aside}</div>
+          <div className="editor-detail">
+            {head}
+            <ScrollArea className="editor-lines">
+              <div className="settings-form">{children}</div>
+            </ScrollArea>
+          </div>
+        </div>
+      ) : (
+        <ScrollArea className="editor-lines">
+          <div className="settings-form">{children}</div>
+        </ScrollArea>
+      )}
       {e.error && (
         <p className="editor-error" role="alert">
           {e.error}
@@ -159,11 +185,11 @@ function PanelEditor({ e, children }: { e: Panel; children: ReactNode }) {
           </button>
         )}
         <span className="spacer" />
-        <button className="modal-button" data-role="cancel" onClick={() => edit('cancel')}>
+        <button className="modal-button" data-role={e.saves || !e.wide ? 'cancel' : 'primary'} onClick={leave}>
           {e.words.cancel}
         </button>
         {e.saves && (
-          <button className="modal-button" data-role="primary" onClick={() => edit('save')}>
+          <button className="modal-button" data-role="primary" disabled={e.off} onClick={() => edit('save')}>
             {e.words.save}
           </button>
         )}
@@ -540,39 +566,5 @@ function IconPicker({ e }: { e: Layout }) {
         </Bubble>
       )}
     </>
-  );
-}
-
-function Bubble({ anchor, onClose, children }: { anchor: RefObject<HTMLElement | null>; onClose: () => void; children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = box.current!;
-    const at = anchor.current!.getBoundingClientRect();
-    el.style.top = `${Math.min(at.bottom + 6, innerHeight - 8 - el.offsetHeight)}px`;
-    el.style.left = `${Math.min(at.right - el.offsetWidth, innerWidth - 8 - el.offsetWidth)}px`;
-    el.querySelector('button')?.focus();
-    const outside = (e: Event) => {
-      const to = e.target as Node;
-      if (!el.contains(to) && !anchor.current?.contains(to)) onClose();
-    };
-    window.addEventListener('pointerdown', outside, true);
-    window.addEventListener('blur', onClose);
-    return () => {
-      window.removeEventListener('pointerdown', outside, true);
-      window.removeEventListener('blur', onClose);
-    };
-  }, []);
-  return createPortal(
-    <div
-      ref={box}
-      className="settings-popup editor-bubble"
-      onKeyDown={(e) => {
-        e.stopPropagation();
-        if (e.key === 'Escape') onClose();
-      }}
-    >
-      {children}
-    </div>,
-    document.body,
   );
 }

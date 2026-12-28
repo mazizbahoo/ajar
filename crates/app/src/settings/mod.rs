@@ -2,6 +2,7 @@
 //! that knows nothing of what a line does. What it does is kept beside the line and found again by the line's name.
 
 mod advanced;
+mod ai;
 pub(crate) mod backup;
 mod editor;
 pub(crate) mod extensions;
@@ -49,6 +50,7 @@ pub struct Settings {
     /// The keyboard layouts there are, by what Windows calls each.
     layouts: Vec<(String, String)>,
     preset: Option<ajar_core::window_management::presets::ShortcutPreset>,
+    ai: ai::Panels,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -67,6 +69,7 @@ impl Default for Settings {
             looked: 0,
             layouts: vec![],
             preset: None,
+            ai: ai::Panels::default(),
         }
     }
 }
@@ -307,7 +310,7 @@ impl Core {
         matches!(
             tab,
             General | FolderSync | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
-                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Extensions | Permissions | Backup | About
+                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Ai | Extensions | Permissions | Backup | About
         )
     }
     /// What the sidebar's search finds, without what a page can't show on this PC.
@@ -320,6 +323,14 @@ impl Core {
         });
         all
     }
+    /// What is open over the page, unless it is one of the editors.
+    fn panel(&self) -> (Value, HashMap<String, Act>) {
+        match self.settings.history.current() {
+            SettingsTab::Extensions => self.extension_panel(),
+            SettingsTab::Ai => self.ai_panel(),
+            _ => (Value::Null, HashMap::new()),
+        }
+    }
     fn show_page(&mut self, tab: SettingsTab) {
         if self.settings.history.current() != tab {
             self.settings.history.select(tab);
@@ -329,6 +340,7 @@ impl Core {
     fn page_changed(&mut self) {
         self.leave_backup();
         self.leave_extension_panel();
+        self.leave_ai_panels();
         self.settings.filter.clear();
         self.settings.reveal = None;
         self.settings.editor = None;
@@ -368,6 +380,7 @@ impl Core {
             Backup => p.backup(),
             FolderSync => p.folder_sync(),
             Extensions => p.extensions(),
+            Ai => p.ai(),
             About => p.about(),
             _ => {}
         }
@@ -441,6 +454,7 @@ impl Core {
             }
             "closed" => {
                 self.leave_extension_panel();
+                self.leave_ai_panels();
                 self.stop_recording();
                 self.end_city_search();
                 self.leave_backup();
@@ -476,7 +490,7 @@ impl Core {
             "act" => {
                 // The page may have changed since the click; what is gone does nothing.
                 let id = args["id"].as_str()?;
-                let act = self.extension_panel().1.remove(id);
+                let act = self.panel().1.remove(id);
                 let act = act.or_else(|| self.settings_page(self.settings.history.current()).1.remove(id));
                 if let Some(act) = act {
                     act(self, &args["value"]);
@@ -598,6 +612,9 @@ impl Core {
         }
         if self.settings.history.current() == SettingsTab::Permissions {
             return self.look_at_access();
+        }
+        if self.settings.history.current() == SettingsTab::Ai {
+            return self.prepare_models();
         }
         self.settings.looked += 1;
         let turn = self.settings.looked;

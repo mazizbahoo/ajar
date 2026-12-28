@@ -15,19 +15,29 @@ export interface Option {
   /** Set off from those before it by a line. */
   rule?: boolean;
   danger?: boolean;
+  /** Ticked, where several can be. */
+  on?: boolean;
 }
 export type Control = { id: string; off?: boolean } & (
   | { k: 'toggle'; on: boolean; small?: boolean; hint?: string; label?: string }
   | { k: 'check'; on: boolean; label: string; hint: string }
-  | { k: 'pick'; value?: Option['value']; options: Option[]; title?: string; symbol?: string; prompt?: string; plain?: boolean }
+  | { k: 'pick'; value?: Option['value']; options: Option[]; title?: string; symbol?: string; prompt?: string; plain?: boolean; label?: string; many?: boolean }
   | { k: 'segments' | 'modes' | 'columns'; value: Option['value']; options: Option[] }
   | { k: 'button'; title?: string; symbol?: string; label?: string; danger?: boolean }
   | { k: 'glyph'; symbol: string; label: string; danger?: boolean }
   | { k: 'remove'; label: string }
   | { k: 'link'; text: string }
   | { k: 'text'; text: string }
-  /** Words typed into the line, said with every key. */
-  | { k: 'field'; value: string; prompt: string; label: string; secret: boolean }
+  /** Words typed into the line, said with every key, or when it is left if `late`. Emptied when `epoch` moves on. */
+  | { k: 'field'; value: string; prompt: string; label: string; secret: boolean; late?: boolean; mono?: boolean; short?: boolean; submits?: boolean; epoch?: number }
+  /** Several lines of words. `hides` blurs what was there until it is asked for. */
+  | { k: 'area'; value: string; prompt: string; label: string; hides: boolean }
+  | { k: 'code'; text: string }
+  /** The line itself is one of several to choose from. */
+  | { k: 'choose'; on: boolean }
+  /** What a search found, to add one after another. */
+  | { k: 'models'; label: string; options: Option[] }
+  | { k: 'icon'; value: string | null; fallback: string; options: Option[]; automatic: string; custom: string; label: string }
   | { k: 'tints'; value: string; options: Option[] }
   | { k: 'symbols'; value: string; prompt: string; none: string }
   | { k: 'mark'; symbol: string; hint: string; tone: string }
@@ -78,6 +88,9 @@ export interface Line {
   tone?: string;
   prompt?: string;
   value?: string;
+  tall?: boolean;
+  /** Blurred until it is clicked. */
+  redacted?: { text: string; show: string; hide: string };
   controls: Control[];
 }
 export interface Group {
@@ -85,6 +98,10 @@ export interface Group {
   title?: string;
   footer?: string;
   off?: boolean;
+  /** At the end of the title's line. */
+  beside?: string;
+  /** Where it stands in a panel with a list at its side. */
+  place?: 'list' | 'bar' | 'head' | 'tabs';
   lines: Line[];
 }
 export interface Page {

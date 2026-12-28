@@ -75,6 +75,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `camera.fill` | Camera |
 | `car.fill` | Car |
 | `cart` | ShoppingCart |
+| `character.bubble` | MessageSquareQuote |
 | `character.cursor.ibeam` | TextCursorInput |
 | `chart.bar` | ChartColumn |
 | `chart.line.uptrend.xyaxis` | ChartLine |
@@ -212,6 +213,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `magnifyingglass` | Search |
 | `map` | Map |
 | `mappin.and.ellipse` | MapPin |
+| `megaphone` | Megaphone |
 | `memorychip` | MemoryStick |
 | `memorychip.fill` | MemoryStick |
 | `menubar.rectangle` | PanelTop |
@@ -244,8 +246,10 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `pause.fill` | Pause |
 | `pawprint` | PawPrint |
 | `pencil` | Pencil |
+| `pencil.and.outline` | PencilLine |
 | `person.2` | Users |
 | `person.circle.fill` | CircleUser |
+| `person.crop.circle` | CircleUser |
 | `person.fill` | User |
 | `phone.fill` | Phone |
 | `photo` | Image |

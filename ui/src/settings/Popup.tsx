@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { IconView } from '../IconView';
 import { ScrollArea } from '../ScrollArea';
@@ -12,13 +12,15 @@ interface Props {
   value?: Option['value'];
   /** With a field to narrow a long list. */
   prompt?: string;
+  /** Stays open: each pick turns one on or off. */
+  many?: boolean;
   onPick: (value: Option['value']) => void;
   onClose: () => void;
 }
 const EDGE = 8;
 
 /** A menu beside its button: under it, or above it where there is no room. */
-export function Popup({ anchor, options, value, prompt, onPick, onClose }: Props) {
+export function Popup({ anchor, options, value, prompt, many, onPick, onClose }: Props) {
   const [typed, setTyped] = useState('');
   const shown = useMemo(() => {
     const text = typed.trim().toLocaleLowerCase();
@@ -98,8 +100,8 @@ export function Popup({ anchor, options, value, prompt, onPick, onClose }: Props
         {shown.map((o, i) => (
           <div key={String(o.value)}>
             {o.section && o.section !== shown[i - 1]?.section && <h3>{o.section}</h3>}
-            <div className="settings-option" role="option" data-rule={o.rule} data-danger={o.danger} aria-selected={o.value === value} data-lit={i === lit || undefined} onPointerMove={() => setLit(i)} onClick={() => onPick(o.value)}>
-              {value !== undefined && <span className="settings-tick">{o.value === value && <Symbol name="checkmark" size={13} weight={2.6} />}</span>}
+            <div className="settings-option" role="option" data-rule={o.rule} data-danger={o.danger} aria-selected={many ? o.on === true : o.value === value} data-lit={i === lit || undefined} onPointerMove={() => setLit(i)} onClick={() => onPick(o.value)}>
+              {(many || value !== undefined) && <span className="settings-tick">{(many ? o.on : o.value === value) && <Symbol name="checkmark" size={13} weight={2.6} />}</span>}
               {o.icon && (
                 <span className="settings-icon">
                   <IconView icon={o.icon} points={20} />
@@ -110,6 +112,41 @@ export function Popup({ anchor, options, value, prompt, onPick, onClose }: Props
           </div>
         ))}
       </ScrollArea>
+    </div>,
+    document.body,
+  );
+}
+
+/** Anything else that opens beside its button. */
+export function Bubble({ anchor, onClose, children }: { anchor: RefObject<HTMLElement | null>; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const at = anchor.current!.getBoundingClientRect();
+    el.style.top = `${Math.min(at.bottom + 6, innerHeight - 8 - el.offsetHeight)}px`;
+    el.style.left = `${Math.min(at.right - el.offsetWidth, innerWidth - 8 - el.offsetWidth)}px`;
+    el.querySelector('button')?.focus();
+    const outside = (e: Event) => {
+      const to = e.target as Node;
+      if (!el.contains(to) && !anchor.current?.contains(to)) onClose();
+    };
+    window.addEventListener('pointerdown', outside, true);
+    window.addEventListener('blur', onClose);
+    return () => {
+      window.removeEventListener('pointerdown', outside, true);
+      window.removeEventListener('blur', onClose);
+    };
+  }, []);
+  return createPortal(
+    <div
+      ref={box}
+      className="settings-popup editor-bubble"
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') onClose();
+      }}
+    >
+      {children}
     </div>,
     document.body,
   );

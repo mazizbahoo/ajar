@@ -45,6 +45,13 @@ enum Answer {
     No,
 }
 
+impl Mcp {
+    /// Who is signed in, if anybody ever asked.
+    pub(crate) fn sessions(&self) -> Option<&Arc<Sessions>> {
+        self.sessions.as_ref()
+    }
+}
+
 impl Core {
     pub fn mcp_is_active(&self) -> bool {
         self.defaults.bool(Key::AiEnabled) && self.defaults.bool(Key::McpEnabled)

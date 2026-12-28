@@ -379,3 +379,10 @@ command run from a link.
 **Programs an extension starts.** They outlive the command, as on a Mac, so that an app it opened stays. Only its own Node process is ended.
 
 **An extension under another one's name.** A build from GitHub or a folder never replaces one that came from elsewhere, whose passwords it would inherit. It asks to uninstall that one first.
+
+**The on-device model.** Apple Intelligence becomes "Local Model": an Ollama or OpenAI-compatible server on this PC, `localhost:11434` unless
+changed on its Advanced page. Only a loopback address is taken, and an unreachable server is said, never replaced by another provider.
+
+**Secrets for tools Codex starts.** `ajar.exe --mcp-relay` hands them over by environment, so a key never stands on a command line.
+
+**Credentials on Windows.** Where the original says Keychain, keys, headers and tokens go to Windows Credential Manager, never to settings or backups.

@@ -12,14 +12,14 @@ screenshot named in the last column. `win` in that column means it passed on Win
 |---|---|---|---|---|
 | F-ai-connections-and-routing | Connections and routing | ai | to do | – |
 | F-ai-provider-interface | Provider interface | ai | to do | – |
-| F-ai-chat-surfaces | Chat surfaces | ai | to do | – |
-| F-ai-quick-ai | Quick AI | ai | to do | – |
-| F-ai-ai-chat | AI Chat | ai | to do | – |
+| F-ai-chat-surfaces | Chat surfaces | ai | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
+| F-ai-quick-ai | Quick AI | ai | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
+| F-ai-ai-chat | AI Chat | ai | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
 | F-ai-palette-integration | Palette integration | ai | to do | – |
 | F-ai-installed-commands | Installed commands | ai | to do | – |
 | F-ai-plan-usage-in-the-menu-bar | Plan usage in the menu bar | ai | to do | – |
 | F-ai-web-search-and-attachments | Web search and attachments | ai | to do | – |
-| F-ai-chat-presets | Chat presets | ai | to do | – |
+| F-ai-chat-presets | Chat presets | ai | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | F-ai-settings-and-backup-boundary | Settings and backup boundary | ai | to do | – |
 | F-apple-shortcuts-discovery | Discovery | apple-shortcuts | to do | – |
 | F-apple-shortcuts-sweeping-deleted-shortcuts | Sweeping deleted shortcuts | apple-shortcuts | to do | – |
@@ -162,12 +162,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-reveal-in-finder | Reveal in Finder | launcher | done | app launcher.rs |
 | F-launcher-dragging-an-application-out | Dragging an application out | launcher | partial | app launcher.rs; the drop itself awaits a Windows run |
 | F-launcher-quitting-and-restarting-apps | Quitting and restarting apps | launcher | done | app launcher.rs |
-| F-mcp-transports | Transports | mcp | to do | – |
-| F-mcp-http-oauth | HTTP OAuth | mcp | to do | – |
+| F-mcp-transports | Transports | mcp | done | `crates/app/tests/mcp.rs` against stand-in servers |
+| F-mcp-http-oauth | HTTP OAuth | mcp | done | `crates/app/tests/mcp.rs` against stand-in servers |
 | F-mcp-tool-names | Tool names | mcp | to do | – |
 | F-mcp-the-loop | The loop | mcp | to do | – |
 | F-mcp-the-loop-somebody-else-runs | The loop somebody else runs | mcp | to do | – |
-| F-mcp-settings | Settings | mcp | to do | – |
+| F-mcp-settings | Settings | mcp | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | F-navigation-recency-without-a-private-symbol | Recency without a private symbol | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-navigation-the-sweep | The sweep | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-navigation-stepping-with-the-shortcut | Stepping with the shortcut | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
@@ -372,24 +372,24 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-hideCurrentEvent | hideCurrentEvent | – | to do | – |
 | S-aiEnabled | aiEnabled | – | to do | – |
 | S-aiInstalledProviders | aiInstalledProviders | – | to do | – |
-| S-aiConnections | aiConnections | – | to do | – |
-| S-aiDefaultModel | aiDefaultModel | – | to do | – |
+| S-aiConnections | aiConnections | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
+| S-aiDefaultModel | aiDefaultModel | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-aiWebSearch | aiWebSearch | – | to do | – |
 | S-aiChoices | aiChoices | – | to do | – |
 | S-aiExpandsReasoning | aiExpandsReasoning | – | to do | – |
 | S-aiUsageMenuBar | aiUsageMenuBar | – | to do | – |
 | S-aiUsageAlerts | aiUsageAlerts | – | to do | – |
-| S-aiSystemPrompt | aiSystemPrompt | – | to do | – |
-| S-aiSystemPromptEnabled | aiSystemPromptEnabled | – | to do | – |
+| S-aiSystemPrompt | aiSystemPrompt | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
+| S-aiSystemPromptEnabled | aiSystemPromptEnabled | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-aiRetention | aiRetentionDays | – | to do | – |
 | S-aiOpensTo | aiOpensTo | – | to do | – |
 | S-aiNewChatAfter | aiNewChatAfterMinutes | – | to do | – |
 | S-aiToolRounds | aiToolRounds | – | to do | – |
-| S-aiShownModels | aiShownModels | – | to do | – |
-| S-aiDisabledRoutes | aiDisabledRoutes | – | to do | – |
-| S-aiInstalledOverrides | aiInstalledOverrides | – | to do | – |
-| S-mcpEnabled | mcpEnabled | – | to do | – |
-| S-mcpServers | mcpServers | – | to do | – |
+| S-aiShownModels | aiShownModels | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
+| S-aiDisabledRoutes | aiDisabledRoutes | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
+| S-aiInstalledOverrides | aiInstalledOverrides | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
+| S-mcpEnabled | mcpEnabled | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
+| S-mcpServers | mcpServers | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-quickActionsEnabled | quickActionsEnabled | – | to do | – |
 | S-quickActionModel | quickActionModel | – | to do | – |
 | S-quickActionModelOverrides | quickActionModelOverrides | – | to do | – |
@@ -420,8 +420,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 
 | ID | Item | Note | Status | Proof or reason |
 |---|---|---|---|---|
-| C-ai-chat | Quick AI | – | to do | – |
-| C-ai-chat-window | AI Chat | – | to do | – |
+| C-ai-chat | Quick AI | – | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
+| C-ai-chat-window | AI Chat | – | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
 | C-fix-grammar | Fix Grammar | – | to do | – |
 | C-rewrite | Rewrite | – | to do | – |
 | C-translate | Translate | – | to do | – |

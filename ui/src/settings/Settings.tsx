@@ -54,13 +54,32 @@ export function Settings(_: { look: Look }) {
           <Detail key={page.tab} page={page} way={way} />
         </div>
         {editing && (
-          <Editor key={editing.id} editing={editing}>
-            {editing.kind === 'panel' && editing.groups.map((g, i) => <Section key={`${g.name}/${i}`} group={g} />)}
-          </Editor>
+          <Panel key={editing.id} editing={editing} />
         )}
         {recording && <Recorder recording={recording} />}
       </div>
     </Words>
+  );
+}
+
+function Panel({ editing: e }: { editing: Editing }) {
+  if (e.kind !== 'panel') return <Editor editing={e} />;
+  const at = (...places: Group['place'][]) => e.groups.filter((g) => places.includes(g.place)).map((g, i) => <Section key={`${g.name}/${i}`} group={g} />);
+  if (!e.wide) return <Editor editing={e}>{at(undefined)}</Editor>;
+  const aside = (
+    <>
+      <ScrollArea className="editor-routes">
+        <div role="listbox" aria-label={e.title}>
+          {at('list')}
+        </div>
+      </ScrollArea>
+      {at('bar')}
+    </>
+  );
+  return (
+    <Editor editing={e} aside={aside} head={<div className="editor-head">{at('head', 'tabs')}</div>}>
+      {at(undefined)}
+    </Editor>
   );
 }
 
@@ -247,6 +266,7 @@ function Section({ group }: { group: Group }) {
       {group.title && (
         <h2>
           <span className="settings-name">{group.title}</span>
+          {group.beside && <small>{group.beside}</small>}
         </h2>
       )}
       <div className="settings-card">
@@ -279,6 +299,18 @@ export function LineView({ line: l }: { line: Line }) {
         <span>{l.hero.version}</span>
         <p>{l.hero.text}</p>
       </div>
+    );
+  }
+  const choice = l.controls[0];
+  if (choice?.k === 'choose') {
+    return (
+      <button className="settings-route" role="option" aria-selected={choice.on} onClick={() => act(choice)}>
+        <span className="settings-icon">{l.icon && <IconView icon={l.icon} points={20} />}</span>
+        <span className="settings-words">
+          <span className="settings-title">{l.title}</span>
+          <small>{l.subtitle}</small>
+        </span>
+      </button>
     );
   }
   const only = l.controls.length === 1 ? l.controls[0] : undefined;
@@ -325,10 +357,21 @@ export function LineView({ line: l }: { line: Line }) {
               {l.subtitle}
             </small>
           )}
+          {l.redacted && <Redacted {...l.redacted} />}
         </span>
       )}
       <Controls line={l} only={first ? l.controls.slice(1) : undefined} />
     </div>
+  );
+}
+
+function Redacted({ text, show, hide }: { text: string; show: string; hide: string }) {
+  const [shown, setShown] = useState(false);
+  const word = shown ? hide : show;
+  return (
+    <button className="settings-redacted" title={word} aria-label={shown ? `${text}. ${hide}` : show} aria-pressed={shown} onClick={() => setShown(!shown)}>
+      {text}
+    </button>
   );
 }
 
