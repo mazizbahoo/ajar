@@ -864,3 +864,21 @@ fn a_closed_history_answers_nothing() {
         assert!(h.search(q, ClipFilter::All).is_empty());
     }
 }
+
+#[test]
+fn five_thousand_copies_answer_well_inside_a_frame() {
+    let mut h = History::new();
+    for i in 0..5000 {
+        let now = h.tick();
+        h.add_text(&format!("Copy {i}: {}", "some words that were copied from somewhere ".repeat(5)), None, now);
+    }
+    let start = std::time::Instant::now();
+    for q in ["c", "co", "cop", "copy 4", "copy 49", "somewhere", "zz"] {
+        h.search(q, ClipFilter::All);
+    }
+    let each = start.elapsed().as_secs_f64() * 1000.0 / 7.0;
+    println!("average keystroke over 5,000 copies: {each:.2} ms");
+    if !cfg!(debug_assertions) {
+        assert!(each < 16.0, "{each} ms");
+    }
+}

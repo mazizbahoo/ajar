@@ -463,3 +463,12 @@ Pictures from Windows show the test machine's desktop, which has no graphics car
 
 **Sleep.** A palette nobody opened for two minutes gives its memory back, which the original has no need for.
 The next summon takes about a second instead of 33 ms. The user asked for less memory.
+
+**An update is also put in place when Windows shuts down or the user signs out.** Its files are swapped one by one, the program last, and `.ajar-files` lists them for the uninstaller.
+A swap that breaks off half way leaves the old program, which tries again.
+
+**A portable copy keeps its secrets under names of its own** in the Windows Credential Manager, so that removing the installed one leaves them alone.
+Both used the same names before.
+
+**Workflows that run what others wrote can only read the repository.** A second job, which runs nothing but git, keeps the results.
+Pictures over a real wallpaper need the blur forced on, since GitHub's machine has no graphics card.
