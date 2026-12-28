@@ -24,6 +24,7 @@ pub mod mcp;
 pub mod menu_search;
 pub mod notes;
 pub mod palette;
+pub mod quick_actions;
 pub mod quicklinks;
 pub mod settings;
 pub mod settings_file;
