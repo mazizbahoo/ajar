@@ -1,31 +1,31 @@
 {
   "warmShowMs": {
-    "median": 32,
-    "worst": 35,
+    "median": 29,
+    "worst": 32,
     "all": [
+      21,
+      21,
+      22,
+      27,
       29,
-      30,
-      31,
+      29,
       31,
       31,
       32,
-      32,
-      33,
-      34,
-      35
+      32
     ]
   },
-  "apps": 7,
+  "apps": 5,
   "keystrokeMs": {
-    "median": 11.8,
-    "worst": 18.9
+    "median": 13.7,
+    "worst": 20.4
   },
-  "currencyCard": "100 USDUS Dollar93.72 EUREuroUpdated today at 3:28 PM",
-  "timeCard": "3:28 PMUTC12:28 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.71 EUREuroUpdated today at 4:16 PM",
+  "timeCard": "4:16 PMUTC1:16 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 3:28:24 PM"
+    "Copied": "Today at 4:16:22 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -33,11 +33,11 @@
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 3:28:32 PM"
+    "Copied": "Today at 4:16:31 PM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 88,
+    "ms": 92,
     "items": 62
   },
   "fileDetails": {
@@ -45,8 +45,8 @@
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 3:29 PM",
-    "Modified": "Today at 3:29 PM"
+    "Created": "Today at 4:17 PM",
+    "Modified": "Today at 4:17 PM"
   },
   "draggedApp": [
     "Calculator - Shortcut.lnk"
@@ -84,14 +84,35 @@
     "tide notes.t | xt - Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
     "low tide.tx | t - Notepad | Notepad",
-    "Defa | ult | Terminal",
-    "Recycle Bin -  | File Explorer | Windows Software Development Kit",
-    "pier - Fil | e Explorer | Windows Software Development Kit"
+    "pier - Fil | e Explorer | Windows Software Development Kit",
+    "Defa | ult | Terminal"
   ],
   "switchedTo": "*Untitled - Notepad",
   "layouts": "None",
-  "thawed": 650,
-  "askedAgain": 4,
+  "thawed": 3,
+  "askedAgain": 1,
+  "summoned": 1,
+  "noteFrames": {
+    "low": [
+      299,
+      270,
+      442,
+      182
+    ],
+    "high": [
+      299,
+      270,
+      442,
+      260
+    ],
+    "corner": [
+      406,
+      166,
+      442,
+      260
+    ]
+  },
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798474858.5283618,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -100,59 +121,77 @@
     "Tidewater | ~\\AppData | \\Roaming | matched by name | 4.88 KB"
   ],
   "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
+  "roomWindows": [
+    "*Untitled - Notepad",
+    "Untitled - Notepad",
+    "pier - File Explorer",
+    "Default",
+    "LICENSE - Notepad",
+    "tide notes.txt - Notepad",
+    "*Untitled - Notepad",
+    "low tide.txt - Notepad"
+  ],
+  "room": {
+    "frame": [
+      0,
+      0,
+      512,
+      720
+    ],
+    "display": [
+      0,
+      0,
+      1024,
+      768
+    ],
+    "zoomed": false,
+    "area": [
+      0,
+      0,
+      1024,
+      720
+    ]
+  },
+  "dictation": "No microphone is available.",
   "memoryWarmMB": {
-    "total": 202,
+    "total": 136.8,
     "parts": [
-      "ajar:22.4",
-      "msedgewebview2:42",
+      "ajar:28.8",
+      "msedgewebview2:31.2",
       "msedgewebview2:1.8",
-      "msedgewebview2:7.2",
-      "msedgewebview2:4.3",
+      "msedgewebview2:4.6",
+      "msedgewebview2:7.7",
       "msedgewebview2:2.2",
-      "msedgewebview2:72.1",
-      "msedgewebview2:13.9",
-      "msedgewebview2:7.1",
-      "msedgewebview2:29"
+      "msedgewebview2:13.4",
+      "msedgewebview2:18.1",
+      "msedgewebview2:7.8",
+      "msedgewebview2:3",
+      "msedgewebview2:18.2"
     ]
   },
   "memoryHiddenMB": {
-    "total": 144.5,
+    "total": 104.3,
     "parts": [
-      "ajar:22.2",
-      "msedgewebview2:41.9",
+      "ajar:28.3",
+      "msedgewebview2:30.8",
       "msedgewebview2:1.8",
-      "msedgewebview2:6.9",
-      "msedgewebview2:4.3",
+      "msedgewebview2:4.6",
+      "msedgewebview2:7.2",
       "msedgewebview2:2.2",
+      "msedgewebview2:1.8",
       "msedgewebview2:15.8",
-      "msedgewebview2:13.8",
-      "msedgewebview2:7.1",
-      "msedgewebview2:28.5"
+      "msedgewebview2:8.8",
+      "msedgewebview2:3"
     ]
   },
   "memoryAsleepMB": {
-    "total": 98.3,
+    "total": 28.1,
     "parts": [
-      "ajar:22.2",
-      "msedgewebview2:32.6",
-      "msedgewebview2:1.8",
-      "msedgewebview2:6.9",
-      "msedgewebview2:4.3",
-      "msedgewebview2:2.2",
-      "msedgewebview2:28.3"
+      "ajar:28.1"
     ]
   },
-  "wakeMs": 629,
+  "wakeMs": 932,
   "failures": [
-    "a held Caps Lock is the Hyper Key, and a tap of it is Escape",
-    "a command goes to the next desktop and back",
-    "settings opens, records a shortcut, turns its switches and closes",
-    "a note is made, typed, saved, found and put away",
-    "a backup is saved and read back, and settings.json follows both ways",
-    "folder sync fills a shared folder and takes what another PC wrote",
-    "a room is picked, seen before it is entered, and left again",
-    "a subscribed calendar brings its meetings, its icon and a joining card",
-    "the camera opens on a test picture and takes a photo",
-    "a speech model is fetched, and Dictation says why it can not listen"
+    "settings opens, records a shortcut, turns its switches and closes"
   ]
 }
