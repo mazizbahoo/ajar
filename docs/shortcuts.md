@@ -100,3 +100,21 @@ Nothing is bound until a preset is chosen or a shortcut is recorded.
 | ⌘↵ | Ctrl Enter | Copy the meeting's link; in the form, create the event |
 | ⌘O / ⌘I | Ctrl O / Ctrl I | Open in Calendar, show the details |
 | ↵ / Esc in the camera | Enter / Esc | Take the photo or join, close |
+
+## Widgets
+
+| Original | Ajar | Action |
+|---|---|---|
+| ← / → | ← / → | Previous or next widget |
+| ↓ | ↓ | Back to the first result |
+| ⇧⌘↑ / ⇧⌘↓ | Ctrl Shift ↑ / Ctrl Shift ↓ | Previous or next page of the selected widget |
+| ⌘+ / ⌘− | Ctrl + / Ctrl - | Widen or narrow a widget in a row of two or three |
+
+## Quick AI and the Quick Action panel
+
+| Original | Ajar | Action |
+|---|---|---|
+| ↵ | Enter | Send, or stop a reply that is coming in |
+| ⌘V | Ctrl V | Attach a picture, PDF or text file |
+| ⌫ in an empty message | ⌫ | Remove the last attachment |
+| ↵ / ⌘C / Esc in the panel | Enter / Ctrl C / Esc | Replace the selection, copy the result, close |
