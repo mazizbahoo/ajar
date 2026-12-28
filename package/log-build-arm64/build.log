@@ -1,1 +1,151 @@
 info: downloading component rust-std
+
+added 40 packages, and audited 43 packages in 10s
+
+11 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+Everything already matches brand.json
+
+> build:ui
+> npm run build -w ui
+
+
+> ajar-ui@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.6 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 147 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/opencode-D35lvimS.svg                            0.18 kB │ gzip:  0.16 kB
+dist/assets/zai-D-OxON35.svg                                 0.22 kB │ gzip:  0.19 kB
+dist/assets/mistral-CL2mxApD.svg                             0.26 kB │ gzip:  0.18 kB
+dist/assets/x-BY2PME33.svg                                   0.28 kB │ gzip:  0.22 kB
+dist/assets/gemini-SxVmJYso.svg                              0.37 kB │ gzip:  0.22 kB
+dist/index.html                                              0.38 kB │ gzip:  0.25 kB
+dist/assets/cursor-B494NUDf.svg                              0.43 kB │ gzip:  0.28 kB
+dist/assets/perplexity-B6ADp5to.svg                          0.59 kB │ gzip:  0.37 kB
+dist/assets/kimi-CMzPgz3g.svg                                0.63 kB │ gzip:  0.38 kB
+dist/assets/openrouter-BAXMtrtO.svg                          0.65 kB │ gzip:  0.40 kB
+dist/assets/grok-By-Ztq1Y.svg                                0.66 kB │ gzip:  0.41 kB
+dist/assets/minimax-DWWmbjPH.svg                             0.69 kB │ gzip:  0.31 kB
+dist/assets/qwen-DbPaBGJQ.svg                                0.78 kB │ gzip:  0.41 kB
+dist/assets/meta-DavHkdo6.svg                                1.30 kB │ gzip:  0.69 kB
+dist/assets/openai-CepQ-awJ.svg                              1.54 kB │ gzip:  0.73 kB
+dist/assets/claude-ByCcEsfi.svg                              1.90 kB │ gzip:  0.96 kB
+dist/assets/deepseek-Bqs1b63k.svg                            2.06 kB │ gzip:  1.04 kB
+dist/assets/inter-vietnamese-opsz-normal-ElF5aFe2.woff2     14.20 kB
+dist/assets/inter-greek-ext-opsz-normal-DAGfLy4q.woff2      16.24 kB
+dist/assets/inter-cyrillic-opsz-normal-D2VyQGsV.woff2       28.89 kB
+dist/assets/inter-greek-opsz-normal-DmIEPsSR.woff2          29.36 kB
+dist/assets/inter-cyrillic-ext-opsz-normal-Bwumsc8_.woff2   40.52 kB
+dist/assets/logo-512-jDJ7yqer.png                           61.20 kB
+dist/assets/inter-latin-opsz-normal-CJyv8a_x.woff2          71.12 kB
+dist/assets/TwemojiCountryFlags-Bymva2JV.woff2              78.29 kB
+dist/assets/inter-latin-ext-opsz-normal-YkemFVS8.woff2     130.10 kB
+dist/assets/inter-extra-opsz-normal-2XVgooG1.woff2         162.47 kB
+dist/assets/Dictation-BXO08BGB.css                           0.61 kB │ gzip:  0.31 kB
+dist/assets/Intro-w10-IzsM.css                               0.99 kB │ gzip:  0.46 kB
+dist/assets/QuickLook-C1dFYkDA.css                           1.50 kB │ gzip:  0.69 kB
+dist/assets/Picture-D49KkV60.css                             1.63 kB │ gzip:  0.68 kB
+dist/assets/Camera-BLKLPdEZ.css                              1.77 kB │ gzip:  0.71 kB
+dist/assets/Output-DYwdOI5M.css                              2.20 kB │ gzip:  0.75 kB
+dist/assets/Preview-Bph2EgRd.css                             2.40 kB │ gzip:  0.81 kB
+dist/assets/QuickAction-Bxk4CtSk.css                         3.17 kB │ gzip:  1.07 kB
+dist/assets/Flyout-CEXsMRZs.css                              3.35 kB │ gzip:  1.14 kB
+dist/assets/Hud-BzKE32-D.css                                 3.39 kB │ gzip:  1.07 kB
+dist/assets/dialog-BEHBt5UG.css                              5.25 kB │ gzip:  1.44 kB
+dist/assets/CardContent-CY5VlLhS.css                         9.19 kB │ gzip:  2.24 kB
+dist/assets/Onboarding-DVDjA6do.css                          9.71 kB │ gzip:  2.49 kB
+dist/assets/Palette-BhHhqWlr.css                            10.51 kB │ gzip:  2.31 kB
+dist/assets/ChatWindow-RG_YrLZg.css                         10.75 kB │ gzip:  2.73 kB
+dist/assets/transcript-BXPuiwmJ.css                         10.97 kB │ gzip:  2.54 kB
+dist/assets/Notes-Be3PfSN_.css                              11.87 kB │ gzip:  3.16 kB
+dist/assets/Extension-Cx-6KyT1.css                          12.29 kB │ gzip:  2.66 kB
+dist/assets/palette-QClj76Mu.css                            27.22 kB │ gzip:  5.68 kB
+dist/assets/index-BcC-NhVw.css                              33.84 kB │ gzip:  7.52 kB
+dist/assets/Settings-CPalqlZ_.css                           36.38 kB │ gzip:  6.78 kB
+dist/assets/logo-512-DbnI8O5v.js                             0.05 kB │ gzip:  0.07 kB
+dist/assets/languages-Cu1g8yew.js                            0.19 kB │ gzip:  0.17 kB
+dist/assets/Middle-DTNU_9pU.js                               0.28 kB │ gzip:  0.21 kB
+dist/assets/KeyCaps-DeB3L50h.js                              0.29 kB │ gzip:  0.21 kB
+dist/assets/PaletteChat-cBxXUMJJ.js                          0.49 kB │ gzip:  0.30 kB
+dist/assets/Dictation-DyoXbYgv.js                            1.33 kB │ gzip:  0.75 kB
+dist/assets/core-D4W7DOpt.js                                 1.90 kB │ gzip:  0.81 kB
+dist/assets/ScrollArea-C2sSWp5W.js                           1.91 kB │ gzip:  0.89 kB
+dist/assets/QuickLook-u8j3zBG8.js                            2.05 kB │ gzip:  1.05 kB
+dist/assets/Hud-DpucjrlW.js                                  2.45 kB │ gzip:  1.04 kB
+dist/assets/Preview-D262vHeo.js                              2.49 kB │ gzip:  1.18 kB
+dist/assets/palette-4U2jldlv.js                              2.64 kB │ gzip:  1.09 kB
+dist/assets/IconView-zre-Y2hC.js                             2.86 kB │ gzip:  1.17 kB
+dist/assets/Flyout-DJemhKer.js                               3.29 kB │ gzip:  1.37 kB
+dist/assets/Intro-DrkUjW6v.js                                3.40 kB │ gzip:  1.59 kB
+dist/assets/QuickAction-7XunKly6.js                          3.46 kB │ gzip:  1.53 kB
+dist/assets/Camera-DrTH_YOE.js                               4.02 kB │ gzip:  1.91 kB
+dist/assets/zh-Hans-BzTHuRGb.js                              4.53 kB │ gzip:  2.41 kB
+dist/assets/model-C1_1xxcX.js                                4.54 kB │ gzip:  2.03 kB
+dist/assets/Dialog-DvNf2tET.js                               4.59 kB │ gzip:  1.96 kB
+dist/assets/de-B1OIU7lL.js                                   4.93 kB │ gzip:  2.22 kB
+dist/assets/pt-BSn1iLpP.js                                   4.95 kB │ gzip:  2.23 kB
+dist/assets/ko-BMJfvGTA.js                                   4.95 kB │ gzip:  2.45 kB
+dist/assets/Output-BRu4eG-g.js                               4.99 kB │ gzip:  2.14 kB
+dist/assets/es-CNdeJBi9.js                                   5.00 kB │ gzip:  2.23 kB
+dist/assets/fr-Be87CokO.js                                   5.27 kB │ gzip:  2.31 kB
+dist/assets/ja-BPNWNm0K.js                                   5.34 kB │ gzip:  2.56 kB
+dist/assets/ru-DM_Gakf2.js                                   6.97 kB │ gzip:  2.76 kB
+dist/assets/Onboarding-BHcsa6c3.js                           7.59 kB │ gzip:  2.67 kB
+dist/assets/CardContent-Di0R83lO.js                          8.60 kB │ gzip:  2.71 kB
+dist/assets/Transcript-CcKZFYET.js                           8.85 kB │ gzip:  3.36 kB
+dist/assets/ChatWindow-BaTDAM8S.js                          17.04 kB │ gzip:  6.01 kB
+dist/assets/Extension-FgPrkHiw.js                           21.27 kB │ gzip:  7.00 kB
+dist/assets/Palette-BjNY3buB.js                             34.36 kB │ gzip: 10.32 kB
+dist/assets/Notes-BFLxQ3Zj.js                               41.63 kB │ gzip: 14.56 kB
+dist/assets/Settings-F3oUGerZ.js                            43.49 kB │ gzip: 11.30 kB
+dist/assets/model-ComOs_kJ.js                               66.64 kB │ gzip: 21.60 kB
+dist/assets/index-D8mmDrKX.js                              226.82 kB │ gzip: 71.70 kB
+dist/assets/transcript-CHmvKE_4.js                         239.85 kB │ gzip: 71.97 kB
+dist/assets/Picture-2nGDdu_6.js                            264.49 kB │ gzip: 86.39 kB
+dist/assets/Symbol-BbefRDYE.js                             272.52 kB │ gzip: 77.27 kB
+
+[32m✓ built in 304ms[39m
+
+> build:host
+> npm run build -w crates/extension/host
+
+
+> ajar-extension-host@0.1.0 build
+> node build.mjs
+
+sherpa-onnx-v2.0.4-win-arm64-static-MT-Release-lib.tar.bz2 is in target/speech.
+    Updating crates.io index
+   Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
+   Compiling ajar-dictation v0.1.0 (D:\a\ajar\ajar\crates\dictation)
+    Finished `release` profile [optimized] target(s) in 2m 23s
+317 works, 205 texts; without a text of their own: alloc-stdlib 0.3.0, selectors 0.41.0
+        Info Looking up installed tauri packages to check mismatched versions...
+   Compiling ajar-extension v0.1.0 (D:\a\ajar\ajar\crates\extension)
+   Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
+   Compiling ajar v0.1.0 (D:\a\ajar\ajar\src-tauri)
+   Compiling ajar-platform v0.1.0 (D:\a\ajar\ajar\crates\platform)
+   Compiling ajar-app v0.1.0 (D:\a\ajar\ajar\crates\app)
+    Finished `release` profile [optimized] target(s) in 5m 34s
+       Built application at: D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\ajar.exe
+        Info Patching D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\ajar.exe with bundle type information: nsis
+ Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip
+        Info validating hash
+        Info extracting NSIS
+ Downloading https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.6.1/nsis_tauri_utils.zip
+        Info validating hash
+        Info Target: arm64
+     Running makensis to produce D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\bundle\nsis\Ajar_0.1.0_arm64-setup.exe
+    Finished 1 bundle at:
+        D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\bundle\nsis\Ajar_0.1.0_arm64-setup.exe (19.67 MiB)
+
+Ajar-0.1.0-arm64-setup.exe
+Ajar-0.1.0-arm64.zip
+total 46560
+-rwxr-xr-x 1 runneradmin 197121 20630428 Dec 28 18:13 Ajar-0.1.0-arm64-setup.exe
+-rw-r--r-- 1 runneradmin 197121 27045477 Dec 28 18:13 Ajar-0.1.0-arm64.zip

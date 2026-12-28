@@ -1,6 +1,6 @@
 info: component rust-std is up to date
 
-added 40 packages, and audited 43 packages in 11s
+added 40 packages, and audited 43 packages in 19s
 
 11 packages are looking for funding
   run `npm fund` for details
@@ -67,50 +67,50 @@ dist/assets/Notes-Be3PfSN_.css                              11.87 kB │ gzip:  
 dist/assets/Extension-Cx-6KyT1.css                          12.29 kB │ gzip:  2.66 kB
 dist/assets/palette-QClj76Mu.css                            27.22 kB │ gzip:  5.68 kB
 dist/assets/index-BcC-NhVw.css                              33.84 kB │ gzip:  7.52 kB
-dist/assets/Settings-CwyKkZ91.css                           36.36 kB │ gzip:  6.78 kB
+dist/assets/Settings-CPalqlZ_.css                           36.38 kB │ gzip:  6.78 kB
 dist/assets/logo-512-DbnI8O5v.js                             0.05 kB │ gzip:  0.07 kB
 dist/assets/languages-Cu1g8yew.js                            0.19 kB │ gzip:  0.17 kB
-dist/assets/Middle-CMWz7NpI.js                               0.28 kB │ gzip:  0.21 kB
-dist/assets/KeyCaps-DLqK2Sb5.js                              0.29 kB │ gzip:  0.21 kB
-dist/assets/PaletteChat-Dbz3j2Yq.js                          0.49 kB │ gzip:  0.30 kB
-dist/assets/Dictation-DFtIJV1M.js                            1.33 kB │ gzip:  0.75 kB
+dist/assets/Middle-DTNU_9pU.js                               0.28 kB │ gzip:  0.21 kB
+dist/assets/KeyCaps-DeB3L50h.js                              0.29 kB │ gzip:  0.21 kB
+dist/assets/PaletteChat-cBxXUMJJ.js                          0.49 kB │ gzip:  0.30 kB
+dist/assets/Dictation-DyoXbYgv.js                            1.33 kB │ gzip:  0.75 kB
 dist/assets/core-D4W7DOpt.js                                 1.90 kB │ gzip:  0.81 kB
-dist/assets/ScrollArea-D99NrswL.js                           1.91 kB │ gzip:  0.89 kB
-dist/assets/QuickLook-BXG0cYFc.js                            2.05 kB │ gzip:  1.05 kB
-dist/assets/Hud-V0fEkgFT.js                                  2.45 kB │ gzip:  1.04 kB
-dist/assets/Preview-CXOFFDSj.js                              2.49 kB │ gzip:  1.18 kB
-dist/assets/palette-uAjUvIla.js                              2.64 kB │ gzip:  1.09 kB
-dist/assets/IconView-DhnVVp6F.js                             2.86 kB │ gzip:  1.17 kB
-dist/assets/Flyout-Bzo30aGg.js                               3.29 kB │ gzip:  1.37 kB
-dist/assets/Intro-x0WBZUTO.js                                3.40 kB │ gzip:  1.59 kB
-dist/assets/QuickAction-BkDNB8LA.js                          3.46 kB │ gzip:  1.53 kB
-dist/assets/Camera-CUMP3hP2.js                               4.02 kB │ gzip:  1.91 kB
+dist/assets/ScrollArea-C2sSWp5W.js                           1.91 kB │ gzip:  0.89 kB
+dist/assets/QuickLook-u8j3zBG8.js                            2.05 kB │ gzip:  1.05 kB
+dist/assets/Hud-DpucjrlW.js                                  2.45 kB │ gzip:  1.04 kB
+dist/assets/Preview-D262vHeo.js                              2.49 kB │ gzip:  1.18 kB
+dist/assets/palette-4U2jldlv.js                              2.64 kB │ gzip:  1.09 kB
+dist/assets/IconView-zre-Y2hC.js                             2.86 kB │ gzip:  1.17 kB
+dist/assets/Flyout-DJemhKer.js                               3.29 kB │ gzip:  1.37 kB
+dist/assets/Intro-DrkUjW6v.js                                3.40 kB │ gzip:  1.59 kB
+dist/assets/QuickAction-7XunKly6.js                          3.46 kB │ gzip:  1.53 kB
+dist/assets/Camera-DrTH_YOE.js                               4.02 kB │ gzip:  1.91 kB
 dist/assets/zh-Hans-BzTHuRGb.js                              4.53 kB │ gzip:  2.41 kB
-dist/assets/model-Cf0qKnYP.js                                4.54 kB │ gzip:  2.03 kB
-dist/assets/Dialog-CLEGWUr8.js                               4.59 kB │ gzip:  1.96 kB
+dist/assets/model-C1_1xxcX.js                                4.54 kB │ gzip:  2.03 kB
+dist/assets/Dialog-DvNf2tET.js                               4.59 kB │ gzip:  1.96 kB
 dist/assets/de-B1OIU7lL.js                                   4.93 kB │ gzip:  2.22 kB
 dist/assets/pt-BSn1iLpP.js                                   4.95 kB │ gzip:  2.23 kB
 dist/assets/ko-BMJfvGTA.js                                   4.95 kB │ gzip:  2.45 kB
-dist/assets/Output-BxhVHb6o.js                               4.99 kB │ gzip:  2.14 kB
+dist/assets/Output-BRu4eG-g.js                               4.99 kB │ gzip:  2.14 kB
 dist/assets/es-CNdeJBi9.js                                   5.00 kB │ gzip:  2.23 kB
 dist/assets/fr-Be87CokO.js                                   5.27 kB │ gzip:  2.31 kB
 dist/assets/ja-BPNWNm0K.js                                   5.34 kB │ gzip:  2.56 kB
 dist/assets/ru-DM_Gakf2.js                                   6.97 kB │ gzip:  2.76 kB
-dist/assets/Onboarding-BDR_kTQM.js                           7.59 kB │ gzip:  2.68 kB
-dist/assets/CardContent-Cvh3ECIh.js                          8.60 kB │ gzip:  2.71 kB
-dist/assets/Transcript-C24WXaO9.js                           8.85 kB │ gzip:  3.36 kB
-dist/assets/ChatWindow-ujrn8wSM.js                          17.04 kB │ gzip:  6.02 kB
-dist/assets/Extension-poetGeSo.js                           21.27 kB │ gzip:  7.00 kB
-dist/assets/Palette-CDbwqTn4.js                             34.36 kB │ gzip: 10.32 kB
-dist/assets/Notes-f9iVgOq3.js                               41.63 kB │ gzip: 14.56 kB
-dist/assets/Settings-DvpJJ3D-.js                            43.49 kB │ gzip: 11.30 kB
+dist/assets/Onboarding-BHcsa6c3.js                           7.59 kB │ gzip:  2.67 kB
+dist/assets/CardContent-Di0R83lO.js                          8.60 kB │ gzip:  2.71 kB
+dist/assets/Transcript-CcKZFYET.js                           8.85 kB │ gzip:  3.36 kB
+dist/assets/ChatWindow-BaTDAM8S.js                          17.04 kB │ gzip:  6.01 kB
+dist/assets/Extension-FgPrkHiw.js                           21.27 kB │ gzip:  7.00 kB
+dist/assets/Palette-BjNY3buB.js                             34.36 kB │ gzip: 10.32 kB
+dist/assets/Notes-BFLxQ3Zj.js                               41.63 kB │ gzip: 14.56 kB
+dist/assets/Settings-F3oUGerZ.js                            43.49 kB │ gzip: 11.30 kB
 dist/assets/model-ComOs_kJ.js                               66.64 kB │ gzip: 21.60 kB
-dist/assets/index-BM7BSEbY.js                              226.82 kB │ gzip: 71.71 kB
-dist/assets/transcript-DGGerwsX.js                         239.85 kB │ gzip: 71.97 kB
-dist/assets/Picture-BVAmJTCY.js                            264.49 kB │ gzip: 86.39 kB
-dist/assets/Symbol-3VDEuMZY.js                             272.52 kB │ gzip: 77.27 kB
+dist/assets/index-D8mmDrKX.js                              226.82 kB │ gzip: 71.70 kB
+dist/assets/transcript-CHmvKE_4.js                         239.85 kB │ gzip: 71.97 kB
+dist/assets/Picture-2nGDdu_6.js                            264.49 kB │ gzip: 86.39 kB
+dist/assets/Symbol-BbefRDYE.js                             272.52 kB │ gzip: 77.27 kB
 
-[32m✓ built in 361ms[39m
+[32m✓ built in 388ms[39m
 
 > build:host
 > npm run build -w crates/extension/host
@@ -121,3 +121,31 @@ dist/assets/Symbol-3VDEuMZY.js                             272.52 kB │ gzip: 7
 
 sherpa-onnx-v2.0.4-win-x64-static-MT-Release-lib.tar.bz2 is in target/speech.
     Updating crates.io index
+   Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
+   Compiling ajar-dictation v0.1.0 (D:\a\ajar\ajar\crates\dictation)
+    Finished `release` profile [optimized] target(s) in 2m 54s
+318 works, 205 texts; without a text of their own: alloc-stdlib 0.3.0, selectors 0.41.0
+        Info Looking up installed tauri packages to check mismatched versions...
+   Compiling ajar-extension v0.1.0 (D:\a\ajar\ajar\crates\extension)
+   Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
+   Compiling ajar v0.1.0 (D:\a\ajar\ajar\src-tauri)
+   Compiling ajar-platform v0.1.0 (D:\a\ajar\ajar\crates\platform)
+   Compiling ajar-app v0.1.0 (D:\a\ajar\ajar\crates\app)
+    Finished `release` profile [optimized] target(s) in 6m 46s
+       Built application at: D:\a\ajar\ajar\target\x86_64-pc-windows-msvc\release\ajar.exe
+        Info Patching D:\a\ajar\ajar\target\x86_64-pc-windows-msvc\release\ajar.exe with bundle type information: nsis
+ Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip
+        Info validating hash
+        Info extracting NSIS
+ Downloading https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.6.1/nsis_tauri_utils.zip
+        Info validating hash
+        Info Target: x64
+     Running makensis to produce D:\a\ajar\ajar\target\x86_64-pc-windows-msvc\release\bundle\nsis\Ajar_0.1.0_x64-setup.exe
+    Finished 1 bundle at:
+        D:\a\ajar\ajar\target\x86_64-pc-windows-msvc\release\bundle\nsis\Ajar_0.1.0_x64-setup.exe (21.65 MiB)
+
+Ajar-0.1.0-x64-setup.exe
+Ajar-0.1.0-x64.zip
+total 50076
+-rwxr-xr-x 1 runneradmin 197121 22698243 Dec 28 18:15 Ajar-0.1.0-x64-setup.exe
+-rw-r--r-- 1 runneradmin 197121 28576061 Dec 28 18:15 Ajar-0.1.0-x64.zip
