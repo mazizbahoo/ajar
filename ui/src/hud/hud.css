@@ -11,7 +11,7 @@
   gap: var(--space-md);
   max-width: var(--size-hud-max-width);
   padding: var(--space-lg) var(--space-xl);
-  border-radius: var(--radius-menu-panel);
+  border-radius: 99px;
   background: radial-gradient(150px at 0 50%, rgb(from var(--tint) r g b / 0.14), transparent), var(--panel-ground);
   box-shadow: inset 0 0 0 1px rgb(from var(--tint) r g b / 0.25), 0 8px 24px rgb(0 0 0 / 0.24);
   font: var(--type-bar-weight) var(--type-bar-size) / 1.35 var(--font);

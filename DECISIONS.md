@@ -483,4 +483,5 @@ The page and the glass behind it fade with one time and one curve, and nothing b
 
 **Phosphor instead of Lucide.** Outlines for lists and menus, filled shapes on coloured tiles, all from one family.
 
-**One corner for all buttons.** That of a menu's row, where the original has capsules. The owner's wish.
+**One corner for buttons and input fields.** That of a menu's row, where the original has capsules. The owner's wish, and for these only:
+the compact bar, notices, tags and badges keep the original's round shape.

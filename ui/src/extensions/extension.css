@@ -103,7 +103,7 @@
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-xxs) var(--space-sm);
-  border-radius: var(--radius-menu);
+  border-radius: 99px;
   background: var(--color-control-surface);
   color: var(--color-text-primary);
   line-height: 1.2;

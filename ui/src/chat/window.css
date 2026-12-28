@@ -202,7 +202,7 @@
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-lg);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
   color: var(--color-text-secondary);
   font: 400 12px / 15px var(--font);
   font-variant-numeric: tabular-nums;
@@ -245,7 +245,7 @@
 }
 .composer-server {
   padding: var(--space-xxs) 8px;
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
 }
 .composer-file {
   padding: var(--size-chat-attachment-inset);

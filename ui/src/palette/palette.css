@@ -951,7 +951,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(100% - var(--count) * var(--pitch));
-  border-radius: var(--radius-menu-panel);
+  border-radius: 99px;
 }
 .bead {
   position: absolute;
@@ -962,7 +962,7 @@
   justify-content: center;
   width: var(--diameter);
   height: var(--diameter);
-  border-radius: var(--radius-menu-panel);
+  border-radius: 50%;
   color: var(--color-text-secondary);
   transition: color var(--duration-hover) var(--ease-out);
 }

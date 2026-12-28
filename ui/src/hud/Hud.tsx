@@ -45,7 +45,7 @@ export function Hud() {
       bridge.overlay?.({
         width: el.offsetWidth,
         height: el.offsetHeight,
-        radius: parseFloat(getComputedStyle(el).borderRadius),
+        radius: audio ? parseFloat(getComputedStyle(el).borderRadius) : el.offsetHeight / 2,
         raised: audio,
         interactive: !audio && Boolean((shown as Message).action || (shown as Message).cancels),
       });

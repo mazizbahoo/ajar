@@ -236,8 +236,8 @@ impl Palette {
             let pitch = diameter + (10.0 * scale).round();
             let count = frame.beads;
             let capsule = w - count as f32 * pitch;
-            let mut shapes = vec![shape(0.0, 0.0, capsule, h, (16.0 * scale).round())];
-            shapes.extend((0..count).map(|i| shape(w - (count - 1 - i) as f32 * pitch - diameter, 1.0, diameter, diameter, (16.0 * scale).round())));
+            let mut shapes = vec![shape(0.0, 0.0, capsule, h, h / 2.0)];
+            shapes.extend((0..count).map(|i| shape(w - (count - 1 - i) as f32 * pitch - diameter, 1.0, diameter, diameter, diameter / 2.0)));
             backdrop.shapes(&shapes)
         } else {
             backdrop.shapes(&[shape(0.0, 0.0, w, h, (26.0 * scale).round())])
