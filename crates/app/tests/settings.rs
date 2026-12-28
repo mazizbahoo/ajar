@@ -528,7 +528,7 @@ fn permissions_say_what_windows_allows() {
 fn about_names_the_licence_the_source_and_the_original() {
     let w = Window::at("about");
     let page = w.last("page").to_string();
-    for told in ["AGPL-3.0-or-later", "github.com/mazizbahoo/ajar", "NOTICE.md", "unofficial port", "© 2026 mazizbahoo", "Version"] {
+    for told in ["AGPL-3.0-or-later", "github.com/mazizbahoo/ajar", "NOTICE.md", "unofficial port", "© 2026 Muhammad Aziz Bahoo", "Version"] {
         assert!(page.contains(told), "{told}");
     }
     w.act("Based on Tinycast", "link", Value::Null);

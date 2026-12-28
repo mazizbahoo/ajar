@@ -12,4 +12,4 @@ pub const TAGLINE: &str = "Every app, already ajar.";
 pub const APP_ID: &str = "io.github.mazizbahoo.ajar";
 pub const SCHEME: &str = "ajar";
 pub const REPOSITORY: &str = "https://github.com/mazizbahoo/ajar";
-pub const COPYRIGHT: &str = "Copyright (C) 2026 mazizbahoo";
+pub const COPYRIGHT: &str = "Copyright (C) 2026 Muhammad Aziz Bahoo";

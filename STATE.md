@@ -62,6 +62,12 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Rows marked partial in PARITY.md. `REPORT.md` tells what only a real PC can show.
 
 ## Next step
-- Read the runs called Windows and Package, fix what they show, put their figures into `REPORT.md`.
-- Publishing is the owner's: the end of `REPORT.md` has the four steps.
+1. Read the runs called Windows and Package on `main` (results on the branch `ci-results`). Look for the steps "a held Caps Lock is the Hyper
+   Key", "a command goes to the next desktop" and "settings opens". Fix what they show; put new figures into `REPORT.md`.
+2. If the Hyper Key and desktop steps pass, set F-hotkeys-the-hyper-key, F-hotkeys-conflicts-and-diagnostics, S-hyperKeyQuickPress,
+   F-window-management-switching-space, W-previous-space and W-next-space to done with that run as proof.
+3. Fix what the owner finds on a real PC.
+4. Open question of the owner's: wording and licence. 1,873 of the 2,562 English texts and most translations are the same as Tinycast's,
+   and the logic was ported from its source, so Ajar is a derived work under AGPL-3.0 and the notice in NOTICE.md has to stay.
+5. Publishing is the owner's: the end of `REPORT.md` has the steps.
 - New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then `add`, then `check`.

@@ -7,8 +7,8 @@ there.
 
 ![The clipboard history](website/public/shots/clipboard.webp)
 
-**Ajar is an unofficial port based on Tinycast**, the open-source macOS launcher. It was changed in 2026 to run on Windows. It is
-not made, endorsed or supported by the author of Tinycast, whom [NOTICE.md](NOTICE.md) credits.
+Based on [tinycast](https://github.com/abue-ammar/tinycast) by abue-ammar. Ajar is an unofficial Windows port, written in Rust in
+2026, and is not affiliated with tinycast.
 
 ## Get it
 
@@ -62,4 +62,4 @@ On any system, `npm run build:ui` and `npm run dev:core` show the interface in a
 
 ## Licence
 
-Copyright (C) 2026 mazizbahoo. [AGPL-3.0-or-later](LICENSE). [NOTICE.md](NOTICE.md) lists the work of others that Ajar includes.
+Copyright (C) 2026 Muhammad Aziz Bahoo. [AGPL-3.0-or-later](LICENSE). [NOTICE.md](NOTICE.md) lists the work of others that Ajar includes.

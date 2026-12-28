@@ -1,6 +1,6 @@
 # Notices
 
-Ajar, Copyright (C) 2026 mazizbahoo, is an unofficial Windows port based on Tinycast,
+Ajar, Copyright (C) 2026 Muhammad Aziz Bahoo, is an unofficial Windows port based on Tinycast,
 Copyright (C) 2026 [Abue Ammar](https://github.com/abue-ammar/tinycast), licensed under the GNU Affero General Public License v3.0.
 It was changed in 2026: rewritten in Rust and TypeScript for Windows 11, under a new name and logo.
 Ajar is not made, endorsed or supported by Tinycast's author.

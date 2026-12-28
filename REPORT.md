@@ -9,7 +9,7 @@ processors, no graphics card, sound, camera or second display. "Tests" are autom
 
 All eight stages of the plan are built. [PARITY.md](PARITY.md) lists every feature, setting, command and shortcut of the original:
 
-PARITY_TOTALS
+567 rows are done, 47 partial and 18 impossible on Windows, each with its proof or reason.
 
 - **Seen on Windows:** launcher, calculator, clipboard history, emoji, snippets, file search, quicklinks, commands, system
   actions, window management, switcher, menu search, Notes, Settings, backup, Folder Sync, deeplinks, widgets, uninstaller,
@@ -22,19 +22,25 @@ PARITY_TOTALS
 
 | | Goal | Measured |
 | --- | --- | --- |
-| Palette from the key press to its first picture | 100 ms | MEDIAN_SHOW |
-| One keystroke, from the key to the new list on screen | | KEYSTROKE |
+| Palette from the key press to its first picture | 100 ms | 32 ms, at worst 35 |
+| One keystroke, from the key to the new list on screen | | 12 ms, at worst 19 |
 | Ranking 5,000 entries, one keystroke, on Linux | 16 ms | 2 ms |
 | Searching 5,000 clipboard entries, one keystroke, on Linux | 16 ms | 0.2 ms |
-| Memory with the palette open | 100 MB | MEM_SHOWN |
-| Memory just after it closed | 100 MB | MEM_HIDDEN |
-| Memory after two minutes without use | 100 MB | MEM_ASLEEP |
-| First summon after that | | WAKE |
+| Memory with the palette open | 100 MB | 184 MB |
+| Memory just after it closed | 100 MB | 151 MB |
+| Memory after two minutes without use | 100 MB | 48 MB |
+| First summon after that | | about 0.9 s |
 
 **Memory misses the goal while the palette is in use.** Most of it is Windows' own web view, which draws the interface. After two
 minutes without use the app gives that up, and the next summon takes about a second instead of a few dozen milliseconds.
 
+The memory figures are from the last run in which every step before them passed. A later one, with Settings left open by a failed step, had
+202, 145 and 98 MB.
+
 ## Known gaps
+
+- **The last full drive on Windows had failures**, most of them after the Hyper Key went deaf while Ajar itself had the focus. That and the
+  test script were changed since; no finished run has shown the result yet.
 
 - **The programs aren't signed with a Windows certificate**, so SmartScreen warns before the first start.
 - **The dictionary is English only**, and Define Word therefore has no other language.
