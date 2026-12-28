@@ -40,7 +40,8 @@ minutes without use, and the next summon then took about a second. Now it stays 
 - **The calendar's title** is the tray icon's tooltip, as the Windows tray shows no text.
 - **Open in Calendar** opens the calendar app, not the one event: no Windows calendar can be told to.
 - **Undo in a note** ends when its window closes.
-- **Where Windows draws no blur**, as in many virtual machines, the see-through background is a plain colour.
+- **The blur is a still picture** of what was behind the window when it opened. Something that moves there, such as a video, doesn't move in it.
+- **While a program that runs as administrator is in front**, Windows keeps its keys from Ajar, so the Windows key opens Start there.
 - **Not there, with reasons in [DECISIONS.md](DECISIONS.md):** Apple Shortcuts, Flight Tracker, Stage Manager, Secure Input, the icon
   style of macOS, and the window that asks for donations to the original.
 - The eight translations other than English were made here. Nobody who speaks them natively has read them.
@@ -49,7 +50,7 @@ minutes without use, and the next summon then took about a second. Now it stays 
 
 Nothing here could be tried where it was built.
 
-1. **Blur**: how the palette looks over bright and dark windows, and with Transparency effects off.
+1. **Blur**: how the palette looks over bright and dark windows, and with Transparency effects off in Windows while Ajar is set to Translucent.
 2. **Sound**: a real microphone and headset for Dictation, volume and mute, play and pause.
 3. **Camera** and joining a real meeting. **Bluetooth** on and off. **Ejecting** a USB stick.
 4. **Two displays**, best with different scaling: which one the palette opens on, and moving windows between them.

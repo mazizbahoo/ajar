@@ -62,9 +62,9 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Rows marked partial in PARITY.md. `REPORT.md` tells what only a real PC can show.
 
 ## Next step
-1. The owner's first list from a real PC is built: glass, purple, buttons, icons, animations, Windows key, file search, no sleep, guide.
-   Read the Windows and Package runs on `main` (results on `ci-results`), above all `glass.log` and the step "the Windows key opens the
-   launcher and never Start". Fix what they show; put new figures into `REPORT.md`.
+1. The owner's lists from a real PC are built. The last: our own blur, the original's shapes outside Settings, Start kept shut, the jar
+   landing on the logo. All seen on Windows (Pictures run 52362784472) but the last, which was checked in Chrome.
+   Read the Windows and Package runs on `main` (results on `ci-results`) before giving out an installer.
 2. The owner has to say whether glass and the Windows key are right on their PC.
 3. The owner's own screenshots go into `website/public/shots/`, under the names there.
 4. Open question of the owner's: wording and licence. 1,873 of the 2,562 English texts and most translations are the same as Tinycast's,

@@ -134,27 +134,6 @@ try {
     await expect(`${kind}-7-solid-in-ajar`, 'solid');
     await set('background', 'followWindows');
   }
-  // The picture stands still while the window moves over it: well to the right there is nothing red behind it any more.
-  await set('background', 'translucent');
-  await set('paletteDraggable', true);
-  await turn(false);
-  await turn(true);
-  await wait(500);
-  try {
-    const [x, y, room] = await page.evaluate(() => {
-      const r = document.querySelector('.header-icon').getBoundingClientRect();
-      return [screenX + r.x + r.width / 2, screenY + r.y + r.height / 2, screen.width].map((v) => v * devicePixelRatio);
-    });
-    await ask(`drag ${Math.round(x)} ${Math.round(y)} ${Math.round(room * 0.56)} ${Math.round(y + 90)}`);
-    const [left] = await sides();
-    await ask(`shot ${out}\\dragged.png`);
-    if (!(left[2] - left[0] > 25)) throw new Error(`left is ${left}`);
-    console.log(`ok    the glass stays in place while it is dragged: left ${left}`);
-  } catch (e) {
-    failed += 1;
-    console.log(`FAIL  dragged: ${e.message.split('\n')[0]}`);
-  }
-  await set('paletteDraggable', false);
   if (process.argv[2] === 'pictures') {
     // Dark trunks before a blue light, drawn here.
     const noise = (n) => Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1;
@@ -217,6 +196,29 @@ try {
     await page.keyboard.press('Escape');
     await turn(false);
   }
+  // The picture stands still while the window moves over it: well to the right there is nothing red behind it any more.
+  await set('background', 'translucent');
+  await set('paletteDraggable', true);
+  await turn(false);
+  await ask(`wallpaper ${picture}`);
+  await wait(2000);
+  await turn(true);
+  await wait(500);
+  try {
+    const [x, y, room] = await page.evaluate(() => {
+      const r = document.querySelector('.header-icon').getBoundingClientRect();
+      return [screenX + r.x + r.width / 2, screenY + r.y + r.height / 2, screen.width].map((v) => v * devicePixelRatio);
+    });
+    await ask(`drag ${Math.round(x)} ${Math.round(y)} ${Math.round(room * 0.56)} ${Math.round(y + 90)}`);
+    const [left] = await sides();
+    await ask(`shot ${out}\\dragged.png`);
+    if (!(left[2] - left[0] > 25)) throw new Error(`left is ${left}`);
+    console.log(`ok    the glass stays in place while it is dragged: left ${left}`);
+  } catch (e) {
+    failed += 1;
+    console.log(`FAIL  dragged: ${e.message.split('\n')[0]}`);
+  }
+  await set('paletteDraggable', false);
   // The picture is taken on the way in, and must not be felt.
   const times = [];
   for (let i = 0; i < 9; i++) {

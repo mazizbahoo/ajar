@@ -421,7 +421,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-iCloudSyncDisabledCategories | iCloudSyncDisabledCategories | – | done | app/tests/folder_sync.rs, shots-sync.mjs |
 | S-iCloudSyncOptedInCategories | iCloudSyncOptedInCategories | – | done | app/tests/folder_sync.rs, shots-sync.mjs |
 | S-allowedDeepLinks | allowedDeepLinks | – | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
-| S-background | background (added by us) | – | done | Windows run 51840123624: 12 screenshots 10-*.png over theme, setting and transparency |
+| S-background | background (added by us) | – | done | Pictures run 52362784472: read from the screen with Windows' transparency on and off and each setting (`scripts/windows/glass.mjs`) |
 
 ## Built-in commands
 

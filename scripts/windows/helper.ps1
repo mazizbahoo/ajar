@@ -184,7 +184,11 @@ while ($true) {
         $answer = "$($all.Length / 32) $($all.IndexOf((& $hex $kept.CurrentVirtualDesktop)) / 32)"
       }
       'capslock' { $answer = "$([Console]::CapsLock)" }
-      'clear' { (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep -Milliseconds 1500 }
+      'clear' {
+        # GitHub's machine greets with a message about its paging file, which can't be minimised.
+        Get-Process SystemPropertiesPerformance -ErrorAction SilentlyContinue | Stop-Process -Force
+        (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep -Milliseconds 1500
+      }
       'copyimagefile' {
         $image = [System.Drawing.Image]::FromFile($rest)
         [System.Windows.Forms.Clipboard]::SetImage($image)
