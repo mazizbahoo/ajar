@@ -1,3 +1,3 @@
 total 50080
--rwxr-xr-x 1 runneradmin 197121 22697672 Dec 28 19:21 Ajar-0.1.0-x64-setup.exe
--rw-r--r-- 1 runneradmin 197121 28577895 Dec 28 19:21 Ajar-0.1.0-x64.zip
+-rwxr-xr-x 1 runneradmin 197121 22696701 Dec 28 20:56 Ajar-0.1.0-x64-setup.exe
+-rw-r--r-- 1 runneradmin 197121 28578340 Dec 28 20:56 Ajar-0.1.0-x64.zip

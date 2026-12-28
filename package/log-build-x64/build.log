@@ -1,6 +1,6 @@
 info: component rust-std is up to date
 
-added 40 packages, and audited 43 packages in 12s
+added 40 packages, and audited 43 packages in 14s
 
 11 packages are looking for funding
   run `npm fund` for details
@@ -110,7 +110,7 @@ dist/assets/transcript-CHIvlw_p.js                         239.85 kB │ gzip: 7
 dist/assets/Picture-DGHrOA1l.js                            264.49 kB │ gzip: 86.39 kB
 dist/assets/Symbol-B3lC8MSL.js                             272.52 kB │ gzip: 77.26 kB
 
-[32m✓ built in 366ms[39m
+[32m✓ built in 292ms[39m
 
 > build:host
 > npm run build -w crates/extension/host
@@ -123,24 +123,15 @@ sherpa-onnx-v2.0.4-win-x64-static-MT-Release-lib.tar.bz2 is in target/speech.
     Updating crates.io index
    Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
    Compiling ajar-dictation v0.1.0 (D:\a\ajar\ajar\crates\dictation)
-    Finished `release` profile [optimized] target(s) in 2m 50s
+    Finished `release` profile [optimized] target(s) in 2m 12s
 318 works, 205 texts; without a text of their own: alloc-stdlib 0.3.0, selectors 0.41.0
         Info Looking up installed tauri packages to check mismatched versions...
-   Compiling windows v0.62.2
    Compiling ajar-extension v0.1.0 (D:\a\ajar\ajar\crates\extension)
    Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
    Compiling ajar v0.1.0 (D:\a\ajar\ajar\src-tauri)
-   Compiling webview2-com-sys v0.39.1
-   Compiling tao v0.38.0
-   Compiling webview2-com v0.39.1
    Compiling ajar-platform v0.1.0 (D:\a\ajar\ajar\crates\platform)
-   Compiling wry v0.58.2
-   Compiling tauri-runtime v2.13.1
-   Compiling tauri-runtime-wry v2.14.0
-   Compiling tauri v2.13.1
-   Compiling tauri-plugin-single-instance v2.5.5
    Compiling ajar-app v0.1.0 (D:\a\ajar\ajar\crates\app)
-    Finished `release` profile [optimized] target(s) in 8m 03s
+    Finished `release` profile [optimized] target(s) in 4m 43s
        Built application at: D:\a\ajar\ajar\target\x86_64-pc-windows-msvc\release\ajar.exe
         Info Patching D:\a\ajar\ajar\target\x86_64-pc-windows-msvc\release\ajar.exe with bundle type information: nsis
  Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip
@@ -156,5 +147,5 @@ sherpa-onnx-v2.0.4-win-x64-static-MT-Release-lib.tar.bz2 is in target/speech.
 Ajar-0.1.0-x64-setup.exe
 Ajar-0.1.0-x64.zip
 total 50080
--rwxr-xr-x 1 runneradmin 197121 22697672 Dec 28 19:21 Ajar-0.1.0-x64-setup.exe
--rw-r--r-- 1 runneradmin 197121 28577895 Dec 28 19:21 Ajar-0.1.0-x64.zip
+-rwxr-xr-x 1 runneradmin 197121 22696701 Dec 28 20:56 Ajar-0.1.0-x64-setup.exe
+-rw-r--r-- 1 runneradmin 197121 28578340 Dec 28 20:56 Ajar-0.1.0-x64.zip
