@@ -480,3 +480,22 @@ fn every_phrasing_answers_alike() {
         }
     }
 }
+
+/// What the website says about the calculator is what it does.
+#[test]
+fn the_examples_in_the_docs_are_true() {
+    let page = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../website/content/docs/features/calculator.md")).unwrap();
+    let mut shown = 0;
+    for line in page.lines().filter(|l| l.starts_with("| `")) {
+        let cells: Vec<_> = line.split('`').collect();
+        let card = Ask::priced().ask(cells[1]);
+        assert_eq!(card.as_ref().map(display), Some(cells[3]), "{}", cells[1]);
+        shown += 1;
+    }
+    assert!(shown > 5);
+    for line in page.lines() {
+        for query in line.split('`').skip(1).step_by(2).filter(|q| q.contains(' ')) {
+            assert!(Ask::priced().ask(query).is_some(), "no card for {query}");
+        }
+    }
+}

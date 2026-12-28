@@ -62,6 +62,14 @@ pub const TRAY_DARK: &[u8] = include_bytes!(${quote(`../../${brand.logo.trayDark
 `,
 );
 copy(brand.logo.svg, 'ui/public/brand/logo.svg');
+// The website reads brand.json itself; only its fonts and pictures have to be there as files.
+put(
+  'website/src/fonts.gen.css',
+  `/* Generated from brand.json by \`npm run brand\`. Do not edit. */\n${Object.values(brand.websiteFonts)
+    .map((font) => `@import '@fontsource-variable/${font.toLowerCase().replaceAll(' ', '-')}';`)
+    .join('\n')}\n`,
+);
+for (const file of [brand.logo.favicon, brand.logo.appleTouch, brand.logo.png512]) copy(file, `website/public/brand/${file.split('/').pop()}`);
 
 if (check && stale.length) {
   console.error(`Run npm run brand. Out of date: ${stale.join(', ')}`);

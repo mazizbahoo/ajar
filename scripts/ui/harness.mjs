@@ -67,6 +67,8 @@ export async function shots(port, story) {
     const seen = new Set();
     const audits = process.env.AJAR_TEXTS;
     const watch = async (p) => {
+      // The website's pictures stand on its own evening sky.
+      if (process.env.AJAR_BACKDROP) await p.addInitScript((css) => window.addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))), `html[data-host='browser']:not([data-view='chat'], [data-view='settings']) body { background: ${process.env.AJAR_BACKDROP} !important; }`);
       if (audits) {
         await p.exposeFunction('seenText', (all) => all.forEach((t) => seen.add(t)));
         await p.addInitScript(listenToTexts);

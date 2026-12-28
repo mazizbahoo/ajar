@@ -66,6 +66,7 @@ await shots(4882, async ({ page, call, open, out, home }) => {
   await line('New Layout').getByRole('button').first().click();
   await w.waitForSelector('.editor');
   await shot('layout-editor-new');
+  await w.waitForSelector('.editor [aria-label=Name]:focus, .editor input:focus');
   await w.keyboard.type('Office');
   for (const [app, at] of [['c', 'left'], ['n', 'right']]) {
     await press('Add an app to this layout');

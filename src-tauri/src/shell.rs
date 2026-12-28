@@ -30,7 +30,8 @@ type Job = Box<dyn FnOnce(&Arc<App>) + Send>;
 /// How long a readout's window, or the preview's, waits for the next one.
 const KEEP_HUD: Duration = Duration::from_secs(10);
 /// A palette nobody opened for this long gives its memory back.
-const SLEEP_AFTER: Duration = Duration::from_secs(120);
+/// The driven app sleeps when it is told to, for some steps take longer than that.
+const SLEEP_AFTER: Duration = Duration::from_secs(if cfg!(feature = "drive") { 3600 } else { 120 });
 /// Sooner than that a hidden palette gives back what it can rebuild.
 const REST_AFTER: Duration = Duration::from_secs(10);
 

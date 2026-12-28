@@ -3,7 +3,7 @@ name: Windows
 on:
   push:
     branches: [main, port, 'claude/**']
-    paths-ignore: ['**.md', 'website/**']
+    paths-ignore: ['**.md', 'website/**', 'scripts/site/**', '.github/workflows/website.yml', '.github/workflows/pictures.yml', 'scripts/windows/pictures.mjs']
   workflow_dispatch:
 
 concurrency:
@@ -102,12 +102,12 @@ jobs:
           results="$(mktemp -d)"
           url="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
           git clone -q --depth 1 --branch ci-results "$url" "$results" || git init -q -b ci-results "$results"
-          # Each run replaces the files and keeps the history.
-          find "$results" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          # Each run replaces its own files and keeps the history. `package` and `pictures` belong to others.
+          find "$results" -mindepth 1 -maxdepth 1 ! -name .git ! -name package ! -name pictures -exec rm -rf {} +
           cp -r ci-out/. "$results"
           cd "$results"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "Results for ${GITHUB_SHA}"
-          git push -q "$url" ci-results
+          git push -q "$url" ci-results || { git pull -q --rebase "$url" ci-results && git push -q "$url" ci-results; }

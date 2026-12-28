@@ -454,3 +454,12 @@ The folder can be shared, and a changed file must not start a program or receive
 The cache has the app id as its folder, so it never mixes with the program.
 
 **`THIRD-PARTY.txt` is made for every release instead of kept in git.** It would be out of date with the next library; the script stops the build at a licence that isn't known to fit.
+
+**Website.** A Next.js export for GitHub Pages in `website/`, with a hero shaped like a lid that stands ajar over the live palette.
+Tinycast's page has a centred headline over a picture. Its author is credited in `NOTICE.md` only, so the site links there.
+
+**Pictures on the website.** They are taken from our own interface in Chrome over a plain gradient (`scripts/site/shots.mjs`).
+Pictures from Windows show the test machine's desktop, which has no graphics card and draws no blur unless forced.
+
+**Sleep.** A palette nobody opened for two minutes gives its memory back, which the original has no need for.
+The next summon takes about a second instead of 33 ms. The user asked for less memory.

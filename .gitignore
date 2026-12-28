@@ -9,3 +9,6 @@ dist
 /ci-out
 /ci-out-data
 /website/public/demo
+/website/public/brand
+/website/next-env.d.ts
+*.tsbuildinfo

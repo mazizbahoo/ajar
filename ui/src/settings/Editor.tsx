@@ -110,7 +110,7 @@ export function Editor({ editing: e, aside, head, children }: { editing: Editing
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const before = document.activeElement;
-    panel.current?.querySelector<HTMLElement>('input, [aria-selected="true"]')?.focus();
+    panel.current?.querySelector<HTMLElement>(e.kind === 'panel' ? 'input, [aria-selected="true"]' : 'input')?.focus();
     return () => void (before instanceof HTMLElement && before.focus());
   }, []);
   const [saves, off] = e.kind === 'panel' ? [e.saves, e.off] : [true, false];

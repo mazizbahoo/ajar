@@ -131,9 +131,18 @@ async function keepAwake() {
     };
   }
 }
-const visible = () => page.evaluate(() => !!document.querySelector('.panel[data-visible]'));
+/** Asks once more when no answer comes: a page that froze in between has lost the question. */
+async function answer(ask) {
+  const asked = ask();
+  asked.catch(() => {});
+  const said = await Promise.race([asked.then((value) => ({ value })), wait(9000)]);
+  if (said) return said.value;
+  results.askedAgain = (results.askedAgain ?? 0) + 1;
+  return ask();
+}
+const visible = () => answer(() => page.evaluate(() => !!document.querySelector('.panel[data-visible]')));
 const call = (command, args = {}) => page.evaluate(([command, args]) => window.__TAURI_INTERNALS__.invoke('call', { command, args }), [command, args]);
-const set = (key, value) => call('settings.set', { key, value });
+const set = (key, value) => answer(() => call('settings.set', { key, value }));
 const titles = () => page.evaluate(() => [...document.querySelectorAll('.row-title')].map((e) => e.textContent));
 
 try {

@@ -1,0 +1,61 @@
+# Builds the website and looks for dead links. From the main branch it is then published to GitHub Pages.
+# Once, by hand: Settings › Pages › Build and deployment › Source: GitHub Actions.
+name: Website
+
+on:
+  push:
+    branches: [main, port, 'claude/**']
+    paths: ['website/**', 'ui/**', 'brand/**', 'brand.json', 'CHANGELOG.md', 'Cargo.toml', 'package-lock.json', 'scripts/site/**', 'scripts/brand.mjs', '.github/workflows/website.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PAGES_BASE_PATH: /${{ github.event.repository.name }}
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            website/package-lock.json
+      - run: npm ci && npm ci --prefix website
+      - run: node scripts/brand.mjs --check
+      - run: npm run build:demo
+      - run: npm run build --prefix website
+      - name: Look for dead links and script errors
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/site/check.mjs
+      # Names that begin with an underscore are left out by Pages without it.
+      - run: touch website/out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/out
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

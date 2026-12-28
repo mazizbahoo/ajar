@@ -1,0 +1,79 @@
+# Pictures of the real app over a wallpaper, kept in `pictures/` on the branch ci-results.
+name: Pictures
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/pictures.yml', 'scripts/windows/pictures.mjs', 'scripts/windows/wallpaper.png']
+  workflow_dispatch:
+
+concurrency:
+  group: pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  # The name that the Windows workflow gives its job, whose compiled parts are used again.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: false
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p ci-out/pictures
+          npm ci 2>&1 | tail -3
+          npm run build:ui
+          npm run build:host
+          cargo build --release -p ajar --features custom-protocol,drive 2>&1 | tail -5
+      - name: Prepare the desktop
+        shell: pwsh
+        run: |
+          # Without a graphics card Windows draws no blur unless it is told to. It reads that when its compositor starts.
+          New-Item HKLM:\SOFTWARE\Microsoft\Windows\Dwm -Force | Out-Null
+          Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\Dwm ForceEffectMode 2 -Type DWord
+          Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize EnableTransparency 1
+          Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced HideIcons 1
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+          Stop-Process -Name dwm -Force
+          Start-Sleep 5
+          Stop-Process -Name explorer -Force
+          Start-Sleep 8
+          if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer; Start-Sleep 5 }
+          Get-Process dwm, explorer | Format-Table Name, Id, StartTime
+      - name: Take the pictures
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1 2>&1 | Select-Object -Last 2
+          node scripts/windows/pictures.mjs 2>&1 | Tee-Object -FilePath ci-out/pictures/log.txt
+          exit $LASTEXITCODE
+      - name: Keep the pictures
+        if: always()
+        shell: bash
+        run: |
+          echo "commit ${GITHUB_SHA} run ${GITHUB_RUN_ID} status ${{ job.status }}" > ci-out/pictures/status.txt
+          url="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          for turn in 1 2 3 4 5; do
+            results="$(mktemp -d)"
+            git clone -q --depth 1 --branch ci-results "$url" "$results"
+            rm -rf "$results/pictures"
+            cp -r ci-out/pictures "$results"
+            git -C "$results" config user.name "github-actions[bot]"
+            git -C "$results" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$results" add -A
+            git -C "$results" commit -qm "Pictures for ${GITHUB_SHA}"
+            git -C "$results" push -q "$url" ci-results && exit 0
+            sleep $((turn * 3))
+          done
+          exit 1
