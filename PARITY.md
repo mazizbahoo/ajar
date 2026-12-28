@@ -77,8 +77,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-custom-commands-launcher-integration | Launcher integration | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-launcher-editor | Launcher editor | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-execution-contract | Execution contract | custom-commands | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
-| F-custom-commands-load-shell-environment | Load shell environment | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
-| F-custom-commands-another-interpreter | Another interpreter | custom-commands | partial | app/tests/custom_commands.rs; shots-commands.mjs; the real shell awaits a Windows run |
+| F-custom-commands-load-shell-environment | Load shell environment | custom-commands | done | app/tests/custom_commands.rs; Windows run 52313728134: a command reads the profile only when told to, and one runs in Python |
+| F-custom-commands-another-interpreter | Another interpreter | custom-commands | done | app/tests/custom_commands.rs; Windows run 52313728134: a command reads the profile only when told to, and one runs in Python |
 | F-custom-commands-arguments | Arguments | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-show-output | Show output | custom-commands | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
 | F-custom-commands-run-in | Run In | custom-commands | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
@@ -109,7 +109,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-file-search-scopes-and-ignore-patterns | Scopes and ignore patterns | file-search | done | app/tests/files.rs; core/tests/files.rs |
 | F-file-search-palette-and-actions | Palette and actions | file-search | done | Windows run 51842500301; app/tests/files.rs |
 | F-file-search-quick-look | Quick Look | file-search | done | Windows run 51842500301; app/tests/files.rs |
-| F-file-search-dragging-out | Dragging out | file-search | partial | Same drag as the clipboard's in Windows run 51844656623; not yet checked from file search |
+| F-file-search-dragging-out | Dragging out | file-search | done | app launcher.rs, files.rs; Windows run 52313728134 drags both onto the desktop |
 | F-file-search-in-the-launcher | In the launcher | file-search | done | app/tests/files.rs; core/tests/files.rs |
 | F-file-search-invocation | Invocation | file-search | done | Windows run 51842500301; app/tests/files.rs |
 | F-hotkeys-persistence | Persistence | hotkeys | done | core/tests/hotkeys.rs; app/tests/hotkeys.rs |
@@ -166,7 +166,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-digit-slots | ⌘-digit slots | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-hiding-one-result | Hiding one result | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-reveal-in-finder | Reveal in Finder | launcher | done | app launcher.rs |
-| F-launcher-dragging-an-application-out | Dragging an application out | launcher | partial | app launcher.rs; the drop itself awaits a Windows run |
+| F-launcher-dragging-an-application-out | Dragging an application out | launcher | done | app launcher.rs, files.rs; Windows run 52313728134 drags both onto the desktop |
 | F-launcher-quitting-and-restarting-apps | Quitting and restarting apps | launcher | done | app launcher.rs |
 | F-mcp-transports | Transports | mcp | done | `crates/app/tests/mcp.rs` against stand-in servers |
 | F-mcp-http-oauth | HTTP OAuth | mcp | done | `crates/app/tests/mcp.rs` against stand-in servers |
@@ -262,7 +262,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-updates-channel-and-version | Channel and version | updates | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
 | F-updates-checking | Checking | updates | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
 | F-updates-installing | Installing | updates | done | app/tests/updates.rs, core updates.rs; the Package run installs over a running copy |
-| F-updates-releasing-into-it | Releasing into it | updates | to do | – |
+| F-updates-releasing-into-it | Releasing into it | updates | done | crates/app/tests/updates.rs, scripts/release; Package run 52313506034 builds, installs, upgrades and removes on x64 and ARM64; the tag itself is the owner's to push |
 | F-widgets-arrange-a-row | Arrange a row | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | F-widgets-keyboard-and-pointer | Keyboard and pointer | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | F-widgets-sources-and-lifetimes | Sources and lifetimes | widgets | done | crates/app/tests/widgets.rs, plan_usage.rs, chat.rs, calendar.rs, shots-widgets.mjs, shots-usage.mjs, shots-calendar.mjs |
@@ -501,10 +501,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | A-volume-50 | Set Volume to 50% | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
 | A-volume-75 | Set Volume to 75% | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
 | A-volume-100 | Set Volume to 100% | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
-| A-show-desktop | Show Desktop | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-show-desktop | Show Desktop | – | done | app/tests/system_actions.rs; Windows run 52313728134 (PNG 66-desktop) |
 | A-toggle-system-appearance | Toggle System Appearance | – | done | app/tests/system_actions.rs; carried out in Windows run 51918635879 |
 | A-toggle-stage-manager | Toggle Stage Manager | – | impossible | Windows has no Stage Manager; hidden (DECISIONS) |
-| A-open-trash | Open Trash | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
+| A-open-trash | Open Trash | – | done | app/tests/system_actions.rs; Windows run 52313728134 (PNG 66-desktop) |
 | A-empty-trash | Empty Trash | – | done | app/tests/system_actions.rs; the question seen in Windows run 51918635879, the work in the tests of platform/windows |
 | A-eject-all-disks | Eject All Disks | – | partial | app/tests/system_actions.rs; needs a check on real hardware |
 | A-toggle-hidden-files | Toggle Hidden Files | – | done | app/tests/system_actions.rs; carried out in Windows run 51918635879 |

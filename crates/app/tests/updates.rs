@@ -365,9 +365,11 @@ fn what_the_release_script_signs_is_accepted_here() {
 #[cfg(windows)]
 #[test]
 fn a_program_that_is_running_is_replaced() {
-    let c = fresh();
-    let program = c.folder.join("ajar.exe");
+    let dir = tempfile::tempdir().unwrap();
+    let program = dir.path().join("program").join("ajar.exe");
+    std::fs::create_dir_all(program.parent().unwrap()).unwrap();
     std::fs::copy(r"C:\Windows\System32\PING.EXE", &program).unwrap();
+    let c = copy(dir, "0.1.0");
     let mut running = std::process::Command::new(&program).args(["-n", "60", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
     c.publish("0.2.0", &whole(), KEY);
     c.ask();

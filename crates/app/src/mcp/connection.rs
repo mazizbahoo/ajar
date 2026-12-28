@@ -37,7 +37,9 @@ struct State {
     wire: Option<Arc<Wire>>,
     /// Counts the starts and stops, for an answer to an older one to be left alone.
     turn: u64,
+    /// One list at a time, or an older one could come last. What changes meanwhile is asked for after it.
     is_listing: bool,
+    lists_again: bool,
     /// Ends what the current start still waits for.
     stop: Arc<Stop>,
 }
@@ -69,6 +71,7 @@ impl Connection {
                 return;
             }
             (s.status, s.turn, s.stop) = (Status::Connecting, s.turn + 1, Arc::default());
+            (s.is_listing, s.lists_again) = (true, false);
             (s.turn, s.stop.clone())
         };
         (self.changed)();
@@ -102,6 +105,10 @@ impl Connection {
         wire.request("initialize", Some(mcp::handshake(&self.version)), stop)?;
         wire.notify("notifications/initialized");
         self.keep_tools(turn, &wire.request("tools/list", None, stop)?);
+        if self.is_out_of_date(turn) {
+            let own = self.own.upgrade();
+            std::thread::spawn(move || own.map(|c| c.list(turn, &wire)));
+        }
         Ok(())
     }
     fn keep_tools(&self, turn: u64, listed: &Value) {
@@ -118,17 +125,36 @@ impl Connection {
     fn list_again(&self, turn: u64) {
         let wire = {
             let mut s = self.state.lock().unwrap();
-            let Some(wire) = s.wire.clone().filter(|_| s.turn == turn && !s.is_listing) else { return };
+            let Some(wire) = s.wire.clone().filter(|_| s.turn == turn) else { return };
+            if s.is_listing {
+                s.lists_again = true;
+                return;
+            }
             s.is_listing = true;
             wire
         };
-        let listed = wire.request("tools/list", None, &Stop::default());
-        self.state.lock().unwrap().is_listing = false;
-        match listed {
-            Ok(listed) => self.keep_tools(turn, &listed),
-            Err(Trouble::SignIn) => self.end(turn, Trouble::SignIn),
-            Err(_) => {}
+        self.list(turn, &wire);
+    }
+    fn list(&self, turn: u64, wire: &Wire) {
+        loop {
+            match wire.request("tools/list", None, &Stop::default()) {
+                Ok(listed) => self.keep_tools(turn, &listed),
+                Err(Trouble::SignIn) => return self.end(turn, Trouble::SignIn),
+                Err(_) => {}
+            }
+            if !self.is_out_of_date(turn) {
+                return;
+            }
         }
+    }
+    /// Whether the list changed while it was on its way. If not, the next one may be asked for.
+    fn is_out_of_date(&self, turn: u64) -> bool {
+        let mut s = self.state.lock().unwrap();
+        if s.turn != turn {
+            return false;
+        }
+        s.is_listing = std::mem::take(&mut s.lists_again);
+        s.is_listing
     }
     fn end(&self, turn: u64, trouble: Trouble) {
         {

@@ -70,7 +70,9 @@ async function step(name, run) {
   } catch (e) {
     failures.push(name);
     console.log(`FAIL  ${name}: ${e.message.split('\n').slice(0, 12).join('\n      ')}`);
-    const seen = Promise.all([ask(`responds ${app.pid}`), shot(`fail-${failures.length}`)]).then(([r]) => console.log(`      ${r}`));
+    const seen = Promise.all([ask(`responds ${app.pid}`), shot(`fail-${failures.length}`), ask('front'), ask('stuck')]).then(([r, , front, keys]) =>
+      console.log(`      ${r}; in front: ${front}; keys still down: ${keys || 'none'}`),
+    );
     const heard = await Promise.race([seen.then(() => true, () => true), wait(15000)]);
     if (!heard) {
       console.log('      and the helper is silent');

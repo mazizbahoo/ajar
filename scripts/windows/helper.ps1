@@ -10,6 +10,7 @@ public static class Native {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] public static extern short VkKeyScan(char c);
+  [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vk);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [StructLayout(LayoutKind.Sequential)] public struct Box { public int Left, Top, Right, Bottom; }
   [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int what, out Box box, int size);
@@ -67,6 +68,13 @@ while ($true) {
         $process = Get-Process -Id $rest
         $waits = $process.Threads | Group-Object WaitReason | ForEach-Object { "$($_.Count) $($_.Name)" }
         $answer = "responds: $($process.Responding), threads: $($waits -join ', ')"
+      }
+      'stuck' {
+        # Modifiers that nobody holds any more. They come up again, for the sake of what follows.
+        $names = @{ 0xA0 = 'left Shift'; 0xA1 = 'right Shift'; 0xA2 = 'left Ctrl'; 0xA3 = 'right Ctrl'; 0xA4 = 'left Alt'; 0xA5 = 'right Alt'; 0x5B = 'left Win'; 0x5C = 'right Win' }
+        $down = @($names.Keys | Where-Object { [Native]::GetAsyncKeyState($_) -lt 0 })
+        foreach ($k in $down) { [Native]::keybd_event([byte]$k, 0, 2 + [int]($k -in 0xA3, 0xA5, 0x5B, 0x5C), [UIntPtr]::Zero) }
+        $answer = ($down | ForEach-Object { $names[$_] }) -join ', '
       }
       'front' {
         $h = [Native]::GetForegroundWindow(); $p = 0

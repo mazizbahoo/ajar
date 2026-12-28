@@ -11,7 +11,7 @@ use std::time::Instant;
 use windows::Win32::Foundation::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::SystemInformation::GetTickCount64;
-use windows::Win32::System::Threading::GetCurrentThreadId;
+use windows::Win32::System::Threading::{GetCurrentThread, GetCurrentThreadId, SetThreadPriority, THREAD_PRIORITY_TIME_CRITICAL};
 use windows::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -21,6 +21,9 @@ enum Order {
     IsFree(KeyShortcut, Sender<bool>),
     Listen(BTreeSet<HotKeyBinding>),
     Hyper(Option<HyperSetup>, Sender<bool>),
+    /// What Windows does to a hook that took too long.
+    #[cfg(test)]
+    LoseHook,
 }
 pub struct Center {
     thread: u32,
@@ -85,6 +88,8 @@ fn register(number: i32, s: KeyShortcut) -> bool {
 }
 
 fn serve(orders: Receiver<Order>, out: Sender<HotKeyEvent>) {
+    // Every key of every app waits for the hook, also while a slow PC is busy with something else.
+    let _ = unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL) };
     let mut held: HashMap<i32, (String, KeyShortcut)> = HashMap::new();
     let mut next = 1;
     let mut listening = None;
@@ -98,7 +103,17 @@ fn serve(orders: Receiver<Order>, out: Sender<HotKeyEvent>) {
         }
         if message.message == WM_TIMER && message.hwnd.is_invalid() {
             let _ = unsafe { KillTimer(None, message.wParam.0) };
-            interrupt_hyper();
+            if !OWED.with(|o| o.borrow().is_empty()) {
+                interrupt_hyper();
+            } else if HYPER.with(|h| h.borrow().as_ref().is_some_and(HyperEngine::is_active)) {
+                if is_heard() {
+                    watch_hyper();
+                } else {
+                    eprintln!("shortcuts: Windows took the key hook away while the Hyper Key was held");
+                    interrupt_hyper();
+                    listening.iter_mut().for_each(Listening::renew);
+                }
+            }
             continue;
         }
         if message.message != WM_APP {
@@ -155,7 +170,12 @@ fn serve(orders: Receiver<Order>, out: Sender<HotKeyEvent>) {
                     }
                     let _ = answer.send(works);
                 }
+                #[cfg(test)]
+                Order::LoseHook => drop(listening.as_ref().and_then(|l| l.keys).map(|k| unsafe { UnhookWindowsHookEx(k) })),
             }
+        }
+        if SWITCHED.take() {
+            listening.iter_mut().for_each(Listening::renew);
         }
         if INTERRUPTED.take() {
             interrupt_hyper();
@@ -188,6 +208,16 @@ fn interrupt_hyper() {
         }
     });
 }
+/// A hook that is gone hears of no release, and the chord would stay down for good.
+fn watch_hyper() {
+    unsafe { SetTimer(None, 0, 100, None) };
+}
+/// Whether the hook still hears a key that means nothing.
+fn is_heard() -> bool {
+    HEARD.set(false);
+    input::press_nothing();
+    HEARD.get()
+}
 fn set_caps_lock(on: bool) {
     if input::is_caps_lock_on() != on {
         input::press(VK_CAPITAL);
@@ -206,6 +236,9 @@ thread_local! {
     static HYPER: RefCell<Option<HyperEngine>> = const { RefCell::new(None) };
     /// Another desktop had the keyboard, such as the lock screen, and may have taken a release.
     static INTERRUPTED: Cell<bool> = const { Cell::new(false) };
+    /// Another window came to the front.
+    static SWITCHED: Cell<bool> = const { Cell::new(false) };
+    static HEARD: Cell<bool> = const { Cell::new(false) };
     /// Modifiers the Hyper Key holds that could not be let go of yet.
     static OWED: RefCell<BTreeSet<ModifierKey>> = const { RefCell::new(BTreeSet::new()) };
 }
@@ -214,12 +247,12 @@ struct Listening {
     keys: Option<HHOOK>,
     clicks: HWINEVENTHOOK,
     desktops: HWINEVENTHOOK,
+    fronts: HWINEVENTHOOK,
 }
 impl Listening {
     fn start() -> Self {
         unsafe {
-            let module = GetModuleHandleW(None).unwrap_or_default();
-            let keys = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), Some(module.into()), 0).ok();
+            let keys = Self::hook();
             if keys.is_none() {
                 eprintln!("shortcuts: Windows won't tell about keys");
             }
@@ -227,8 +260,23 @@ impl Listening {
             let clicks = SetWinEventHook(click, click, None, Some(clicked), 0, 0, WINEVENT_OUTOFCONTEXT);
             let switch = EVENT_SYSTEM_DESKTOPSWITCH;
             let desktops = SetWinEventHook(switch, switch, None, Some(switched), 0, 0, WINEVENT_OUTOFCONTEXT);
+            let front = EVENT_SYSTEM_FOREGROUND;
+            let fronts = SetWinEventHook(front, front, None, Some(came_forward), 0, 0, WINEVENT_OUTOFCONTEXT);
             was_clicked();
-            Self { keys, clicks, desktops }
+            Self { keys, clicks, desktops, fronts }
+        }
+    }
+    fn hook() -> Option<HHOOK> {
+        unsafe {
+            let module = GetModuleHandleW(None).unwrap_or_default();
+            SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), Some(module.into()), 0).ok()
+        }
+    }
+    /// Windows drops a hook that took too long, and nobody can ask whether it did. The new one is there before the old one goes.
+    fn renew(&mut self) {
+        let Some(new) = Self::hook() else { return };
+        if let Some(old) = self.keys.replace(new) {
+            let _ = unsafe { UnhookWindowsHookEx(old) };
         }
     }
 }
@@ -239,11 +287,16 @@ impl Drop for Listening {
         }
         let _ = unsafe { UnhookWinEvent(self.clicks) };
         let _ = unsafe { UnhookWinEvent(self.desktops) };
+        let _ = unsafe { UnhookWinEvent(self.fronts) };
     }
 }
 unsafe extern "system" fn switched(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
     INTERRUPTED.set(true);
     // Waiting for a message doesn't end with a call like this one.
+    let _ = PostThreadMessageW(GetCurrentThreadId(), WM_APP, WPARAM(0), LPARAM(0));
+}
+unsafe extern "system" fn came_forward(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
+    SWITCHED.set(true);
     let _ = PostThreadMessageW(GetCurrentThreadId(), WM_APP, WPARAM(0), LPARAM(0));
 }
 unsafe extern "system" fn clicked(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
@@ -257,6 +310,7 @@ fn was_clicked() -> bool {
 
 unsafe extern "system" fn hook(code: i32, message: WPARAM, data: LPARAM) -> LRESULT {
     if code == HC_ACTION as i32 {
+        HEARD.set(true);
         let k = unsafe { &*(data.0 as *const KBDLLHOOKSTRUCT) };
         // The Ctrl that Windows itself adds to AltGr was never pressed by anyone.
         let made_up = k.vkCode == VK_LCONTROL.0 as u32 && k.scanCode == 0x21D;
@@ -291,6 +345,7 @@ fn hyper(code: u16, is_down: bool, made_up: bool) -> bool {
     if !step.presses.is_empty() {
         // To anything that waits for a modifier alone, this is another key.
         TAPS.with(|t| t.borrow().as_ref().map(|t| t.out.send(HotKeyEvent::OtherInput)));
+        watch_hyper();
     }
     if !step.presses.is_empty() || !step.releases.is_empty() {
         input::hold_chord(&step.presses, &step.releases);
@@ -358,6 +413,8 @@ pub fn characters() -> BTreeMap<u16, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// There is only one keyboard.
+    static KEYBOARD: std::sync::Mutex<()> = std::sync::Mutex::new(());
     use ajar_core::hotkeys::vk;
     use std::time::Duration;
 
@@ -368,6 +425,7 @@ mod tests {
 
     #[test]
     fn a_key_is_held_moved_and_given_back() {
+        let _alone = KEYBOARD.lock().unwrap_or_else(|e| e.into_inner());
         let (out, events) = channel();
         let center = Center::start(std::sync::Arc::new(move |e| drop(out.send(e))));
         let (one, two) = (odd(vk::F1 + 19), odd(vk::F1 + 20));
@@ -389,6 +447,7 @@ mod tests {
     /// The words that would come of the events: which modifiers are down after each.
     #[test]
     fn a_modifier_alone_is_heard_going_down_and_up() {
+        let _alone = KEYBOARD.lock().unwrap_or_else(|e| e.into_inner());
         let (out, events) = channel();
         let center = Center::start(std::sync::Arc::new(move |e| drop(out.send(e))));
         center.listen(BTreeSet::from([HotKeyBinding::DoubleModifier(ModifierKey::RightControl)]));
@@ -409,6 +468,7 @@ mod tests {
     }
     #[test]
     fn caps_lock_holds_the_chord_and_stops_being_caps_lock() {
+        let _alone = KEYBOARD.lock().unwrap_or_else(|e| e.into_inner());
         use ajar_core::hotkeys::QuickPress;
         let (out, events) = channel();
         let center = Center::start(std::sync::Arc::new(move |e| drop(out.send(e))));
@@ -430,6 +490,29 @@ mod tests {
         input::press_all(&[key]);
         assert!(events.recv_timeout(Duration::from_millis(500)).is_err());
         center.hold(&BTreeMap::new());
+    }
+    #[test]
+    fn a_chord_is_let_go_of_when_windows_takes_the_hook_away() {
+        let _alone = KEYBOARD.lock().unwrap_or_else(|e| e.into_inner());
+        use ajar_core::hotkeys::QuickPress;
+        let center = Center::start(std::sync::Arc::new(|_| {}));
+        assert!(center.hyper(Some(HyperSetup { key: HyperKey::CapsLock, includes_shift: true, quick_press: QuickPress::Nothing })));
+        let is_down = |k: VIRTUAL_KEY| unsafe { GetAsyncKeyState(k.0 as i32) } < 0;
+        input::by_hand(&[(VK_CAPITAL, false)]);
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(is_down(VK_LWIN) && is_down(VK_LCONTROL), "it is held as long as the key is");
+        center.order(Order::LoseHook);
+        std::thread::sleep(Duration::from_millis(500));
+        let still = [VK_LWIN, VK_LCONTROL, VK_LMENU, VK_LSHIFT].map(is_down);
+        // Heard again by the new hook.
+        input::by_hand(&[(VK_CAPITAL, true)]);
+        input::by_hand(&[(VK_CAPITAL, false)]);
+        std::thread::sleep(Duration::from_millis(100));
+        let again = is_down(VK_LWIN);
+        input::by_hand(&[(VK_CAPITAL, true)]);
+        assert_eq!(still, [false; 4]);
+        assert!(again);
+        assert!(center.hyper(None));
     }
     #[test]
     fn keys_are_called_by_their_layout() {

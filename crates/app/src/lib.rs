@@ -195,6 +195,8 @@ pub struct Core {
     data: std::path::PathBuf,
     is_apart: bool,
     pub defaults: Defaults,
+    /// How often the start at login was changed here, and how many of the changes Windows has yet to make.
+    login_changes: (u32, u32),
     pub ranking: LauncherRankingStore,
     pub index: AppIndex,
     pub palette: PaletteState,
@@ -322,6 +324,7 @@ impl App {
                 quick: quick_actions::QuickActions::new(data.path()),
                 mcp: Default::default(),
                 defaults,
+                login_changes: (0, 0),
                 ranking,
                 index: AppIndex::default(),
                 palette: PaletteState::default(),
@@ -979,8 +982,10 @@ impl Core {
     }
     /// Windows decides whether we start with it, and its own settings can change that behind our back.
     pub(crate) fn read_login(&self) {
-        self.background(|p| p.starts_at_login(), |c, on| {
-            if c.defaults.bool(Key::LaunchAtLogin) != on {
+        let (then, _) = self.login_changes;
+        self.background(|p| p.starts_at_login(), move |c, on| {
+            // Whoever changed it meanwhile reads it again.
+            if c.login_changes == (then, 0) && c.defaults.bool(Key::LaunchAtLogin) != on {
                 c.defaults.set(Key::LaunchAtLogin, on);
             }
         });
@@ -1138,7 +1143,9 @@ impl Core {
         }
         if key == Key::LaunchAtLogin {
             let on = self.defaults.bool(key);
+            self.login_changes = (self.login_changes.0 + 1, self.login_changes.1 + 1);
             self.background(move |p| p.set_starts_at_login(on), |c, done| {
+                c.login_changes.1 -= 1;
                 if let Err(e) = done {
                     c.report(&e.0);
                 }

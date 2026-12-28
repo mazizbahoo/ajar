@@ -472,3 +472,6 @@ Both used the same names before.
 
 **Workflows that run what others wrote can only read the repository.** A second job, which runs nothing but git, keeps the results.
 Pictures over a real wallpaper need the blur forced on, since GitHub's machine has no graphics card.
+
+**The key hook is renewed when another window comes forward, and watched while the Hyper Key is held.** Windows silently drops a hook that took too long, and the held modifiers would stay down.
+The original is told by macOS when its event tap was cut off; Windows says nothing.
