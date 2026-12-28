@@ -7,7 +7,7 @@ const CARET = new Set(['ArrowLeft', 'ArrowRight', 'Backspace', 'Delete', 'Home',
 const MODIFIERS = new Set(['Control', 'Alt', 'Shift', 'Meta']);
 
 /** A layout without Latin letters, or an input method, still strikes the chord by the key's place. */
-function latin(e: KeyboardEvent): string {
+export function latin(e: KeyboardEvent): string {
   if (!e.ctrlKey || e.key === ' ' || (e.key.length === 1 ? e.key < '\x7f' : e.key !== 'Process')) return e.key;
   const place = /^(?:Key|Digit|Numpad)(.)$/.exec(e.code)?.[1]?.toLowerCase();
   return place ?? { Period: '.', Comma: ',', Equal: '=', Minus: '-' }[e.code] ?? e.key;
@@ -119,6 +119,8 @@ export function installKeys(current: () => PaletteView | null) {
       held.push(() => document.execCommand('insertText', false, e.key));
       return;
     }
+    // A press on a reply, to pick some of it, takes the keyboard off the field; typing brings it back.
+    if (document.activeElement === document.body && !e.isComposing && !(e.ctrlKey && /^[ac]$/i.test(latin(e)))) document.querySelector<HTMLInputElement>('input.search')?.focus();
     if (belongsToField(e, view)) {
       if (arrow) moveCaret(e.target, e.key);
       return;

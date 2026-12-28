@@ -61,9 +61,10 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `brain` | Brain |
 | `briefcase` | Briefcase |
 | `briefcase.fill` | BriefcaseBusiness |
+| `bubble.left` | MessageSquare |
 | `bubble.left.and.bubble.right` | MessagesSquare |
-| `bubble.left.fill` | MessageSquare |
 | `bubble.left.and.bubble.right.fill` | MessagesSquare |
+| `bubble.left.fill` | MessageSquare |
 | `building.2` | Building2 |
 | `building.columns.fill` | Landmark |
 | `calendar` | Calendar |
@@ -215,6 +216,7 @@ The window layout shapes, `rectangle.*.filled` and `rectangle.split.*`, have no 
 | `memorychip.fill` | MemoryStick |
 | `menubar.rectangle` | PanelTop |
 | `message` | MessageCircle |
+| `mic` | Mic |
 | `mic.fill` | Mic |
 | `mic.slash.fill` | MicOff |
 | `minus` | Minus |

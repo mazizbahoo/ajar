@@ -34,7 +34,28 @@ fn main() {
             std::process::exit(file_index::run_helper(out, request));
         }
     }
+    if args.get(1).is_some_and(|flag| flag == ajar_core::ai::servers::RELAY) {
+        std::process::exit(relay(&args[2..]));
+    }
     shell::run();
+}
+
+/// Starts a server of Codex's under the names it expects its secrets by, and is gone when it is. It speaks to Codex itself.
+#[cfg(windows)]
+fn relay(words: &[String]) -> i32 {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let Some(start) = ajar_core::ai::servers::relayed(words, |name| std::env::var(name).ok()) else { return 2 };
+    let mut command = std::process::Command::new(&start.path);
+    command.args(&start.arguments).creation_flags(CREATE_NO_WINDOW);
+    for name in &start.remove {
+        command.env_remove(name);
+    }
+    command.envs(start.set);
+    match command.status() {
+        Ok(status) => status.code().unwrap_or(1),
+        Err(_) => 127,
+    }
 }
 
 #[cfg(not(windows))]

@@ -34,19 +34,18 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   Windows (`docs/extensions.md`).
 
 - AI, so far: providers, streams, chats and their store in `ajar-core::ai`; replies over HTTP, from Claude Code, OpenCode, Grok and Cursor, and
-  from Codex' server in `crates/app/src/ai`, tested against stand-ins (`crates/app/tests/ai_engines.rs`). No screen uses them yet.
+  from Codex' server in `crates/app/src/ai`, tested against stand-ins (`crates/app/tests/ai_engines.rs`). MCP servers over HTTP and as programs, with sign-in (`crates/app/tests/mcp.rs`). Quick AI, Chat History and
+  the AI Chat window with replies as Markdown, maths and coloured code (`crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs`); not seen on
+  Windows yet.
 
 ## Half done
 - A few sentences the Windows side builds itself may still be English. The AI texts are not translated yet.
-- Folder sync: tested here with two PCs and in Chrome (`shots-sync.mjs`); its Windows step (shot 104) has not passed yet.
 - Stage 1: Check for Updates in the tray (stage 7).
 - Memory asleep is not measured.
 
 ## Next step
-- Read the Windows run for this commit: the drive steps Settings, note, backup and folder sync hung there, for the hidden page had been frozen.
-- Stage 6: MCP servers (`ajar-core::ai::mcp`, `crates/app/src/ai/mcp.rs`), then the chat state and coordinator, Quick AI, the chat window, the AI
-  settings pages, Markdown and maths, plan usage, Quick Actions, dictation, calendar, camera, dictionary. `src-tauri/src/main.rs` still needs
-  `--mcp-relay` (see `servers::relayed`).
+- Stage 6: the AI and MCP settings pages (`Core::save_preset`, `save_mcp` and the like wait for them), plan usage, Quick Actions, dictation,
+  calendar, camera, dictionary; then translate the AI texts and add the chat to `scripts/windows/drive.mjs`.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,

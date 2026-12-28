@@ -217,6 +217,9 @@ impl Host for Bridge {
         });
         true
     }
+    fn has_focus(&self, name: &str) -> bool {
+        name == "chat" && framed::CHATTING.load(Ordering::SeqCst)
+    }
     fn close_window(&self, name: &str) {
         let name = name.to_owned();
         self.0.on_main(move |s| {
@@ -647,7 +650,23 @@ pub fn run() {
                         let files = files.iter().map(|p| p.to_string_lossy().into_owned()).collect();
                         shell.later(move |app| app.with(|c| c.guide_files(files, is_dropped)));
                     }
+                    WindowEvent::DragDrop(drag) if label == "chat" => {
+                        let is_over = match drag {
+                            DragDropEvent::Enter { paths, .. } => !paths.is_empty(),
+                            DragDropEvent::Over { .. } => return,
+                            _ => false,
+                        };
+                        Bridge(shell.inner().clone()).emit("chat", "dragging", json!(is_over));
+                        if let DragDropEvent::Drop { paths, .. } = drag {
+                            let files: Vec<_> = paths.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+                            shell.later(move |app| drop(app.handle("chat", "chat.drop", json!({ "files": files }))));
+                        }
+                    }
+                    WindowEvent::Focused(is_on) if label == "chat" => framed::CHATTING.store(*is_on, Ordering::SeqCst),
                     WindowEvent::Destroyed => {
+                        if label == "chat" {
+                            framed::CHATTING.store(false, Ordering::SeqCst);
+                        }
                         shell.channels.lock().unwrap().remove(&label);
                         if label != "output" {
                             shell.later(move |app| drop(app.handle(&label, &format!("{label}.closed"), Value::Null)));

@@ -187,6 +187,10 @@ impl Platform for Windows {
         com();
         dialogs::choose(how)
     }
+    fn choose_files(&self, how: &ChooseFiles) -> Vec<String> {
+        com();
+        dialogs::choose_files(how).unwrap_or_default()
+    }
     fn reveal(&self, path: &str) -> Result<()> {
         com();
         shell::reveal(path)

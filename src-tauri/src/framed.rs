@@ -16,8 +16,10 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VIRTUAL_KEY,
 use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{SC_KEYMENU, WM_SYSCOMMAND};
 
-pub const LABELS: [&str; 3] = ["output", "settings", "onboarding"];
+pub const LABELS: [&str; 4] = ["output", "settings", "onboarding", "chat"];
 
+/// AI Chat has the keyboard.
+pub static CHATTING: AtomicBool = AtomicBool::new(false);
 /// A recorder in Settings listens.
 pub static RECORDING: AtomicBool = AtomicBool::new(false);
 static HANDLE: OnceLock<AppHandle> = OnceLock::new();
@@ -65,7 +67,11 @@ pub fn make(app: &AppHandle, w: Window, dark: bool, shows: bool) -> tauri::Resul
     }
     let page = WebviewUrl::App(format!("index.html?view={}", w.name).into());
     // Settings may be made smaller than it opens: down to its sidebar and the narrowest page.
-    let smallest = if w.name == "settings" { (652.0, 480.0) } else { w.size };
+    let smallest = match w.name {
+        "settings" => (652.0, 480.0),
+        "chat" => (680.0, 440.0),
+        _ => w.size,
+    };
     let builder = WebviewWindowBuilder::new(app, w.name, page)
         .title(&w.title)
         .inner_size(w.size.0, w.size.1)

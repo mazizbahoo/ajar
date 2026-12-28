@@ -387,6 +387,11 @@ impl Platform for Fake {
         self.log(format!("choose {}", how.save_as.as_deref().unwrap_or(what)));
         self.chosen.lock().unwrap().clone()
     }
+    /// Several are told apart by their lines.
+    fn choose_files(&self, _: &ChooseFiles) -> Vec<String> {
+        self.log("choose files");
+        self.chosen.lock().unwrap().iter().flat_map(|c| c.lines()).map(str::to_owned).collect()
+    }
     fn run_command(&self, run: &Run) -> Outcome {
         self.started(run).map_or_else(|e| e, |()| self.outcome())
     }
@@ -793,7 +798,10 @@ impl Platform for Fake {
         }
         let answer = {
             let mut all = self.answers.lock().unwrap();
-            let left = all.get_mut(&ask.url).ok_or(NetError::Unreachable)?;
+            // An address with words after it answers only what holds them.
+            let said = String::from_utf8_lossy(&ask.body);
+            let own = all.keys().find(|k| k.split_once(' ').is_some_and(|(url, words)| url == ask.url && said.contains(words))).cloned();
+            let left = all.get_mut(&own.unwrap_or(ask.url.clone())).ok_or(NetError::Unreachable)?;
             if left.len() > 1 { left.remove(0) } else { left.first().cloned().ok_or(NetError::Unreachable)? }
         };
         let head = crate::web::Head { status: answer.status, headers: answer.headers };

@@ -17,6 +17,10 @@ const TEXTS: [&str; 45] = [
     "sh", "zsh", "bash", "sql", "log", "conf", "plist", "patch", "diff", "ps1", "bat", "cmd",
 ];
 
+/// Every ending there is a kind for.
+pub fn extensions() -> Vec<&'static str> {
+    std::iter::once("pdf").chain(IMAGES).chain(TEXTS).collect()
+}
 fn extension(name: &str) -> String {
     match name.rsplit_once('.') {
         Some((stem, ext)) if !stem.is_empty() => ext.to_lowercase(),

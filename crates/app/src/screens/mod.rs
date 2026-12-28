@@ -1,6 +1,7 @@
 //! One screen per palette mode. A screen holds no state: it reads and changes `Core`.
 
 pub mod calculator_history;
+pub mod chat;
 pub mod clipboard;
 pub mod custom_commands;
 pub mod emoji;
@@ -161,6 +162,8 @@ pub fn screen(mode: PaletteMode) -> &'static dyn Screen {
         PaletteMode::QuicklinkEditor => &quicklinks::Editor,
         PaletteMode::SnippetEditor => &snippets::Editor,
         PaletteMode::ExtensionCommand => &extension::Command,
+        PaletteMode::Ai => &chat::QuickAi,
+        PaletteMode::AiHistory => &chat::History,
         _ => &Missing,
     }
 }

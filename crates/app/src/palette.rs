@@ -9,6 +9,7 @@ use crate::{Core, PaletteFrame};
 use ajar_core::launcher::CommandId;
 use ajar_core::emoji::Zoom;
 use ajar_core::palette::*;
+use crate::ai::chats::Surface;
 use ajar_core::settings::Key;
 use ajar_core::widgets::Navigation;
 use serde::Deserialize;
@@ -32,7 +33,7 @@ pub enum OpenMenu {
 
 /// The menu under a form's text, opened like a header control's.
 pub const PLACEHOLDERS: &str = "placeholders";
-const FORM_MENUS: [&str; 4] = [crate::screens::extension::FIELD_MENU, PLACEHOLDERS, crate::screens::quicklinks::ICON_MENU, crate::screens::quicklinks::APP_MENU];
+const FORM_MENUS: [&str; 5] = [crate::screens::chat::ATTACHMENTS, crate::screens::extension::FIELD_MENU, PLACEHOLDERS, crate::screens::quicklinks::ICON_MENU, crate::screens::quicklinks::APP_MENU];
 
 /// What only the palette's own drawing needs, beside `PaletteState`.
 #[derive(Default)]
@@ -407,6 +408,7 @@ impl Core {
         self.sync_uninstall();
         self.sync_widgets();
         self.sync_extension();
+        self.sync_quick_chat();
         let card = if self.palette.is_visible() { self.screen().live_answer(self) } else { None };
         self.sync_rates(card.as_ref());
         self.publish_palette(false);
@@ -444,7 +446,10 @@ impl Core {
             }
             TabAction::CarryQuery(mode) => self.palette.push_carrying_query(mode),
             TabAction::FreshScreen(mode) => self.palette.push(mode),
-            TabAction::Ask => self.run_command(CommandId::QuickAI),
+            TabAction::Ask => {
+                let query = self.palette.query().to_owned();
+                self.ask_quick_ai(&query);
+            }
         }
     }
     fn escape(&mut self) {
@@ -566,7 +571,9 @@ impl Core {
             // It never closes: with nowhere to go back to it does nothing.
             "Backspace" if k.bare() && !menu => {
                 let quiet = self.palette.query().is_empty() && !self.palette.editing_field;
-                if quiet && self.palette.mode() == PaletteMode::ExtensionCommand {
+                // A staged file goes first, one at a time.
+                if quiet && self.palette.mode() == PaletteMode::Ai && self.remove_last_attachment(Surface::Quick) {
+                } else if quiet && self.palette.mode() == PaletteMode::ExtensionCommand {
                     self.go_back();
                 } else if quiet && !self.palette.pop(false) && self.palette.mode() != PaletteMode::Launcher {
                     self.palette.prepare(PaletteMode::Launcher);
@@ -719,6 +726,9 @@ impl Core {
             // A new webview has nothing yet.
             "ready" => {
                 self.restart_forms();
+                self.ai.quick_told.forget();
+                self.ai.history_told.forget();
+                self.sync_quick_chat();
                 self.forget_widgets_told();
                 self.sync_widgets();
                 self.publish_palette(true)
@@ -727,6 +737,7 @@ impl Core {
                 self.palette.set_query(args["text"].as_str()?);
                 self.ui.bar = Default::default();
             }
+            "pasteFiles" => self.paste_files_from_launcher(),
             "menuQuery" => self.set_menu_query(args["text"].as_str()?),
             "key" => self.key(serde_json::from_value(args).ok()?),
             "activate" => {

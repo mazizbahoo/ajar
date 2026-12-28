@@ -114,6 +114,7 @@ settings! {
     AiInstalledProviders = "aiInstalledProviders", "null";
     AiConnections = "aiConnections", "null";
     AiDefaultModel = "aiDefaultModel", "null";
+    AiLocalAddress = "aiLocalAddress", "\"http://localhost:11434/v1\"";
     AiWebSearch = "aiWebSearch", "false";
     AiChoices = "aiChoices", "true";
     AiExpandsReasoning = "aiExpandsReasoning", "false";

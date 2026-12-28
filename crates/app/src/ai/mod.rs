@@ -1,9 +1,13 @@
 //! AI at work: the routes a reply comes from, and the chats that show it.
 
 mod bridge;
+pub mod chats;
 pub mod codex;
 pub mod command;
+mod files;
 pub mod http;
+pub mod state;
+pub mod view;
 
 use ajar_core::ai::{Event, Tool, ToolCall, ToolResult};
 use ajar_platform::commands::Stop;

@@ -22,6 +22,9 @@ pub struct Row {
     pub caps: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trailing: Option<String>,
+    /// When it was, for the time at its end.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub at: Option<f64>,
     /// The digit that launches it while Ctrl is held.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub slot: Option<char>,

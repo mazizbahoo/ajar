@@ -48,6 +48,11 @@ impl Host for Shell {
     fn close_window(&self, name: &str) {
         self.0.lock().unwrap().push(format!("close {name}"));
     }
+    fn has_focus(&self, name: &str) -> bool {
+        let (opened, closed) = (format!("window {name} "), format!("close {name}"));
+        let log = self.0.lock().unwrap();
+        log.iter().rfind(|e| e.starts_with(&opened) || **e == closed).is_some_and(|e| *e != closed)
+    }
     fn show_tray(&self, on: bool) {
         self.0.lock().unwrap().push(format!("tray {on}"));
     }

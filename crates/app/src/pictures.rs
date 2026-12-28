@@ -101,6 +101,15 @@ pub fn small(blob: &Path, pixels: u32) -> Option<Vec<u8>> {
     Some(png)
 }
 
+/// The picture as a PNG whose longer edge is no more than this.
+pub fn bounded(bytes: &[u8], edge: u32) -> Option<Vec<u8>> {
+    let image = image::load_from_memory(bytes).ok()?;
+    if image.width().max(image.height()) <= edge {
+        return if bytes.starts_with(b"\x89PNG") { Some(bytes.to_vec()) } else { encode(&image) };
+    }
+    encode(&image.resize(edge, edge, image::imageops::FilterType::Triangle))
+}
+
 /// What a browser has to be told these bytes are. Everything of our own is PNG; an extension's picture can be more.
 pub fn mime(bytes: &[u8]) -> &'static str {
     let starts = |with: &[u8]| bytes.starts_with(with);

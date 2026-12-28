@@ -9,6 +9,8 @@ export type Icon =
   | { t: 'color'; css: string }
   | { t: 'plain'; symbol: string }
   | { t: 'picture'; key: string; symbol: string }
+  | { t: 'preview'; url: string }
+  | { t: 'brand'; name: string }
   | { t: 'drawn'; picture: Picture };
 
 export interface Row {
@@ -35,6 +37,8 @@ export interface Row {
   note?: string;
   /** It can be carried into another app. */
   drags?: boolean;
+  /** When it was, in seconds; its time stands at the end. */
+  at?: number;
 }
 /** What stands where rows would be. */
 export type Empty = string | { text: string; detail: string; symbol: string };
@@ -68,7 +72,14 @@ export type Body =
   | { kind: 'list'; sections: Section[]; empty: Empty }
   | { kind: 'grid'; sections: Section[]; empty: string; columns: number }
   | { kind: 'page'; page: 'form'; data: FormPage }
-  | { kind: 'page'; page: 'extension'; data: Drawn };
+  | { kind: 'page'; page: 'extension'; data: Drawn }
+  | { kind: 'page'; page: 'chat'; data: QuickChat };
+/** Quick AI, as far as the chat itself doesn't tell it. */
+export interface QuickChat {
+  empty: { message: string | null } | null;
+  server: string | null;
+  attached: { symbol: string; more: number; names: string } | null;
+}
 export type FormField = { id: string; title: string } & (
   | { kind: 'text'; value: string; placeholder: string; label: string; hint: string; button?: { id: string; title: string }; note?: string; icon?: { id: string; symbol: string; label: string; help: string; open: boolean } }
   | { kind: 'area'; value: string; label: string; note?: string; menu?: { id: string; title: string }; menuOpen?: boolean; single?: boolean; code?: boolean; preview?: { text: string; symbol?: string; warns?: boolean } | null }
@@ -107,7 +118,7 @@ export interface ClipDetail {
   stage: ClipStage;
   info: { label: string; value: string; icon?: Icon }[];
 }
-export type Detail = ClipDetail | { kind: 'extension'; id: number; detail?: DetailData };
+export type Detail = ClipDetail | { kind: 'chat'; id: string } | { kind: 'extension'; id: number; detail?: DetailData };
 
 export interface MenuItem {
   title: string;

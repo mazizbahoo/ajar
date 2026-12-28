@@ -283,7 +283,7 @@
 }
 
 /* A quicklink's row and a room's: more about it stands under its name. */
-.row:is([data-style='quicklink'], [data-style='room']) {
+.row:is([data-style='quicklink'], [data-style='room'], [data-style='chat']) {
   height: round(calc(46px * var(--scale)), 1px);
   display: grid;
   grid-template: 1fr 1fr / auto minmax(0, 1fr) auto auto auto;
@@ -291,26 +291,31 @@
   column-gap: var(--space-lg);
   row-gap: 0;
 }
-.row:is([data-style='quicklink'], [data-style='room']) > * {
+.row:is([data-style='quicklink'], [data-style='room'], [data-style='chat']) > * {
   grid-row: 1 / -1;
 }
-.row[data-style='quicklink'] :is(.spacer, .row-trailing),
+.row:is([data-style='quicklink'], [data-style='chat']) :is(.spacer, .row-trailing),
 .row[data-style='room'] .spacer {
   display: none;
 }
-.row:is([data-style='quicklink'], [data-style='room']) :is(.row-title, .row-subtitle) {
+.row:is([data-style='quicklink'], [data-style='room'], [data-style='chat']) :is(.row-title, .row-subtitle) {
   grid-column: 2;
   line-height: 1.2;
 }
-.row:is([data-style='quicklink'], [data-style='room']) .row-title {
+.row:is([data-style='quicklink'], [data-style='room'], [data-style='chat']) .row-title {
   grid-row: 1;
   align-self: end;
   padding-bottom: 1px;
 }
-.row:is([data-style='quicklink'], [data-style='room']) .row-subtitle {
+.row:is([data-style='quicklink'], [data-style='room'], [data-style='chat']) .row-subtitle {
   grid-row: 2;
   align-self: start;
   padding-top: 1px;
+  color: var(--color-text-tertiary);
+}
+.row[data-style='chat'] .row-subtitle,
+.row-time {
+  font-size: var(--type-key-cap-size);
   color: var(--color-text-tertiary);
 }
 /* Only the highlighted row says that Tab changes its layout. */

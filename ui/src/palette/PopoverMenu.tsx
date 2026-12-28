@@ -28,7 +28,7 @@ export function MenuLayer({ menu, scale, below }: { menu: Menu | null; scale: nu
 }
 
 /** Those that hang from a form's own control. */
-const CONTROL_MENUS = new Set(['placeholders', 'icon', 'application']);
+const CONTROL_MENUS = new Set(['placeholders', 'icon', 'application', 'attachments']);
 
 /** `under` the whole compact panel, which has no room for it. */
 function PopoverMenu({ menu, closing, scale, under }: { menu: Menu; closing: boolean; scale: number; under: boolean }) {

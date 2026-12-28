@@ -403,6 +403,15 @@ impl Choose {
     }
 }
 
+/// Asks for files that are there, any number of them.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChooseFiles {
+    pub title: String,
+    pub button: String,
+    /// Without their dots.
+    pub extensions: Vec<&'static str>,
+}
+
 /// What else may take the Hyper Key first.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct HyperConflicts {
@@ -431,6 +440,8 @@ pub trait Platform: Send + Sync + 'static {
     fn is_installed(&self, app: &str) -> bool;
     /// Blocks until the user has chosen. None when they turned away.
     fn choose_file(&self, how: &Choose) -> Option<String>;
+    /// Empty when they turned away.
+    fn choose_files(&self, how: &ChooseFiles) -> Vec<String>;
     /// Shows the file selected in its folder.
     fn reveal(&self, path: &str) -> Result<()>;
     /// Brings a running app forward, or starts it.

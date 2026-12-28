@@ -71,8 +71,11 @@ impl Core {
                     self.open_note(&name);
                 }
             }
-            Some(DeepLink::Chat(_)) => {
-                self.link_may_run(&HotKeyAction::Command(CommandId::AiChat));
+            Some(DeepLink::Chat(id)) => {
+                if self.link_may_run(&HotKeyAction::Command(CommandId::AiChat)) {
+                    self.show_chat_window(false);
+                    self.open_chat(id);
+                }
             }
             Some(DeepLink::WindowSize(size)) => {
                 let name = tr!("Custom Size");
@@ -250,6 +253,16 @@ impl Core {
                 let Some(text) = field("text").or(text) else { return false };
                 self.hide_palette(false);
                 self.create_note(text);
+                return true;
+            }
+            CommandId::AiChat => {
+                let Some(text) = text else { return false };
+                self.show_chat_with(text);
+                return true;
+            }
+            CommandId::QuickAI => {
+                let Some(text) = text else { return false };
+                self.open_quick_ai(Some(text));
                 return true;
             }
             CommandId::ClipboardHistory => PaletteMode::Clipboard,

@@ -4,7 +4,7 @@ import { IconView } from '../IconView';
 import { t } from '../t';
 import { KeyCaps } from '../KeyCaps';
 import { Symbol } from '../Symbol';
-import type { Body, Detail, Look, PaletteView } from '../types';
+import type { Body, Detail, Look, PaletteView, QuickChat } from '../types';
 import { ClipPreview } from './ClipPreview';
 import { Arguments } from './Arguments';
 import { CompactBar } from './CompactBar';
@@ -13,11 +13,14 @@ import { MenuLayer } from './PopoverMenu';
 import { Form } from './Form';
 import { Grid } from './Grid';
 import { Results } from './Results';
+import { hear } from '../chat/model';
 import { setWidgets, WidgetRow } from '../widgets/WidgetRow';
 import type { WidgetCard } from '../widgets/types';
 import './palette.css';
 
 const Extension = lazy(() => import('../extensions/Extension'));
+/** With all that draws a reply. */
+const PaletteChat = lazy(() => import('../chat/PaletteChat'));
 
 export function Palette({ look }: { look: Look }) {
   const [view, setView] = useState<PaletteView | null>(null);
@@ -28,6 +31,7 @@ export function Palette({ look }: { look: Look }) {
     let detail: Detail | null = null;
     const stop = bridge.listen((event, payload) => {
       if (event === 'widgets') setWidgets((payload as { cards: WidgetCard[] }).cards);
+      if (event === 'chat') hear(payload);
       if (event !== 'palette') return;
       const next = payload as PaletteView;
       if (latest.current && next.rev < latest.current.rev) return;
@@ -57,7 +61,12 @@ export function Palette({ look }: { look: Look }) {
       {!compact && view.body?.kind === 'list' && (
         <div className="content" data-split={view.detail ? true : undefined}>
           <Results view={view} sections={view.body.sections} empty={view.body.empty} scale={look.scale} />
-          {view.detail && view.detail.kind !== 'extension' && <ClipPreview detail={view.detail} visible={view.visible} />}
+          {view.detail?.kind === 'chat' && (
+            <Suspense>
+              <PaletteChat on="history" id={view.detail.id} scale={look.scale} />
+            </Suspense>
+          )}
+          {view.detail && view.detail.kind !== 'extension' && view.detail.kind !== 'chat' && <ClipPreview detail={view.detail} visible={view.visible} />}
         </div>
       )}
       {!compact && view.body?.kind === 'grid' && (
@@ -77,6 +86,13 @@ export function Palette({ look }: { look: Look }) {
           </Suspense>
         </div>
       )}
+      {!compact && view.body?.kind === 'page' && view.body.page === 'chat' && (
+        <div className="content">
+          <Suspense>
+            <PaletteChat on="quick" empty={view.body.data.empty} scale={look.scale} />
+          </Suspense>
+        </div>
+      )}
       <Header view={view} compact={compact} />
       {!compact && <BottomBar view={view} />}
       <MenuLayer menu={view.menu} scale={look.scale} below={view.presentation === 'compactWidgets'} />
@@ -88,7 +104,33 @@ export function Palette({ look }: { look: Look }) {
 
 /** The keyboard belongs to the text fields: nothing else that is clicked, a player's buttons included, takes it. */
 function keepFocus(e: React.MouseEvent) {
-  if (!(e.target as Element).closest('input, textarea')) e.preventDefault();
+  if (!(e.target as Element).closest('input, textarea, [data-selectable], .clip-text')) e.preventDefault();
+}
+/** Files and pictures are attached to a chat; words go into the field. */
+function paste(e: React.ClipboardEvent, mode: string) {
+  const { files, types } = e.clipboardData;
+  if (!files.length || types.includes('text/plain') || (mode !== 'ai' && mode !== 'launcher')) return;
+  e.preventDefault();
+  void send(mode === 'ai' ? 'chat.paste' : 'palette.pasteFiles');
+}
+/** What a chat's line carries along. */
+function ChatPills({ data: { server, attached } }: { data: QuickChat }) {
+  if (!server && !attached) return null;
+  return (
+    <span className="chat-pills">
+      {server && (
+        <span className="chat-server" title={t("Offers only %@'s tools", server)}>
+          <Symbol name="wrench.and.screwdriver" />
+        </span>
+      )}
+      {attached && (
+        <button className="chat-attached" data-menu="attachments" tabIndex={-1} title={attached.names} aria-label={t('Attached %@', attached.names)} onClick={() => send('palette.header', { id: 'attachments' })}>
+          <Symbol name={attached.symbol} />
+          {attached.more > 0 && <span>+{attached.more}</span>}
+        </button>
+      )}
+    </span>
+  );
 }
 
 function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
@@ -148,6 +190,7 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
         ref={field}
         className="search"
         data-fits={strip?.afterQuery || undefined}
+        onPaste={(e) => paste(e, view.mode)}
         onFocus={() => strip?.focus && send('palette.searchFocus')}
         type="text"
         role="combobox"
@@ -175,6 +218,7 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
         }}
       />
       {strip && !compact && <Arguments key={`${strip.entry} ${tokens.reset}`} strip={strip} focused={view.menu ? null : strip.focus} token={`${tokens.focus} ${view.visible}`} />}
+      {!compact && view.body?.kind === 'page' && view.body.page === 'chat' && <ChatPills data={view.body.data} />}
       {view.quickAiHint && (
         <button className="bar-button quick-ai" tabIndex={-1} onClick={() => send('palette.tab')}>
           Quick AI

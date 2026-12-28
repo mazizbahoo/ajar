@@ -7,6 +7,7 @@ import { Symbol } from '../Symbol';
 import type { Empty, PaletteView, Row, Section } from '../types';
 import { Middle } from '../Middle';
 import { WidgetRow } from '../widgets/WidgetRow';
+import { timeOf } from '../chat/model';
 import { cardHeight, LeadCard } from './LeadCard';
 import { useWindowed } from './useWindowed';
 
@@ -28,7 +29,7 @@ function layout(sections: Section[], scale: number): { lines: Line[]; height: nu
       top += height;
     }
     for (const row of section.rows) {
-      const height = row.card?.kind === 'widgets' ? px(64) + px(4) : row.card ? cardHeight(row.card, px) : px(row.style === 'quicklink' || row.style === 'room' ? 46 : 38);
+      const height = row.card?.kind === 'widgets' ? px(64) + px(4) : row.card ? cardHeight(row.card, px) : px(row.style === 'quicklink' || row.style === 'room' || row.style === 'chat' ? 46 : 38);
       rowLine.push(lines.length);
       lines.push({ top, height, row, index: rowLine.length - 1 });
       top += height;
@@ -160,6 +161,7 @@ const ResultRow = memo(
           </span>
         )}
         {row.caps && <KeyCaps caps={row.caps} />}
+        {row.at !== undefined && <time className="row-time">{timeOf(row.at)}</time>}
         <span className="row-trailing" data-slot={row.slot !== undefined || undefined}>
           {row.trailing && <span className="row-kind">{row.trailing}</span>}
           {row.slot && (

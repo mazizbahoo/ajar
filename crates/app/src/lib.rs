@@ -3,6 +3,7 @@
 pub mod ai;
 mod backup;
 pub mod calculator;
+mod chat_window;
 pub mod clipboard;
 pub mod custom_commands;
 pub mod emoji;
@@ -73,6 +74,10 @@ pub trait Host: Send + Sync + 'static {
         false
     }
     fn close_window(&self, name: &str);
+    /// Whether the keyboard is in this window.
+    fn has_focus(&self, _: &str) -> bool {
+        false
+    }
     /// The look moved: backdrops and the tray icon follow it.
     fn look_changed(&self, look: &view::Look, appearance: &Appearance);
     /// Shows our icon in the notification area, or takes it away.
@@ -207,6 +212,8 @@ pub struct Core {
     mirror: settings_file::Mirror,
     pub(crate) sync: sync::Sync,
     pub(crate) backup: backup::Backup,
+    pub ai: ai::state::Ai,
+    pub mcp: mcp::Mcp,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
     /// The palette lent its focus to that app and takes it back in a moment.
@@ -285,6 +292,8 @@ impl App {
                 backup: Default::default(),
                 extensions: extensions::Extensions::new(data.path()),
                 sync: Default::default(),
+                ai: ai::state::Ai::new(data.path(), now),
+                mcp: Default::default(),
                 defaults,
                 ranking,
                 index: AppIndex::default(),
@@ -346,6 +355,10 @@ impl App {
                 c.apply_extensions_enabled();
                 c.borrow_raycast_links();
             }
+            c.load_ai();
+            c.load_mcp();
+            c.apply_ai_enabled();
+            c.apply_mcp();
             c.publish_window_commands();
             c.publish_window_layouts();
             c.rooms.store = RoomStore::load(&mut c.defaults);
@@ -374,6 +387,7 @@ impl App {
         c.sync_settings();
         c.sync_onboarding();
         c.sync_notes();
+        c.sync_chat_window();
         c.sync_settings_file();
         c.sync_changes();
         for (now, was) in c.files().into_iter().zip(before) {
@@ -422,6 +436,9 @@ impl App {
         }
         if let Some(picture) = self.extension_picture(key, pixels) {
             return picture;
+        }
+        if let Some(at) = key.strip_prefix("chat:") {
+            return self.with(|c| c.chat_picture(at, pixels));
         }
         let Some(id) = key.strip_prefix("clip:") else {
             return self.platform().icon(key, pixels);
@@ -585,6 +602,7 @@ impl Core {
                 self.defaults.bool(Key::WindowManagementEnabled)
             }
             CommandId::ShowNotes | CommandId::CreateNote | CommandId::SearchNotes => self.defaults.bool(Key::NotesEnabled),
+            CommandId::QuickAI | CommandId::AiChat => self.defaults.bool(Key::AiEnabled),
             // Needs no library: it runs what is typed.
             CommandId::RunShellCommand => true,
             _ => false,
@@ -757,6 +775,8 @@ impl Core {
             CommandId::CreateRoom => self.create_room(""),
             CommandId::SwitchToPreviousRoom => self.enter_previous_room(),
             CommandId::TidyCurrentRoom => self.tidy_current_room(),
+            CommandId::QuickAI => self.toggle_quick_ai(),
+            CommandId::AiChat => self.toggle_chat_window(),
             _ => {}
         }
     }
@@ -793,6 +813,7 @@ impl Core {
             Fallback::Builtin(b) if b.command() == CommandId::SearchFiles => {
                 self.show_palette(PaletteMode::FileSearch, false, Some(&query))
             }
+            Fallback::Builtin(b) if b.command() == CommandId::QuickAI => self.ask_quick_ai(&query),
             Fallback::Builtin(b) if b.command() == CommandId::RunShellCommand => self.run_shell_line(&query),
             Fallback::Builtin(b) => self.run_command(b.command()),
             Fallback::Quicklink(id) => {
@@ -937,6 +958,9 @@ impl Core {
         if let Some(rest) = command.strip_prefix("notes.") {
             return self.notes_intent(rest, &args).ok_or_else(bad);
         }
+        if let Some(rest) = command.strip_prefix("chat.") {
+            return self.chat_intent(window, rest, &args).ok_or_else(bad);
+        }
         if let Some(rest) = command.strip_prefix("output.") {
             return self.output_intent(rest).ok_or_else(bad);
         }
@@ -1021,6 +1045,7 @@ impl Core {
         self.notes_setting_changed(key);
         self.sync_setting_changed(key);
         self.extensions_setting_changed(key);
+        self.ai_setting_changed(key);
         if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
             self.publish_window_commands();
         }

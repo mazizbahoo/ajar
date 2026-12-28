@@ -2,7 +2,7 @@
 
 use super::apps::owned;
 use crate::windows::wide;
-use crate::Choose;
+use crate::{Choose, ChooseFiles};
 use windows::core::PCWSTR;
 use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER};
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
@@ -35,6 +35,22 @@ pub fn choose(how: &Choose) -> Option<String> {
         // Fails when the user turns away.
         dialog.Show(ours_in_front()).ok()?;
         owned(dialog.GetResult().ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok()?)
+    }
+}
+pub fn choose_files(how: &ChooseFiles) -> Option<Vec<String>> {
+    let kinds = how.extensions.iter().map(|e| format!("*.{e}")).collect::<Vec<_>>().join(";");
+    let (title, button, pattern) = (wide(&how.title), wide(&how.button), wide(&kinds));
+    let kinds = [COMDLG_FILTERSPEC { pszName: PCWSTR(button.as_ptr()), pszSpec: PCWSTR(pattern.as_ptr()) }];
+    unsafe {
+        let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
+        dialog.SetFileTypes(&kinds).ok()?;
+        dialog.SetTitle(PCWSTR(title.as_ptr())).ok()?;
+        dialog.SetOkButtonLabel(PCWSTR(button.as_ptr())).ok()?;
+        dialog.SetOptions(dialog.GetOptions().ok()? | FOS_ALLOWMULTISELECT | FOS_FORCEFILESYSTEM | FOS_NOCHANGEDIR).ok()?;
+        dialog.Show(ours_in_front()).ok()?;
+        let chosen = dialog.GetResults().ok()?;
+        let files = (0..chosen.GetCount().ok()?).filter_map(|i| owned(chosen.GetItemAt(i).ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok()?));
+        Some(files.collect())
     }
 }
 /// Our own window, if one is in front: it stays above everything, this one included unless it belongs to it.

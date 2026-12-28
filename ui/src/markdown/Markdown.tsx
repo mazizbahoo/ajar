@@ -1,7 +1,7 @@
 import { lexer, type Token, type Tokens } from 'marked';
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Symbol } from '../Symbol';
-import { imageOfToken, imageTag, rowsOf, safeLink, type MarkdownImage } from './model';
+import { imageOfToken, imageTag, rowsOf, safeLink, unescaped, type MarkdownImage } from './model';
 import './markdown.css';
 
 /** What stands around the text: where its pictures come from, and what a press on a link does. */
@@ -74,7 +74,7 @@ function Rows({ tokens, around }: { tokens: Token[]; around: Around }) {
 function Inline({ tokens, around }: { tokens: Token[]; around: Around }) {
   return tokens.map((token, i) => {
     const t = token as Tokens.Generic;
-    const inside = () => (t.tokens ? <Inline tokens={t.tokens} around={around} /> : t.text);
+    const inside = () => (t.tokens ? <Inline tokens={t.tokens} around={around} /> : unescaped(t.text));
     switch (t.type) {
       case 'strong':
         return <strong key={i}>{inside()}</strong>;

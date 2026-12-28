@@ -93,3 +93,15 @@ export function rowsOf(tokens: Token[]): ({ line: Token[] } | { image: MarkdownI
 }
 
 export const safeLink = (url: string) => /^(https?:\/\/|mailto:)/i.test(url);
+
+const ENTITIES: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', copy: '©', reg: '®', trade: '™', hellip: '…', mdash: '—', ndash: '–', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', laquo: '«', raquo: '»',
+  bull: '•', middot: '·', deg: '°', plusmn: '±', times: '×', divide: '÷', larr: '←', uarr: '↑', rarr: '→', darr: '↓', euro: '€', pound: '£', yen: '¥', sect: '§', para: '¶', infin: '∞', ne: '≠', le: '≤', ge: '≥',
+};
+/** `&lt;` and its like as what they stand for; one that is unknown stays as written. */
+export const unescaped = (text: string) =>
+  text.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|(\w+));/gi, (whole, ten?: string, sixteen?: string, name?: string) => {
+    if (name) return ENTITIES[name] ?? whole;
+    const point = ten ? +ten : parseInt(sixteen!, 16);
+    return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : '\ufffd';
+  });

@@ -69,6 +69,7 @@ pub const EXCLUDED: &[(Key, &str)] = {
         (AiInstalledProviders, "Installed commands and their accounts belong to this PC; an import must not enable their discovery on another one."),
         (AiConnections, "AI connection metadata stays on the PC with the Credential Manager credentials it describes."),
         (AiDefaultModel, "The default model names an external AI destination; importing must not choose one."),
+        (AiLocalAddress, "Names a model server that runs on this PC, and no other AI setting travels."),
         (AiWebSearch, "Whether prompts may reach a search engine is a choice each PC makes for itself."),
         (AiChoices, "Changes the instructions every turn carries, and no other AI setting travels."),
         (AiExpandsReasoning, "How much of a reply a reader sees unasked is this PC's own choice, and no other AI setting travels."),

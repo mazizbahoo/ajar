@@ -18,6 +18,7 @@ const views = {
   intro: lazy(() => import('./onboarding/Intro').then((m) => ({ default: m.Intro }))),
   onboarding: lazy(() => import('./onboarding/Onboarding').then((m) => ({ default: m.Onboarding }))),
   notes: lazy(() => import('./notes/Notes').then((m) => ({ default: m.Notes }))),
+  chat: lazy(() => import('./chat/ChatWindow').then((m) => ({ default: m.ChatWindow }))),
   output: lazy(() => import('./output/Output').then((m) => ({ default: m.Output }))),
   preview: lazy(() => import('./preview/Preview').then((m) => ({ default: m.Preview }))),
   hud: lazy(() => import('./hud/Hud').then((m) => ({ default: m.Hud }))),

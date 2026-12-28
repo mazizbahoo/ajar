@@ -189,6 +189,14 @@ pub enum Icon {
         key: String,
         symbol: String,
     },
+    /// A small picture that came along, as a data URL.
+    Preview {
+        url: String,
+    },
+    /// The mark of the company behind a model, by its short name.
+    Brand {
+        name: String,
+    },
     /// As an extension described it.
     Drawn {
         picture: serde_json::Value,

@@ -25,6 +25,10 @@ export function IconView({ icon, points = 26 }: { icon: Icon; points?: number })
       return <PlainTile symbol={icon.symbol} />;
     case 'picture':
       return <Picture key={icon.key} id={icon.key} symbol={icon.symbol} points={points} />;
+    case 'preview':
+      return <img className="picture" src={icon.url} alt="" draggable={false} />;
+    case 'brand':
+      return <Brand name={icon.name} />;
     case 'drawn':
       return (
         <Suspense>
@@ -34,6 +38,13 @@ export function IconView({ icon, points = 26 }: { icon: Icon; points?: number })
     case 'file':
       return <FileIcon key={icon.key} id={icon.key} points={points} />;
   }
+}
+
+/** The marks of the companies behind the models; see NOTICE.md. */
+const brands = import.meta.glob<string>('./brands/*.svg', { eager: true, query: '?url', import: 'default' });
+function Brand({ name }: { name: string }) {
+  const url = brands[`./brands/${name}.svg`];
+  return url ? <span className="brand-mark" style={{ '--mark': `url("${url}")` } as React.CSSProperties} /> : <Symbol name="sparkles" />;
 }
 
 /** A colour over the checkerboard that makes its transparency visible. */
