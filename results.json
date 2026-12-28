@@ -1,31 +1,31 @@
 {
   "warmShowMs": {
-    "median": 33,
-    "worst": 49,
+    "median": 32,
+    "worst": 33,
     "all": [
-      24,
+      25,
+      29,
+      31,
+      31,
       31,
       32,
+      32,
+      32,
       33,
-      33,
-      33,
-      34,
-      34,
-      35,
-      49
+      33
     ]
   },
-  "apps": 12,
+  "apps": 7,
   "keystrokeMs": {
-    "median": 12.8,
-    "worst": 18.6
+    "median": 11.7,
+    "worst": 22.7
   },
-  "currencyCard": "100 USDUS Dollar93.64 EUREuroUpdated today at 7:48 AM",
-  "timeCard": "7:48 AMUTC4:48 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.63 EUREuroUpdated today at 8:17 AM",
+  "timeCard": "8:17 AMUTC5:17 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 7:48:10 AM"
+    "Copied": "Today at 8:17:33 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -33,11 +33,11 @@
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 7:48:19 AM"
+    "Copied": "Today at 8:17:42 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 79,
+    "ms": 95,
     "items": 62
   },
   "fileDetails": {
@@ -45,8 +45,8 @@
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 7:49 AM",
-    "Modified": "Today at 7:49 AM"
+    "Created": "Today at 8:18 AM",
+    "Modified": "Today at 8:18 AM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
@@ -86,27 +86,7 @@
   ],
   "switchedTo": "*Untitled - Notepad",
   "layouts": "None",
-  "noteFrames": {
-    "low": [
-      299,
-      270,
-      442,
-      182
-    ],
-    "high": [
-      299,
-      270,
-      442,
-      260
-    ],
-    "corner": [
-      406,
-      166,
-      442,
-      260
-    ]
-  },
-  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798444240.8634427,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
+  "thawed": 331,
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -126,42 +106,48 @@
     "low tide.txt - Notepad"
   ],
   "room": {
+    "frame": [
+      0,
+      0,
+      512,
+      720
+    ],
     "display": [
       0,
       0,
       1024,
       768
     ],
-    "zoomed": false,
     "area": [
       0,
       0,
       1024,
       720
     ],
-    "frame": [
-      0,
-      0,
-      512,
-      720
-    ]
+    "zoomed": false
   },
   "memoryWarmMB": {
-    "total": 267.8,
+    "total": 218.6,
     "parts": [
-      "ajar:49.1",
-      "msedgewebview2:35.5",
-      "msedgewebview2:1.8",
-      "msedgewebview2:7.1",
-      "msedgewebview2:9.6",
+      "ajar:22.8",
+      "msedgewebview2:35",
+      "msedgewebview2:1.9",
+      "msedgewebview2:8.1",
+      "msedgewebview2:4.8",
       "msedgewebview2:2.1",
-      "msedgewebview2:94.3",
-      "msedgewebview2:21.6",
-      "msedgewebview2:20.4",
-      "notepad:2.5",
-      "notepad:2.5",
-      "msedgewebview2:21.3"
+      "msedgewebview2:65.5",
+      "msedgewebview2:13.2",
+      "msedgewebview2:7.8",
+      "notepad:1.8",
+      "notepad:1.8",
+      "msedgewebview2:32.6",
+      "msedgewebview2:21.2"
     ]
   },
-  "failures": []
+  "failures": [
+    "settings opens, records a shortcut, turns its switches and closes",
+    "a note is made, typed, saved, found and put away",
+    "a backup is saved and read back, and settings.json follows both ways",
+    "folder sync fills a shared folder and takes what another PC wrote"
+  ]
 }
