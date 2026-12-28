@@ -22,6 +22,9 @@ ok    sequential paste walks back through the copies
 ok    emoji are drawn, found and pasted
 ok    typed keywords become snippets
 ok    a snippet is chosen and reads the selection
+ok    a Quick Action corrects what is selected in Notepad
+ok    a Quick Action shows its result first, and Enter puts it in place
+ok    Quick AI answers from a model on this PC, and goes on in the chat window
 ok    the home folder is indexed
 ok    files are found, looked at and opened
 ok    a copied PDF is found by its words and opens in Quick Look
@@ -59,32 +62,32 @@ ok    memory is measured warm
 ok    another language comes with a relaunch
 {
   "warmShowMs": {
-    "median": 31,
-    "worst": 34,
+    "median": 33,
+    "worst": 49,
     "all": [
-      21,
-      27,
-      27,
-      30,
-      30,
+      24,
       31,
-      31,
-      31,
-      31,
-      34
+      32,
+      33,
+      33,
+      33,
+      34,
+      34,
+      35,
+      49
     ]
   },
-  "apps": 6,
+  "apps": 12,
   "keystrokeMs": {
-    "median": 11.2,
-    "worst": 16.3
+    "median": 12.8,
+    "worst": 18.6
   },
-  "currencyCard": "100 USDUS Dollar93.60 EUREuroUpdated today at 7:26 AM",
-  "timeCard": "7:26 AMUTC4:26 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.64 EUREuroUpdated today at 7:48 AM",
+  "timeCard": "7:48 AMUTC4:48 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 7:26:17 AM"
+    "Copied": "Today at 7:48:10 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -92,11 +95,11 @@ ok    another language comes with a relaunch
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 7:26:26 AM"
+    "Copied": "Today at 7:48:19 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 91,
+    "ms": 79,
     "items": 62
   },
   "fileDetails": {
@@ -104,8 +107,8 @@ ok    another language comes with a relaunch
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 7:26 AM",
-    "Modified": "Today at 7:26 AM"
+    "Created": "Today at 7:49 AM",
+    "Modified": "Today at 7:49 AM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
@@ -165,7 +168,7 @@ ok    another language comes with a relaunch
       260
     ]
   },
-  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798442901.6953163,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798444240.8634427,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -185,42 +188,41 @@ ok    another language comes with a relaunch
     "low tide.txt - Notepad"
   ],
   "room": {
-    "frame": [
+    "display": [
       0,
       0,
-      512,
-      720
+      1024,
+      768
     ],
+    "zoomed": false,
     "area": [
       0,
       0,
       1024,
       720
     ],
-    "zoomed": false,
-    "display": [
+    "frame": [
       0,
       0,
-      1024,
-      768
+      512,
+      720
     ]
   },
   "memoryWarmMB": {
-    "total": 284.7,
+    "total": 267.8,
     "parts": [
-      "ajar:51.8",
-      "msedgewebview2:35",
+      "ajar:49.1",
+      "msedgewebview2:35.5",
       "msedgewebview2:1.8",
-      "msedgewebview2:9.9",
-      "msedgewebview2:6.7",
+      "msedgewebview2:7.1",
+      "msedgewebview2:9.6",
       "msedgewebview2:2.1",
-      "msedgewebview2:83.4",
-      "msedgewebview2:24.6",
-      "msedgewebview2:22.3",
+      "msedgewebview2:94.3",
+      "msedgewebview2:21.6",
+      "msedgewebview2:20.4",
       "notepad:2.5",
       "notepad:2.5",
-      "msedgewebview2:18.7",
-      "msedgewebview2:23.4"
+      "msedgewebview2:21.3"
     ]
   },
   "failures": []
