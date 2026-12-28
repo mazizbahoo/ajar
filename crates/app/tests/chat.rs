@@ -252,3 +252,28 @@ fn off_means_gone() {
     r.send("palette.query", json!({ "text": "quick ai" }));
     assert!(!r.titles().contains(&"Quick AI".to_string()));
 }
+#[test]
+fn the_widget_lists_the_chats_and_opens_them() {
+    let r = rig(vec![reply("Hello to you.")]);
+    r.app.with(|c| c.run_command(ajar_core::launcher::CommandId::QuickAI));
+    ask(&r, "Hi there");
+    r.until(|r| !streams(r, Surface::Quick) && chats(r) == ["Is it so"]);
+    r.app.with(|c| c.hide_palette(false));
+    let zones = ["Europe/London", "Asia/Tokyo", "America/New_York", "Asia/Dhaka"];
+    let layout = |hide: bool| json!({ "slots": [{ "kind": "chatSessions", "span": 12 }], "hidden": false, "hideTitles": hide, "zones": zones });
+    let card = |hide: bool| {
+        r.app.with(|c| c.set_setting(Key::WidgetLayout, layout(hide)));
+        told(&r, "widgets")["cards"][0]["content"].clone()
+    };
+    card(true);
+    r.app.toggle_palette();
+    r.events();
+    let shown = card(false);
+    assert_eq!((&shown["act"], &shown["rows"][0]["title"], &shown["rows"][0]["says"]), (&json!("chat"), &json!("Is it so"), &Value::Null));
+    let hidden = card(true);
+    assert_eq!(hidden["k"], "status", "a hidden title is nowhere in it: {hidden}");
+    assert!(!hidden.to_string().contains("Is it so"));
+    let id = shown["rows"][0]["id"].clone();
+    r.send("palette.widget", json!({ "kind": "chatSessions", "act": "chat", "value": id }));
+    assert_eq!(texts(&r, Surface::Window), ["Hi there", "Hello to you."]);
+}

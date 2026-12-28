@@ -1,6 +1,8 @@
 use crate::art::{TRAY_DARK, TRAY_LIGHT};
 use crate::shell::Shell;
+use ajar_app::ai::gauge::Gauge;
 use ajar_app::extensions::{TrayItem, TrayMenu};
+use ajar_app::flyout::Kind;
 use ajar_core::brand;
 use ajar_core::l10n::{self, tr};
 use ajar_core::launcher::CommandId;
@@ -10,6 +12,7 @@ use tauri::image::Image;
 use tauri::menu::{IsMenuItem, Menu, MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::AppHandle;
+use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSMICON};
 
 const NOTES_LIGHT: &[u8] = include_bytes!("../icons/notes-light.ico");
 const NOTES_DARK: &[u8] = include_bytes!("../icons/notes-dark.ico");
@@ -84,6 +87,27 @@ pub fn notes_icon(taskbar_dark: bool) -> Image<'static> {
 
 pub fn follow_taskbar(tray: &TrayIcon, taskbar_dark: bool) {
     let _ = tray.set_icon(Some(icon(taskbar_dark)));
+}
+
+/// The ring that fills as an AI plan is used. A click of either button opens its panel.
+pub fn create_usage(app: &AppHandle, shell: &Arc<Shell>, gauge: &Gauge, taskbar_dark: bool) -> tauri::Result<TrayIcon> {
+    let on_click = shell.clone();
+    TrayIconBuilder::with_id("usage")
+        .icon(usage_icon(gauge, taskbar_dark))
+        .tooltip(&gauge.tip)
+        .on_tray_icon_event(move |_, event| {
+            if let TrayIconEvent::Click { button_state: MouseButtonState::Up, rect, .. } = event {
+                let (at, size) = (rect.position.to_physical::<f64>(1.0), rect.size.to_physical::<f64>(1.0));
+                on_click.anchor_flyout([at.x, at.y, size.width, size.height]);
+                on_click.later(|app| app.with(|c| c.toggle_flyout(Kind::Usage)));
+            }
+        })
+        .build(app)
+}
+/// Drawn in the size Windows shows there, so no line of it is smeared.
+pub fn usage_icon(gauge: &Gauge, taskbar_dark: bool) -> Image<'static> {
+    let side = unsafe { GetSystemMetrics(SM_CXSMICON) }.clamp(16, 64) as u32;
+    Image::new_owned(gauge.draw(taskbar_dark, side), side, side)
 }
 
 // ---- Extension commands

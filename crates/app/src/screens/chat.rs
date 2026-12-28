@@ -102,7 +102,7 @@ impl Core {
         self.start_chat(Surface::Quick);
         self.palette.replace(PaletteMode::Ai);
     }
-    fn show_chat_history(&mut self) {
+    pub(crate) fn show_chat_history(&mut self) {
         self.palette.push(PaletteMode::AiHistory);
     }
 }

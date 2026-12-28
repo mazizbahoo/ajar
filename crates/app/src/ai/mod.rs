@@ -5,8 +5,10 @@ pub mod chats;
 pub mod codex;
 pub mod command;
 mod files;
+pub mod gauge;
 pub mod http;
 pub mod state;
+pub(crate) mod usage;
 pub mod view;
 
 use ajar_core::ai::{Event, Tool, ToolCall, ToolResult};

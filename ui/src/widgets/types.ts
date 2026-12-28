@@ -10,12 +10,53 @@ export interface HourView {
   symbol: string;
   temperature: string;
 }
+export interface UsageView {
+  id: string;
+  icon: Icon;
+  title: string;
+  percent: string;
+  used: string;
+  fraction: number;
+  level: 'normal' | 'high' | 'critical';
+  /** The reading may be out of date. */
+  old: boolean;
+  help: string;
+}
 /** Mirrors `crates/app/src/widgets.rs`. */
 export type Content =
   | { k: 'status'; title: string; detail: string; icon: Icon | 'play' | null }
-  | { k: 'weather'; city: string; failed: boolean; first: HourView; sunny: boolean; hours: HourView[]; help: string }
-  | { k: 'clocks'; rows: { id: string; name: string; time: string; day: string | null; help: string }[] }
-  | { k: 'recent'; symbol: string; rows: { id: string; title: string; at: number }[]; dated: boolean }
+  | {
+      k: 'weather';
+      city: string;
+      failed: boolean;
+      first: HourView;
+      sunny: boolean;
+      hours: HourView[];
+      help: string;
+    }
+  | {
+      k: 'clocks';
+      rows: {
+        id: string;
+        name: string;
+        time: string;
+        day: string | null;
+        help: string;
+      }[];
+    }
+  | {
+      k: 'recent';
+      act: 'note' | 'chat';
+      symbol: string;
+      rows: {
+        id: string;
+        title: string;
+        at: number;
+        /** Another symbol, and what it means. */ says?: [string, string] | null;
+      }[];
+      dated: boolean;
+    }
+  | { k: 'usage'; rows: UsageView[]; listed: boolean }
   | {
       k: 'player';
       title: string;
@@ -33,8 +74,22 @@ export type Content =
       icon: Icon;
       span: number;
     }
-  | { k: 'graph'; of: 'network'; wide: boolean; down: [string, string]; up: [string, string]; lines: GraphLine[] }
-  | { k: 'graph'; of: 'cpu' | 'memory'; symbol: string; label: string; texts: [string, string][]; lines: GraphLine[] }
+  | {
+      k: 'graph';
+      of: 'network';
+      wide: boolean;
+      down: [string, string];
+      up: [string, string];
+      lines: GraphLine[];
+    }
+  | {
+      k: 'graph';
+      of: 'cpu' | 'memory';
+      symbol: string;
+      label: string;
+      texts: [string, string][];
+      lines: GraphLine[];
+    }
   /** The two that only stand for a card on the settings page. */
   | { k: 'example'; icon: Icon; title: string; detail: string }
   | { k: 'mini'; icon: Icon; title: string };

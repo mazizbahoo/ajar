@@ -90,6 +90,8 @@ export interface Line {
   value?: string;
   tall?: boolean;
   /** Blurred until it is clicked. */
+  /** What is left of something, on a bar and in words. */
+  meter?: { fraction: number; text: string };
   redacted?: { text: string; show: string; hide: string };
   controls: Control[];
 }

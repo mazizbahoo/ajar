@@ -13,6 +13,7 @@ pub mod installed;
 pub mod installed_stream;
 pub mod instructions;
 pub mod live;
+pub mod plan_usage;
 pub mod policy;
 pub mod presets;
 pub mod references;

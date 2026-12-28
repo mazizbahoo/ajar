@@ -3,6 +3,7 @@
 use crate::menu::{Menu, MenuItem};
 use crate::notes::NotesSource;
 use crate::{calculator, Core};
+use ajar_core::ai::chat::Conversation;
 use ajar_core::calc::{date, Zone};
 use ajar_core::launcher::{CommandId, Icon, IconTint};
 use ajar_core::notes::{Repository, Summary};
@@ -19,6 +20,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
+use uuid::Uuid;
 
 const FORECAST: &str = "widget-forecast.json";
 const NOTES_EVERY: f64 = 30.0;
@@ -76,6 +78,8 @@ struct MenuSource {
 pub struct Widgets {
     /// The palette's window has scrolled the row out of sight.
     out_of_sight: bool,
+    /// The cards the user has before them.
+    seen: BTreeSet<Widget>,
     nav: Option<Navigation>,
     slots: HashSet<Widget>,
     pages: BTreeMap<Widget, usize>,
@@ -245,6 +249,7 @@ impl Core {
         } else if !has_notes {
             self.widgets.listed = None;
         }
+        self.widgets.seen.clone_from(&kinds);
         if has_notes && self.now() >= self.widgets.notes_due {
             self.list_notes_for_widget();
         }
@@ -270,6 +275,7 @@ impl Core {
             }
             self.later(Duration::from_secs_f64(wait), |c| c.widgets.ticking = false);
         }
+        self.sync_usage();
         self.publish_widgets(&layout);
     }
     fn watch_widget_layout(&mut self, layout: &Layout) {
@@ -431,6 +437,7 @@ impl Core {
         match kind {
             Widget::Weather => if span <= 4 { 1 } else { (span - 2).min(9) },
             Widget::Agenda => if span == 3 { 1 } else { columns * 2 },
+            Widget::AiUsage if self.usage_shown().len() > 4 => columns * 2,
             Widget::AiUsage => (span / 2).min(4),
             Widget::Notes | Widget::ChatSessions => columns * 2,
             Widget::WorldClocks | Widget::Extension(..) => columns * 3,
@@ -446,6 +453,8 @@ impl Core {
             Widget::Weather => self.hours_left().len(),
             Widget::WorldClocks => layout.zones.len(),
             Widget::Notes if !layout.hide_titles => self.widget_notes().len(),
+            Widget::ChatSessions if !layout.hide_titles => self.ai.history.conversations.len(),
+            Widget::AiUsage => self.usage_shown().len(),
             _ => return 1,
         };
         count.div_ceil(self.widget_capacity(kind)).clamp(1, 4)
@@ -491,6 +500,16 @@ impl Core {
     fn first_zone(&self) -> Option<Zone> {
         let layout = self.widget_layout();
         self.on_page(&layout.zones, &Widget::WorldClocks).first().and_then(|z| Zone::get(z))
+    }
+    fn show_widget_chat(&mut self, id: &str) {
+        let id = Uuid::parse_str(id).ok().filter(|id| self.ai.history.get(*id).is_some());
+        if let Some(id) = id.filter(|_| self.defaults.bool(Key::AiEnabled)) {
+            self.open_in_chat_window(id);
+        }
+    }
+    /// Whether the user has this card before them now.
+    pub(crate) fn sees_widget(&self, kind: &Widget) -> bool {
+        self.widgets.seen.contains(kind)
     }
     fn show_widget_note(&mut self, id: &str, folder: &Path) {
         let is_there = folder == self.notes_folder() && self.widget_notes().iter().any(|n| n.id == id);
@@ -546,6 +565,8 @@ impl Core {
             Widget::Notes if self.widget_notes_failed() => tr!("Retry"),
             Widget::Notes => ajar_core::l10n::name(CommandId::SearchNotes.name()),
             Widget::ChatSessions => tr!("Chat History"),
+            Widget::AiUsage if self.usage_providers().is_empty() => ajar_core::l10n::tr(SettingsTab::Ai.title()),
+            Widget::AiUsage => tr!("Refresh"),
             Widget::NowPlaying => match &self.widgets.playback.state {
                 Playback::Loading => tr!("Loading…"),
                 Playback::Idle => tr!("Open Media Player"),
@@ -572,6 +593,9 @@ impl Core {
             }
             Widget::Notes if self.widget_notes_failed() => self.widgets.notes_due = 0.0,
             Widget::Notes => self.run_command(CommandId::SearchNotes),
+            Widget::AiUsage if self.usage_providers().is_empty() => self.show_widget_settings(SettingsTab::Ai),
+            Widget::AiUsage => self.refresh_usage(false),
+            Widget::ChatSessions => self.show_chat_history(),
             Widget::NowPlaying => {
                 let shown = self.widgets.playback.state.clone();
                 self.control_player(&shown, Command::Toggle);
@@ -658,6 +682,15 @@ impl Core {
                         }
                     }
                 }
+                Widget::ChatSessions if !layout.hide_titles => {
+                    for chat in self.on_page(&self.ai.history.conversations, kind) {
+                        let id = chat.id.to_string();
+                        items.push(item(chat.display_title().to_owned(), "bubble.left", Box::new(move |c| c.show_widget_chat(&id))));
+                    }
+                }
+                Widget::AiUsage => {
+                    items.push(item(ajar_core::l10n::tr(SettingsTab::Ai.title()), "gearshape", Box::new(Core::show_usage_settings)));
+                }
                 Widget::NowPlaying => {
                     let commands = shown.track().map(|t| t.commands.clone()).unwrap_or_default();
                     let both = [
@@ -731,6 +764,7 @@ impl Core {
             "page" => self.turn_widget(&kind, args["value"].as_i64()?.signum() as isize),
             "zone" => self.copy_time(&Zone::get(text?)?),
             "note" => self.show_widget_note(text?, &self.notes_folder()),
+            "chat" => self.show_widget_chat(text?),
             "player" => {
                 let shown = self.widgets.playback.state.clone();
                 let command = match text? {
@@ -801,12 +835,38 @@ impl Core {
                 };
                 let rows: Vec<Value> = self.on_page(items, kind).iter().map(row).collect();
                 let dated = matches!(span, 4 | 8);
-                json!({ "k": "recent", "symbol": kind.symbol(), "rows": rows, "dated": dated })
+                json!({ "k": "recent", "act": "note", "symbol": kind.symbol(), "rows": rows, "dated": dated })
+            }
+            Widget::ChatSessions => {
+                let items = &self.ai.history.conversations;
+                if let Some(status) = Status::recent(kind, items.len(), layout.hide_titles) {
+                    return placeholder(kind, status);
+                }
+                let replying = self.ai.chats.answering();
+                let row = |c: &Conversation| {
+                    let symbol = replying.contains(&c.id).then(|| ["ellipsis.bubble.fill".to_owned(), tr!("Replying")]);
+                    json!({ "id": c.id, "title": c.display_title(), "at": c.updated_at, "says": symbol })
+                };
+                let rows: Vec<Value> = self.on_page(items, kind).iter().map(row).collect();
+                json!({ "k": "recent", "act": "chat", "symbol": kind.symbol(), "rows": rows, "dated": matches!(span, 4 | 8) })
+            }
+            Widget::AiUsage => {
+                let all = self.usage_shown();
+                if all.is_empty() {
+                    return placeholder(kind, if self.is_reading_usage() {
+                        Status::loading(kind.title(), Some(tr!("Checking usage…")))
+                    } else if self.usage_providers().is_empty() {
+                        Status::no_usage()
+                    } else {
+                        Status::retry(tr!("Couldn't read usage"))
+                    });
+                }
+                let rows: Vec<Value> = self.on_page(&all, kind).iter().map(|s| self.usage_view(s)).collect();
+                json!({ "k": "usage", "rows": rows, "listed": all.len() > 4 })
             }
             Widget::NowPlaying => self.player_card(span),
             Widget::Network | Widget::Memory | Widget::Cpu => graph(kind, &self.widgets.history.points, span, self.calc.region.percent),
             Widget::Agenda => placeholder(kind, Status::no_events()),
-            Widget::ChatSessions => placeholder(kind, Status::no_chats()),
             _ => placeholder(kind, Status::no_usage()),
         }
     }

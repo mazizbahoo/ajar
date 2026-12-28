@@ -11,6 +11,7 @@ pub mod deep_links;
 pub mod dialog;
 pub mod extensions;
 pub mod files;
+pub mod flyout;
 pub mod hotkeys;
 pub mod mcp;
 pub mod media;
@@ -84,6 +85,8 @@ pub trait Host: Send + Sync + 'static {
     fn show_tray(&self, on: bool);
     /// The same for the icon of the notes.
     fn show_notes_tray(&self, on: bool);
+    /// The ring that fills as an AI plan is used, or nothing to take it away.
+    fn show_usage_tray(&self, gauge: Option<ai::gauge::Gauge>);
     /// The icons of extension commands there, all of them each time.
     fn show_command_trays(&self, items: Vec<extensions::TrayItem>);
     /// Gives the note's window the height of its text, or its own where there is none, but never less than `room`.
@@ -213,6 +216,8 @@ pub struct Core {
     pub(crate) sync: sync::Sync,
     pub(crate) backup: backup::Backup,
     pub ai: ai::state::Ai,
+    usage: ai::usage::Usage,
+    flyout: flyout::Flyout,
     pub mcp: mcp::Mcp,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
@@ -293,6 +298,8 @@ impl App {
                 extensions: extensions::Extensions::new(data.path()),
                 sync: Default::default(),
                 ai: ai::state::Ai::new(data.path(), now),
+                usage: Default::default(),
+                flyout: Default::default(),
                 mcp: Default::default(),
                 defaults,
                 ranking,
@@ -388,6 +395,7 @@ impl App {
         c.sync_onboarding();
         c.sync_notes();
         c.sync_chat_window();
+        c.sync_flyout();
         c.sync_settings_file();
         c.sync_changes();
         for (now, was) in c.files().into_iter().zip(before) {
@@ -960,6 +968,9 @@ impl Core {
         }
         if let Some(rest) = command.strip_prefix("chat.") {
             return self.chat_intent(window, rest, &args).ok_or_else(bad);
+        }
+        if let Some(rest) = command.strip_prefix("flyout.") {
+            return self.flyout_intent(rest, &args).ok_or_else(bad);
         }
         if let Some(rest) = command.strip_prefix("output.") {
             return self.output_intent(rest).ok_or_else(bad);

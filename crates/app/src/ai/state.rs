@@ -400,6 +400,7 @@ impl Core {
                     }
                 }
                 c.ai.statuses.insert(kind, status);
+                c.command_checked(kind);
             },
         );
     }

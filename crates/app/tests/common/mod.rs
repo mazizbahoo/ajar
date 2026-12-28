@@ -56,6 +56,10 @@ impl Host for Shell {
     fn show_tray(&self, on: bool) {
         self.0.lock().unwrap().push(format!("tray {on}"));
     }
+    fn show_usage_tray(&self, gauge: Option<ajar_app::ai::gauge::Gauge>) {
+        let says = gauge.map_or("none".into(), |g| format!("{} {:.2} {:?}", g.tip, g.fraction, g.level));
+        self.0.lock().unwrap().push(format!("usage tray {says}"));
+    }
     fn show_notes_tray(&self, on: bool) {
         self.0.lock().unwrap().push(format!("notes tray {on}"));
     }

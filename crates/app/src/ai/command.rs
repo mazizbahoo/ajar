@@ -4,7 +4,7 @@ use super::bridge::Bridge;
 use super::{Consent, Out, Toolbox};
 use ajar_core::ai::installed::{self, Account, Command, Launch, Model, Phase, Status, TurnFiles};
 use ajar_core::ai::installed_stream::decode;
-use ajar_core::ai::{attachments, servers, Event, Image, Installed, Request, Role, ToolServer, Trouble};
+use ajar_core::ai::{attachments, plan_usage, servers, Event, Image, Installed, Request, Role, ToolServer, Trouble};
 use ajar_core::{brand, tr};
 use ajar_platform::commands::Stop;
 use ajar_platform::process::{Heard, Start, Talk};
@@ -182,6 +182,15 @@ fn open_code_models(p: &dyn Platform, own: &Start) -> Option<Vec<Model>> {
         }
         std::thread::sleep(Duration::from_millis(50));
     }
+}
+
+/// How much of the plan is used. Claude answers without a turn, once the user's own hooks ran.
+pub fn claude_usage(program: &Path, launch: &Launch, folder: &Path) -> plan_usage::Reading {
+    let _ = std::fs::create_dir_all(folder);
+    let own = start(program, installed::claude_control_words(has_managed_policy()), folder, users(launch, Installed::Claude));
+    let answered = |line: &str| line.is_empty() || plan_usage::is_claude_answer(line);
+    let (_, said) = asked(&own, Some(plan_usage::claude_request()), Duration::from_secs(30), &answered);
+    plan_usage::claude(&said)
 }
 
 /// Claude names its own sessions, which costs one small question and no turn.

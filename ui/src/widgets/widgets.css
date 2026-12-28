@@ -413,6 +413,92 @@
   stroke-linecap: round;
 }
 
+.widget-usage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+.widget-usage-gauge {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.widget-usage-gauge > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+.widget-usage-gauge b {
+  font: var(--type-bar-weight) var(--type-bar-size) / 1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.widget-ring {
+  --level: var(--color-text-primary);
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(32px * var(--scale));
+  height: calc(32px * var(--scale));
+}
+[data-level='high'] .widget-ring,
+.widget-usage-row[data-level='high'] b {
+  --level: var(--color-warning);
+}
+[data-level='critical'] .widget-ring,
+.widget-usage-row[data-level='critical'] b {
+  --level: var(--color-destructive);
+}
+.widget-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.widget-ring circle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  stroke-width: 2.5;
+}
+.widget-ring .on {
+  stroke: var(--level);
+  stroke-linecap: round;
+}
+.widget-usage-mark {
+  position: relative;
+  flex: none;
+}
+.widget-usage-mark .brand-mark {
+  width: calc(15px * var(--scale));
+  height: calc(15px * var(--scale));
+}
+.widget-usage-mark > .symbol {
+  position: absolute;
+  right: calc(-1 * var(--space-xs));
+  bottom: calc(-1 * var(--space-xxs));
+  color: var(--color-warning);
+}
+.widget-usage-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.widget-usage-row b {
+  color: var(--level, var(--color-text-primary));
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.widget-recent[data-of='chat'] > .symbol {
+  color: var(--focus-edge, var(--color-primary-action));
+}
+
 .widget-example,
 .widget-mini {
   display: flex;

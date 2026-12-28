@@ -10,6 +10,7 @@ use ajar_core::ai::brand::Brand;
 use ajar_core::ai::connection::{check_address, check_headers, is_loopback, resolve_key, same_destination, KeyOutcome};
 use ajar_core::ai::discovery::{self, Footer, Model, Problem, State};
 use ajar_core::ai::installed::{is_variable_name, Effort, Phase};
+use ajar_core::ai::plan_usage::duration_text;
 use ajar_core::ai::policy::{NewChatAfter, OpensTo, Retention};
 use ajar_core::ai::presets::{Preset, SYMBOL};
 use ajar_core::ai::routes::{kept_variables, opens_to, Routes};
@@ -1219,6 +1220,16 @@ impl Page<'_> {
                 Some(plan) => line.text(plan),
                 None => line,
             });
+        }
+        for w in c.known_limits(kind) {
+            let left = (100.0 - w.used).round();
+            let now = c.now();
+            let mut line = Line::item(&format!("limit:{}", w.id), w.title.clone())
+                .with("meter", json!({ "fraction": left / 100.0, "text": tr!("%@% left", (left as i64).to_string()) }));
+            if let Some(at) = w.resets_at {
+                line = line.sub(tr!("Resets %@", duration_text(at - now)));
+            }
+            self.line(line);
         }
         if let Some(path) = &status.executable {
             let path = raycast::short(path, &c.cx.platform.home_folder());

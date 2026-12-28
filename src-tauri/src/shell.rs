@@ -4,6 +4,7 @@
 use crate::windows_::{Dialog, Hud, Overlay, Palette, Preview};
 use crate::notes::NotesWindow;
 use crate::{drag, drop, framed, intro, tray};
+use ajar_app::ai::gauge::Gauge;
 use ajar_app::extensions::TrayItem;
 use ajar_app::deep_links::link_in;
 use ajar_app::view::Look;
@@ -47,6 +48,10 @@ pub struct Shell {
     previews: AtomicU64,
     /// And with every height the note's window is to take.
     fits: AtomicU64,
+    /// And with every panel an icon opened.
+    flyouts: AtomicU64,
+    /// The icon it hangs from, in the screen's own pixels.
+    anchor: Mutex<[f64; 4]>,
 }
 
 thread_local! {
@@ -56,11 +61,13 @@ thread_local! {
     static PREVIEW: RefCell<Option<Preview>> = const { RefCell::new(None) };
     static DIALOG: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static QUICK_LOOK: RefCell<Option<Dialog>> = const { RefCell::new(None) };
+    static FLYOUT: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
     static NOTES: RefCell<Option<NotesWindow>> = const { RefCell::new(None) };
     /// Of extension commands, by the item's id, with what each shows.
     static COMMAND_TRAYS: RefCell<tray::Commands> = RefCell::default();
     static NOTES_TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
+    static USAGE_TRAY: RefCell<Option<(TrayIcon, Gauge)>> = const { RefCell::new(None) };
 }
 
 /// Hands the main thread's palette to `f`, waking it first if it slept.
@@ -114,6 +121,10 @@ impl Shell {
     pub fn later(&self, job: impl FnOnce(&Arc<App>) + Send + 'static) {
         let _ = self.jobs.send(Box::new(job));
     }
+    /// Where the icon is that was just clicked.
+    pub fn anchor_flyout(&self, icon: [f64; 4]) {
+        *self.anchor.lock().unwrap() = icon;
+    }
     pub fn palette_crossed(self: &Arc<Self>, scale: f64) {
         self.on_main(move |s| with_palette(&s.handle, false, |p| p.rescale(scale, s.translucent.load(Ordering::SeqCst))));
     }
@@ -144,6 +155,14 @@ impl Host for Bridge {
         }
         if window == "dialog" {
             return overlay_window(&self.0, "dialog", message);
+        }
+        if window == "flyout" {
+            // Kept for good only while the core has something in it.
+            let is_there = self.0.channels.lock().unwrap().contains_key("flyout") || self.0.waiting.lock().unwrap().contains_key("flyout");
+            if is_there || !message["payload"].is_null() {
+                overlay_window(&self.0, "flyout", message);
+            }
+            return;
         }
         if window == "quicklook" {
             // Nothing to close where nothing was opened.
@@ -251,6 +270,7 @@ impl Host for Bridge {
                 }
             });
             NOTES_TRAY.with(|t| t.borrow().as_ref().map(|t| t.set_icon(Some(tray::notes_icon(taskbar_dark)))));
+            USAGE_TRAY.with(|t| t.borrow().as_ref().map(|(t, g)| t.set_icon(Some(tray::usage_icon(g, taskbar_dark)))));
             s.taskbar_dark.store(taskbar_dark, Ordering::SeqCst);
         });
     }
@@ -271,6 +291,28 @@ impl Host for Bridge {
                 s.handle.remove_tray_by_id("notes");
                 NOTES_TRAY.with(|t| t.borrow_mut().take());
             }
+        });
+    }
+    fn show_usage_tray(&self, gauge: Option<Gauge>) {
+        self.0.on_main(move |s| {
+            let dark = s.taskbar_dark.load(Ordering::SeqCst);
+            let Some(gauge) = gauge else {
+                s.handle.remove_tray_by_id("usage");
+                return USAGE_TRAY.with(|t| drop(t.borrow_mut().take()));
+            };
+            USAGE_TRAY.with(|cell| {
+                let mut cell = cell.borrow_mut();
+                if let Some((icon, now)) = &mut *cell {
+                    let _ = icon.set_icon(Some(tray::usage_icon(&gauge, dark)));
+                    let _ = icon.set_tooltip(Some(&gauge.tip));
+                    *now = gauge;
+                } else {
+                    match tray::create_usage(&s.handle, s, &gauge, dark) {
+                        Ok(icon) => *cell = Some((icon, gauge)),
+                        Err(e) => eprintln!("usage tray: {e}"),
+                    }
+                }
+            });
         });
     }
     fn show_command_trays(&self, items: Vec<TrayItem>) {
@@ -361,6 +403,9 @@ fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
     if label == "hud" {
         shell.readouts.fetch_add(1, Ordering::SeqCst);
     }
+    if label == "flyout" {
+        shell.flyouts.fetch_add(1, Ordering::SeqCst);
+    }
     if let Some(channel) = channels.get(label) {
         let _ = channel.send(message);
         return;
@@ -418,10 +463,10 @@ fn with_dialog(label: &str, f: impl FnOnce(&mut Dialog)) {
     }
 }
 fn cell(label: &str) -> &'static std::thread::LocalKey<RefCell<Option<Dialog>>> {
-    if label == "quicklook" {
-        &QUICK_LOOK
-    } else {
-        &DIALOG
+    match label {
+        "quicklook" => &QUICK_LOOK,
+        "flyout" => &FLYOUT,
+        _ => &DIALOG,
     }
 }
 
@@ -460,7 +505,7 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
     let shell = shell.inner().clone();
     let label = window.label().to_owned();
     let is_dialog = label == "dialog" || label == "quicklook";
-    if !is_dialog && label != "hud" && label != "preview" {
+    if !is_dialog && !matches!(label.as_str(), "hud" | "preview" | "flyout") {
         return;
     }
     shell.clone().on_main(move |s| {
@@ -470,6 +515,12 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
             if size.width <= 0.0 {
                 // The palette under it goes on where it was.
                 with_palette(&s.handle, false, |p| p.refocus());
+            }
+        } else if label == "flyout" {
+            let anchor = *s.anchor.lock().unwrap();
+            with_dialog(&label, |d| if size.width > 0.0 { d.hang(size, anchor, translucent, animated) } else { d.hide() });
+            if size.width <= 0.0 {
+                forget_later(s, "flyout", |s| &s.flyouts, || FLYOUT.with(|f| f.borrow_mut().take()).map(|f| f.window));
             }
         } else if label == "preview" {
             preview_says(s, size, translucent, animated);
@@ -711,6 +762,7 @@ pub fn run() {
                         shell.later(|app| drop(app.handle("quicklook", "quicklook.blur", Value::Null)))
                     }
                     "dialog" => shell.later(|app| app.with(|c| c.dismiss_dialog())),
+                    "flyout" => shell.later(|app| drop(app.handle("flyout", "flyout.close", Value::Null))),
                     _ => {}
                 }
             }
@@ -731,6 +783,8 @@ pub fn run() {
                 readouts: AtomicU64::new(0),
                 previews: AtomicU64::new(0),
                 fits: AtomicU64::new(0),
+                flyouts: AtomicU64::new(0),
+                anchor: Mutex::new([0.0; 4]),
             });
             tauri.manage(shell.clone());
             let version = tauri.package_info().version.to_string();

@@ -1,8 +1,10 @@
 //! The page of the widgets: the row as it stands, what each card needs to know, and the ones there are to add.
 
 use super::{Line, Page};
+use crate::ai::usage::Shown;
 use crate::widgets::{graph, placeholder};
 use crate::Core;
+use ajar_core::ai::plan_usage::{self, Provider};
 use ajar_core::calc::{date, Zone};
 use ajar_core::launcher::entry::Icon;
 use ajar_core::launcher::IconTint;
@@ -293,6 +295,10 @@ fn sample(c: &Core, kind: &Widget, small: bool) -> Value {
             let rows = [("London", "09:00"), ("Tokyo", "18:00"), ("New York", "04:00")]
                 .map(|(name, time)| json!({ "id": name, "name": name, "time": time, "day": null, "help": name }));
             json!({ "k": "clocks", "rows": rows })
+        }
+        Widget::AiUsage => {
+            let of = Shown { provider: Provider::Claude, window: plan_usage::sample(), status: None };
+            json!({ "k": "usage", "listed": false, "rows": [c.usage_view(&of)] })
         }
         Widget::Weather => json!({
             "k": "weather", "city": "Dhaka", "failed": false, "sunny": true, "hours": [], "help": "",

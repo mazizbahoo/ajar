@@ -386,3 +386,15 @@ changed on its Advanced page. Only a loopback address is taken, and an unreachab
 **Secrets for tools Codex starts.** `ajar.exe --mcp-relay` hands them over by environment, so a key never stands on a command line.
 
 **Credentials on Windows.** Where the original says Keychain, keys, headers and tokens go to Windows Credential Manager, never to settings or backups.
+
+**Plan usage opens a panel of our own, not a native menu.** A Windows menu can't hold meters or two lines in a row. The panel is one window that hangs from the icon, and the calendar will use the same.
+"Menu bar" reads "system tray" everywhere, and the original's submenu opens in place. After sleep the next reading comes within three minutes, for we ask Windows for no wake event.
+
+**Mathematics becomes MathML with `temml`, in the interface.** The browser part of Windows draws MathML itself, so no fonts or styles of a formula library are shipped.
+Markdown, code colours and find work in the interface too, where the text is shown; the core sends plain text.
+
+**Chats also take `ps1`, `bat` and `cmd` files as text.** They are to Windows what shell scripts are to the original.
+HEIC pictures are refused with the usual sentence, for Windows has no decoder for them unless the user installs one.
+
+**An MCP stream over HTTP is left once its answer came.** The original keeps it open for messages nothing uses.
+The count of a server's tools is told in singular and plural, which the original leaves out.

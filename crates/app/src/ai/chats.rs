@@ -246,6 +246,8 @@ impl Core {
         }
     }
     fn reply_is_over(&mut self, key: u64) {
+        let model = self.ai.chats.get(key).and_then(|chat| self.ai.model(chat));
+        self.usage_after_reply(model.as_ref());
         self.name_chat(key);
         self.ai.chats.tidy();
     }

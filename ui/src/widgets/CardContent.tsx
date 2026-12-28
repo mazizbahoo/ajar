@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { bridge } from '../bridge';
 import { IconView } from '../IconView';
 import { Symbol } from '../Symbol';
-import type { Content, GraphLine, HourView } from './types';
+import type { Content, GraphLine, HourView, UsageView } from './types';
 import './widgets.css';
 
 type Of<K extends Content['k']> = Extract<Content, { k: K }>;
@@ -33,14 +33,47 @@ export function CardContent({ content: c, act }: { content: Content; act: Act })
       return (
         <Columns items={c.rows} rows={2}>
           {(r) => (
-            <button key={r.id} className="widget-recent" title={r.title} tabIndex={-1} onClick={() => act('note', r.id)}>
-              <Symbol name={c.symbol} size={px(13)} />
+            <button key={r.id} className="widget-recent" title={r.title} tabIndex={-1} data-of={c.act} aria-label={r.says ? `${r.says[1]} · ${r.title}` : undefined} onClick={() => act(c.act, r.id)}>
+              <Symbol name={r.says?.[0] ?? c.symbol} size={px(13)} />
               <span className="cut">{r.title}</span>
               <span className="spacer" />
               {c.dated && <Ago at={r.at} />}
             </button>
           )}
         </Columns>
+      );
+    case 'usage':
+      return (
+        <button className="widget-usage" tabIndex={-1} onClick={() => act('activate')}>
+          {c.listed ? (
+            <Columns items={c.rows} rows={2}>
+              {(r) => (
+                <span key={r.id} className="widget-usage-row" title={r.help} data-level={r.level}>
+                  <UsageMark of={r} />
+                  <span className="cut">{r.title}</span>
+                  <span className="spacer" />
+                  <b>{r.percent}</b>
+                </span>
+              )}
+            </Columns>
+          ) : (
+            c.rows.map((r) => (
+              <span key={r.id} className="widget-usage-gauge" title={r.help} data-level={r.level}>
+                <span className="widget-ring">
+                  <svg viewBox="0 0 32 32" aria-hidden>
+                    <circle cx="16" cy="16" r="14.75" />
+                    {r.fraction > 0 && <circle className="on" cx="16" cy="16" r="14.75" pathLength="1" strokeDasharray={`${r.fraction} 1`} />}
+                  </svg>
+                  <UsageMark of={r} />
+                </span>
+                <span>
+                  <b className="cut">{c.rows.length === 1 ? r.used : r.percent}</b>
+                  <small className="dim cut">{r.title}</small>
+                </span>
+              </span>
+            ))
+          )}
+        </button>
       );
     case 'player':
       return <Player c={c} act={act} />;
@@ -73,6 +106,15 @@ export function CardContent({ content: c, act }: { content: Content; act: Act })
         </span>
       );
   }
+}
+
+function UsageMark({ of }: { of: UsageView }) {
+  return (
+    <span className="widget-usage-mark">
+      <IconView icon={of.icon} />
+      {of.old && <Symbol name="exclamationmark.circle.fill" size={px(10)} />}
+    </span>
+  );
 }
 
 /** Fills one column after the other, with a line between them. */
@@ -164,14 +206,21 @@ type DurationFormat = new (locale: string, options: { style: 'short' }) => { for
 function Ago({ at }: { at: number }) {
   const recent = Date.now() / 1000 - at < 3600;
   let left = Math.max(0, Math.floor(useNow(recent ? 1 : 60) - at));
-  const first = Math.max(0, UNITS.findIndex(([, size]) => left >= size));
+  const first = Math.max(
+    0,
+    UNITS.findIndex(([, size]) => left >= size),
+  );
   const parts: Parts = {};
   for (const [unit, size] of left ? UNITS.slice(first, first + 2) : UNITS.slice(-1)) {
     if (left >= size || !left) parts[unit] = Math.floor(left / size);
     left %= size;
   }
   const Format = (Intl as unknown as { DurationFormat?: DurationFormat }).DurationFormat;
-  const text = Format ? new Format(document.documentElement.lang || 'en', { style: 'short' }).format(parts) : '';
+  const text = Format
+    ? new Format(document.documentElement.lang || 'en', {
+        style: 'short',
+      }).format(parts)
+    : '';
   return <small className="dim">{text || (Format ? '0 sec' : '')}</small>;
 }
 
@@ -201,9 +250,7 @@ function Player({ c, act }: { c: Of<'player'>; act: Act }) {
           <b data-lines={c.span === 4 ? 2 : 1}>{c.title}</b>
           {both && c.duration > 0 && <Timeline c={c} />}
         </span>
-        <span className="widget-art">
-          {c.art ? <img src={bridge.iconUrl(c.art, Math.ceil(44 * devicePixelRatio))} alt="" draggable={false} /> : <IconView icon={c.icon} points={44} />}
-        </span>
+        <span className="widget-art">{c.art ? <img src={bridge.iconUrl(c.art, Math.ceil(44 * devicePixelRatio))} alt="" draggable={false} /> : <IconView icon={c.icon} points={44} />}</span>
       </button>
     </span>
   );

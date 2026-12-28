@@ -17,7 +17,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-ai-ai-chat | AI Chat | ai | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
 | F-ai-palette-integration | Palette integration | ai | to do | – |
 | F-ai-installed-commands | Installed commands | ai | to do | – |
-| F-ai-plan-usage-in-the-menu-bar | Plan usage in the menu bar | ai | to do | – |
+| F-ai-plan-usage-in-the-menu-bar | Plan usage in the menu bar | ai | done | crates/app/tests/plan_usage.rs, crates/core/tests/plan_usage.rs, shots-usage.mjs; the icon itself needs a check on real hardware |
 | F-ai-web-search-and-attachments | Web search and attachments | ai | to do | – |
 | F-ai-chat-presets | Chat presets | ai | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | F-ai-settings-and-backup-boundary | Settings and backup boundary | ai | to do | – |
@@ -258,7 +258,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-updates-releasing-into-it | Releasing into it | updates | to do | – |
 | F-widgets-arrange-a-row | Arrange a row | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | F-widgets-keyboard-and-pointer | Keyboard and pointer | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
-| F-widgets-sources-and-lifetimes | Sources and lifetimes | widgets | partial | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs; agenda, AI usage and chats come with stage 6 |
+| F-widgets-sources-and-lifetimes | Sources and lifetimes | widgets | partial | crates/app/tests/widgets.rs, plan_usage.rs, chat.rs, shots-widgets.mjs, shots-usage.mjs; the agenda comes with the calendar |
 | F-widgets-extension-lists-in-tinycast-dev | Extension lists in Tinycast Dev | widgets | impossible | Only the original's development builds have it |
 | F-widgets-flight-tracker | Flight Tracker | widgets | impossible | Its flights come from a server run for the original alone (DECISIONS.md) |
 | F-window-layouts-geometry | Geometry | window-layouts | done | core/tests/window_layouts.rs |
@@ -377,8 +377,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-aiWebSearch | aiWebSearch | – | to do | – |
 | S-aiChoices | aiChoices | – | to do | – |
 | S-aiExpandsReasoning | aiExpandsReasoning | – | to do | – |
-| S-aiUsageMenuBar | aiUsageMenuBar | – | to do | – |
-| S-aiUsageAlerts | aiUsageAlerts | – | to do | – |
+| S-aiUsageMenuBar | aiUsageMenuBar | – | done | crates/app/tests/plan_usage.rs, crates/core/tests/plan_usage.rs, shots-usage.mjs; the icon itself needs a check on real hardware |
+| S-aiUsageAlerts | aiUsageAlerts | – | done | crates/app/tests/plan_usage.rs, crates/core/tests/plan_usage.rs, shots-usage.mjs; the icon itself needs a check on real hardware |
 | S-aiSystemPrompt | aiSystemPrompt | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-aiSystemPromptEnabled | aiSystemPromptEnabled | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-aiRetention | aiRetentionDays | – | to do | – |

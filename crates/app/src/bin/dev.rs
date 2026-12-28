@@ -34,6 +34,7 @@ impl Host for Browser {
     fn look_changed(&self, _: &Look, _: &Appearance) {}
     fn show_tray(&self, _: bool) {}
     fn show_notes_tray(&self, _: bool) {}
+    fn show_usage_tray(&self, _: Option<ajar_app::ai::gauge::Gauge>) {}
     fn show_command_trays(&self, _: Vec<ajar_app::extensions::TrayItem>) {}
     fn fit_notes(&self, height: Option<f64>, room: f64) {
         self.emit("notes", "fit", json!({ "height": height, "room": room }));
@@ -106,6 +107,10 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
             }
             "dev.show" => {
                 app.with(|c| c.show_palette(Default::default(), true, None));
+                json!({ "ok": null })
+            }
+            "dev.flyout" => {
+                app.with(|c| c.toggle_flyout(ajar_app::flyout::Kind::Usage));
                 json!({ "ok": null })
             }
             "dev.said" => json!({ "ok": ajar_core::l10n::all_said() }),

@@ -53,9 +53,7 @@ export function Settings(_: { look: Look }) {
           <Sidebar way={way} />
           <Detail key={page.tab} page={page} way={way} />
         </div>
-        {editing && (
-          <Panel key={editing.id} editing={editing} />
-        )}
+        {editing && <Panel key={editing.id} editing={editing} />}
         {recording && <Recorder recording={recording} />}
       </div>
     </Words>
@@ -231,9 +229,7 @@ function Detail({ page, way }: { page: Page; way: Way }) {
 function light(view: HTMLElement, { section, row }: { section: string | null; row: string | null }) {
   const groups = [...view.querySelectorAll<HTMLElement>('.settings-group')].filter((g) => g.dataset.name === section);
   const rows = groups.flatMap((g) => [...g.querySelectorAll<HTMLElement>('[data-row]')]);
-  const target = row
-    ? rows.find((r) => r.dataset.row === row)
-    : (groups.map((g) => g.querySelector<HTMLElement>('h2')).find((h) => h) ?? groups[0]);
+  const target = row ? rows.find((r) => r.dataset.row === row) : (groups.map((g) => g.querySelector<HTMLElement>('h2')).find((h) => h) ?? groups[0]);
   if (!target) return;
   const box = target.getBoundingClientRect();
   const from = view.scrollTop;
@@ -360,6 +356,14 @@ export function LineView({ line: l }: { line: Line }) {
           {l.redacted && <Redacted {...l.redacted} />}
         </span>
       )}
+      {l.meter && (
+        <span className="settings-meter">
+          <i>
+            <i style={{ width: `${l.meter.fraction * 100}%` }} />
+          </i>
+          {l.meter.text}
+        </span>
+      )}
       <Controls line={l} only={first ? l.controls.slice(1) : undefined} />
     </div>
   );
@@ -385,15 +389,7 @@ function Filter({ line }: { line: Line }) {
   return (
     <div className="settings-line" data-kind="filter" onClick={() => field.current?.focus()}>
       <Symbol name="magnifyingglass" size={13} />
-      <input
-        ref={field}
-        value={text}
-        placeholder={line.prompt}
-        aria-label={line.prompt}
-        spellCheck={false}
-        onChange={(e) => set(e.target.value)}
-        onKeyDown={(e) => e.key === 'Escape' && set('')}
-      />
+      <input ref={field} value={text} placeholder={line.prompt} aria-label={line.prompt} spellCheck={false} onChange={(e) => set(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && set('')} />
       {text && (
         <button className="settings-clear" onClick={() => set('')}>
           <Symbol name="xmark.circle.fill" size={14} />

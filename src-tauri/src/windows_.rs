@@ -252,12 +252,18 @@ impl Dialog {
         Ok(Self { window, backdrop, shown: false })
     }
     pub fn show(&mut self, o: Overlay, translucent: bool, animated: bool) {
-        let (Ok(hwnd), Some(d)) = (self.window.hwnd(), Display::under_cursor()) else { return };
+        let Some(d) = Display::under_cursor() else { return };
+        // An exactly centred dialog reads low, so it stands a little above the middle.
+        let at = Point { x: d.work.mid_x() - o.width / 2.0, y: d.work.y + (d.work.h - o.height) / 2.0 - d.work.h * 0.08 };
+        self.stand(o, (!self.shown).then_some(at), &d, translucent, animated);
+    }
+    /// Its upper left corner goes to `at`, or stays.
+    fn stand(&mut self, o: Overlay, at: Option<Point>, d: &Display, translucent: bool, animated: bool) {
+        let Ok(hwnd) = self.window.hwnd() else { return };
         let px = |v: f64| (v * d.scale).round() as i32;
         let (w, h) = (o.width + 2.0 * MARGIN, o.height + 2.0 * MARGIN);
-        if !self.shown {
-            // An exactly centred dialog reads low, so it stands a little above the middle.
-            let (x, y) = (d.work.mid_x() - w / 2.0, d.work.y + (d.work.h - h) / 2.0 - d.work.h * 0.08);
+        if let Some(at) = at {
+            let (x, y) = (at.x - MARGIN, at.y - MARGIN);
             for _ in 0..2 {
                 let _ = unsafe { SetWindowPos(hwnd, None, px(x), px(y), px(w), px(h), SWP_NOZORDER | SWP_NOACTIVATE) };
             }
@@ -274,6 +280,19 @@ impl Dialog {
             let _ = self.window.show();
             let _ = self.window.set_focus();
         }
+    }
+    /// Shows it at an icon in the notification area instead: on the side of it that has room, and wholly on its display.
+    pub fn hang(&mut self, o: Overlay, icon: [f64; 4], translucent: bool, animated: bool) {
+        let middle = POINT { x: (icon[0] + icon[2] / 2.0) as i32, y: (icon[1] + icon[3] / 2.0) as i32 };
+        let Some(d) = Display::at(middle) else { return };
+        let (icon_mid, top) = (f64::from(middle.x) / d.scale, f64::from(middle.y) / d.scale);
+        let (left, right) = (d.work.x + GAP, d.work.max_x() - GAP - o.width);
+        let x = (icon_mid - o.width / 2.0).clamp(left, right.max(left));
+        // The taskbar is outside the work area, wherever it stands; the overflow panel is not.
+        let above = top > d.work.mid_y();
+        let edge = if above { icon[1] / d.scale } else { (icon[1] + icon[3]) / d.scale };
+        let y = if above { edge.min(d.work.max_y()) - GAP - o.height } else { edge.max(d.work.y) + GAP };
+        self.stand(o, Some(Point { x, y }), &d, translucent, animated);
     }
     pub fn hide(&mut self) {
         self.shown = false;
@@ -294,6 +313,8 @@ pub struct Hud {
 }
 /// Room for the largest readout at the largest interface size.
 const HUD: (f64, f64) = (504.0, 132.0);
+/// Between an icon in the notification area and what it opens.
+const GAP: f64 = 8.0;
 const EDGE_OFFSET: f64 = 48.0;
 const RAISED: f64 = 0.12;
 impl Hud {
