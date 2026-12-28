@@ -1,31 +1,31 @@
 {
   "warmShowMs": {
-    "median": 33,
+    "median": 31,
     "worst": 34,
     "all": [
+      23,
+      24,
+      24,
+      27,
       29,
-      30,
       31,
       31,
       32,
-      33,
-      33,
-      34,
       34,
       34
     ]
   },
-  "apps": 6,
+  "apps": 8,
   "keystrokeMs": {
-    "median": 11.9,
-    "worst": 19
+    "median": 11.7,
+    "worst": 20.6
   },
-  "currencyCard": "100 USDUS Dollar93.67 EUREuroUpdated today at 12:08 PM",
-  "timeCard": "12:08 PMUTC9:08 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.72 EUREuroUpdated today at 1:52 PM",
+  "timeCard": "1:52 PMUTC10:52 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 12:08:43 PM"
+    "Copied": "Today at 1:52:49 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -33,11 +33,11 @@
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 12:08:52 PM"
+    "Copied": "Today at 1:52:58 PM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 92,
+    "ms": 69,
     "items": 62
   },
   "fileDetails": {
@@ -45,11 +45,11 @@
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 12:09 PM",
-    "Modified": "Today at 12:09 PM"
+    "Created": "Today at 1:53 PM",
+    "Modified": "Today at 1:53 PM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
-  "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
+  "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen Windows Settings…",
   "eject": "No Disks to Eject",
   "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
@@ -86,106 +86,20 @@
   ],
   "switchedTo": "*Untitled - Notepad",
   "layouts": "None",
-  "noteFrames": {
-    "low": [
-      299,
-      270,
-      442,
-      182
-    ],
-    "high": [
-      299,
-      270,
-      442,
-      260
-    ],
-    "corner": [
-      406,
-      166,
-      442,
-      260
-    ]
-  },
-  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798459862.40453,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
-  "uninstall": [
-    "4 of 4 files selected · 298 KB",
-    "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
-    "Tidewater | ~\\AppDat | a\\Local | matched by name | 4.88 KB",
-    "Tidewater.lnk | ~\\AppData\\Roaming\\Microsoft\\Windows\\Start |  Menu\\Programs | shortcut | 1.18 KB",
-    "Tidewater | ~\\AppData | \\Roaming | matched by name | 4.88 KB"
-  ],
-  "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
-  "roomWindows": [
-    "*Untitled - Notepad",
-    "Untitled - Notepad",
-    "pier - File Explorer",
-    "Default",
-    "LICENSE - Notepad",
-    "*Untitled - Notepad",
-    "tide notes.txt - Notepad",
-    "low tide.txt - Notepad"
-  ],
-  "room": {
-    "display": [
-      0,
-      0,
-      1024,
-      768
-    ],
-    "area": [
-      0,
-      0,
-      1024,
-      720
-    ],
-    "zoomed": false,
-    "frame": [
-      0,
-      0,
-      512,
-      720
-    ]
-  },
-  "dictation": "No microphone is available.",
-  "memoryWarmMB": {
-    "total": 184.4,
-    "parts": [
-      "ajar:49.5",
-      "msedgewebview2:37.1",
-      "msedgewebview2:1.8",
-      "msedgewebview2:7.6",
-      "msedgewebview2:9.8",
-      "msedgewebview2:2.6",
-      "msedgewebview2:12.2",
-      "msedgewebview2:20.9",
-      "msedgewebview2:22.8",
-      "msedgewebview2:3",
-      "msedgewebview2:17.1"
-    ]
-  },
-  "memoryHiddenMB": {
-    "total": 151.1,
-    "parts": [
-      "ajar:48.4",
-      "msedgewebview2:36.4",
-      "msedgewebview2:1.8",
-      "msedgewebview2:7.5",
-      "msedgewebview2:8.6",
-      "msedgewebview2:2.6",
-      "msedgewebview2:1.6",
-      "msedgewebview2:20.8",
-      "msedgewebview2:20.4",
-      "msedgewebview2:3"
-    ]
-  },
-  "memoryAsleepMB": {
-    "total": 48.1,
-    "parts": [
-      "ajar:48.1"
-    ]
-  },
-  "wakeMs": 949,
+  "thawed": 47,
   "failures": [
-    "a subscribed calendar brings its meetings, its icon and a joining card"
+    "settings opens, records a shortcut, turns its switches and closes",
+    "a note is made, typed, saved, found and put away",
+    "a backup is saved and read back, and settings.json follows both ways",
+    "folder sync fills a shared folder and takes what another PC wrote",
+    "links open screens, and ask before they do more",
+    "widgets read this PC, the clock and the weather",
+    "an app is uninstalled with what it leaves behind",
+    "a room is picked, seen before it is entered, and left again",
+    "a subscribed calendar brings its meetings, its icon and a joining card",
+    "the camera opens on a test picture and takes a photo",
+    "a speech model is fetched, and Dictation says why it can not listen",
+    "memory is measured shown, hidden and asleep",
+    "another language comes with a relaunch"
   ]
 }
