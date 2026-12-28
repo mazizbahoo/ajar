@@ -14,7 +14,7 @@ All eight stages of the plan are built. [PARITY.md](PARITY.md) lists every featu
 - **Seen on Windows:** launcher, calculator, clipboard history, emoji, snippets, file search, quicklinks, commands, system
   actions, window management, switcher, menu search, Notes, Settings, backup, Folder Sync, deeplinks, widgets, uninstaller,
   rooms, quick actions, Quick AI and AI Chat with a stand-in model, camera with a test picture, German, the welcome guide.
-- **Extensions:** 32 of 35 real ones work, 31 when a server is slow to answer. [docs/extensions.md](docs/extensions.md) names the rest.
+- **Extensions:** 31 of 35 real ones work, and one more when its server is quick to answer. [docs/extensions.md](docs/extensions.md) names the rest.
 - **Dictation** understood recorded speech with all three models. It has never heard a real microphone.
 - **AI** was tested against stand-ins for each provider and program, never with a paid account.
 
@@ -26,8 +26,8 @@ All eight stages of the plan are built. [PARITY.md](PARITY.md) lists every featu
 | One keystroke, from the key to the new list on screen | | 12 ms, at worst 19 |
 | Ranking 5,000 entries, one keystroke, on Linux | 16 ms | 2 ms |
 | Searching 5,000 clipboard entries, one keystroke, on Linux | 16 ms | 0.2 ms |
-| Memory with the palette open | 100 MB | 184 MB |
-| Memory just after it closed | 100 MB | 151 MB |
+| Memory with the palette open, after a long run | 100 MB | 177 to 288 MB |
+| Memory after it closed: it never sleeps, as its owner wished | 100 MB | 173 to 288 MB |
 
 **Memory misses the goal.** Most of it is Windows' own web view, which draws the interface. Ajar used to give that up after two
 minutes without use, and the next summon then took about a second. Now it stays ready, so that every summon is instant.

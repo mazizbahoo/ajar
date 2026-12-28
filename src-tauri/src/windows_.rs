@@ -102,6 +102,14 @@ pub fn still(window: HWND, on: bool) {
     let on = windows::core::BOOL(on as i32);
     let _ = unsafe { DwmSetWindowAttribute(window, DWMWA_TRANSITIONS_FORCEDISABLED, &on as *const _ as _, size_of_val(&on) as u32) };
 }
+/// Hides a window for certain. Tauri keeps its own note of what is shown and does nothing for a window that `ShowWindow`
+/// brought up without the focus: it would stay, unseen, and Windows would give it the keyboard next.
+pub fn put_away(window: &WebviewWindow) {
+    let _ = window.hide();
+    if let Ok(hwnd) = window.hwnd() {
+        let _ = unsafe { ShowWindow(hwnd, SW_HIDE) };
+    }
+}
 /// Answers for the person what a page asks of the browser: the camera for its own window, and nothing else.
 unsafe fn permit(controller: &ICoreWebView2Controller, sees: bool) -> windows::core::Result<()> {
     let mut token = 0;
@@ -397,7 +405,7 @@ impl Dialog {
         if let Some(b) = &self.backdrop {
             let _ = b.fade(0.0, 0.0);
         }
-        let _ = self.window.hide();
+        put_away(&self.window);
         if let Ok(hwnd) = self.window.hwnd() {
             let _ = unsafe { SetWindowPos(hwnd, None, 0, 0, 900, 900, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE) };
         }

@@ -1,7 +1,7 @@
 //! Joins the core to Windows. The core's lock is never taken on the main thread: windows report to a
 //! worker, and the core answers by posting back, so neither can wait for the other.
 
-use crate::windows_::{in_front, LEAVE, Dialog, Front, Hud, Overlay, Palette, Preview};
+use crate::windows_::{in_front, put_away, LEAVE, Dialog, Front, Hud, Overlay, Palette, Preview};
 use crate::notes::NotesWindow;
 use crate::{drag, drop, framed, intro, tray};
 use ajar_app::ai::gauge::Gauge;
@@ -588,7 +588,7 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
         } else if size.width < 0.0 {
             HUD.with(|h| h.borrow().as_ref().map(|h| h.leave(animated)));
         } else {
-            HUD.with(|h| h.borrow().as_ref().map(|h| h.window.hide()));
+            HUD.with(|h| h.borrow().as_ref().map(|h| put_away(&h.window)));
         }
     });
 }
@@ -602,7 +602,7 @@ fn preview_says(s: &Arc<Shell>, size: Overlay, translucent: bool, animated: bool
     } else if size.width < 0.0 {
         p.fade(0.0, size.seconds);
     } else {
-        let _ = p.window.hide();
+        put_away(&p.window);
         forget_later(s, "preview", |s| &s.previews, || PREVIEW.with(|p| p.borrow_mut().take()).map(|p| p.window));
     }
     PREVIEW.with(|cell| *cell.borrow_mut() = Some(p));

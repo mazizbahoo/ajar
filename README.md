@@ -92,7 +92,7 @@ for nothing, and keeps it on your PC.
 | **Your own window layouts** | **✓** | – [¹] | ✓ [¹] |
 | **Sync between PCs** | **✓ Through a folder of yours** | – [³] | ✓ Through its cloud [³] |
 | **Notes** | Unlimited | Unlimited [⁶] | Unlimited [⁶] |
-| **Extensions** | [32 of the 35 we tried](docs/extensions.md) work | ✓ The whole Store | ✓ The whole Store |
+| **Extensions** | [31 of the 35 we tried](docs/extensions.md) work | ✓ The whole Store | ✓ The whole Store |
 | **Runs on** | Windows 11 | Windows 10 and 11, Mac, iPhone | Windows 10 and 11, Mac, iPhone |
 | **State** | First beta | Established | Established |
 
@@ -145,7 +145,7 @@ shortcut, or Start back on its key? **Settings → General → Show Launcher**.
 
 - The blur is a still picture of what was behind Ajar when it opened.
 - While a program that runs as administrator is in front, Windows keeps its keys from Ajar, and the Windows key opens Start.
-- Ajar uses about 150 MB of memory while it waits, so that it opens at once.
+- Ajar stays awake so that it opens at once. That takes 170 to 290 MB of memory after a lot of use.
 
 [REPORT.md](REPORT.md) has everything that was measured and every known gap, and [PARITY.md](PARITY.md) each feature of the original with the
 test that proves it.

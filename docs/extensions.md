@@ -8,7 +8,7 @@ Extensions run with your own permissions: they can read your files and use the n
 ## Tested on Windows
 
 `scripts/windows/extensions.mjs` installs each of these from the Raycast Store into the real app on Windows, runs one command,
-types into it and reads what appears. **32 of 35 work.** Last run on 27 December 2026, on a GitHub Actions
+types into it and reads what appears. **31 of 35 work.** Last run on 28 December 2026, on a GitHub Actions
 `windows-latest` PC. Only the command named here was run, not every command of the extension, and nothing that needs an account.
 
 | Extension | Command | Result | Notes |
@@ -38,7 +38,7 @@ types into it and reads what appears. **32 of 35 work.** Last run on 27 December
 | [litomore/simple-icons](https://www.raycast.com/litomore/simple-icons) | Search Brand Icons | works |  |
 | [1weiho/svgl](https://www.raycast.com/1weiho/svgl) | Search SVG Logos | not shown to work | Opens, but its logos never came from svgl.app; the cause is not known |
 | [marinsokol/phosphor-icons](https://www.raycast.com/marinsokol/phosphor-icons) | Search Phosphor Icons | works |  |
-| [pomdtr/tldr](https://www.raycast.com/pomdtr/tldr) | Search TLDR Pages | works |  |
+| [pomdtr/tldr](https://www.raycast.com/pomdtr/tldr) | Search TLDR Pages | too slow | Fetches all its pages first, which rarely ends within the half minute we wait. It worked once |
 | [destiner/cheatsheets](https://www.raycast.com/destiner/cheatsheets) | Show Cheatsheets | works |  |
 | [maggie/xkcd](https://www.raycast.com/maggie/xkcd) | Explore xkcd Comics | works |  |
 | [destiner/json-format](https://www.raycast.com/destiner/json-format) | Format JSON | works |  |
