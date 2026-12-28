@@ -80,7 +80,7 @@
 .note-actions {
   gap: var(--space-xxs);
   padding: var(--space-xs);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
 }
 .note-button {
   display: flex;
@@ -89,7 +89,7 @@
   flex: none;
   height: var(--size-bar-button-height);
   padding: 0 var(--space-md);
-  border-radius: calc(var(--radius-menu-row) - 3px);
+  border-radius: 99px;
   color: var(--color-text-primary);
 }
 .note-button[data-compact] {
@@ -364,7 +364,7 @@
 .note-bar {
   flex: none;
   padding: var(--space-xs);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
 }
 .note-tools {
   gap: var(--space-sm);
@@ -544,7 +544,7 @@
 .note-none button {
   height: var(--size-bar-button-height);
   padding: 0 var(--space-xl);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
   color: var(--color-text-primary);
   font: var(--type-bar-weight) var(--type-bar-size) / 1 var(--font);
 }
@@ -557,7 +557,7 @@
   height: var(--size-note-search-height);
   margin: 0 var(--space-md) var(--space-xs);
   padding: 0 var(--space-xs) 0 var(--space-lg);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
   background: var(--color-control-surface);
   color: var(--color-text-secondary);
 }
@@ -568,7 +568,7 @@
 .note-done {
   height: var(--size-bar-button-height);
   padding: 0 var(--space-lg);
-  border-radius: calc(var(--radius-menu-row) - 3px);
+  border-radius: 99px;
   color: var(--color-text-primary);
 }
 .note-done:hover {

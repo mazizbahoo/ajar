@@ -88,7 +88,7 @@
   min-width: 0;
   height: var(--size-dialog-button-height);
   padding: 0 var(--space-xl);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
   background: var(--color-control-surface);
   color: var(--color-text-primary);
   font-size: var(--type-row-trailing-size);

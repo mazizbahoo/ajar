@@ -932,7 +932,8 @@ impl Core {
         let translucent = !a.high_contrast
             && match self.defaults.str(Key::Background) {
                 "solid" => false,
-                // Windows refuses acrylic while transparency is off, so the interface shows solid too.
+                // The blur is our own, so it needs nothing from Windows.
+                "translucent" => true,
                 _ => a.transparency,
             };
         view::Look {

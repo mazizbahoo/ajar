@@ -76,10 +76,15 @@ impl NotesWindow {
         if let Ok(hwnd) = self.window.hwnd() {
             still(hwnd, !animated);
         }
-        self.backdrop.iter_mut().for_each(Backdrop::renew);
+        self.look_behind();
         self.draw();
         if let Some(b) = &self.backdrop {
             let _ = b.fade(on as u8 as f32, 0.0);
+        }
+    }
+    pub fn look_behind(&mut self) {
+        if let Some(b) = self.backdrop.as_mut().filter(|_| self.translucent) {
+            b.look_behind(None);
         }
     }
     fn draw(&mut self) {

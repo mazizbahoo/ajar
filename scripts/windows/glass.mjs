@@ -1,6 +1,6 @@
-// Whether the glass is glass: starts the real app over a wallpaper of two colours, turns Windows' transparency on and off,
-// and reads the colours that end up on the screen. Also whether anything moves with animations off.
-// Needs a compositor that draws blur: see "Prepare the desktop" in .github/workflows/windows.yml.
+// Whether the glass is glass: starts the real app over a wallpaper of two colours, turns transparency on and off in Windows
+// and in Ajar, and reads the colours that end up on the screen. Also whether anything moves with animations off.
+//   node scripts/windows/glass.mjs [pictures]    with `pictures` it also takes some over a drawn forest
 import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -27,10 +27,11 @@ const until = async (what, check, limit = 15000) => {
   }
 };
 
-/** Red on the left, blue on the right, as a bitmap of 24 bits. */
-function wallpaper(width, height) {
-  const row = Buffer.alloc(Math.ceil((width * 3) / 4) * 4);
-  for (let x = 0; x < width; x++) row.set(x < width / 2 ? [40, 40, 230] : [230, 60, 40], x * 3);
+/** A bitmap of 24 bits. `at` answers with blue, green and red. */
+function bitmap(width, height, at) {
+  const row = { length: Math.ceil((width * 3) / 4) * 4 };
+  const body = Buffer.alloc(row.length * height);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) body.set(at(x / width, 1 - y / height), y * row.length + x * 3);
   const head = Buffer.alloc(54);
   head.write('BM');
   head.writeUInt32LE(54 + row.length * height, 2);
@@ -40,12 +41,12 @@ function wallpaper(width, height) {
   head.writeInt32LE(height, 22);
   head.writeUInt16LE(1, 26);
   head.writeUInt16LE(24, 28);
-  return Buffer.concat([head, ...Array(height).fill(row)]);
+  return Buffer.concat([head, body]);
 }
 const picture = resolve(out, 'wallpaper.bmp');
-writeFileSync(picture, wallpaper(1920, 1080));
+// Red on the left, blue on the right.
+writeFileSync(picture, bitmap(1920, 1080, (x) => (x < 0.5 ? [40, 40, 230] : [230, 60, 40])));
 await ask('animations 1');
-// Off when it starts: the brush made then is the one that used to stay black for good.
 await ask('transparency 0');
 await ask(`wallpaper ${picture}`);
 await ask('clear');
@@ -121,7 +122,95 @@ try {
     await ask('transparency 1');
     await wait(1200);
     await expect(`${kind}-4-turned-on-while-open`, 'glass');
+    // Chosen in Ajar, it needs nothing from Windows.
+    await ask('transparency 0');
+    await wait(800);
+    await set('background', 'translucent');
+    await expect(`${kind}-5-translucent-in-ajar-while-open`, 'glass');
+    await turn(false);
+    await turn(true);
+    await expect(`${kind}-6-translucent-in-ajar`, 'glass');
+    await set('background', 'solid');
+    await expect(`${kind}-7-solid-in-ajar`, 'solid');
+    await set('background', 'followWindows');
   }
+  // The picture stands still while the window moves over it: well to the right there is nothing red behind it any more.
+  await set('background', 'translucent');
+  await set('paletteDraggable', true);
+  await turn(false);
+  await turn(true);
+  await wait(500);
+  try {
+    const [x, y, room] = await page.evaluate(() => {
+      const r = document.querySelector('.header-icon').getBoundingClientRect();
+      return [screenX + r.x + r.width / 2, screenY + r.y + r.height / 2, screen.width].map((v) => v * devicePixelRatio);
+    });
+    await ask(`drag ${Math.round(x)} ${Math.round(y)} ${Math.round(room * 0.56)} ${Math.round(y + 90)}`);
+    const [left] = await sides();
+    await ask(`shot ${out}\\dragged.png`);
+    if (!(left[2] - left[0] > 25)) throw new Error(`left is ${left}`);
+    console.log(`ok    the glass stays in place while it is dragged: left ${left}`);
+  } catch (e) {
+    failed += 1;
+    console.log(`FAIL  dragged: ${e.message.split('\n')[0]}`);
+  }
+  await set('paletteDraggable', false);
+  if (process.argv[2] === 'pictures') {
+    // Dark trunks before a blue light, drawn here.
+    const noise = (n) => Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1;
+    const forest = bitmap(1920, 1080, (x, y) => {
+      const light = Math.exp(-((x - 0.72) ** 2) / 0.05) * (0.5 + 0.5 * y) + 0.35 * Math.exp(-((x - 0.25) ** 2) / 0.02);
+      const bend = x + 0.012 * Math.sin(y * 5 + Math.floor(x * 14));
+      const cell = Math.floor(bend * 14);
+      const inside = Math.abs(bend * 14 - cell - 0.5) < 0.16 + 0.2 * noise(cell);
+      const dim = inside ? 0.16 : 0.55 + 0.75 * light;
+      return [Math.min(255, 215 * dim + 24), Math.min(255, 125 * dim * (0.6 + light * 0.7) + 12), Math.min(255, 92 * dim * (1.1 - y * 0.4) + 14)];
+    });
+    const path = resolve(out, 'forest.bmp');
+    writeFileSync(path, forest);
+    await turn(false);
+    await ask(`wallpaper ${path}`);
+    await wait(2500);
+    await call('settings.set', { key: 'appearance', value: 'dark' });
+    for (const [name, background, transparency] of [['windows-on', 'followWindows', 1], ['windows-off', 'followWindows', 0], ['ajar-translucent-windows-off', 'translucent', 0], ['ajar-solid', 'solid', 1]]) {
+      await ask(`transparency ${transparency}`);
+      await set('background', background);
+      for (const compact of [true, false]) {
+        await turn(false);
+        await set('compactMode', compact);
+        await turn(true);
+        await wait(900);
+        await ask(`shot ${out}\\picture-${name}-${compact ? 'bar' : 'panel'}.png`);
+      }
+    }
+    await set('background', 'translucent');
+    await page.keyboard.press('Control+k');
+    await wait(900);
+    await ask(`shot ${out}\\picture-actions.png`);
+    await page.keyboard.press('Escape');
+    await turn(false);
+  }
+  // The picture is taken on the way in, and must not be felt.
+  const times = [];
+  for (let i = 0; i < 9; i++) {
+    await turn(false);
+    await wait(300);
+    const painted = page.evaluate(
+      () =>
+        new Promise((done) => {
+          const look = () => (document.querySelector('.panel[data-visible]') ? requestAnimationFrame(() => done(Date.now())) : requestAnimationFrame(look));
+          look();
+        }),
+    );
+    await wait(100);
+    const from = Date.now();
+    await ask('press alt+space');
+    times.push((await painted) - from);
+    await wait(300);
+  }
+  times.sort((a, b) => a - b);
+  if (times[4] > 100) failed += 1;
+  console.log(`${times[4] > 100 ? 'FAIL ' : 'ok   '} from the key to the first picture: ${times[4]} ms, at worst ${times[8]}`);
   // With animations off nothing may be under way in any frame of an entrance or an exit.
   await set('animationsEnabled', false);
   await turn(false);

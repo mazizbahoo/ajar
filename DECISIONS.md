@@ -476,12 +476,14 @@ The owner asked for it. Whoever still had the old shortcut from the start gets t
 
 **File search is on from the start, in the launcher too.** The owner asked for it; the original has it off.
 
-**The glass is made anew whenever Windows' transparency or the look changes.** A brush made while the effects are off stays black after they come back.
+**The blur is our own.** Ajar takes a small picture of what is behind its window, blurs it and draws it there. Every blur Windows offers comes out black
+where its compositor holds effects to be too much for the graphics card, and it tells no program so. So Translucent also works with Windows' transparency off.
+The picture is taken as the window opens. The notes, which stay open, take a new one each time they get or lose the focus.
 The page and the glass behind it fade with one time and one curve, and nothing behind the page moves by itself.
 
 **Animations off means none.** The switch alone decides, for our own motion and for what Windows adds to our windows.
 
 **Phosphor instead of Lucide.** Outlines for lists and menus, filled shapes on coloured tiles, all from one family.
 
-**One corner for buttons and input fields.** That of a menu's row, where the original has capsules. The owner's wish, and for these only:
-the compact bar, notices, tags and badges keep the original's round shape.
+**One corner for buttons and input fields in Settings.** That of a menu's row, where the original has capsules. The owner's wish, and in Settings only:
+everything else keeps the original's shapes.

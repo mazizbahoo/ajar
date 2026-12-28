@@ -129,6 +129,9 @@ fn the_background_follows_windows_unless_told_otherwise() {
     assert!(!translucent(&r));
     r.send("settings.set", json!({ "key": "background", "value": "translucent" }));
     assert!(translucent(&r));
+    r.fake.appearance.lock().unwrap().transparency = false;
+    r.app.appearance_changed();
+    assert!(translucent(&r), "chosen here, it needs nothing from Windows");
     r.fake.appearance.lock().unwrap().high_contrast = true;
     r.app.appearance_changed();
     assert!(!translucent(&r));

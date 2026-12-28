@@ -1007,7 +1007,7 @@ try {
     ['followWindows', 1, 'translucent'],
     ['followWindows', 0, 'solid'],
     ['translucent', 1, 'translucent'],
-    ['translucent', 0, 'solid'],
+    ['translucent', 0, 'translucent'],
     ['solid', 1, 'solid'],
     ['solid', 0, 'solid'],
   ];

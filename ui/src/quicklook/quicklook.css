@@ -54,7 +54,7 @@
   height: 22px;
   padding: 5px;
   border: 0;
-  border-radius: var(--radius-menu);
+  border-radius: 50%;
   color: var(--color-text-secondary);
   background: var(--color-row-hover);
 }

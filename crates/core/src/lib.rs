@@ -8,6 +8,7 @@ pub mod l10n;
 pub mod ai;
 pub mod backup;
 pub mod brand;
+pub mod blur;
 pub mod calc;
 pub mod calendar;
 pub mod clipboard;

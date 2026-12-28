@@ -163,8 +163,6 @@ impl Page<'_> {
         let a = &c.appearance;
         self.line(if a.high_contrast && wants != "solid" {
             line.sub(tr!("Solid while a contrast theme is on."))
-        } else if !a.transparency && wants == "translucent" {
-            line.sub(tr!("Solid for now: transparency effects are off in Windows, under Personalization › Colors."))
         } else if !a.transparency && wants == "followWindows" {
             line.sub(tr!("Solid, as transparency effects are off in Windows."))
         } else {

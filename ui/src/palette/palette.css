@@ -490,7 +490,7 @@
   flex: none;
   height: var(--size-bar-button-height);
   padding: 0 var(--space-md);
-  border-radius: calc(var(--radius-menu-row) - 3px);
+  border-radius: 99px;
   font: var(--type-bar-weight) var(--type-bar-size) / 1 var(--font);
   color: var(--color-text-secondary);
   white-space: nowrap;
@@ -500,7 +500,7 @@
 }
 .header .bar-button {
   margin-left: var(--space-md);
-  border-radius: var(--radius-menu-row);
+  border-radius: var(--radius-bar-control);
 }
 .header-menu .chevron .symbol {
   width: var(--type-disclosure-size);
@@ -670,7 +670,7 @@
   width: var(--size-menu-button);
   height: var(--size-menu-button);
   padding-left: calc((var(--size-menu-button) - 14px) / 2);
-  border-radius: var(--radius-menu-row);
+  border-radius: 50%;
 }
 .menu-circle i {
   width: 14px;
@@ -688,7 +688,7 @@
   display: flex;
   gap: 2px;
   padding: var(--space-xs);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
 }
 .bar-button:disabled {
   opacity: 0.5;
@@ -711,7 +711,7 @@
   height: var(--size-menu-button);
   margin-left: var(--space-md);
   padding: 0 var(--space-xs) 0 var(--space-lg);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
   background: linear-gradient(color-mix(in srgb, var(--tint) 16%, transparent) 0 0), var(--glass-fill);
   font: var(--type-bar-weight) var(--type-bar-size) / 1 var(--font);
   color: var(--tint);
@@ -766,6 +766,7 @@
 }
 .update-pill .bar-button {
   margin: 0;
+  border-radius: 99px;
   background: color-mix(in srgb, var(--tint) 22%, transparent);
   color: inherit;
 }
@@ -775,7 +776,7 @@
   place-items: center;
   width: var(--size-bar-button-height);
   height: var(--size-bar-button-height);
-  border-radius: calc(var(--radius-menu-row) - 3px);
+  border-radius: 50%;
   background: var(--color-control-surface);
   color: var(--color-text-secondary);
 }
@@ -815,6 +816,7 @@
 .menu[data-anchor='actions'] {
   right: var(--space-md);
   bottom: var(--space-md);
+  border-bottom-right-radius: calc(var(--size-menu-button) / 2);
   transform-origin: 100% 100%;
 }
 .menu[data-anchor='under'] {
@@ -826,6 +828,7 @@
   left: var(--space-md);
   bottom: var(--space-md);
   width: var(--size-menu-width);
+  border-bottom-left-radius: calc(var(--size-menu-button) / 2);
   transform-origin: 0 100%;
 }
 .menu[data-anchor='header'] {

@@ -271,10 +271,6 @@ impl Host for Bridge {
                 }
             });
             with_notes(|n| n.set_translucent(translucent, animated));
-            for label in ["dialog", "quicklook", "flyout", "quickaction", "camera", "dictation"] {
-                with_dialog(label, Dialog::renew);
-            }
-            HUD.with(|h| h.borrow_mut().iter_mut().for_each(Hud::renew));
             for window in framed::LABELS.iter().filter_map(|l| s.handle.get_webview_window(l)) {
                 framed::dress(&window, dark, animated);
             }
@@ -836,7 +832,11 @@ pub fn run() {
                             shell.later(|app| app.with(|c| c.notes_resized()));
                         }
                     }
-                    WindowEvent::Focused(is_on) => shell.noting.store(*is_on, Ordering::SeqCst),
+                    WindowEvent::Focused(is_on) => {
+                        shell.noting.store(*is_on, Ordering::SeqCst);
+                        // It stays open for long, so what is behind it may be another by now.
+                        with_notes(|n| n.look_behind());
+                    }
                     WindowEvent::ScaleFactorChanged { new_inner_size, .. } => with_notes(|n| n.rescaled(new_inner_size.height)),
                     WindowEvent::Destroyed => {
                         NOTES.with(|n| n.borrow_mut().take());

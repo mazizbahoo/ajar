@@ -38,7 +38,7 @@
   width: var(--size-chat-jump-to-latest);
   height: var(--size-chat-jump-to-latest);
   margin-left: calc(var(--size-chat-jump-to-latest) / -2);
-  border-radius: var(--radius-menu-row);
+  border-radius: 50%;
   background: var(--menu-fill);
   backdrop-filter: blur(16px);
   box-shadow: inset 0 0 0 1px var(--color-border);
@@ -281,7 +281,7 @@
   gap: var(--space-sm);
   max-width: 100%;
   padding: var(--space-sm) var(--space-xl);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
   font: 400 var(--type-row-trailing-size) / 1.25 var(--font);
   white-space: nowrap;
 }
@@ -472,7 +472,7 @@
 }
 .chat-configure {
   padding: var(--space-xs) var(--space-xl);
-  border-radius: var(--radius-menu-row);
+  border-radius: 99px;
   background: var(--color-control-surface);
   color: var(--color-text-primary);
 }

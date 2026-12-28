@@ -177,7 +177,6 @@ impl Palette {
     pub fn show(&mut self, frame: PaletteFrame, translucent: bool, animated: bool) {
         let Ok(hwnd) = self.window.hwnd() else { return };
         if !self.shown {
-            self.backdrop.iter_mut().for_each(Backdrop::make_anew_if_stale);
             let front = unsafe { GetForegroundWindow() };
             self.previous = (front != hwnd && !front.is_invalid()).then_some(front);
             let display = if frame.on_cursor_screen { Display::under_cursor() } else { Display::primary() };
@@ -189,6 +188,9 @@ impl Palette {
                 });
                 let at = kept.and_then(|p| placement::restored(p, bar, d.work, MINIMUM_VISIBLE));
                 self.stand(hwnd, at.unwrap_or_else(|| d.home(frame.width)), &frame, d.scale);
+            }
+            if let Some(b) = self.backdrop.as_mut().filter(|_| translucent) {
+                b.look_behind(None);
             }
         }
         self.draw(&frame, translucent);
@@ -218,7 +220,9 @@ impl Palette {
         }
     }
     pub fn set_translucent(&mut self, on: bool) {
-        self.backdrop.iter_mut().for_each(Backdrop::renew);
+        if let Some(b) = self.backdrop.as_mut().filter(|_| on && self.shown) {
+            b.look_behind(None);
+        }
         self.fade((on && self.shown) as u8 as f32, 0.0);
     }
 
@@ -345,7 +349,7 @@ impl Dialog {
             let s = |v: f64| (v * d.scale) as f32;
             let _ = b.shapes(&[Shape { x: s(MARGIN), y: s(MARGIN), w: s(o.width), h: s(o.height), radius: s(o.radius) }]);
             if !self.shown {
-                b.make_anew_if_stale();
+                b.look_behind(None);
             }
             let _ = b.fade(1.0, if animated && !self.shown { 0.12 } else { 0.0 });
         }
@@ -387,10 +391,6 @@ impl Dialog {
         let edge = if above { icon[1] / d.scale } else { (icon[1] + icon[3]) / d.scale };
         let y = if above { edge.min(d.work.max_y()) - GAP - o.height } else { edge.max(d.work.y) + GAP };
         self.stand(o, Some(Point { x, y }), &d, translucent, animated);
-    }
-    /// Windows' effects came or went.
-    pub fn renew(&mut self) {
-        self.backdrop.iter_mut().for_each(Backdrop::renew);
     }
     pub fn hide(&mut self) {
         self.shown = false;
@@ -440,9 +440,6 @@ impl Hud {
         d.scale
     }
     /// The readout stands centred on the bottom edge of its window, inside the margin.
-    pub fn renew(&mut self) {
-        self.backdrop.iter_mut().for_each(Backdrop::renew);
-    }
     pub fn show(&mut self, o: Overlay, translucent: bool, animated: bool) {
         let Ok(hwnd) = self.window.hwnd() else { return };
         let scale = self.stand(hwnd, o.raised);
@@ -450,7 +447,9 @@ impl Hud {
         let (x, y) = (MARGIN + (HUD.0 - o.width) / 2.0, MARGIN + HUD.1 - o.height);
         if let (Some(b), true) = (&mut self.backdrop, translucent) {
             let _ = b.shapes(&[Shape { x: s(x), y: s(y), w: s(o.width), h: s(o.height), radius: s(o.radius) }]);
-            b.make_anew_if_stale();
+            if !self.window.is_visible().unwrap_or(false) {
+                b.look_behind(None);
+            }
             let _ = b.fade(1.0, if animated { 0.12 } else { 0.0 });
         }
         // A readout with a button takes clicks, but only where the readout itself is.
@@ -502,6 +501,7 @@ impl Preview {
         }
         let all = self.cover();
         if let Some(b) = self.backdrop.as_mut().filter(|_| translucent) {
+            b.look_behind(under);
             let _ = b.shapes(&[Shape { x: 0.0, y: 0.0, w: all[2] as f32, h: all[3] as f32, radius: 0.0 }]);
         }
         unsafe {
