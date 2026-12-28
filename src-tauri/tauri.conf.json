@@ -26,6 +26,10 @@
     ],
     "copyright": "Copyright (C) 2026 mazizbahoo",
     "licenseFile": "../LICENSE",
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../NOTICE.md": "NOTICE.md"
+    },
     "shortDescription": "Every app, already ajar.",
     "windows": {
       "nsis": {

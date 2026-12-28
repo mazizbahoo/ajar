@@ -55,8 +55,8 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Read the Windows run for shots 36–40 and `memoryWarmMB`, `memoryHiddenMB`, `memoryAsleepMB` in `results.json`. The owner wants less than 100 MB:
   a hidden palette asks WebView2 for its low memory level after 10 s; next would be sleeping sooner, windows made only on demand and late loading.
 - Then dictation, and the stage's review. New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then write what it names.
-- Stage 7: the first release is v0.1.0, marked as a beta (a pre-release on GitHub). The author of Tinycast is named only in NOTICE.md; the installer and
-  the website don't repeat the name.
+- Stage 7: the first release is v0.1.0, marked as a beta (a pre-release on GitHub). The author of Tinycast is named only in NOTICE.md, which the installer
+  and the portable zip carry beside LICENSE (the owner agreed); the app and the website don't repeat the name.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,

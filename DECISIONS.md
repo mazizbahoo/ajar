@@ -415,7 +415,7 @@ Six megabytes, part of the program and read block by block. The reader of Apple'
 **"Open in Dictionary" is "Open in Wiktionary".** It is the fuller dictionary for other words and languages, in the interface's language, and opens in the browser only when asked to.
 
 **The author of Tinycast is named once, in NOTICE.md.** The owner of Ajar asked for that; everything else, the app and the website included, says "based on Tinycast" and leads there.
-Every other copyright line is Ajar's own, from `brand.json`.
+Every other copyright line is Ajar's own, from `brand.json`. The installer and the portable zip carry that same NOTICE.md and LICENSE, as the AGPL asks of every copy.
 
 **The first release is v0.1.0, marked as a beta.** On GitHub it is a pre-release.
 
