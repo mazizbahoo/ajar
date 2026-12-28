@@ -16,6 +16,28 @@ public static class Native {
   [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int what, out Box box, int size);
   [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int what);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Box box);
+  delegate bool Each(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Each each, IntPtr l);
+  // From the front to the back, with a star at the one that has the keyboard: every window that is shown, and all of this process.
+  public static string Stack(uint mine) {
+    var all = new StringBuilder(); var front = GetForegroundWindow();
+    EnumWindows((h, l) => {
+      uint pid; GetWindowThreadProcessId(h, out pid);
+      if (pid != mine && h != front && !IsWindowVisible(h)) return true;
+      var name = new StringBuilder(100); GetClassName(h, name, 100);
+      var title = new StringBuilder(60); GetWindowText(h, title, 60);
+      Box b; GetWindowRect(h, out b);
+      all.AppendFormat("{0}{1:x} {2}{3} [{4}] '{5}' {6},{7} {8}x{9} ex {10:x}; ", h == front ? "*" : "", h.ToInt64(), pid == mine ? "ours " : "",
+        IsWindowVisible(h) ? (IsIconic(h) ? "minimised" : "shown") : "hidden", name, title, b.Left, b.Top, b.Right - b.Left, b.Bottom - b.Top, GetWindowLong(h, -20));
+      return true;
+    }, IntPtr.Zero);
+    return "in front " + front.ToInt64().ToString("x") + ": " + all.ToString().Replace("\n", " ").Replace("\r", " ");
+  }
   [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 }
 '@
@@ -96,6 +118,7 @@ while ($true) {
         [void][Native]::GetWindowThreadProcessId($h, [ref]$p)
         $answer = (Get-Process -Id $p).ProcessName
       }
+      'stack' { $answer = [Native]::Stack([uint32]$rest) }
       'startup' {
         $answer = "$((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue).Ajar)"
       }

@@ -70,8 +70,8 @@ async function step(name, run) {
   } catch (e) {
     failures.push(name);
     console.log(`FAIL  ${name}: ${e.message.split('\n').slice(0, 12).join('\n      ')}`);
-    const seen = Promise.all([ask(`responds ${app.pid}`), shot(`fail-${failures.length}`), ask('front'), ask('stuck')]).then(([r, , front, keys]) =>
-      console.log(`      ${r}; in front: ${front}; keys still down: ${keys || 'none'}`),
+    const seen = Promise.all([ask(`responds ${app.pid}`), shot(`fail-${failures.length}`), ask('front'), ask('stuck'), ask(`stack ${app.pid}`)]).then(([r, , front, keys, stack]) =>
+      console.log(`      ${r}; in front: ${front}; keys still down: ${keys || 'none'}\n      ${stack}`),
     );
     const heard = await Promise.race([seen.then(() => true, () => true), wait(15000)]);
     if (!heard) {
@@ -502,9 +502,11 @@ try {
     await wait(500);
     await shot('25-dropped');
     // The palette may keep the keyboard until it is gone, so only then is Notepad's title the one in front.
+    const stacks = [await ask(`stack ${app.pid}`)];
     await gone();
+    stacks.push(await ask(`stack ${app.pid}`));
     await until('the file in Notepad', async () => (results.dropTitle = await ask('title')).includes('LICENSE')).catch(() => {});
-    if (!results.dropTitle.includes('LICENSE')) throw new Error(`the window in front is "${results.dropTitle}"`);
+    if (!results.dropTitle.includes('LICENSE')) throw new Error(`the window in front is "${results.dropTitle}"\n${stacks.join('\n')}`);
   });
   await step('sequential paste walks back through the copies', async () => {
     await ask('press win+d');
@@ -1314,9 +1316,12 @@ try {
     await ask(`click ${back[0] + 60} ${back[1] + 20}`);
     await until('the corner', async () => (await frame())[0] > back[0] + 50);
     results.noteFrames = { low, high, corner: await frame() };
+    const open = await ask(`stack ${app.pid}`);
     await ask('press escape');
     await until('the window to go', async () => !notes());
-    await until('the focus to go back', async () => (await ask('title')) === before);
+    await until('the focus to go back', async () => (await ask('title')) === before).catch((e) => {
+      throw new Error(`${e.message}: "${before}" was in front\n${open}`);
+    });
     // It opens again with its text, where it was left.
     await type('show notes');
     await first('Show Notes');
