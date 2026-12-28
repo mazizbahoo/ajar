@@ -1,6 +1,6 @@
 info: downloading component rust-std
 
-added 40 packages, and audited 43 packages in 9s
+added 40 packages, and audited 43 packages in 10s
 
 11 packages are looking for funding
   run `npm fund` for details
@@ -110,7 +110,7 @@ dist/assets/Symbol-DbTHqeCD.js                              87.87 kB │ gzip: 2
 dist/assets/index-CHzUo6pm.js                              227.46 kB │ gzip: 72.01 kB
 dist/assets/transcript-DpxaqyKG.js                         239.85 kB │ gzip: 71.97 kB
 
-[32m✓ built in 486ms[39m
+[32m✓ built in 582ms[39m
 
 > build:host
 > npm run build -w crates/extension/host
@@ -123,7 +123,7 @@ sherpa-onnx-v2.0.4-win-arm64-static-MT-Release-lib.tar.bz2 is in target/speech.
     Updating crates.io index
    Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
    Compiling ajar-dictation v0.1.0 (D:\a\ajar\ajar\crates\dictation)
-    Finished `release` profile [optimized] target(s) in 2m 19s
+    Finished `release` profile [optimized] target(s) in 2m 56s
 317 works, 205 texts; without a text of their own: alloc-stdlib 0.3.0, selectors 0.41.0
         Info Looking up installed tauri packages to check mismatched versions...
    Compiling ajar-extension v0.1.0 (D:\a\ajar\ajar\crates\extension)
@@ -131,21 +131,3 @@ sherpa-onnx-v2.0.4-win-arm64-static-MT-Release-lib.tar.bz2 is in target/speech.
    Compiling ajar v0.1.0 (D:\a\ajar\ajar\src-tauri)
    Compiling ajar-platform v0.1.0 (D:\a\ajar\ajar\crates\platform)
    Compiling ajar-app v0.1.0 (D:\a\ajar\ajar\crates\app)
-    Finished `release` profile [optimized] target(s) in 5m 17s
-       Built application at: D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\ajar.exe
-        Info Patching D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\ajar.exe with bundle type information: nsis
- Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip
-        Info validating hash
-        Info extracting NSIS
- Downloading https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.6.1/nsis_tauri_utils.zip
-        Info validating hash
-        Info Target: arm64
-     Running makensis to produce D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\bundle\nsis\Ajar_0.1.0_arm64-setup.exe
-    Finished 1 bundle at:
-        D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\bundle\nsis\Ajar_0.1.0_arm64-setup.exe (19.58 MiB)
-
-Ajar-0.1.0-arm64-setup.exe
-Ajar-0.1.0-arm64.zip
-total 46388
--rwxr-xr-x 1 runneradmin 197121 20535297 Dec 28 14:28 Ajar-0.1.0-arm64-setup.exe
--rw-r--r-- 1 runneradmin 197121 26963402 Dec 28 14:28 Ajar-0.1.0-arm64.zip
