@@ -267,8 +267,11 @@ function Bring({ view: v }: { view: Import }) {
 function Welcome({ page }: { page: Page }) {
   const mark = useRef<HTMLImageElement>(null);
   useLayoutEffect(() => {
-    const at = mark.current!.getBoundingClientRect();
-    void send('onboarding.drawn', { x: at.x + at.width / 2, y: at.y + at.height / 2 });
+    // Where it comes to rest. Its box on the screen is still beside that, for the page slides in.
+    const image = mark.current!;
+    let [x, y] = [image.offsetWidth / 2, image.offsetHeight / 2];
+    for (let e: HTMLElement | null = image; e; e = e.offsetParent as HTMLElement | null) (x += e.offsetLeft), (y += e.offsetTop);
+    void send('onboarding.drawn', { x, y });
   }, []);
   const middle = Math.floor(page.symbols.length / 2);
   return (

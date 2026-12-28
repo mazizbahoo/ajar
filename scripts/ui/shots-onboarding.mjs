@@ -25,6 +25,15 @@ await shots(4883, async ({ call, open, out, home }) => {
   };
   await w.getByRole('heading', { name: 'Welcome to Ajar' }).waitFor();
   await shot('welcome');
+  // The opening's jar lands where the logo comes to rest, not where it slides in from.
+  const [told] = await Promise.all([w.waitForRequest((r) => r.url().endsWith('/onboarding.drawn')), w.reload()]);
+  await w.waitForTimeout(600);
+  const rests = await w.evaluate(() => {
+    const r = document.querySelector('.onboarding-mark').getBoundingClientRect();
+    return [r.x + r.width / 2, r.y + r.height / 2];
+  });
+  const { x, y } = told.postDataJSON();
+  if (Math.hypot(x - rests[0], y - rests[1]) > 0.5) throw new Error(`the jar lands at ${x},${y} and the logo is at ${rests}`);
   await w.keyboard.press('Escape');
   await w.keyboard.press('Enter');
   await w.getByRole('heading', { name: 'Import from Raycast' }).waitFor();
