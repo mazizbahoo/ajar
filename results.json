@@ -1,31 +1,31 @@
 {
   "warmShowMs": {
-    "median": 25,
-    "worst": 29,
+    "median": 27,
+    "worst": 32,
     "all": [
-      22,
-      22,
+      21,
+      23,
       23,
       24,
       25,
-      25,
-      26,
-      26,
+      27,
       28,
-      29
+      31,
+      31,
+      32
     ]
   },
-  "apps": 7,
+  "apps": 8,
   "keystrokeMs": {
-    "median": 10.3,
-    "worst": 40.8
+    "median": 11.2,
+    "worst": 62.1
   },
-  "currencyCard": "100 USDUS Dollar93.73 EUREuroUpdated today at 8:38 PM",
-  "timeCard": "8:38 PMUTC5:38 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.74 EUREuroUpdated today at 9:14 PM",
+  "timeCard": "9:14 PMUTC6:14 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 8:38:54 PM"
+    "Copied": "Today at 9:14:07 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -33,11 +33,11 @@
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 8:39:03 PM"
+    "Copied": "Today at 9:14:16 PM"
   },
-  "dropTitle": "Ajar",
+  "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 45,
+    "ms": 55,
     "items": 62
   },
   "fileDetails": {
@@ -45,8 +45,8 @@
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 8:39 PM",
-    "Modified": "Today at 8:39 PM"
+    "Created": "Today at 9:14 PM",
+    "Modified": "Today at 9:14 PM"
   },
   "draggedApp": [
     "Calculator - Shortcut.lnk"
@@ -79,15 +79,15 @@
   ],
   "windows": [
     "Untitled  | - Notepad | Notepad",
-    "LICENSE - |  Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
+    "LICENSE - |  Notepad | Notepad",
     "tide notes.t | xt - Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
     "low tide.tx | t - Notepad | Notepad",
     "pier - Fil | e Explorer | Windows Software Development Kit",
     "Defa | ult | Terminal"
   ],
-  "switchedTo": "LICENSE - Notepad",
+  "switchedTo": "*Untitled - Notepad",
   "layouts": "None",
   "noteFrames": {
     "low": [
@@ -109,7 +109,7 @@
       260
     ]
   },
-  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798490487.725307,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798492593.7300103,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -119,72 +119,69 @@
   ],
   "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
   "roomWindows": [
-    "LICENSE - Notepad",
+    "*Untitled - Notepad",
     "Untitled - Notepad",
     "pier - File Explorer",
-    "*Untitled - Notepad",
     "Default",
+    "LICENSE - Notepad",
     "tide notes.txt - Notepad",
     "*Untitled - Notepad",
     "low tide.txt - Notepad"
   ],
   "room": {
-    "display": [
-      0,
-      0,
-      1024,
-      768
-    ],
-    "frame": [
-      0,
-      0,
-      512,
-      720
-    ],
     "area": [
       0,
       0,
       1024,
       720
     ],
-    "zoomed": false
+    "display": [
+      0,
+      0,
+      1024,
+      768
+    ],
+    "zoomed": false,
+    "frame": [
+      0,
+      0,
+      512,
+      720
+    ]
   },
   "dictation": "No microphone is available.",
   "memoryWarmMB": {
-    "total": 288.1,
+    "total": 279.8,
     "parts": [
-      "ajar:55.8",
-      "msedgewebview2:38.6",
+      "ajar:53.8",
+      "msedgewebview2:39.2",
       "msedgewebview2:1.8",
-      "msedgewebview2:7.8",
-      "msedgewebview2:9.4",
-      "msedgewebview2:2.3",
-      "msedgewebview2:102.9",
-      "msedgewebview2:22.5",
-      "msedgewebview2:20.5",
-      "msedgewebview2:23.5",
+      "msedgewebview2:7.6",
+      "msedgewebview2:9",
+      "msedgewebview2:2.1",
+      "msedgewebview2:95.5",
+      "msedgewebview2:23.7",
+      "msedgewebview2:22.3",
+      "msedgewebview2:21.8",
       "msedgewebview2:3"
     ]
   },
   "memoryHiddenMB": {
-    "total": 288.2,
+    "total": 274.6,
     "parts": [
-      "ajar:55.4",
-      "msedgewebview2:40.6",
+      "ajar:53.2",
+      "msedgewebview2:38",
       "msedgewebview2:1.8",
-      "msedgewebview2:7.5",
+      "msedgewebview2:7.6",
       "msedgewebview2:8.2",
-      "msedgewebview2:2.3",
-      "msedgewebview2:103",
-      "msedgewebview2:22.5",
-      "msedgewebview2:20.4",
-      "msedgewebview2:23.5",
+      "msedgewebview2:2.1",
+      "msedgewebview2:94.4",
+      "msedgewebview2:23.4",
+      "msedgewebview2:21.8",
+      "msedgewebview2:21.1",
       "msedgewebview2:3"
     ]
   },
-  "showAfterRestMs": 36,
-  "failures": [
-    "a file shows what it is and can be dragged out",
-    "a note is made, typed, saved, found and put away"
-  ]
+  "showAfterRestMs": 31,
+  "failures": []
 }
