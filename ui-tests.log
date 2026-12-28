@@ -1,0 +1,314 @@
+
+> test:ui
+> node --test ui/tests/*.test.ts
+
+TAP version 13
+# Subtest: a loud voice fills the middle and tapers to both ends
+ok 1 - a loud voice fills the middle and tapers to both ends
+  ---
+  duration_ms: 3.1891
+  type: 'test'
+  ...
+# Subtest: silence is a row of dots
+ok 2 - silence is a row of dots
+  ---
+  duration_ms: 0.2058
+  type: 'test'
+  ...
+# Subtest: the light runs from before the first bar to past the last
+ok 3 - the light runs from before the first bar to past the last
+  ---
+  duration_ms: 0.2575
+  type: 'test'
+  ...
+# Subtest: languages are named in the one the interface has, and stand in its order
+ok 4 - languages are named in the one the interface has, and stand in its order
+  ---
+  duration_ms: 45.0574
+  type: 'test'
+  ...
+# Subtest: images keep their own words and inline code is left alone
+ok 5 - images keep their own words and inline code is left alone
+  ---
+  duration_ms: 43.209
+  type: 'test'
+  ...
+# Subtest: a badge stays with the text but an illustration gets its own row
+ok 6 - a badge stays with the text but an illustration gets its own row
+  ---
+  duration_ms: 8.6103
+  type: 'test'
+  ...
+# Subtest: image tags are limited to pictures
+ok 7 - image tags are limited to pictures
+  ---
+  duration_ms: 0.2916
+  type: 'test'
+  ...
+# Subtest: an address carries a size and a tint
+ok 8 - an address carries a size and a tint
+  ---
+  duration_ms: 0.2827
+  type: 'test'
+  ...
+# Subtest: documents know underlines, indented code and references outside fences
+ok 9 - documents know underlines, indented code and references outside fences
+  ---
+  duration_ms: 1.622
+  type: 'test'
+  ...
+# Subtest: only web and mail addresses are links
+ok 10 - only web and mail addresses are links
+  ---
+  duration_ms: 0.3044
+  type: 'test'
+  ...
+# Subtest: line ranges tile the source
+ok 11 - line ranges tile the source
+  ---
+  duration_ms: 4.9253
+  type: 'test'
+  ...
+# Subtest: block syntax
+ok 12 - block syntax
+  ---
+  duration_ms: 1.2101
+  type: 'test'
+  ...
+# Subtest: inline syntax
+ok 13 - inline syntax
+  ---
+  duration_ms: 3.101
+  type: 'test'
+  ...
+# Subtest: markers, contents and checkboxes
+ok 14 - markers, contents and checkboxes
+  ---
+  duration_ms: 0.5199
+  type: 'test'
+  ...
+# Subtest: nesting follows indentation and paragraph breaks
+ok 15 - nesting follows indentation and paragraph breaks
+  ---
+  duration_ms: 0.2958
+  type: 'test'
+  ...
+# Subtest: fences know their bounds
+ok 16 - fences know their bounds
+  ---
+  duration_ms: 0.2071
+  type: 'test'
+  ...
+# Subtest: lines by offset and by selection
+ok 17 - lines by offset and by selection
+  ---
+  duration_ms: 0.4868
+  type: 'test'
+  ...
+# Subtest: return continues or leaves a list or quote
+ok 18 - return continues or leaves a list or quote
+  ---
+  duration_ms: 7.806
+  type: 'test'
+  ...
+# Subtest: backspace at the content start outdents or removes the marker
+ok 19 - backspace at the content start outdents or removes the marker
+  ---
+  duration_ms: 0.661
+  type: 'test'
+  ...
+# Subtest: tab nests under an item, shift+tab takes one step back
+ok 20 - tab nests under an item, shift+tab takes one step back
+  ---
+  duration_ms: 2.1086
+  type: 'test'
+  ...
+# Subtest: only the numbers of the touched list change
+ok 21 - only the numbers of the touched list change
+  ---
+  duration_ms: 0.8376
+  type: 'test'
+  ...
+# Subtest: inline styles keep the selection and the other styles
+ok 22 - inline styles keep the selection and the other styles
+  ---
+  duration_ms: 1.0657
+  type: 'test'
+  ...
+# Subtest: links, headings and lists
+ok 23 - links, headings and lists
+  ---
+  duration_ms: 1.3431
+  type: 'test'
+  ...
+# Subtest: tasks are ticked in place and made by [] and a space
+ok 24 - tasks are ticked in place and made by [] and a space
+  ---
+  duration_ms: 0.295
+  type: 'test'
+  ...
+# Subtest: an address is pasted over text as a link
+ok 25 - an address is pasted over text as a link
+  ---
+  duration_ms: 0.3531
+  type: 'test'
+  ...
+# Subtest: code blocks and quotes wrap whole lines
+ok 26 - code blocks and quotes wrap whole lines
+  ---
+  duration_ms: 0.8934
+  type: 'test'
+  ...
+# Subtest: formatting is told only where all of the selection has it
+ok 27 - formatting is told only where all of the selection has it
+  ---
+  duration_ms: 1.2544
+  type: 'test'
+  ...
+# Subtest: a lit button takes syntax away and an unlit one adds it
+ok 28 - a lit button takes syntax away and an unlit one adds it
+  ---
+  duration_ms: 1.2922
+  type: 'test'
+  ...
+# Subtest: the lines touched are revealed, and whole code blocks
+ok 29 - the lines touched are revealed, and whole code blocks
+  ---
+  duration_ms: 0.4012
+  type: 'test'
+  ...
+# Subtest: the caret never rests in hidden syntax
+ok 30 - the caret never rests in hidden syntax
+  ---
+  duration_ms: 0.5195
+  type: 'test'
+  ...
+# Subtest: a heading, a list and an open streaming fence become blocks
+ok 31 - a heading, a list and an open streaming fence become blocks
+  ---
+  duration_ms: 11.8992
+  type: 'test'
+  ...
+# Subtest: blocks are read as CommonMark reads them
+ok 32 - blocks are read as CommonMark reads them
+  ---
+  duration_ms: 2.6789
+  type: 'test'
+  ...
+# Subtest: inline maths is found while prices, an escaped dollar and code stay text
+ok 33 - inline maths is found while prices, an escaped dollar and code stay text
+  ---
+  duration_ms: 2.704
+  type: 'test'
+  ...
+# Subtest: a formula is one thing in bold or in a link, and keeps the link
+ok 34 - a formula is one thing in bold or in a link, and keeps the link
+  ---
+  duration_ms: 23.1526
+  type: 'test'
+  ...
+# Subtest: display maths takes its lines, and the prose around it stays prose
+ok 35 - display maths takes its lines, and the prose around it stays prose
+  ---
+  duration_ms: 3.0962
+  type: 'test'
+  ...
+# Subtest: what the original typesets is typeset, and the rest shows as its source
+ok 36 - what the original typesets is typeset, and the rest shows as its source
+  ---
+  duration_ms: 13.7488
+  type: 'test'
+  ...
+# Subtest: maths still arriving is held back only at the end
+ok 37 - maths still arriving is held back only at the end
+  ---
+  duration_ms: 0.8203
+  type: 'test'
+  ...
+# Subtest: only web and mail addresses can be pressed
+ok 38 - only web and mail addresses can be pressed
+  ---
+  duration_ms: 1.4188
+  type: 'test'
+  ...
+# Subtest: markup in a reply is only its text
+ok 39 - markup in a reply is only its text
+  ---
+  duration_ms: 1.1332
+  type: 'test'
+  ...
+# Subtest: a citation lands after the full stop of the sentence that cited it
+ok 40 - a citation lands after the full stop of the sentence that cited it
+  ---
+  duration_ms: 1.5021
+  type: 'test'
+  ...
+# Subtest: find looks past capitals and accents and never overlaps
+ok 41 - find looks past capitals and accents and never overlaps
+  ---
+  duration_ms: 0.8867
+  type: 'test'
+  ...
+# Subtest: a fence's name selects the grammar
+ok 42 - a fence's name selects the grammar
+  ---
+  duration_ms: 3.1642
+  type: 'test'
+  ...
+# Subtest: unknown and plain fences have no colours
+ok 43 - unknown and plain fences have no colours
+  ---
+  duration_ms: 0.8327
+  type: 'test'
+  ...
+# Subtest: an unfinished block has tokens that hold something, never overlap and end in time
+ok 44 - an unfinished block has tokens that hold something, never overlap and end in time
+  ---
+  duration_ms: 17.7219
+  type: 'test'
+  ...
+# Subtest: a block over the limit stays plain
+ok 45 - a block over the limit stays plain
+  ---
+  duration_ms: 15.1379
+  type: 'test'
+  ...
+# Subtest: each grammar tells tokens apart by where they stand
+ok 46 - each grammar tells tokens apart by where they stand
+  ---
+  duration_ms: 2.7796
+  type: 'test'
+  ...
+# Subtest: a hash inside a word starts no comment
+ok 47 - a hash inside a word starts no comment
+  ---
+  duration_ms: 1.0559
+  type: 'test'
+  ...
+# Subtest: a comparison opens no tag
+ok 48 - a comparison opens no tag
+  ---
+  duration_ms: 0.3957
+  type: 'test'
+  ...
+# Subtest: a line of context in a diff is plain
+ok 49 - a line of context in a diff is plain
+  ---
+  duration_ms: 0.2851
+  type: 'test'
+  ...
+# Subtest: places count UTF-16 after an emoji
+ok 50 - places count UTF-16 after an emoji
+  ---
+  duration_ms: 0.6125
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 629.8501
