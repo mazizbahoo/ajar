@@ -1,39 +1,37 @@
 svgl.app answers 403
-works gebeto/translate (4896 ms) good morning English -> English ˌɡo͝od ˈmôrniNG English -> English good morning English ->
-works rolandleth/kill-process (3694 ms) Processes 147 running · up 40m 🖥️ explorer 0.0% 257MiB 0.0% CPU Usage Kill ↵ Actions Ctrl
-works vimtor/wikipedia (2144 ms) Results Lighthouse Structure designed to emit light to aid navigation To the Lighthouse 19
-works thomas/hacker-news (2166 ms) OpenSSH 10.7 Released hellcow 231 38 SomebodyGPT – Humans Replace AI djbonka 226 115 I'm E
-FAILS jmaeso/uuid-generator (9873 ms) No Results
-works DanielSinclair/base64 (1768 ms) Input: harbour Encode aGFyYm91cg== Decode ��ۢ� Copy to Clipboard ↵ Actions Ctrl K
-works erics118/change-case (1876 ms) Nothing to Convert Copy the text you want to convert, then run this command again. Refresh
-works joshuaiz/password-generator (2078 ms) Number of characters Use numbers? Use special characters? Generate Password Ctrl ↵ Actions
-works vimtor/tailwindcss (2254 ms) Amber 50 #fffbeb 100 #fef3c6 200 #fee685 300 #ffd230 400 #ffb900 500 #fe9a00 600 #e17100 7
-works mrmartineau/search-npm (2540 ms) View search results for "react" on npmjs.com Results 20 / 583301 react v19.3.1 · React is 
-works thomaslombart/can-i-use (2109 ms) CSS Grid Lanes W3C working draft CSS Grid animation W3C candidate recommendation CSS Grid 
-works djpowers/devdocs (2443 ms) Preferred CSS Available Tailwind CSS Tailwind CSS 3 Sass Cypress Sanctuary Type Classes Se
-works Melvynx/qrcode-generator (1928 ms) URL or Content Format Choose… QR Color Custom… Custom Color (Hex) Shorten link Sends the U
-works gdsmith/jwt-decoder (1751 ms) Algorithm HS256 JWT Header Payload Secret is Base64 encoded Signing Key The HMAC secret. C
-works koinzhang/ip-geolocation (2512 ms) Local IPv4 10.1.0.4 Public IPv4 172.212.160.48 Location United States, Iowa, Des Moines, Z
-works Kang/myip (3368 ms) Internal IP: 10.1.0.4 External IP: 172.212.160.48 Copy Public IP ↵ Actions Ctrl K
-works codedbyjordan/markdown-reference (1905 ms) Tables View ↵ Actions Ctrl K
-works Alex_/http-status-codes (1939 ms) 4xx Client error 404 Not Found Open in Browser ↵ Actions Ctrl K
-works ricoberger/gitmoji (2099 ms) 🐛 Fix a bug. :bug: 💥 Introduce breaking changes. :boom: 🏗️ Make architectural changes. 
-works daniel-stoneuk/gitignore (2619 ms) Available Node MonoDevelop Global NotesAndExtendedConfiguration Obsidian NotesAndCoreConfi
-works pernielsentikaer/dad-jokes (2154 ms) Why do we tell actors to “break a leg?” Because every play has a cast. New Joke ↵ Actions 
-works Sn0wye/lucide-icons (2725 ms) Results 3 anchor circle-chevrons-up square-chevrons-up PrimaryText Copy Name ↵ Actions Ctr
-works litomore/simple-icons (6083 ms) GitHub GitHub Pages GitHub Actions GitHub Copilot GitHub Sponsors Refined GitHub dlthub Gi
-FAILS 1weiho/svgl (10158 ms) No Results All
-works marinsokol/phosphor-icons (3032 ms) anchor anchor-simple boat lifebuoy lighthouse sailboat Regular Copy Name ↵ Actions Ctrl K
-FAILS pomdtr/tldr (31425 ms) This command failed
-
-The command ended unexpectedly.
-works destiner/cheatsheets (2485 ms) bash bash-arrays bash-for-loop bash-function bash-for-range bash-array-loop bash-loop-file
-works maggie/xkcd (2766 ms) Commands Random Unread Read a random unre ad xkcd comic. Random Read a random xkcd comic. 
-works destiner/json-format (2071 ms) Input Press Command + Shift + Enter to view result. Format Ctrl ↵ Actions Ctrl K
-works itsmingjie/word-count (1925 ms) Count 0 characters · 0 letters · 0 words 0 sentences · 0 paragraphs Time 0 minutes to read
-works koinzhang/world-clock (2136 ms) Cities Tokyo Jap an 01:24 Information City Tokyo, Tokyo, Japan Timezone Asia/Tokyo Date Ti
-works corey_o_neal/emoji-kitchen (2962 ms) SMILEYS & EMOTION 😀 Grinning 😃 Smiley 😄 Smile 😁 Grin 😆 Laughing 😅 Sweat Smile 😂 Joy
-works allenan/regex-tester (1883 ms) New Test String Test Regex Ctrl ↵ Actions Ctrl K
-works thomas/color-picker (2095 ms) No colors picked yet ¯\_(ツ)_/¯ Use the Pick Color command to pick some Single-Select Mode 
-FAILS thomas/visual-studio-code (10124 ms) Failed to load recent projects Press enter to change build Change Build ↵ Actions Ctrl K
+works gebeto/translate (4355 ms) good morning English -> English ˌɡo͝od ˈmôrniNG English -> English good morning English ->
+works rolandleth/kill-process (3382 ms) Processes 147 running · up 34m 🖥️ explorer 0.0% 271MiB 0.0% CPU Usage Kill ↵ Actions Ctrl
+works vimtor/wikipedia (2223 ms) Results Lighthouse Structure designed to emit light to aid navigation To the Lighthouse Li
+works thomas/hacker-news (3240 ms) Claymation with Three.js _doctor_love 221 51 Major breach of Ansible's official registry g
+FAILS jmaeso/uuid-generator (9801 ms) No Results
+works DanielSinclair/base64 (1846 ms) Input: harbour Encode aGFyYm91cg== Decode ��ۢ� Copy to Clipboard ↵ Actions Ctrl K
+works erics118/change-case (1782 ms) Nothing to Convert Copy the text you want to convert, then run this command again. Refresh
+works joshuaiz/password-generator (1983 ms) Number of characters Use numbers? Use special characters? Generate Password Ctrl ↵ Actions
+works vimtor/tailwindcss (2033 ms) Amber 50 #fffbeb 100 #fef3c6 200 #fee685 300 #ffd230 400 #ffb900 500 #fe9a00 600 #e17100 7
+works mrmartineau/search-npm (2115 ms) View search results for "react" on npmjs.com Results 20 / 583393 react v19.3.1 · React is 
+works thomaslombart/can-i-use (2125 ms) CSS Grid Lanes W3C working draft CSS Grid animation W3C candidate recommendation CSS Grid 
+works djpowers/devdocs (2464 ms) Preferred CSS Available Tailwind CSS Tailwind CSS 3 Sass Cypress Sanctuary Type Classes Se
+works Melvynx/qrcode-generator (1989 ms) URL or Content Format Choose… QR Color Custom… Custom Color (Hex) Shorten link Sends the U
+works gdsmith/jwt-decoder (1810 ms) Algorithm HS256 JWT Header Payload Secret is Base64 encoded Signing Key The HMAC secret. C
+works koinzhang/ip-geolocation (2500 ms) Local IPv4 10.1.0.100 Public IPv4 13.86.142.99 Location United States, California, San Fra
+works Kang/myip (3057 ms) Internal IP: 10.1.0.100 External IP: 13.86.142.99 Copy Public IP ↵ Actions Ctrl K
+works codedbyjordan/markdown-reference (1920 ms) Tables View ↵ Actions Ctrl K
+works Alex_/http-status-codes (1923 ms) 4xx Client error 404 Not Found Open in Browser ↵ Actions Ctrl K
+works ricoberger/gitmoji (2082 ms) 🐛 Fix a bug. :bug: 💥 Introduce breaking changes. :boom: 🏗️ Make architectural changes. 
+works daniel-stoneuk/gitignore (2425 ms) Available Node MonoDevelop Global NotesAndExtendedConfiguration Obsidian NotesAndCoreConfi
+works pernielsentikaer/dad-jokes (2231 ms) I saw my husband trip and fall while carrying a laundry basket full of ironed clothes. I w
+works Sn0wye/lucide-icons (2799 ms) Results 3 anchor circle-chevrons-up square-chevrons-up PrimaryText Copy Name ↵ Actions Ctr
+works litomore/simple-icons (5815 ms) GitHub GitHub Pages GitHub Actions GitHub Copilot GitHub Sponsors Refined GitHub dlthub Gi
+FAILS 1weiho/svgl (10179 ms) No Results All
+works marinsokol/phosphor-icons (3114 ms) anchor anchor-simple boat lifebuoy lighthouse sailboat Regular Copy Name ↵ Actions Ctrl K
+FAILS pomdtr/tldr (34028 ms) Loading… All Platforms
+works destiner/cheatsheets (2611 ms) bash bash-arrays bash-for-loop bash-function bash-for-range bash-array-loop bash-loop-file
+works maggie/xkcd (2335 ms) Commands Random Unread Read a random unre ad xkcd comic. Random Read a random xkcd comic. 
+works destiner/json-format (2132 ms) Input Press Command + Shift + Enter to view result. Format Ctrl ↵ Actions Ctrl K
+works itsmingjie/word-count (1783 ms) Count 0 characters · 0 letters · 0 words 0 sentences · 0 paragraphs Time 0 minutes to read
+works koinzhang/world-clock (1982 ms) Cities Tokyo Jap an 03:41 Information City Tokyo, Tokyo, Japan Timezone Asia/Tokyo Date Ti
+works corey_o_neal/emoji-kitchen (2431 ms) SMILEYS & EMOTION 😀 Grinning 😃 Smiley 😄 Smile 😁 Grin 😆 Laughing 😅 Sweat Smile 😂 Joy
+works allenan/regex-tester (1865 ms) New Test String Test Regex Ctrl ↵ Actions Ctrl K
+works thomas/color-picker (2017 ms) No colors picked yet ¯\_(ツ)_/¯ Use the Pick Color command to pick some Single-Select Mode 
+FAILS thomas/visual-studio-code (10155 ms) Failed to load recent projects Press enter to change build Change Build ↵ Actions Ctrl K
 31 of 35 work, in 144 s

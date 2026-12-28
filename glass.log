@@ -1,0 +1,9 @@
+ok    bar-1-off: left 19,19,21 right 18,18,20
+FAIL  bar-2-turned-on-while-hidden: not glass: left 0,0,0 right 0,0,0
+ok    bar-3-turned-off-while-open: left 19,19,21 right 18,18,20
+FAIL  bar-4-turned-on-while-open: not glass: left 0,0,0 right 0,0,0
+ok    panel-1-off: left 19,19,21 right 19,19,21
+FAIL  panel-2-turned-on-while-hidden: not glass: left 0,0,0 right 0,0,0
+ok    panel-3-turned-off-while-open: left 19,19,21 right 19,19,21
+FAIL  panel-4-turned-on-while-open: not glass: left 0,0,0 right 0,0,0
+ok    nothing moves with animations off: 0

@@ -1,31 +1,31 @@
 {
   "warmShowMs": {
-    "median": 29,
-    "worst": 32,
+    "median": 30,
+    "worst": 33,
     "all": [
-      21,
-      21,
+      20,
       22,
-      27,
-      29,
-      29,
+      22,
+      23,
+      24,
+      30,
       31,
       31,
       32,
-      32
+      33
     ]
   },
-  "apps": 5,
+  "apps": 7,
   "keystrokeMs": {
-    "median": 13.7,
-    "worst": 20.4
+    "median": 11.8,
+    "worst": 18
   },
-  "currencyCard": "100 USDUS Dollar93.71 EUREuroUpdated today at 4:16 PM",
-  "timeCard": "4:16 PMUTC1:16 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.75 EUREuroUpdated today at 6:33 PM",
+  "timeCard": "6:33 PMUTC3:33 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 4:16:22 PM"
+    "Copied": "Today at 6:33:21 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -33,11 +33,11 @@
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 4:16:31 PM"
+    "Copied": "Today at 6:33:30 PM"
   },
-  "dropTitle": "LICENSE - Notepad",
+  "dropTitle": "Ajar",
   "fileIndex": {
-    "ms": 92,
+    "ms": 45,
     "items": 62
   },
   "fileDetails": {
@@ -45,8 +45,8 @@
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 4:17 PM",
-    "Modified": "Today at 4:17 PM"
+    "Created": "Today at 6:34 PM",
+    "Modified": "Today at 6:34 PM"
   },
   "draggedApp": [
     "Calculator - Shortcut.lnk"
@@ -79,15 +79,16 @@
   ],
   "windows": [
     "Untitled  | - Notepad | Notepad",
-    "*Untitled  | - Notepad | Notepad",
     "LICENSE - |  Notepad | Notepad",
+    "*Untitled  | - Notepad | Notepad",
     "tide notes.t | xt - Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
     "low tide.tx | t - Notepad | Notepad",
-    "pier - Fil | e Explorer | Windows Software Development Kit",
-    "Defa | ult | Terminal"
+    "Defa | ult | Terminal",
+    "Recycle Bin -  | File Explorer | Windows Software Development Kit",
+    "pier - Fil | e Explorer | Windows Software Development Kit"
   ],
-  "switchedTo": "*Untitled - Notepad",
+  "switchedTo": "LICENSE - Notepad",
   "layouts": "None",
   "thawed": 3,
   "askedAgain": 1,
@@ -112,7 +113,7 @@
       260
     ]
   },
-  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798474858.5283618,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798483073.626701,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -122,20 +123,28 @@
   ],
   "uninstallAsks": "Uninstall “Tidewater”?\n\n4 items (298 KB) will be moved to the Recycle Bin, where you can put them back.\n\nCancel\nMove to Recycle Bin",
   "roomWindows": [
-    "*Untitled - Notepad",
-    "Untitled - Notepad",
-    "pier - File Explorer",
-    "Default",
     "LICENSE - Notepad",
+    "Untitled - Notepad",
+    "Default",
+    "Recycle Bin - File Explorer",
+    "pier - File Explorer",
+    "*Untitled - Notepad",
     "tide notes.txt - Notepad",
     "*Untitled - Notepad",
     "low tide.txt - Notepad"
   ],
   "room": {
+    "zoomed": false,
     "frame": [
       0,
       0,
       512,
+      720
+    ],
+    "area": [
+      0,
+      0,
+      1024,
       720
     ],
     "display": [
@@ -143,55 +152,47 @@
       0,
       1024,
       768
-    ],
-    "zoomed": false,
-    "area": [
-      0,
-      0,
-      1024,
-      720
     ]
   },
   "dictation": "No microphone is available.",
   "memoryWarmMB": {
-    "total": 136.8,
+    "total": 176.9,
     "parts": [
-      "ajar:28.8",
-      "msedgewebview2:31.2",
+      "ajar:25.8",
+      "msedgewebview2:30.2",
       "msedgewebview2:1.8",
-      "msedgewebview2:4.6",
-      "msedgewebview2:7.7",
-      "msedgewebview2:2.2",
-      "msedgewebview2:13.4",
-      "msedgewebview2:18.1",
-      "msedgewebview2:7.8",
-      "msedgewebview2:3",
-      "msedgewebview2:18.2"
-    ]
-  },
-  "memoryHiddenMB": {
-    "total": 104.3,
-    "parts": [
-      "ajar:28.3",
-      "msedgewebview2:30.8",
-      "msedgewebview2:1.8",
-      "msedgewebview2:4.6",
-      "msedgewebview2:7.2",
-      "msedgewebview2:2.2",
-      "msedgewebview2:1.8",
-      "msedgewebview2:15.8",
+      "msedgewebview2:4.9",
+      "msedgewebview2:7.9",
+      "msedgewebview2:2.3",
+      "msedgewebview2:62.9",
+      "msedgewebview2:15.6",
+      "msedgewebview2:13.7",
       "msedgewebview2:8.8",
       "msedgewebview2:3"
     ]
   },
-  "memoryAsleepMB": {
-    "total": 28.1,
+  "memoryHiddenMB": {
+    "total": 173,
     "parts": [
-      "ajar:28.1"
+      "ajar:25.3",
+      "msedgewebview2:28.7",
+      "msedgewebview2:1.8",
+      "msedgewebview2:4.9",
+      "msedgewebview2:7.3",
+      "msedgewebview2:2.5",
+      "msedgewebview2:62.9",
+      "msedgewebview2:14.6",
+      "msedgewebview2:12.5",
+      "msedgewebview2:9.4",
+      "msedgewebview2:3.1"
     ]
   },
-  "wakeMs": 932,
+  "showAfterRestMs": 27,
   "failures": [
-    "settings opens, records a shortcut, turns its switches and closes"
+    "the first start shows the guide, whose shortcut opens the launcher",
+    "the Windows key opens the launcher and never Start",
+    "a file shows what it is and can be dragged out",
+    "settings opens, records a shortcut, turns its switches and closes",
+    "a note is made, typed, saved, found and put away"
   ]
 }
