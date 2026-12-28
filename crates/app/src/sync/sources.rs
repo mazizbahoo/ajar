@@ -516,15 +516,32 @@ impl Source for Chats<'_> {
     }
     fn apply(&mut self, _: &mut State, changes: &Changes) -> BTreeSet<String> {
         self.0.with(|c| {
+            // A reply that is arriving belongs to the chat as it is here, so the change waits for its end.
+            let (answering, now) = (c.ai.chats.answering(), c.now());
+            let is_busy = |key: &str| Uuid::parse_str(key).is_ok_and(|id| answering.contains(&id));
             let Some(history) = chats(c) else { return changes.upserts.keys().chain(&changes.deletions).cloned().collect() };
-            for id in changes.deletions.iter().filter_map(|key| Uuid::parse_str(key).ok()) {
-                history.remove(id);
+            let (mut waits, mut changed) = (BTreeSet::new(), vec![]);
+            for key in &changes.deletions {
+                if is_busy(key) {
+                    waits.insert(key.clone());
+                } else if let Ok(id) = Uuid::parse_str(key) {
+                    history.remove(id);
+                    changed.push(id);
+                }
             }
-            let waits = |(key, payload): (&String, &Vec<u8>)| {
-                let chat = serde_json::from_slice::<SyncedChat>(payload).ok().filter(|chat| chat.id.to_string() == *key)?;
-                (!history.apply_synced(&chat)).then(|| key.clone())
-            };
-            changes.upserts.iter().filter_map(waits).collect()
+            for (key, payload) in &changes.upserts {
+                let chat = serde_json::from_slice::<SyncedChat>(payload).ok().filter(|chat| chat.id.to_string() == *key);
+                let Some(chat) = chat else { continue };
+                if is_busy(key) || !history.apply_synced(&chat) {
+                    waits.insert(key.clone());
+                } else {
+                    changed.push(chat.id);
+                }
+            }
+            for id in changed {
+                c.ai.chats.reload(id, &mut c.ai.history, now);
+            }
+            waits
         })
     }
 }

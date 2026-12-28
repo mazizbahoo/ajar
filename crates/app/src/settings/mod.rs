@@ -168,6 +168,10 @@ impl Line {
     pub fn button(self, title: impl Into<String>, act: impl Fn(&mut Core) + Send + Sync + 'static) -> Self {
         self.control(json!({ "k": "button", "title": title.into() }), move |c, _| act(c))
     }
+    /// The same while it can't be pressed.
+    pub fn button_off(self, title: impl Into<String>) -> Self {
+        self.control(json!({ "k": "button", "title": title.into(), "off": true }), |_, _| {})
+    }
     pub fn dangerous(mut self) -> Self {
         if let Some(c) = self.controls.last_mut() {
             c.view.insert("danger".into(), true.into());

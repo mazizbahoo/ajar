@@ -194,6 +194,14 @@ export interface Strip {
   fields: { id: string; title: string; value: string; choice: boolean; optional: boolean; secret?: boolean }[];
   focus: string | null;
 }
+export interface UpdatePill {
+  tone: 'progress' | 'success' | 'destructive';
+  glyph: { symbol: string } | { ring: number } | 'spinner';
+  title: string;
+  detail: string | null;
+  action: string | null;
+  close: string;
+}
 export interface PaletteView {
   rev: number;
   mode: string;
@@ -220,6 +228,7 @@ export interface PaletteView {
   barSelection: number | null;
   /** The card that is lit in the row of widgets. */
   widget?: string | null;
+  update: UpdatePill | null;
   draggable: boolean;
   bodyRev: number;
   body?: Body;

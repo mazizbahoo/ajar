@@ -13,6 +13,12 @@ use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
+/// Every page of the app is made by this. They share one browser, which keeps its files with the rest of what can be made
+/// again; a portable copy keeps them beside itself.
+pub fn page_window<'a>(app: &'a AppHandle, label: &str, page: WebviewUrl) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    WebviewWindowBuilder::new(app, label, page).data_directory(crate::shell::data_place().cache().join("Web"))
+}
+
 /// Room around the panel for its shadow, which `palette.css` draws. Both sides must agree.
 pub const MARGIN: f64 = 48.0;
 const TOP_FRACTION: f64 = 0.18;
@@ -69,7 +75,7 @@ impl Display {
 }
 
 pub fn create(app: &AppHandle, label: &str, view: &str) -> tauri::Result<WebviewWindow> {
-    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(format!("index.html?view={view}").into()))
+    let builder = page_window(app, label, WebviewUrl::App(format!("index.html?view={view}").into()))
         .title(ajar_core::brand::NAME)
         .visible(false)
         .decorations(false)
@@ -290,7 +296,7 @@ impl Default for Overlay {
 pub struct Dialog {
     pub window: WebviewWindow,
     backdrop: Option<Backdrop>,
-    shown: bool,
+    pub shown: bool,
 }
 impl Dialog {
     pub fn new(app: &AppHandle, label: &str) -> tauri::Result<Self> {

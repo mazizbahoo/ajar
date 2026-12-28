@@ -804,6 +804,8 @@ impl Core {
             }
             "expand" => self.palette.force_expanded = true,
             "tab" => self.cycle_mode(),
+            "update" => self.act_on_update(),
+            "updateLater" => self.dismiss_update(),
             "argument" => {
                 let field = args["field"].as_str()?;
                 match args["value"].as_str() {
@@ -916,6 +918,7 @@ impl Core {
                 .iter()
                 .map(|c| BarCommand { id: c.raw().into(), title: l10n::name(c.name()), symbol: c.symbol().into() })
                 .collect(),
+            update: self.updates.pill(),
             widget: self.selected_widget().map(|w| w.raw()),
             draggable: self.defaults.bool(Key::PaletteDraggable),
             body_rev: self.ui.body_rev,

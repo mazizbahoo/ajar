@@ -6,7 +6,7 @@ use crate::framed::is_on_a_display;
 use crate::windows_::{guarded, Display};
 use ajar_app::Window;
 use ajar_core::notes::{fitted, top_right, HEIGHTS};
-use tauri::{AppHandle, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
@@ -32,7 +32,7 @@ pub struct NotesWindow {
 impl NotesWindow {
     pub fn new(app: &AppHandle, w: &Window) -> tauri::Result<Self> {
         let page = WebviewUrl::App("index.html?view=notes".into());
-        let builder = WebviewWindowBuilder::new(app, "notes", page)
+        let builder = crate::windows_::page_window(app, "notes", page)
             .title(&w.title)
             .inner_size(w.size.0, w.size.1)
             .min_inner_size(w.size.0, w.size.1)

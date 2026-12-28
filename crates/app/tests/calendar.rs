@@ -435,6 +435,30 @@ fn a_wrong_password_is_told_in_the_panel_and_nothing_is_kept() {
     assert!(!c.fake.secrets.lock().unwrap().values().any(|v| v == "wrong"));
 }
 #[test]
+fn a_calendar_the_server_keeps_back_does_not_cost_the_others() {
+    let c = Cal::new(&[]);
+    dav(&c, 201);
+    let one = |name: &str| format!("<response><href>/cal/{name}/</href><propstat><prop><displayname>{name}</displayname><resourcetype><collection/><C:calendar/></resourcetype></prop><status>HTTP/1.1 200 OK</status></propstat></response>");
+    let many = |inner: &str| format!("<?xml version=\"1.0\"?><multistatus xmlns=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">{inner}</multistatus>");
+    let text = feed(&[lunch(60.0)]);
+    let event = format!("<response><href>/x.ics</href><propstat><prop><C:calendar-data><![CDATA[{text}]]></C:calendar-data></prop><status>HTTP/1.1 200 OK</status></propstat></response>");
+    let set = |url: &str, status, body: String| drop(c.fake.answers.lock().unwrap().insert(url.into(), vec![Answer::new(status, &[&body])]));
+    set("https://dav.example.com/cal/", 207, many(&(one("Closed") + &one("Open"))));
+    set("https://dav.example.com/cal/Closed/", 403, String::new());
+    set("https://dav.example.com/cal/Open/", 207, many(&event));
+    c.tell("ready", Value::Null);
+    c.tell("select", json!({ "tab": "calendar" }));
+    c.uses(None, "Add CalDAV Account…", Value::Null);
+    for (line, text) in [("Server", DAV), ("User Name", "ann"), ("Password", "s3cret")] {
+        c.uses(Some(line), "field", text.into());
+    }
+    c.tell("edit", json!({ "what": "save" }));
+    c.until(|_| c.line("Open").is_some());
+    c.app.with(|c| c.run_command(CommandId::MySchedule));
+    c.until(|_| c.body().to_string().contains("Lunch"));
+    assert!(c.lines().iter().any(|l| l.to_string().contains("The server answered with error 403.")), "{:?}", c.lines());
+}
+#[test]
 fn a_secret_address_is_kept_as_one() {
     let c = Cal::new(&[]);
     let secret = "https://cal.example.org/private-123/basic.ics";

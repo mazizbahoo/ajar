@@ -258,10 +258,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-uninstall-locking | Locking | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
 | F-uninstall-sizing | Sizing | uninstall | done | core/tests/uninstall.rs, app/tests/uninstall.rs |
 | F-uninstall-the-screen | The screen | uninstall | done | Windows run 51991718953 steps 78–80; app/tests/uninstall.rs |
-| F-updates-the-pill | The pill | updates | to do | – |
-| F-updates-channel-and-version | Channel and version | updates | to do | – |
-| F-updates-checking | Checking | updates | to do | – |
-| F-updates-installing | Installing | updates | to do | – |
+| F-updates-the-pill | The pill | updates | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
+| F-updates-channel-and-version | Channel and version | updates | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
+| F-updates-checking | Checking | updates | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
+| F-updates-installing | Installing | updates | done | app/tests/updates.rs, core updates.rs;  installs and replaces a running copy |
 | F-updates-releasing-into-it | Releasing into it | updates | to do | – |
 | F-widgets-arrange-a-row | Arrange a row | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | F-widgets-keyboard-and-pointer | Keyboard and pointer | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
@@ -305,7 +305,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-emojiSkinTone | emojiSkinTone | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-emojiGridColumns | emojiGridColumns | – | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | S-showInMenuBar | showInMenuBar | – | done | app/tests/settings.rs; Windows run of b8f4242, step 'settings opens…' |
-| S-automaticallyCheckForUpdates | automaticallyCheckForUpdates | – | to do | – |
+| S-automaticallyCheckForUpdates | automaticallyCheckForUpdates | – | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
 | S-popToRootTimeout | popToRootTimeout | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-escapeKeyBehavior | escapeKeyBehavior | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
 | S-appearance | appearance | – | done | app/tests/keys.rs, launcher.rs; its control: shots-settings.mjs |
@@ -470,7 +470,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-export-settings | Export Backup | – | done | app/tests/backup.rs |
 | C-import-settings | Import Backup | – | done | app/tests/backup.rs |
 | C-import-from-raycast | Import from Raycast | – | done | app/tests/backup.rs |
-| C-check-for-updates | Check for Updates | – | to do | – |
+| C-check-for-updates | Check for Updates | – | done | core updates.rs, app/tests/updates.rs, scripts/ui/shots-updates.mjs |
 | C-manage-widgets | Manage Widgets | – | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | C-settings | Ajar Settings | – | done | app/tests/choices.rs |
 | C-about | About Ajar | – | done | app/tests/settings.rs; shots-settings.mjs |

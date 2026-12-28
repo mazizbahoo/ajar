@@ -62,7 +62,15 @@ fn main() {
     if let Ok(home) = std::env::var("AJAR_DEV_HOME") {
         *fake.home.lock().unwrap() = home;
     }
-    let app = App::new(fake.clone(), host.clone(), DataDir::new(data_folder()), env!("CARGO_PKG_VERSION"));
+    let mut data = DataDir::new(data_folder());
+    // As if this copy came from a release, for the pictures of an update.
+    if let Ok(key) = std::env::var("AJAR_DEV_UPDATE_KEY") {
+        let folder = data_folder().join("program");
+        std::fs::create_dir_all(&folder).expect("a folder for the program");
+        let key = ajar_core::updates::public_key(Some(&key));
+        data = data.released(ajar_app::updates::Origin { channel: ajar_core::updates::Channel::Beta, key, folder, arch: "x64" });
+    }
+    let app = App::new(fake.clone(), host.clone(), data, env!("CARGO_PKG_VERSION"));
     let root = std::path::PathBuf::from(std::env::var("AJAR_DEV_UI").unwrap_or_else(|_| "ui/dist".into()));
     let listener = TcpListener::bind(format!("127.0.0.1:{port}")).expect("port in use");
     println!("http://127.0.0.1:{port}/?view=palette");
@@ -125,6 +133,22 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                     c.defaults.set_raw("calendarAccounts", account);
                     c.set_setting(ajar_core::settings::Key::CalendarEnabled, true.into());
                 });
+                json!({ "ok": null })
+            }
+            // Files on the web, by address.
+            "dev.pages" => {
+                for (url, body) in args.as_object().into_iter().flatten() {
+                    let body = body.as_array().map(|b| b.iter().filter_map(|n| Some(n.as_u64()? as u8)).collect());
+                    let mut pages = fake.pages.lock().unwrap();
+                    match body {
+                        Some(body) => pages.insert(url.clone(), body),
+                        None => pages.remove(url),
+                    };
+                }
+                json!({ "ok": null })
+            }
+            "dev.update" => {
+                app.with(|c| c.run_command(ajar_core::launcher::commands::CommandId::CheckForUpdates));
                 json!({ "ok": null })
             }
             // Dictation on, with a model whose files are empty, a microphone, and what it will hear.

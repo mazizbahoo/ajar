@@ -188,7 +188,7 @@ fn explained(zone: &Part) -> Option<TimeZone> {
         let (n, day) = *rule.by_day.first()?;
         let clock = p.get("DTSTART")?.value.get(9..13)?.to_owned();
         let week = if n < 0 { 5 } else { n.clamp(1, 5) };
-        Some(format!(",M{}.{week}.{}/{}:{}", rule.by_month.first()?, day.to_sunday_zero_offset(), &clock[..2], &clock[2..]))
+        Some(format!(",M{}.{week}.{}/{}:{}", rule.by_month.first()?, day.to_sunday_zero_offset(), clock.get(..2)?, clock.get(2..)?))
     };
     let standard = latest("STANDARD").or_else(|| latest("DAYLIGHT"))?;
     let mut posix = format!("AAA{}", shift(offset(standard)?));

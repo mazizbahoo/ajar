@@ -29,7 +29,7 @@ pub fn create(app: &AppHandle, shell: &Arc<Shell>, taskbar_dark: bool) -> tauri:
     let menu = MenuBuilder::new(app)
         .items(&[&item("open", &ajar_core::tr!("Open %@", brand::NAME))?, &item("clipboard", &command(CommandId::ClipboardHistory))?])
         .separator()
-        .items(&[&item("settings", &ajar_core::tr!("Settings…"))?, &item("about", &command(CommandId::About))?])
+        .items(&[&item("updates", &ajar_core::tr!("Check for Updates…"))?, &item("settings", &ajar_core::tr!("Settings…"))?, &item("about", &command(CommandId::About))?])
         .separator()
         .item(&item("quit", &command(CommandId::Quit))?)
         .build()?;
@@ -51,6 +51,7 @@ pub fn create(app: &AppHandle, shell: &Arc<Shell>, taskbar_dark: bool) -> tauri:
                 "clipboard" => CommandId::ClipboardHistory,
                 "settings" => CommandId::Settings,
                 "about" => CommandId::About,
+                "updates" => CommandId::CheckForUpdates,
                 "quit" => CommandId::Quit,
                 _ => return on_menu.later(|app| app.show_launcher()),
             };

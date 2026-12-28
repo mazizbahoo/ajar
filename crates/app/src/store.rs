@@ -12,19 +12,24 @@ pub struct DataDir {
     cache: PathBuf,
     /// A copy that leaves nothing outside its own folder.
     pub is_apart: bool,
+    /// Set for a copy that was released, which can update itself.
+    pub(crate) origin: Option<crate::updates::Origin>,
 }
 
 impl DataDir {
     pub fn new(path: impl Into<PathBuf>) -> Self {
         let path = path.into();
         let _ = std::fs::create_dir_all(&path);
-        Self { cache: path.clone(), path, is_apart: false }
+        Self { cache: path.clone(), path, is_apart: false, origin: None }
     }
     pub fn apart(path: impl Into<PathBuf>) -> Self {
         Self { is_apart: true, ..Self::new(path) }
     }
     pub fn with_cache(self, cache: impl Into<PathBuf>) -> Self {
         Self { cache: cache.into(), ..self }
+    }
+    pub fn released(self, origin: crate::updates::Origin) -> Self {
+        Self { origin: Some(origin), ..self }
     }
     pub fn cache(&self) -> &Path {
         &self.cache

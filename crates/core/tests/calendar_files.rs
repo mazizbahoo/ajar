@@ -267,3 +267,15 @@ fn a_password_never_leaves_its_site_and_refusals_are_told() {
     assert!(!may("https://a.co.uk", "https://b.co.uk"));
     assert!(may("http://localhost:5232", "http://localhost:5232/me") && !may("http://10.0.0.1", "http://10.0.0.2"));
 }
+#[test]
+fn a_broken_time_in_a_zone_of_its_own_spoils_only_that_zone() {
+    let zone = |clock: &str| {
+        let part = |name: &str, month: u8, to: &str| {
+            format!("BEGIN:{name}\nDTSTART:20200101T{clock}\nRRULE:FREQ=YEARLY;BYMONTH={month};BYDAY=-1SU\nTZOFFSETFROM:+0100\nTZOFFSETTO:{to}\nEND:{name}\n")
+        };
+        format!("BEGIN:VTIMEZONE\nTZID:Harbour\n{}{}END:VTIMEZONE\nBEGIN:VEVENT\nUID:z\nDTSTART;TZID=Harbour:20260823T100000\nSUMMARY:x\nEND:VEVENT", part("STANDARD", 10, "+0100"), part("DAYLIGHT", 3, "+0200"))
+    };
+    for clock in ["020000", "0é0", "0é00", ""] {
+        assert_eq!(read(&zone(clock), "2026-08-23T00:00:00Z", "2026-08-24T00:00:00Z").len(), 1, "{clock}");
+    }
+}

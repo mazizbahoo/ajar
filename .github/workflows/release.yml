@@ -1,0 +1,92 @@
+# Publishes a version: push a tag such as v0.1.0. docs/releasing.md tells what has to be there before the first one.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Only this job and the last one see the private key, and neither runs anything but the script beside it.
+  key:
+    runs-on: ubuntu-latest
+    outputs:
+      public: ${{ steps.key.outputs.public }}
+      channel: ${{ steps.version.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: version
+        name: The tag is the version, and says which channel it is for
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but Cargo.toml says $version."
+            exit 1
+          fi
+          # Until 1.0 every version is a beta, and so is one with a suffix afterwards.
+          case "$version" in
+            0.* | *-*) echo "channel=beta" ;;
+            *) echo "channel=stable" ;;
+          esac >> "$GITHUB_OUTPUT"
+      - id: key
+        env:
+          AJAR_SIGNING_KEY: ${{ secrets.AJAR_SIGNING_KEY }}
+        run: |
+          if [ -z "$AJAR_SIGNING_KEY" ]; then
+            echo "::error::The secret AJAR_SIGNING_KEY is missing. docs/releasing.md tells how to make it."
+            exit 1
+          fi
+          echo "public=$(node scripts/release/sign.mjs --public)" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: key
+    uses: ./.github/workflows/package.yml
+    permissions:
+      contents: write
+    with:
+      channel: ${{ needs.key.outputs.channel }}
+      key: ${{ needs.key.outputs.public }}
+
+  publish:
+    needs: [key, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - name: Sign and sum up
+        env:
+          AJAR_SIGNING_KEY: ${{ secrets.AJAR_SIGNING_KEY }}
+        run: |
+          node scripts/release/sign.mjs dist/*.zip
+          (cd dist && sha256sum -- *.exe *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          node scripts/release/notes.mjs "$GITHUB_REF_NAME" > notes.md
+          node scripts/release/manifests.mjs dist/SHA256SUMS.txt dist-manifests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winget-and-scoop-drafts
+          path: dist-manifests
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          beta=()
+          [ "${{ needs.key.outputs.channel }}" = beta ] && beta=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Ajar ${GITHUB_REF_NAME#v}" --notes-file notes.md "${beta[@]}"

@@ -194,6 +194,13 @@ impl Codex {
         let talk = Talk::open(&own, move |what, _| me.heard(id, what)).map_err(|e| tr!("Codex could not start: %@", e.to_string()))?;
         {
             let mut state = self.state();
+            // It may have gone before we got here, and then nobody else would notice.
+            if state.launch != id {
+                let why = if let Phase::Failed(why) = &state.status.phase { why.clone() } else { tr!("Codex stopped.") };
+                drop(state);
+                drop(talk);
+                return Err(why);
+            }
             state.talk = Some(talk);
             state.servers = servers.to_vec();
         }
@@ -305,8 +312,8 @@ impl Codex {
             Heard::Ended { said, .. } if !said.is_empty() => installed::without_colour(&said),
             Heard::Ended { status, .. } => tr!("Codex exited with status %@.", status.map_or("?".into(), |s| s.to_string())),
         };
+        self.state().status = Status { phase: Phase::Failed(gone.clone()), ..Status::default() };
         self.end(&gone);
-        self.state().status = Status { phase: Phase::Failed(gone), ..Status::default() };
         (self.account_changed)();
     }
     fn line(&self, line: &str) {

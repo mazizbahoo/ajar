@@ -1,7 +1,7 @@
 //! The first run's opening: a sheet over the whole display, on which the logo comes near and lands where the guide has it.
 
 use crate::windows_::guarded;
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl};
 
 pub const LABEL: &str = "intro";
 
@@ -18,7 +18,7 @@ pub fn play(app: &AppHandle, x: f64, y: f64) -> tauri::Result<()> {
     let height = (content.y - frame.y) as f64 / scale + inside.height as f64 / scale;
     let y = (content.y - at.y) as f64 / scale + y;
     let page = format!("index.html?view={LABEL}&x={}&y={y}&left={left}&top={top}&width={width}&height={height}", left + x);
-    let sheet = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(page.into()))
+    let sheet = crate::windows_::page_window(app, LABEL, WebviewUrl::App(page.into()))
         .title(ajar_core::brand::NAME)
         .visible(false)
         .decorations(false)

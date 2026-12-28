@@ -35,6 +35,7 @@
       "nsis": {
         "installMode": "currentUser"
       }
-    }
+    },
+    "homepage": "https://github.com/mazizbahoo/ajar"
   }
 }

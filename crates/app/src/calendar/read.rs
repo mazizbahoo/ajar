@@ -259,9 +259,17 @@ fn refresh(
                 held.found = dav::discover(&a.address, &a.user, &mut ask).map_err(told)?;
             }
             held.texts.retain(|id, _| held.found.iter().any(|f| f.source.id == *id));
+            let mut first = None;
             for f in held.found.iter().filter(|f| !hidden.contains(&f.source.id)) {
-                let texts = dav::read(&a.address, &f.source.id, days, &mut ask).map_err(told)?;
-                held.texts.insert(f.source.id.clone(), Arc::new(texts));
+                match dav::read(&a.address, &f.source.id, days, &mut ask) {
+                    Ok(texts) => drop(held.texts.insert(f.source.id.clone(), Arc::new(texts))),
+                    // One the server won't give out must not cost the others.
+                    Err(why @ Failure::Status(_)) => drop(first.get_or_insert(why)),
+                    Err(why) => return Err(told(why)),
+                }
+            }
+            if let Some(why) = first {
+                return Err(told(why));
             }
         }
         Source::Link => {

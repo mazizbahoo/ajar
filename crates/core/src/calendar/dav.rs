@@ -67,7 +67,7 @@ fn send(ask: Ask, home: &Url, request: Request) -> Result<(Url, Reply), Failure>
         let reply = ask(Request { url: at.to_string(), ..request.clone() }).map_err(Failure::Network)?;
         match reply.status {
             301 | 302 | 303 | 307 | 308 => at = reply.location.as_deref().and_then(|l| at.join(l).ok()).ok_or(Failure::Status(reply.status))?,
-            401 | 403 => return Err(Failure::Refused),
+            401 => return Err(Failure::Refused),
             200..=299 => return Ok((at, reply)),
             status => return Err(Failure::Status(status)),
         }
@@ -186,6 +186,8 @@ pub fn discover(address: &str, user: &str, ask: Ask) -> Result<Vec<Found>, Failu
                 }
             }
             Err(e @ (Failure::Refused | Failure::Network(_))) => return Err(e),
+            // Some servers say it this way.
+            Err(Failure::Status(403)) => why = Failure::Refused,
             Err(e) => why = e,
         }
     }

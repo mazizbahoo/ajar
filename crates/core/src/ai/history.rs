@@ -276,6 +276,12 @@ fn write_session(db: &Connection, session: &Session) -> Result<()> {
     let stored: i64 = db.query_row("SELECT COUNT(*) FROM messages WHERE conversation_id = ?", [&id], |r| r.get(0))?;
     let stored = stored as usize;
     let from = if stored > session.messages.len() { 0 } else { stored.saturating_sub(1) };
+    let kept: Vec<String> = db
+        .prepare_cached("SELECT id FROM messages WHERE conversation_id = ? AND position < ? ORDER BY position")?
+        .query_map(params![id, from as i64], |r| r.get(0))?
+        .collect::<Result<_>>()?;
+    let is_ours = kept.len() == from && kept.iter().zip(&session.messages).all(|(id, m)| *id == m.id.to_string());
+    let from = if is_ours { from } else { 0 };
     db.execute("DELETE FROM messages WHERE conversation_id = ? AND position >= ?", params![id, from as i64])?;
     for (position, message) in session.messages.iter().enumerate().skip(from) {
         write_message(db, &id, position, message)?;

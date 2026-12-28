@@ -1,0 +1,50 @@
+// The update pill from offer to relaunch, and the line in About: node scripts/ui/shots-updates.mjs <out-dir>
+import { execFileSync } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { publicHalf, signature } from '../release/sign.mjs';
+import { shots } from './harness.mjs';
+
+const { privateKey } = generateKeyPairSync('ed25519');
+process.env.AJAR_DEV_UPDATE_KEY = publicHalf(privateKey);
+const folder = mkdtempSync(join(tmpdir(), 'ajar-update-'));
+writeFileSync(join(folder, 'ajar.exe'), 'new');
+execFileSync('python3', ['-I', '-m', 'zipfile', '-c', 'a.zip', 'ajar.exe'], { cwd: folder });
+const archive = readFileSync(join(folder, 'a.zip'));
+const { repository } = JSON.parse(readFileSync('brand.json', 'utf8'));
+const feed = `${repository.replace('github.com', 'api.github.com/repos')}/releases?per_page=20`;
+const name = 'Ajar-0.2.0-x64.zip';
+const at = (n) => `https://example.invalid/${n}`;
+const bytes = (b) => [...Buffer.from(b)];
+
+await shots(4902, async ({ page, call, open, out }) => {
+  const snap = (p, n) => p.screenshot({ path: join(out, `updates-${n}.png`) });
+  const pill = (title) => page.waitForFunction((t) => document.querySelector('.update-pill')?.textContent.includes(t), title).then(() => page.waitForTimeout(450));
+  const assets = [name, `${name}.sig`].map((n) => ({ name: n, size: archive.length, browser_download_url: at(n) }));
+  await call('dev.pages', { [feed]: bytes(JSON.stringify([{ tag_name: 'v0.2.0', prerelease: true, draft: false, assets }])), [at(name)]: [...archive] });
+  await call('settings.set', { key: 'appearance', value: 'dark' });
+  await call('dev.update');
+  await pill('v0.2.0');
+  await snap(page, '1-compact');
+  await call('settings.set', { key: 'compactMode', value: false });
+  await pill('v0.2.0');
+  await snap(page, '2-offer');
+  await page.click('.update-pill .bar-button');
+  await pill('failed');
+  await snap(page, '3-unsigned');
+  await call('dev.pages', { [at(`${name}.sig`)]: bytes(signature(privateKey, name, archive)) });
+  await call('dev.update');
+  await pill('v0.2.0');
+  await call('settings.set', { key: 'appearance', value: 'light' });
+  await snap(page, '4-offer-light');
+  await page.click('.update-pill .bar-button');
+  await pill('ready');
+  await snap(page, '5-ready-light');
+  const settings = await open('settings', 900, 620);
+  await settings.waitForTimeout(400);
+  await call('settings.select', { tab: 'about' });
+  await settings.waitForTimeout(400);
+  await snap(settings, '6-about');
+});

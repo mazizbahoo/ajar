@@ -15,6 +15,7 @@ serde_json.workspace = true
 url = "2"
 uuid = { version = "1", features = ["v4"] }
 sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 tar = { version = "0.4", default-features = false }
 bzip2 = "0.6"
 image = { version = "0.25", default-features = false, features = ["png", "bmp"] }
@@ -24,8 +25,9 @@ tempfile = "3"
 # Seal a made-up Raycast export for the tests.
 aes-gcm = "0.10"
 flate2 = "1"
-# Pack extensions as the store does.
-zip = { version = "2", default-features = false, features = ["deflate"] }
+# Sign made-up updates.
+ed25519-dalek = { version = "2", default-features = false }
+base64 = "0.22"
 
 [[bin]]
 name = "ajar-dev"

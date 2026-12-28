@@ -37,6 +37,9 @@ fn main() {
     if args.get(1).is_some_and(|flag| flag == ajar_core::ai::servers::RELAY) {
         std::process::exit(relay(&args[2..]));
     }
+    if args.get(1).is_some_and(|flag| flag == ajar_platform::windows::secrets::FORGET) {
+        return ajar_platform::windows::secrets::forget_all();
+    }
     shell::run();
 }
 

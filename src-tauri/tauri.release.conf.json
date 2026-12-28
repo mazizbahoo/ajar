@@ -1,0 +1,19 @@
+{
+  "bundle": {
+    "publisher": "mazizbahoo",
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../NOTICE.md": "NOTICE.md",
+      "../target/stage/THIRD-PARTY.txt": "THIRD-PARTY.txt",
+      "../target/stage/ajar-dictation.exe": "ajar-dictation.exe"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "../brand/ajar.ico",
+        "installerHooks": "windows/hooks.nsh",
+        "languages": ["English", "German", "Spanish", "French", "Japanese", "Korean", "PortugueseBR", "Russian", "SimpChinese"]
+      }
+    }
+  }
+}

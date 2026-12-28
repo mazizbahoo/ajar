@@ -17,5 +17,8 @@
     "dev:core": "cargo run -p ajar-app --bin ajar-dev",
     "build:host": "npm run build -w crates/extension/host",
     "test:host": "npm test -w crates/extension/host"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
   }
 }

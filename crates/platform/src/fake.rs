@@ -858,6 +858,9 @@ impl Platform for Fake {
     fn appearance(&self) -> Appearance {
         self.appearance.lock().unwrap().clone()
     }
+    fn installed_update(&self, folder: &std::path::Path, version: &str) {
+        self.log(format!("installed update {} {version}", folder.display()));
+    }
     fn is_administrator(&self) -> bool {
         false
     }

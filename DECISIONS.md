@@ -440,3 +440,17 @@ Windows tells when a shortcut goes down but not up, so holding to talk looks at 
 
 **Power Automate has no section of its own.** It tells other apps neither which flows there are nor when one is gone, and reading its private files would break with any update, so the page is not offered.
 A flow still runs from the launcher and by a global shortcut: its `ms-powerautomate:` run link is made a quicklink.
+
+**One app id for every channel.** The channel is built in by the release workflow (`beta` below 1.0), and any other build never looks for updates.
+A beta also takes finished releases, so nobody is left behind on the last beta.
+
+**Updates come as the portable archive, signed, for installed and portable copies alike.** The files are swapped when the app closes; the original uses Sparkle, which is for the Mac.
+The Ed25519 signature covers the archive's name and its SHA-256, so an old release can't pass for a new one.
+
+**An MCP server that arrives by sync, or whose address or program changed there, is off until it is allowed on this PC.** Its credentials here are forgotten then.
+The folder can be shared, and a changed file must not start a program or receive a token.
+
+**The installer is Tauri's NSIS one, for one user and without administrator rights.** It asks when removing whether the data goes too, and then settings, cache and stored secrets all go.
+The cache has the app id as its folder, so it never mixes with the program.
+
+**`THIRD-PARTY.txt` is made for every release instead of kept in git.** It would be out of date with the next library; the script stops the build at a licence that isn't known to fit.

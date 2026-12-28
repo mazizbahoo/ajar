@@ -260,7 +260,7 @@ impl Core {
             }
         })
     }
-    fn time_of(&self, t: f64) -> String {
+    pub(crate) fn time_of(&self, t: f64) -> String {
         let age = (self.now() - t).max(0.0) as u64;
         match age {
             0..60 => tr!("just now"),

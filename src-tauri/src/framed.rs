@@ -4,7 +4,7 @@ use crate::shell::Shell;
 use crate::windows_::guarded;
 use ajar_app::Window;
 use tauri::window::Color;
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Theme, WebviewUrl, WebviewWindow};
 use serde_json::json;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -72,7 +72,7 @@ pub fn make(app: &AppHandle, w: Window, dark: bool, shows: bool) -> tauri::Resul
         "chat" => (680.0, 440.0),
         _ => w.size,
     };
-    let builder = WebviewWindowBuilder::new(app, w.name, page)
+    let builder = crate::windows_::page_window(app, w.name, page)
         .title(&w.title)
         .inner_size(w.size.0, w.size.1)
         .min_inner_size(smallest.0, smallest.1)

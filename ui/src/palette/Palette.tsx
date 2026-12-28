@@ -8,6 +8,7 @@ import type { Body, Detail, Look, PaletteView, QuickChat } from '../types';
 import { ClipPreview } from './ClipPreview';
 import { Arguments } from './Arguments';
 import { CompactBar } from './CompactBar';
+import { UpdatePill } from './UpdatePill';
 import { installKeys } from './keys';
 import { MenuLayer } from './PopoverMenu';
 import { Definition } from './Definition';
@@ -247,6 +248,7 @@ function Header({ view, compact }: { view: PaletteView; compact: boolean }) {
             </span>
           </button>
         ))}
+      {compact && <UpdatePill pill={view.update} />}
     </header>
   );
 }
@@ -259,6 +261,7 @@ function BottomBar({ view }: { view: PaletteView }) {
         <i />
         <i />
       </button>
+      <UpdatePill pill={view.update} />
       {(primary || view.actions) && (
         <div className="action-group glass">
           {primary && (

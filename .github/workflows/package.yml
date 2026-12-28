@@ -1,0 +1,134 @@
+# The installer and the portable archive, for both kinds of processor, and a trial of each on a real Windows.
+name: Package
+
+on:
+  push:
+    branches: [main, port, 'claude/**']
+    paths:
+      - '.github/workflows/package.yml'
+      - 'scripts/release/**'
+      - 'scripts/windows/installer.mjs'
+      - 'src-tauri/**'
+      - 'licences/**'
+      - 'Cargo.lock'
+      - 'package-lock.json'
+  workflow_dispatch:
+  # By release.yml, which says what the app believes about itself.
+  workflow_call:
+    inputs:
+      channel: { type: string, required: true }
+      key: { type: string, required: true, description: 'The public half of the key that updates are signed with' }
+
+concurrency:
+  group: package-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # Without them the app takes itself for one that was built by hand, and never looks for updates.
+      AJAR_CHANNEL: ${{ inputs.channel }}
+      AJAR_UPDATE_KEY: ${{ inputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.arch }}
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-out
+          exec > >(tee ci-out/build.log) 2>&1
+          rustup target add ${{ matrix.arch == 'x64' && 'x86_64' || 'aarch64' }}-pc-windows-msvc
+          npm ci
+          node scripts/brand.mjs --check
+          npm run build:ui
+          npm run build:host
+          node scripts/release/build.mjs ${{ matrix.arch }}
+          ls -l target/dist | tee ci-out/files.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.arch }}
+          path: target/dist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-build-${{ matrix.arch }}
+          path: ci-out/*
+
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, on: windows-latest }
+          - { arch: arm64, on: windows-11-arm }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ matrix.arch }}
+          path: target/dist
+      - name: Install, start, replace and remove
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-out
+          node scripts/windows/installer.mjs ${{ matrix.arch }} 2>&1 | tee ci-out/try.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-try-${{ matrix.arch }}
+          path: ci-out/*
+
+  # Logs can't be read from everywhere, so what happened is also kept on the branch with the other results.
+  keep:
+    if: always() && github.event_name != 'workflow_call' && !startsWith(github.ref, 'refs/tags/')
+    needs: [build, try]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: log-*
+          path: package
+      - name: Keep the results
+        shell: bash
+        run: |
+          echo "commit ${GITHUB_SHA} run ${GITHUB_RUN_ID} build ${{ needs.build.result }} try ${{ needs.try.result }}" > package/status.txt
+          url="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          for turn in 1 2 3 4 5; do
+            results="$(mktemp -d)"
+            git clone -q --depth 1 --branch ci-results "$url" "$results"
+            rm -rf "$results/package"
+            cp -r package "$results"
+            git -C "$results" config user.name "github-actions[bot]"
+            git -C "$results" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$results" add -A
+            git -C "$results" commit -qm "Packages for ${GITHUB_SHA}"
+            git -C "$results" push -q "$url" ci-results && exit 0
+            sleep $((turn * 3))
+          done
+          exit 1

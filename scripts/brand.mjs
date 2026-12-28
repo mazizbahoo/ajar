@@ -50,6 +50,7 @@ conf.productName = brand.name;
 conf.identifier = brand.appId;
 conf.mainBinaryName = brand.executable;
 conf.bundle.icon = [`../${brand.logo.ico}`];
+conf.bundle.homepage = brand.repository;
 conf.bundle.copyright = brand.copyright;
 conf.bundle.shortDescription = brand.tagline;
 put('src-tauri/tauri.conf.json', `${JSON.stringify(conf, null, 2)}\n`);

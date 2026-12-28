@@ -121,7 +121,7 @@ impl Core {
         }
         // Codex and Claude start a copy of every local server themselves.
         let on_commands = self.every_chat_runs_its_own_tools();
-        let wanted: Vec<Server> = self.mcp_servers().into_iter().filter(|s| s.runs_here(on_commands)).cloned().collect();
+        let wanted: Vec<Server> = self.mcp_servers().into_iter().filter(|s| s.trust != Trust::Never && s.runs_here(on_commands)).cloned().collect();
         self.mcp.live.retain(|_, c| {
             let is_wanted = wanted.contains(&c.server);
             if !is_wanted {
@@ -235,16 +235,22 @@ impl Core {
             self.act(move |p| p.set_secret(&oauth::secret_name(id), None));
         }
     }
-    /// One that came from another PC brings no trust and no secrets: it keeps this PC's, a twin's, or asks.
+    /// One that came from another PC brings no trust and no secrets: it keeps this PC's or a twin's. Whoever can
+    /// write to the folder could name any command or address, so what leads elsewhere stays off until it is allowed here.
     pub fn apply_synced_mcp(&mut self, mut server: Server) {
-        if let Some(own) = self.mcp_server(server.id) {
+        if let Some(own) = self.mcp_server(server.id).filter(|own| own.transport == server.transport) {
             server.trust = own.trust;
         } else if let Some(twin) = self.mcp.servers.iter().find(|s| s.is_twin(&server)).cloned() {
             server.trust = twin.trust;
             let p = &*self.cx.platform;
             let _ = oauth::save_secrets(p, server.id, &oauth::secrets(p, twin.id));
         } else {
-            server.trust = Trust::Ask;
+            // Nor may what was entered for the old address go to the new one.
+            if self.cx.platform.set_secret(&oauth::secret_name(server.id), None).is_err() {
+                return;
+            }
+            self.mcp_sessions().invalidate(server.id);
+            server.trust = Trust::Never;
         }
         self.disconnect_mcp(server.id);
         mcp::save_server(&mut self.mcp.servers, server);

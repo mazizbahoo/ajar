@@ -118,6 +118,15 @@ fn describe(key: &Opened, id: String) -> Option<Registration> {
         is_locked: number(key, "NoRemove") == 1,
     })
 }
+/// Our own entry names the version that now lies in `folder`. A portable copy has none.
+pub fn renew_version(folder: &std::path::Path, version: &str) {
+    let ours = |r: &Registration| r.folder.as_deref().is_some_and(|f| std::path::Path::new(f.trim_matches('"')) == folder);
+    for (hive, name) in registrations().into_iter().filter(ours).filter_map(|r| r.key.split_once('\\').map(|(h, n)| (h.to_owned(), n.to_owned()))) {
+        if hive == "user" {
+            let _ = super::links::write(&format!("{UNINSTALL}\\{name}"), windows::core::h!("DisplayVersion"), version);
+        }
+    }
+}
 fn is_registered(app: &Registration) -> bool {
     let Some((hive, name)) = app.key.split_once('\\') else { return false };
     let at = HIVES.iter().find(|h| h.0 == hive);
@@ -309,6 +318,11 @@ mod tests {
         };
         set("DisplayName", &name);
         set("UninstallString", &format!("cmd.exe /c \"{}\"", script.display()));
+        set("InstallLocation", &format!("\"{}\"", folder.path().display()));
+        set("DisplayVersion", "0.1.0");
+        renew_version(folder.path(), "0.2.0");
+        let version = Command::new("reg").args(["query", &key, "/v", "DisplayVersion"]).output().unwrap().stdout;
+        assert!(String::from_utf8_lossy(&version).contains("0.2.0"));
         let found = registrations().into_iter().find(|r| r.name == name).expect("it is not listed");
         assert!(is_registered(&found) && !found.is_locked && found.publisher.is_none());
         assert_eq!(run(&found), Ok(true), "the uninstaller's own child has to be waited for");

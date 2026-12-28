@@ -46,11 +46,11 @@ impl Page<'_> {
             "text": tr!("A native Windows launcher built for productivity. Fast, lightweight, and open source."),
         });
         self.untitled("About").line(Line::item("hero", "").with("kind", "hero").with("hero", hero));
-        // Nothing here can fetch an update yet, and a build of one's own never will.
         let update = Line::new("Check for Updates")
             .icon(Icon::tile("arrow.down.circle.fill", IconTint::Blue))
             .with("lead", true)
-            .sub(tr!("This is a local build — rebuild it to move it forward."));
+            .sub(self.c.update_status());
+        let update = if self.c.is_checking_for_updates() { update.button_off(tr!("Check Now")) } else { update.button(tr!("Check Now"), Core::check_for_updates) };
         self.untitled("About").line(update);
         let short = |url: &str| url.trim_start_matches("https://").to_owned();
         let original = format!("{}/blob/main/NOTICE.md", brand::REPOSITORY);

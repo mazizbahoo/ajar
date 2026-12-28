@@ -416,6 +416,15 @@ impl Surfaces {
     pub fn holder(&self, id: Uuid) -> Option<u64> {
         self.all.iter().find(|(_, live)| live.holds(id)).map(|(key, _)| *key)
     }
+    /// A chat was changed or removed by another PC, so whoever holds it takes what is stored now.
+    pub fn reload(&mut self, id: Uuid, history: &mut History, now: f64) {
+        for live in self.all.values_mut().filter(|l| l.holds(id) && !l.is_streaming) {
+            match history.session(id) {
+                Some(session) => live.session = session,
+                None => live.clear(now),
+            }
+        }
+    }
     pub fn all(&mut self) -> impl Iterator<Item = &mut Live> {
         self.all.values_mut()
     }

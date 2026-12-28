@@ -66,6 +66,25 @@ pub fn write(name: &str, secret: Option<&str>) -> Result<()> {
     }
     Ok(())
 }
+/// The flag the uninstaller starts the program with when the data goes too.
+pub const FORGET: &str = "--forget-secrets";
+/// Every one of them is gone afterwards.
+pub fn forget_all() {
+    forget(&format!("{}/", brand::NAME));
+}
+fn forget(start: &str) {
+    let filter = wide(&format!("{start}*"));
+    let (mut n, mut all) = (0, std::ptr::null_mut());
+    unsafe {
+        if CredEnumerateW(PCWSTR(filter.as_ptr()), None, &mut n, &mut all).is_err() {
+            return;
+        }
+        for c in std::slice::from_raw_parts(all, n as usize) {
+            let _ = CredDeleteW(PCWSTR((**c).TargetName.0), (**c).Type, None);
+        }
+        CredFree(all as _);
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -82,5 +101,15 @@ mod tests {
         assert_eq!(read(&name), None);
         assert_eq!(read_part(&name, 1), None);
         write(&name, None).unwrap();
+    }
+    #[test]
+    fn all_of_ours_are_forgotten_and_no_other() {
+        let name = |n: &str| format!("test-{}/{n}", std::process::id());
+        for n in ["a/1", "a/2", "b"] {
+            write(&name(n), Some("x")).unwrap();
+        }
+        forget(&format!("{}/{}", brand::NAME, name("a/")));
+        assert_eq!(["a/1", "a/2", "b"].map(|n| read(&name(n)).is_some()), [false, false, true]);
+        write(&name("b"), None).unwrap();
     }
 }

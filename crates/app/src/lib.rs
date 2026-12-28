@@ -36,6 +36,7 @@ pub mod strip;
 mod sync;
 pub mod system_actions;
 pub mod uninstall;
+pub mod updates;
 pub mod view;
 pub mod window_layouts;
 pub mod window_management;
@@ -228,6 +229,7 @@ pub struct Core {
     calendar: calendar::Meetings,
     camera: camera::Camera,
     dictation: dictation::Dictation,
+    updates: updates::Updates,
     flyout: flyout::Flyout,
     pub quick: quick_actions::QuickActions,
     pub mcp: mcp::Mcp,
@@ -315,6 +317,7 @@ impl App {
                 calendar: Default::default(),
                 camera: Default::default(),
                 dictation: dictation::Dictation::new(data.path().into(), data.cache().into(), dictation_platform),
+                updates: updates::Updates::new(&data, version),
                 flyout: Default::default(),
                 quick: quick_actions::QuickActions::new(data.path()),
                 mcp: Default::default(),
@@ -641,6 +644,7 @@ impl Core {
             }
             // Needs no library: it runs what is typed.
             CommandId::RunShellCommand | CommandId::Define | CommandId::OpenCamera => true,
+            CommandId::CheckForUpdates => self.updates.updates_itself(),
             _ => false,
         }
     }
@@ -785,6 +789,7 @@ impl Core {
         match command {
             CommandId::Settings => self.open_settings(None),
             CommandId::About => self.open_settings(Some("about")),
+            CommandId::CheckForUpdates => self.check_for_updates(),
             CommandId::Quit => self.quit(),
             CommandId::ManageWidgets => self.open_settings(Some("widgets")),
             CommandId::CalculatorHistory => {
@@ -1112,6 +1117,7 @@ impl Core {
         self.quick_actions_setting_changed(key);
         self.calendar_setting_changed(key);
         self.dictation_setting_changed(key);
+        self.update_setting_changed(key);
         if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
             self.publish_window_commands();
         }

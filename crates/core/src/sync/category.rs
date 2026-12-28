@@ -98,7 +98,7 @@ impl Category {
     pub fn detail(self) -> Option<String> {
         Some(match self {
             AiChats => tr!("Attachments stay on the PC they were added on."),
-            McpServers => tr!("Credentials stay on each PC, and a new server asks before it runs."),
+            McpServers => tr!("Credentials stay on each PC, and a new server stays off until you allow it there."),
             Dictation => tr!("The model and microphone stay on each PC."),
             ClipboardImages => tr!("Images take up space in the folder."),
             HotkeysAndAliases => tr!("A shortcut whose app or item isn't on a PC yet waits until it is, and one that clashes there keeps that PC's choice."),

@@ -82,6 +82,8 @@ impl Core {
             self.show_launcher();
         }
         self.start_links();
+        self.apply_update_checks(crate::updates::STARTUP);
+        self.report_update();
     }
     pub(crate) fn show_onboarding(&mut self) {
         if self.onboarding.opening != Opening::Over {

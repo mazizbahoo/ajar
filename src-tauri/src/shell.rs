@@ -7,6 +7,8 @@ use crate::{drag, drop, framed, intro, tray};
 use ajar_app::ai::gauge::Gauge;
 use ajar_app::calendar::icon::TrayIcon as Meeting;
 use ajar_app::extensions::TrayItem;
+use ajar_app::updates::Origin;
+use ajar_core::updates::{public_key, Channel as Line};
 use ajar_app::deep_links::link_in;
 use ajar_app::view::Look;
 use ajar_app::{App, DataDir, Drag, Host, Intro, PaletteFrame, Window};
@@ -436,6 +438,7 @@ impl Bridge {
             app.flush();
             app.platform().leave_fullscreens();
             app.let_go_of_keys();
+            app.install_staged_update();
             if again {
                 // The new one would find this one still there and step back.
                 tauri_plugin_single_instance::destroy(&handle);
@@ -538,6 +541,10 @@ fn sleep(s: &Arc<Shell>) {
         let _ = p.window.destroy();
     }
     for label in ["dialog", "quicklook"] {
+        // A question someone is still reading stays; the next sleep takes its window.
+        if cell(label).with(|d| d.borrow().as_ref().is_some_and(|d| d.shown)) {
+            continue;
+        }
         s.channels.lock().unwrap().remove(label);
         if let Some(d) = cell(label).with(|d| d.borrow_mut().take()) {
             let _ = d.window.destroy();
@@ -749,6 +756,21 @@ fn percent_decode(s: &str) -> String {
 
 /// Beside the program when it is the portable copy, else in the user's own app data.
 fn data_dir() -> DataDir {
+    let program = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_path_buf()));
+    let arch = if cfg!(target_arch = "aarch64") { "arm64" } else { "x64" };
+    let origin = program.map(|folder| Origin {
+        // Both are set by the release workflow; any other build stays as it is.
+        channel: Line::named(option_env!("AJAR_CHANNEL")),
+        key: public_key(option_env!("AJAR_UPDATE_KEY")),
+        folder,
+        arch,
+    });
+    match origin {
+        Some(origin) => data_place().released(origin),
+        None => data_place(),
+    }
+}
+pub fn data_place() -> DataDir {
     if let Some(dir) = std::env::var_os("AJAR_DATA") {
         return DataDir::apart(dir);
     }
@@ -756,8 +778,9 @@ fn data_dir() -> DataDir {
     if let Some(dir) = beside.filter(|d| d.join("portable").exists()) {
         return DataDir::apart(dir.join("data"));
     }
-    let ours = |variable| std::path::PathBuf::from(std::env::var_os(variable).unwrap_or_default()).join(ajar_core::brand::NAME);
-    DataDir::new(ours("APPDATA")).with_cache(ours("LOCALAPPDATA"))
+    let ours = |variable, name| std::path::PathBuf::from(std::env::var_os(variable).unwrap_or_default()).join(name);
+    // Below `%LOCALAPPDATA%` the name belongs to the installed program, and the id to what it can make again.
+    DataDir::new(ours("APPDATA", ajar_core::brand::NAME)).with_cache(ours("LOCALAPPDATA", ajar_core::brand::APP_ID))
 }
 
 pub fn run() {

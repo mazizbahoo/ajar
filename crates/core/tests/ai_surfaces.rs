@@ -412,3 +412,33 @@ fn delete_all_leaves_a_pinned_chat_open() {
     assert_eq!(r.history.conversations.len(), 1, "a cancelled reply does not come back");
     assert!(r.history.get(answered).is_none());
 }
+#[test]
+fn a_chat_that_grew_on_another_pc_is_carried_on_and_not_cut() {
+    use ajar_core::ai::chat::SyncedChat;
+    let mut r = Rig::new();
+    let id = r.saved("first", NOW - 60.0);
+    assert!(r.chats.open_in_window(id, &mut r.history, NOW));
+    let grow = |r: &mut Rig, words: &str| {
+        let mut elsewhere = r.history.session(id).unwrap();
+        elsewhere.append(ChatMessage::new(Role::User, words, NOW));
+        elsewhere.append(ChatMessage::new(Role::Assistant, "theirs", NOW));
+        let mut summary = r.history.get(id).unwrap().clone();
+        summary.count = elsewhere.messages.len();
+        assert!(r.history.apply_synced(&SyncedChat::new(&elsewhere, &summary)));
+    };
+    grow(&mut r, "from there");
+    r.chats.reload(id, &mut r.history, NOW);
+    r.answer("from here", "mine");
+    let texts = |r: &Rig| r.reopened().session(id).unwrap().messages.iter().map(|m| m.text.clone()).collect::<Vec<_>>();
+    assert_eq!(texts(&r), ["first", "answer", "from there", "theirs", "from here", "mine"]);
+    // Even unknown to the surface, two chats are never spliced into one that nobody had.
+    grow(&mut r, "again there");
+    r.answer("again here", "mine too");
+    assert_eq!(texts(&r), ["first", "answer", "from there", "theirs", "from here", "mine", "again here", "mine too"]);
+    // Removed there, it is not brought back from here.
+    r.history.remove(id);
+    r.chats.reload(id, &mut r.history, NOW);
+    assert!(r.chats.window().session.messages.is_empty());
+    r.answer("a new one", "yes");
+    assert!(r.reopened().session(id).is_none());
+}

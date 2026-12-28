@@ -25,7 +25,7 @@ fn read_in(root: HKEY, key: &str) -> Option<String> {
     };
     (done == ERROR_SUCCESS).then(|| String::from_utf16_lossy(&text[..(size as usize / 2).saturating_sub(1).min(1023)]))
 }
-fn write(key: &str, name: &HSTRING, text: &str) -> Result<()> {
+pub(super) fn write(key: &str, name: &HSTRING, text: &str) -> Result<()> {
     let text: Vec<u16> = text.encode_utf16().chain([0]).collect();
     let name = if name.is_empty() { PCWSTR::null() } else { PCWSTR(name.as_ptr()) };
     let done = unsafe {

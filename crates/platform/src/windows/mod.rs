@@ -29,7 +29,7 @@ mod pdf;
 mod placing;
 mod recycle;
 mod region;
-mod secrets;
+pub mod secrets;
 mod settings;
 mod shell;
 mod sound;
@@ -82,6 +82,9 @@ impl Platform for Windows {
     }
     fn is_administrator(&self) -> bool {
         access::is_administrator()
+    }
+    fn installed_update(&self, folder: &std::path::Path, version: &str) {
+        uninstall::renew_version(folder, version);
     }
     fn allows_device(&self, name: &str) -> bool {
         access::device(name)

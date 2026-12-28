@@ -603,6 +603,8 @@ pub trait Platform: Send + Sync + 'static {
     fn region(&self) -> Region;
     /// Whether we run as administrator, without which such apps are out of reach.
     fn is_administrator(&self) -> bool;
+    /// We replaced our own files in this folder: whoever lists installed apps should name the new version.
+    fn installed_update(&self, _folder: &std::path::Path, _version: &str) {}
     /// Whether Windows lets desktop apps use it: `microphone` or `webcam`.
     fn allows_device(&self, name: &str) -> bool;
     /// For the key by its virtual code.

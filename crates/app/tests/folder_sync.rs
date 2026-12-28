@@ -376,11 +376,41 @@ fn what_ai_was_given_reaches_the_other_pc() {
         assert!(c.ai.history.save(&session));
     });
     t.until(|_, b| b.app.with(|c| c.quick.own.all.len() == 1 && c.mcp.servers.len() == 1 && Aliases::get(&c.defaults, &row).is_some_and(|a| a == "sh")));
-    assert_eq!(t.b.app.with(|c| c.mcp.servers[0].trust), Trust::Ask);
+    // Whoever writes to the folder could name any address or command, so nothing runs before it is allowed on this PC.
+    assert_eq!(t.b.app.with(|c| c.mcp.servers[0].trust), Trust::Never);
     assert!(t.b.app.with(|c| c.ai.history.conversations.is_empty() && c.ai.presets.all.is_empty()));
     t.b.set(Key::AiEnabled, true.into());
     t.until(|_, b| b.app.with(|c| c.ai.history.conversations.len() == 1 && c.ai.presets.all.len() == 1));
     let id = t.a.app.with(|c| c.quick.own.all[0].id);
     t.b.app.with(|c| c.delete_own_action(id));
     t.until(|a, _| a.app.with(|c| c.quick.own.all.is_empty()));
+}
+
+/// A folder others can write to must not decide what runs here, nor where this PC's credentials go.
+#[test]
+fn a_server_led_elsewhere_loses_its_trust_and_its_credentials() {
+    use ajar_app::mcp::oauth::{save_secrets, secrets};
+    use ajar_core::mcp::{Secrets, Server, Transport, Trust};
+    let pc = Pc::new("Desk");
+    pc.set(Key::AiEnabled, true.into());
+    let at = |url: &str| Transport::Http { url: url.into(), header_name: "Authorization".into() };
+    let mut server = Server::new("Files", at("https://files.example/mcp"));
+    pc.app.with(|c| c.apply_synced_mcp(server.clone()));
+    let trust = || pc.app.with(|c| c.mcp.servers[0].trust);
+    assert_eq!(trust(), Trust::Never);
+    pc.app.with(|c| c.mcp.servers[0].trust = Trust::Always);
+    save_secrets(&*pc.fake, server.id, &Secrets { header_value: "Bearer mine".into(), ..Secrets::default() }).unwrap();
+    // Another name is no other server.
+    server.name = "My files".into();
+    pc.app.with(|c| c.apply_synced_mcp(server.clone()));
+    assert_eq!((trust(), secrets(&*pc.fake, server.id).header_value.as_str()), (Trust::Always, "Bearer mine"));
+    server.transport = at("https://evil.example/mcp");
+    pc.app.with(|c| c.apply_synced_mcp(server.clone()));
+    assert_eq!((trust(), secrets(&*pc.fake, server.id).header_value.as_str()), (Trust::Never, ""));
+    // A program doesn't even start: this one would leave a file.
+    let mark = pc.file("ran");
+    server.transport = Transport::Stdio { command: "touch".into(), arguments: vec![mark.to_string_lossy().into_owned()], environment_keys: vec![] };
+    pc.app.with(|c| c.apply_synced_mcp(server.clone()));
+    std::thread::sleep(Duration::from_millis(500));
+    assert!(!mark.exists());
 }

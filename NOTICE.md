@@ -192,6 +192,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Dictation models
+
+No speech model comes with the app. Whoever turns dictation on and chooses a model downloads it from the releases of
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0), which converted these:
+
+- **FastConformer transducer, ten languages** and **Parakeet TDT 0.6B v3**, by NVIDIA,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Qwen3-ASR 0.6B**, by the Qwen team, Apache-2.0.
+
+## Software libraries
+
+The libraries built into the app and their licences are listed in `THIRD-PARTY.txt`, which is made for every release by
+`scripts/release/licences.mjs` and lies beside the program.
+
 ## Bundled data
 
 - **Time zone cities**, from the IANA time zone database's `zone.tab`, public domain.

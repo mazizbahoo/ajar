@@ -50,14 +50,16 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 - Dictation: recording, models, live text, the chat's microphone, its Settings page. The speech program understood real speech here with all three
   models. `npm run speech` fetches the library it links. A real microphone, headset and output need a check on real hardware.
 
+- Updates (`crates/core/src/updates.rs`, `crates/app/src/updates.rs`): found on GitHub, checked, swapped on the way out. Tested here; the pill in
+  Chrome (`shots-updates.mjs`).
+
+- Packages: `scripts/release/build.mjs` makes the installer and the portable archive, `.github/workflows/package.yml` tries both on x64 and ARM64
+  (results in `package/` on `ci-results`), `release.yml` publishes a tag. `docs/releasing.md` tells the owner how. No release was made yet.
+
 ## Half done
 - A few sentences the Windows side builds itself may still be English.
-- Stage 1: Check for Updates in the tray (stage 7).
 
 ## Next step
-- Read the Windows run: `speech.log`, shots 36–40 and 110–114, `wakeMs`, `dictation` in `results.json`. Memory there: 180 MB shown, 142 hidden, 50 asleep;
-  the palette now sleeps after two minutes.
-- Then Apple Shortcuts (Power Automate, or not offered), and the stage's review. New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then
-  write what it names.
-- Stage 7: the first release is v0.1.0, marked as a beta (a pre-release on GitHub). The author of Tinycast is named only in NOTICE.md, which the installer
-  and the portable zip carry beside LICENSE (the owner agreed); the app and the website don't repeat the name. `ajar-dictation.exe` goes beside `ajar.exe`.
+- Read the runs called Windows and Package, fix what they show, then the review of stage 7.
+- Stage 8: website, README, GitHub Pages workflow, review. Then `REPORT.md` and a test from a clean clone.
+- New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then `add`, then `check`.

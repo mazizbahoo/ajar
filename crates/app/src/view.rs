@@ -158,6 +158,27 @@ pub struct MenuView {
 
 #[derive(Serialize, Clone, PartialEq, Debug)]
 #[serde(rename_all = "camelCase")]
+pub struct Pill {
+    /// Names its colour.
+    pub tone: &'static str,
+    pub glyph: Glyph,
+    pub title: String,
+    pub detail: Option<String>,
+    /// What its button says. Without one there is nothing to press but the cross.
+    pub action: Option<String>,
+    /// What the cross does, for those who can't see it.
+    pub close: String,
+}
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub enum Glyph {
+    Symbol(&'static str),
+    /// A ring closed this far.
+    Ring(f64),
+    Spinner,
+}
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
 pub struct HeaderButton {
     pub id: &'static str,
     pub title: String,
@@ -206,6 +227,8 @@ pub struct PaletteView {
     pub widget: Option<String>,
     pub bar: Vec<BarCommand>,
     pub bar_selection: Option<usize>,
+    /// A newer version of this app, and how far it has come.
+    pub update: Option<Pill>,
     pub draggable: bool,
     pub body_rev: u64,
     #[serde(skip_serializing_if = "Option::is_none")]

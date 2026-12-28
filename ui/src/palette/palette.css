@@ -692,6 +692,91 @@
   color: var(--color-destructive);
 }
 
+/* A newer version of the app, beside the menu's button or at the end of the compact bar */
+.update-pill {
+  --tint: var(--color-progress);
+  --glyph: round(calc(16px * var(--scale)), 1px);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-md);
+  height: var(--size-menu-button);
+  margin-left: var(--space-md);
+  padding: 0 var(--space-xs) 0 var(--space-lg);
+  border-radius: 99px;
+  background: linear-gradient(color-mix(in srgb, var(--tint) 16%, transparent) 0 0), var(--glass-fill);
+  font: var(--type-bar-weight) var(--type-bar-size) / 1 var(--font);
+  color: var(--tint);
+  white-space: nowrap;
+  transform-origin: left;
+  animation: pill-in 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.bottom-bar .update-pill {
+  margin-right: auto;
+}
+.update-pill[data-tone='success'] {
+  --tint: var(--color-success);
+}
+.update-pill[data-tone='destructive'] {
+  --tint: var(--color-destructive);
+}
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.update-pill > .symbol,
+.update-ring,
+.update-spinner {
+  flex: none;
+  width: var(--glyph);
+  height: var(--glyph);
+}
+.update-ring {
+  transform: rotate(-90deg);
+}
+.update-ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: 0.25;
+}
+.update-ring circle + circle {
+  stroke-linecap: round;
+  stroke-dasharray: var(--part) 1;
+  opacity: 1;
+}
+.update-spinner {
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.update-detail {
+  font-variant-numeric: tabular-nums;
+}
+.update-pill .bar-button {
+  margin: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--tint) 22%, transparent);
+  color: inherit;
+}
+.update-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-bar-button-height);
+  height: var(--size-bar-button-height);
+  border-radius: 50%;
+  background: var(--color-control-surface);
+  color: var(--color-text-secondary);
+}
+.update-close .symbol {
+  width: round(calc(10px * var(--scale)), 1px);
+  height: round(calc(10px * var(--scale)), 1px);
+}
+
 /* Menus */
 .menu-catcher {
   position: fixed;
