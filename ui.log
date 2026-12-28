@@ -8,7 +8,7 @@
 
 [36mvite v8.4.6 [32mbuilding client environment for production...[36m[39m
 transforming...
-✓ 2368 modules transformed.
+✓ 2371 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/assets/opencode-D35lvimS.svg                            0.18 kB │ gzip:  0.16 kB
@@ -40,12 +40,13 @@ dist/assets/inter-latin-ext-opsz-normal-YkemFVS8.woff2     130.10 kB
 dist/assets/inter-extra-opsz-normal-2XVgooG1.woff2         162.47 kB
 dist/assets/Intro-CHZGLl3G.css                               0.64 kB │ gzip:  0.32 kB
 dist/assets/QuickLook-B_LwRKKE.css                           1.50 kB │ gzip:  0.69 kB
+dist/assets/Camera-BLKLPdEZ.css                              1.77 kB │ gzip:  0.71 kB
 dist/assets/Picture-DZhR5XgF.css                             1.87 kB │ gzip:  0.74 kB
 dist/assets/Output-C-oR4tsL.css                              2.21 kB │ gzip:  0.74 kB
 dist/assets/Preview-BjLegpJD.css                             2.38 kB │ gzip:  0.83 kB
 dist/assets/QuickAction-Bxk4CtSk.css                         3.17 kB │ gzip:  1.07 kB
-dist/assets/Flyout-ClyJvLUH.css                              3.29 kB │ gzip:  1.13 kB
 dist/assets/Hud-q508CtUB.css                                 3.34 kB │ gzip:  1.06 kB
+dist/assets/Flyout-CzkV6Z58.css                              3.37 kB │ gzip:  1.15 kB
 dist/assets/dialog-DALM6qQe.css                              5.19 kB │ gzip:  1.45 kB
 dist/assets/CardContent-BUyTmzT3.css                         9.22 kB │ gzip:  2.25 kB
 dist/assets/Onboarding-C4-whnaa.css                          9.86 kB │ gzip:  2.55 kB
@@ -59,42 +60,43 @@ dist/assets/index-GFTcaT2P.css                              33.74 kB │ gzip:  
 dist/assets/Settings-CUuhJTKw.css                           35.66 kB │ gzip:  6.63 kB
 dist/assets/logo-512-DbnI8O5v.js                             0.05 kB │ gzip:  0.07 kB
 dist/assets/languages-Cu1g8yew.js                            0.19 kB │ gzip:  0.17 kB
-dist/assets/Middle-DkUHcCu6.js                               0.28 kB │ gzip:  0.21 kB
-dist/assets/KeyCaps-BGjZ60IG.js                              0.29 kB │ gzip:  0.21 kB
-dist/assets/PaletteChat-B-KKx7rk.js                          0.49 kB │ gzip:  0.30 kB
-dist/assets/ScrollArea-DCwL6739.js                           1.89 kB │ gzip:  0.90 kB
+dist/assets/Middle-CEz1DZ9f.js                               0.28 kB │ gzip:  0.21 kB
+dist/assets/KeyCaps-fjnkYZNV.js                              0.29 kB │ gzip:  0.21 kB
+dist/assets/PaletteChat-ClsaAjvw.js                          0.49 kB │ gzip:  0.30 kB
+dist/assets/ScrollArea-uxXST1dy.js                           1.89 kB │ gzip:  0.90 kB
 dist/assets/core-D4W7DOpt.js                                 1.90 kB │ gzip:  0.81 kB
-dist/assets/QuickLook-CDTqJTDe.js                            2.05 kB │ gzip:  1.05 kB
-dist/assets/Hud-DVAXgh0_.js                                  2.45 kB │ gzip:  1.04 kB
-dist/assets/Preview-CkIzXQzx.js                              2.49 kB │ gzip:  1.18 kB
-dist/assets/palette-Cj-p4OJW.js                              2.64 kB │ gzip:  1.08 kB
-dist/assets/IconView-r9I4pDxI.js                             2.89 kB │ gzip:  1.18 kB
-dist/assets/Flyout-DjGNZgWu.js                               3.29 kB │ gzip:  1.37 kB
-dist/assets/QuickAction-CGbpocXa.js                          3.46 kB │ gzip:  1.53 kB
-dist/assets/Intro-BhZ98CRf.js                                3.73 kB │ gzip:  2.13 kB
-dist/assets/zh-Hans-DzqKXTQP.js                              3.96 kB │ gzip:  2.12 kB
-dist/assets/ko-DE0wDkcY.js                                   4.28 kB │ gzip:  2.14 kB
-dist/assets/de-jaLbZkGb.js                                   4.31 kB │ gzip:  1.96 kB
-dist/assets/pt-B9rrhEwx.js                                   4.37 kB │ gzip:  1.97 kB
-dist/assets/es-ig9IzcVT.js                                   4.40 kB │ gzip:  1.98 kB
-dist/assets/model-Dn0vJcL0.js                                4.54 kB │ gzip:  2.03 kB
-dist/assets/Dialog-MeKnRLbS.js                               4.59 kB │ gzip:  1.96 kB
-dist/assets/ja-B0SpbUNy.js                                   4.60 kB │ gzip:  2.24 kB
-dist/assets/fr-BekOKUq5.js                                   4.63 kB │ gzip:  2.04 kB
-dist/assets/Output-DgmyKF8C.js                               4.99 kB │ gzip:  2.14 kB
-dist/assets/ru-DCDVJwdg.js                                   6.13 kB │ gzip:  2.45 kB
-dist/assets/Onboarding-HPjhq5wr.js                           7.59 kB │ gzip:  2.67 kB
-dist/assets/CardContent-DG3w-UoE.js                          8.60 kB │ gzip:  2.71 kB
-dist/assets/Transcript-GI6gcPca.js                           8.85 kB │ gzip:  3.36 kB
-dist/assets/ChatWindow-BPZfJAJ5.js                          16.05 kB │ gzip:  5.68 kB
-dist/assets/Extension-D5nRs8qv.js                           21.27 kB │ gzip:  7.00 kB
-dist/assets/Palette-D3qq6joj.js                             33.72 kB │ gzip: 10.15 kB
-dist/assets/Notes-C2kakTh_.js                               41.63 kB │ gzip: 14.56 kB
-dist/assets/Settings-Caq6dZzx.js                            43.17 kB │ gzip: 11.23 kB
-dist/assets/Picture-CWf1w4P7.js                             62.30 kB │ gzip: 21.01 kB
+dist/assets/QuickLook-DoEr8Lan.js                            2.05 kB │ gzip:  1.05 kB
+dist/assets/Hud-Tzp--d3Q.js                                  2.45 kB │ gzip:  1.04 kB
+dist/assets/Preview-x7h_N_Yb.js                              2.49 kB │ gzip:  1.18 kB
+dist/assets/palette-DcTDc24f.js                              2.64 kB │ gzip:  1.08 kB
+dist/assets/IconView-B64-P54s.js                             2.89 kB │ gzip:  1.18 kB
+dist/assets/Flyout-BlBfpEzV.js                               3.29 kB │ gzip:  1.37 kB
+dist/assets/QuickAction-DoqD33ma.js                          3.46 kB │ gzip:  1.53 kB
+dist/assets/Intro-LrVDmU-2.js                                3.73 kB │ gzip:  2.13 kB
+dist/assets/Camera-DXZmwY66.js                               4.01 kB │ gzip:  1.90 kB
+dist/assets/zh-Hans-Z5AMNZVy.js                              4.21 kB │ gzip:  2.27 kB
+dist/assets/model-BTMFi1KS.js                                4.54 kB │ gzip:  2.03 kB
+dist/assets/ko-BwQ5VAPg.js                                   4.57 kB │ gzip:  2.29 kB
+dist/assets/de-DuinCP8l.js                                   4.59 kB │ gzip:  2.09 kB
+dist/assets/Dialog-DemPZt-l.js                               4.59 kB │ gzip:  1.95 kB
+dist/assets/pt-ChCSj_Kj.js                                   4.63 kB │ gzip:  2.10 kB
+dist/assets/es-C6fdeXxT.js                                   4.67 kB │ gzip:  2.11 kB
+dist/assets/fr-pNWT2yec.js                                   4.91 kB │ gzip:  2.17 kB
+dist/assets/ja-RqxDnl7Q.js                                   4.93 kB │ gzip:  2.40 kB
+dist/assets/Output-BJIdbN80.js                               4.99 kB │ gzip:  2.14 kB
+dist/assets/ru-SoVL4FQq.js                                   6.49 kB │ gzip:  2.60 kB
+dist/assets/Onboarding-D7sxLs06.js                           7.59 kB │ gzip:  2.67 kB
+dist/assets/CardContent-BBfE9_d6.js                          8.60 kB │ gzip:  2.71 kB
+dist/assets/Transcript-QgKI35v8.js                           8.85 kB │ gzip:  3.36 kB
+dist/assets/ChatWindow-D4n6C-wO.js                          16.05 kB │ gzip:  5.68 kB
+dist/assets/Extension-DJdADSNN.js                           21.27 kB │ gzip:  6.99 kB
+dist/assets/Palette-Cc6y5sOQ.js                             33.72 kB │ gzip: 10.15 kB
+dist/assets/Notes-DpyR7T9i.js                               41.63 kB │ gzip: 14.56 kB
+dist/assets/Settings-Bt_qK0lu.js                            43.17 kB │ gzip: 11.23 kB
+dist/assets/Picture-Dg509PZh.js                             62.30 kB │ gzip: 21.01 kB
 dist/assets/model-ComOs_kJ.js                               66.64 kB │ gzip: 21.60 kB
-dist/assets/Symbol-DgryNj3e.js                              87.87 kB │ gzip: 26.73 kB
-dist/assets/index-Dm7exTRS.js                              227.08 kB │ gzip: 71.90 kB
-dist/assets/transcript-CBvxFPNn.js                         239.85 kB │ gzip: 71.97 kB
+dist/assets/Symbol-Dlf_yi5H.js                              87.87 kB │ gzip: 26.73 kB
+dist/assets/index-BHfSwynh.js                              227.26 kB │ gzip: 71.95 kB
+dist/assets/transcript-BOpOlmCz.js                         239.85 kB │ gzip: 71.97 kB
 
-[32m✓ built in 524ms[39m
+[32m✓ built in 456ms[39m

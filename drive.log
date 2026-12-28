@@ -50,49 +50,50 @@ ok    shortcuts of one's own open screens and apps
 ok    windows are halved, maximized, covered and put back
 ok    a menu item is found and pressed, and windows are switched
 ok    the palette is dragged, remembered and put back home
-FAIL  settings opens, records a shortcut, turns its switches and closes: stuck at: hiding
-      responds: True, threads: 1 Executive, 77 UserRequest, 10 EventPairLow, 18 Unknown
-FAIL  a note is made, typed, saved, found and put away: stuck at: shot D:\a\ajar\ajar\ci-out\fail-1.png
-      responds: True, threads: 1 Executive, 77 UserRequest, 8 EventPairLow, 7 Unknown
-FAIL  a backup is saved and read back, and settings.json follows both ways: stuck at: shot D:\a\ajar\ajar\ci-out\fail-2.png
-      responds: True, threads: 1 Executive, 77 UserRequest, 7 EventPairLow, 7 Unknown
-FAIL  folder sync fills a shared folder and takes what another PC wrote: stuck at: shot D:\a\ajar\ajar\ci-out\fail-3.png
-      responds: True, threads: 1 Executive, 76 UserRequest, 5 EventPairLow, 7 Unknown
+ok    settings opens, records a shortcut, turns its switches and closes
+ok    a note is made, typed, saved, found and put away
+ok    a backup is saved and read back, and settings.json follows both ways
+ok    folder sync fills a shared folder and takes what another PC wrote
 ok    links open screens, and ask before they do more
 ok    widgets read this PC, the clock and the weather
 ok    an app is uninstalled with what it leaves behind
 ok    a room is picked, seen before it is entered, and left again
-ok    memory is measured warm
-[1228/082658.096:ERROR:ui\gfx\win\window_impl.cc:172] Failed to unregister class Chrome_WidgetWin_0. Error = 1412
-ok    another language comes with a relaunch
+FAIL  a subscribed calendar brings its meetings, its icon and a joining card: the card never happened
+      responds: True, threads: 1 Executive, 92 UserRequest, 16 EventPairLow, 18 Unknown
+FAIL  the camera opens on a test picture and takes a photo: the picture never happened
+      responds: True, threads: 1 Executive, 92 UserRequest, 17 EventPairLow, 7 Unknown
+FAIL  memory is measured shown, hidden and asleep: Cannot read properties of undefined (reading 'pages')
+      responds: True, threads: 1 , 1 Executive, 90 UserRequest, 9 EventPairLow, 7 Unknown
+FAIL  another language comes with a relaunch: page.evaluate: Target page, context or browser has been closed
+      responds: True, threads: 1 Executive, 91 UserRequest, 9 EventPairLow, 7 Unknown
 {
   "warmShowMs": {
-    "median": 32,
+    "median": 31,
     "worst": 33,
     "all": [
-      25,
+      28,
       29,
+      30,
+      30,
+      30,
       31,
       31,
-      31,
-      32,
-      32,
       32,
       33,
       33
     ]
   },
-  "apps": 7,
+  "apps": 5,
   "keystrokeMs": {
-    "median": 11.7,
-    "worst": 22.7
+    "median": 10.5,
+    "worst": 14.5
   },
-  "currencyCard": "100 USDUS Dollar93.63 EUREuroUpdated today at 8:17 AM",
-  "timeCard": "8:17 AMUTC5:17 PMTokyo",
+  "currencyCard": "100 USDUS Dollar93.63 EUREuroUpdated today at 8:41 AM",
+  "timeCard": "8:41 AMUTC5:41 PMTokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 8:17:33 AM"
+    "Copied": "Today at 8:41:05 AM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -100,11 +101,11 @@ ok    another language comes with a relaunch
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 8:17:42 AM"
+    "Copied": "Today at 8:41:14 AM"
   },
   "dropTitle": "LICENSE - Notepad",
   "fileIndex": {
-    "ms": 95,
+    "ms": 63,
     "items": 62
   },
   "fileDetails": {
@@ -112,15 +113,15 @@ ok    another language comes with a relaunch
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 8:18 AM",
-    "Modified": "Today at 8:18 AM"
+    "Created": "Today at 8:41 AM",
+    "Modified": "Today at 8:41 AM"
   },
   "volume": "“Turn Volume Up” FailedNo audio output device is available.OK",
   "bluetooth": "“Toggle Bluetooth” FailedNo Bluetooth controller is available.OKOpen System Settings…",
   "eject": "No Disks to Eject",
   "quitAll": "Quit 2 applications?Applications with unsaved changes will ask you to save.CancelQuit All",
   "notifications": "No Notifications",
-  "tapTries": 2,
+  "tapTries": 3,
   "hotkeyOwner": "Windows or another app",
   "menus": [
     "New",
@@ -153,7 +154,27 @@ ok    another language comes with a relaunch
   ],
   "switchedTo": "*Untitled - Notepad",
   "layouts": "None",
-  "thawed": 331,
+  "noteFrames": {
+    "low": [
+      299,
+      270,
+      442,
+      182
+    ],
+    "high": [
+      299,
+      270,
+      442,
+      260
+    ],
+    "corner": [
+      406,
+      166,
+      442,
+      260
+    ]
+  },
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798447403.533898,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -185,37 +206,54 @@ ok    another language comes with a relaunch
       1024,
       768
     ],
+    "zoomed": false,
     "area": [
       0,
       0,
       1024,
       720
-    ],
-    "zoomed": false
+    ]
   },
   "memoryWarmMB": {
-    "total": 218.6,
+    "total": 180,
     "parts": [
-      "ajar:22.8",
-      "msedgewebview2:35",
-      "msedgewebview2:1.9",
-      "msedgewebview2:8.1",
-      "msedgewebview2:4.8",
+      "ajar:51.5",
+      "msedgewebview2:37.9",
+      "msedgewebview2:1.8",
+      "msedgewebview2:9.5",
+      "msedgewebview2:6.7",
       "msedgewebview2:2.1",
-      "msedgewebview2:65.5",
-      "msedgewebview2:13.2",
-      "msedgewebview2:7.8",
-      "notepad:1.8",
-      "notepad:1.8",
-      "msedgewebview2:32.6",
-      "msedgewebview2:21.2"
+      "msedgewebview2:12.9",
+      "msedgewebview2:20.8",
+      "msedgewebview2:19.1",
+      "msedgewebview2:17.7"
+    ]
+  },
+  "memoryHiddenMB": {
+    "total": 141.7,
+    "parts": [
+      "ajar:50.6",
+      "msedgewebview2:35",
+      "msedgewebview2:1.8",
+      "msedgewebview2:8.3",
+      "msedgewebview2:6.7",
+      "msedgewebview2:2.1",
+      "msedgewebview2:0.6",
+      "msedgewebview2:20.8",
+      "msedgewebview2:15.8"
+    ]
+  },
+  "memoryAsleepMB": {
+    "total": 50.3,
+    "parts": [
+      "ajar:50.3"
     ]
   },
   "failures": [
-    "settings opens, records a shortcut, turns its switches and closes",
-    "a note is made, typed, saved, found and put away",
-    "a backup is saved and read back, and settings.json follows both ways",
-    "folder sync fills a shared folder and takes what another PC wrote"
+    "a subscribed calendar brings its meetings, its icon and a joining card",
+    "the camera opens on a test picture and takes a photo",
+    "memory is measured shown, hidden and asleep",
+    "another language comes with a relaunch"
   ]
 }
 left behind: EBUSY: resource busy or locked, rmdir 'D:\a\ajar\ajar\ci-out-files\harbour'

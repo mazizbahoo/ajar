@@ -3,7 +3,7 @@
 | gebeto/translate | Translate | works |  |
 | rolandleth/kill-process | Kill Process | works |  |
 | vimtor/wikipedia | Search Page | works |  |
-| thomas/hacker-news | Hacker News | works |  |
+| thomas/hacker-news | Hacker News | fails | Loading… Front Page |
 | jmaeso/uuid-generator | View History | fails | No Results |
 | DanielSinclair/base64 | Base64 | works |  |
 | erics118/change-case | Change Case | works |  |
