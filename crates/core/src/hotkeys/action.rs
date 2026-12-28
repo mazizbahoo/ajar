@@ -24,6 +24,8 @@ pub enum HotKeyAction {
     WindowLayout(Uuid),
     WindowRoom(Uuid),
     Quicklink(Uuid),
+    /// One of the user's own.
+    QuickAction(Uuid),
     /// By its file.
     Snippet(String),
     ExtensionCommand(CommandRef),
@@ -46,6 +48,7 @@ impl HotKeyAction {
             Self::WindowLayout(id) => format!("windowLayout.{id}"),
             Self::WindowRoom(id) => format!("windowRoom.{id}"),
             Self::Quicklink(id) => format!("quicklink.{id}"),
+            Self::QuickAction(id) => format!("quickAction.{id}"),
             Self::Snippet(id) => format!("snippet.{id}"),
             Self::ExtensionCommand(id) => format!("extensionCommand.{}", id.path()),
         };
@@ -71,6 +74,7 @@ impl HotKeyAction {
             "windowLayout" => uuid().map(Self::WindowLayout),
             "windowRoom" => uuid().map(Self::WindowRoom),
             "quicklink" => uuid().map(Self::Quicklink),
+            "quickAction" => uuid().map(Self::QuickAction),
             "snippet" => Some(Self::Snippet(id.into())),
             "extensionCommand" => CommandRef::from_path(id).map(Self::ExtensionCommand),
             _ => None,
@@ -92,6 +96,7 @@ impl HotKeyAction {
             .or_else(|| Room::id_of(id).map(Self::WindowRoom))
             .or_else(|| CustomCommand::id_of(id).map(Self::CustomCommand))
             .or_else(|| Quicklink::id_of(id).map(Self::Quicklink))
+            .or_else(|| crate::quick_actions::Custom::id_of(id).map(Self::QuickAction))
             .or_else(|| Stored::from_entry_id(id).map(|s| Self::Snippet(s.into())))
             .or_else(|| CommandRef::from_entry_id(id).map(Self::ExtensionCommand))
     }

@@ -96,6 +96,30 @@ function Window({ view, note, look }: { view: View; note: Note; look: Look }) {
     window.addEventListener('blur', close);
     return () => window.removeEventListener('blur', close);
   }, []);
+  // A Quick Action works on what is selected here, and gives it back once it is done.
+  const lent = useRef<{ turn: number; epoch: number; start: number; end: number; text: string } | null>(null);
+  useEffect(
+    () =>
+      bridge.listen((event, payload) => {
+        const e = editor.current;
+        if (event === 'selection') {
+          const { turn } = payload as { turn: number };
+          const { start, end } = e?.selection ?? { start: 0, end: 0 };
+          const text = e?.source.slice(start, end) ?? '';
+          lent.current = { turn, epoch: note.epoch, start, end, text };
+          void send('notes.answer', { turn, text });
+        } else if (event === 'replace') {
+          const { turn, text } = payload as { turn: number; text: string };
+          const at = lent.current;
+          // Written to since, it would put the answer in the wrong place.
+          const fits = !!e && at?.turn === turn && at.epoch === note.epoch && e.source.slice(at.start, at.end) === at.text;
+          if (fits) e.type(text, { start: at.start, end: at.end });
+          lent.current = null;
+          void send('notes.answer', { turn, replaced: fits });
+        }
+      }),
+    [note.epoch],
+  );
   // Whatever stood over the note gives it the keys back.
   useEffect(() => {
     if (!switcher && !finding) editor.current?.focus();

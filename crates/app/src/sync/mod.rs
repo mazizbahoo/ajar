@@ -78,7 +78,7 @@ struct Worker {
     ask: Sender<Ask>,
     wanted: Arc<AtomicBool>,
     /// How far each kind of item was when the thread last heard of it.
-    marks: [u64; 6],
+    marks: [u64; 9],
 }
 impl Drop for Worker {
     fn drop(&mut self) {
@@ -237,9 +237,9 @@ impl Core {
         self.ask_sync(Ask::DeleteAll);
     }
 
-    fn sync_marks(&self) -> [u64; 6] {
-        let rows = self.snippets.revision.wrapping_add(self.quicklinks.revision());
-        [self.defaults.revision, rows, self.snippets.revision, self.notes.saves, self.quicklinks.revision(), self.clip.store.revision]
+    fn sync_marks(&self) -> [u64; 9] {
+        let rows = self.snippets.revision.wrapping_add(self.quicklinks.revision()).wrapping_add(self.quick.own.revision);
+        [self.defaults.revision, rows, self.snippets.revision, self.notes.saves, self.quicklinks.revision(), self.clip.store.revision, self.ai.presets.revision, self.quick.own.revision, self.ai.history.revision]
     }
     /// After every change: something that is synced may be part of it.
     pub(crate) fn sync_changes(&mut self) {
@@ -250,8 +250,17 @@ impl Core {
         let Some(on) = &mut self.sync.on else { return };
         let was = std::mem::replace(&mut on.marks, now);
         use SourceId::*;
-        let of: [&[SourceId]; 6] =
-            [&[Settings, LauncherShortcuts, LauncherLists], &[LauncherShortcuts], &[Snippets], &[Notes], &[Quicklinks], &[ClipboardText, ClipboardImages]];
+        let of: [&[SourceId]; 9] = [
+            &[Settings, LauncherShortcuts, LauncherLists, McpServers],
+            &[LauncherShortcuts],
+            &[Snippets],
+            &[Notes],
+            &[Quicklinks],
+            &[ClipboardText, ClipboardImages],
+            &[ChatPresets],
+            &[QuickActions],
+            &[Chats],
+        ];
         for (sources, _) in of.iter().zip(was.iter().zip(now)).filter(|(_, (was, now))| *was != now) {
             for id in *sources {
                 let _ = on.ask.send(Ask::Changed(*id));
@@ -277,6 +286,8 @@ impl Core {
                 SourceId::Snippets => SettingsTab::Snippets,
                 SourceId::Quicklinks => SettingsTab::Quicklinks,
                 SourceId::ClipboardText | SourceId::ClipboardImages => SettingsTab::Clipboard,
+                SourceId::Chats | SourceId::ChatPresets | SourceId::McpServers => SettingsTab::Ai,
+                SourceId::QuickActions => SettingsTab::QuickActions,
                 _ => return None,
             }))
         }));

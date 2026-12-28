@@ -21,7 +21,7 @@ export interface Option {
 export type Control = { id: string; off?: boolean } & (
   | { k: 'toggle'; on: boolean; small?: boolean; hint?: string; label?: string }
   | { k: 'check'; on: boolean; label: string; hint: string }
-  | { k: 'pick'; value?: Option['value']; options: Option[]; title?: string; symbol?: string; prompt?: string; plain?: boolean; label?: string; many?: boolean }
+  | { k: 'pick'; value?: Option['value']; options: Option[]; title?: string; symbol?: string; prompt?: string; plain?: boolean; label?: string; many?: boolean; languages?: boolean }
   | { k: 'segments' | 'modes' | 'columns'; value: Option['value']; options: Option[] }
   | { k: 'button'; title?: string; symbol?: string; label?: string; danger?: boolean }
   | { k: 'glyph'; symbol: string; label: string; danger?: boolean }

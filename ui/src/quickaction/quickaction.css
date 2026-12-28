@@ -1,0 +1,145 @@
+/* The window is larger than the panel by a margin, where the shadow falls. It grows from its upper left corner. */
+[data-view='quickaction'] #root {
+  padding: 48px;
+}
+.quickaction {
+  --most: var(--size-quick-action-panel-body);
+  --least: var(--size-quick-action-panel-min-body);
+  --fade: 0px;
+  position: relative;
+  overflow: hidden;
+  width: var(--size-quick-action-panel);
+  border-radius: var(--radius-dialog);
+  background: linear-gradient(var(--color-panel-scrim), var(--color-panel-scrim)), var(--panel-ground);
+  box-shadow:
+    var(--panel-rim),
+    0 0 0 0.5px rgb(0 0 0 / 0.4),
+    0 14px 32px rgb(0 0 0 / 0.3);
+}
+.quickaction:focus {
+  outline: 0;
+}
+[data-background='solid'] .quickaction {
+  background: var(--solid-panel);
+}
+[data-host='browser'][data-view='quickaction'] body {
+  background: radial-gradient(120% 90% at 20% 10%, #4a7bb5, transparent), radial-gradient(100% 120% at 90% 90%, #b5647c, transparent), #27304a;
+}
+[data-host='browser'][data-background='translucent'] .quickaction {
+  backdrop-filter: blur(40px) saturate(1.5);
+}
+.quickaction[data-scrolls] {
+  --fade: var(--size-quick-action-scroll-fade);
+}
+.quickaction .scroll-area {
+  height: 100%;
+}
+.quickaction .scroll-content {
+  padding: calc(var(--header, 0px) + var(--fade)) var(--space-xxl) calc(var(--footer, 0px) + var(--fade));
+}
+/* Clear behind each bar, or the text would show around the title and the buttons. */
+.quickaction[data-scrolls] .scroller {
+  mask-image: linear-gradient(
+    transparent var(--header),
+    #000 calc(var(--header) + var(--fade)),
+    #000 calc(100% - var(--footer) - var(--fade)),
+    transparent calc(100% - var(--footer))
+  );
+}
+.quickaction-words {
+  font-size: var(--type-row-title-size);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.quickaction-words > p {
+  line-height: calc(1.21em + var(--space-xs));
+  white-space: pre-wrap;
+}
+.quickaction ins {
+  color: var(--color-success);
+  text-decoration: none;
+}
+.quickaction del {
+  color: var(--color-destructive);
+}
+.quickaction-words > .quickaction-says {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  color: var(--color-text-secondary);
+}
+.quickaction-says .symbol {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+.quickaction header,
+.quickaction footer {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.quickaction header {
+  top: 0;
+  padding: var(--space-xl) var(--space-xxl) var(--space-lg);
+}
+.quickaction footer {
+  bottom: 0;
+  justify-content: flex-end;
+  padding: var(--space-xl) var(--space-xxl);
+}
+.quickaction footer .modal-button {
+  flex: none;
+}
+.quickaction footer .modal-button:disabled {
+  opacity: 0.4;
+}
+.quickaction-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font: var(--type-panel-title-weight) var(--type-panel-title-size) / 1.25 var(--font);
+}
+.quickaction-title b {
+  font-weight: inherit;
+}
+.quickaction-title .symbol {
+  width: var(--size-quick-action-header-icon);
+  height: var(--size-quick-action-header-icon);
+  color: var(--color-text-secondary);
+}
+.quickaction-language {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-menu-row);
+  color: var(--color-text-secondary);
+}
+.quickaction-language:hover {
+  background: var(--color-control-surface);
+}
+.quickaction-language select {
+  field-sizing: content;
+  appearance: none;
+  padding: 2px calc(18px * var(--scale)) 2px var(--space-sm);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--type-row-trailing-size);
+}
+.quickaction-language option {
+  background: var(--solid-panel);
+  color: var(--color-text-primary);
+}
+.quickaction-language .symbol {
+  position: absolute;
+  right: 4px;
+  width: calc(10px * var(--scale));
+  height: calc(10px * var(--scale));
+  pointer-events: none;
+}

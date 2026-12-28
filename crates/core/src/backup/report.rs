@@ -31,6 +31,7 @@ impl SetupFeature {
             HotKeyAction::SettingsPane(_) => SettingsTab::SystemSettings,
             HotKeyAction::SystemAction(_) => SettingsTab::SystemActions,
             HotKeyAction::Quicklink(_) => SettingsTab::Quicklinks,
+            HotKeyAction::QuickAction(_) => SettingsTab::QuickActions,
             HotKeyAction::Snippet(_) => SettingsTab::Snippets,
             HotKeyAction::ExtensionCommand(_) => SettingsTab::Extensions,
         }))

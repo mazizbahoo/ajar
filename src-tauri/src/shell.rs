@@ -50,6 +50,9 @@ pub struct Shell {
     fits: AtomicU64,
     /// And with every panel an icon opened.
     flyouts: AtomicU64,
+    /// And with every step of a Quick Action's panel.
+    results: AtomicU64,
+    noting: AtomicBool,
     /// The icon it hangs from, in the screen's own pixels.
     anchor: Mutex<[f64; 4]>,
 }
@@ -62,6 +65,7 @@ thread_local! {
     static DIALOG: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static QUICK_LOOK: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static FLYOUT: RefCell<Option<Dialog>> = const { RefCell::new(None) };
+    static QUICK_ACTION: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
     static NOTES: RefCell<Option<NotesWindow>> = const { RefCell::new(None) };
     /// Of extension commands, by the item's id, with what each shows.
@@ -156,11 +160,11 @@ impl Host for Bridge {
         if window == "dialog" {
             return overlay_window(&self.0, "dialog", message);
         }
-        if window == "flyout" {
+        if let Some(label) = ["flyout", "quickaction"].into_iter().find(|l| *l == window) {
             // Kept for good only while the core has something in it.
-            let is_there = self.0.channels.lock().unwrap().contains_key("flyout") || self.0.waiting.lock().unwrap().contains_key("flyout");
+            let is_there = self.0.channels.lock().unwrap().contains_key(label) || self.0.waiting.lock().unwrap().contains_key(label);
             if is_there || !message["payload"].is_null() {
-                overlay_window(&self.0, "flyout", message);
+                overlay_window(&self.0, label, message);
             }
             return;
         }
@@ -237,7 +241,11 @@ impl Host for Bridge {
         true
     }
     fn has_focus(&self, name: &str) -> bool {
-        name == "chat" && framed::CHATTING.load(Ordering::SeqCst)
+        match name {
+            "chat" => framed::CHATTING.load(Ordering::SeqCst),
+            "notes" => self.0.noting.load(Ordering::SeqCst),
+            _ => false,
+        }
     }
     fn close_window(&self, name: &str) {
         let name = name.to_owned();
@@ -406,6 +414,9 @@ fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
     if label == "flyout" {
         shell.flyouts.fetch_add(1, Ordering::SeqCst);
     }
+    if label == "quickaction" {
+        shell.results.fetch_add(1, Ordering::SeqCst);
+    }
     if let Some(channel) = channels.get(label) {
         let _ = channel.send(message);
         return;
@@ -466,6 +477,7 @@ fn cell(label: &str) -> &'static std::thread::LocalKey<RefCell<Option<Dialog>>> 
     match label {
         "quicklook" => &QUICK_LOOK,
         "flyout" => &FLYOUT,
+        "quickaction" => &QUICK_ACTION,
         _ => &DIALOG,
     }
 }
@@ -505,7 +517,7 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
     let shell = shell.inner().clone();
     let label = window.label().to_owned();
     let is_dialog = label == "dialog" || label == "quicklook";
-    if !is_dialog && !matches!(label.as_str(), "hud" | "preview" | "flyout") {
+    if !is_dialog && !matches!(label.as_str(), "hud" | "preview" | "flyout" | "quickaction") {
         return;
     }
     shell.clone().on_main(move |s| {
@@ -521,6 +533,11 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
             with_dialog(&label, |d| if size.width > 0.0 { d.hang(size, anchor, translucent, animated) } else { d.hide() });
             if size.width <= 0.0 {
                 forget_later(s, "flyout", |s| &s.flyouts, || FLYOUT.with(|f| f.borrow_mut().take()).map(|f| f.window));
+            }
+        } else if label == "quickaction" {
+            with_dialog(&label, |d| if size.width > 0.0 { d.point(size, translucent, animated) } else { d.hide() });
+            if size.width <= 0.0 {
+                forget_later(s, "quickaction", |s| &s.results, || QUICK_ACTION.with(|q| q.borrow_mut().take()).map(|q| q.window));
             }
         } else if label == "preview" {
             preview_says(s, size, translucent, animated);
@@ -569,7 +586,7 @@ fn forget_later(s: &Arc<Shell>, label: &'static str, count: fn(&Shell) -> &Atomi
 fn start_drag(window: WebviewWindow, shell: State<'_, Arc<Shell>>) {
     match window.label() {
         "palette" => {}
-        "notes" => return drop(window.start_dragging()),
+        "notes" | "quickaction" => return drop(window.start_dragging()),
         _ => return,
     }
     let shell = shell.inner().clone();
@@ -742,9 +759,11 @@ pub fn run() {
                             shell.later(|app| app.with(|c| c.notes_resized()));
                         }
                     }
+                    WindowEvent::Focused(is_on) => shell.noting.store(*is_on, Ordering::SeqCst),
                     WindowEvent::ScaleFactorChanged { new_inner_size, .. } => with_notes(|n| n.rescaled(new_inner_size.height)),
                     WindowEvent::Destroyed => {
                         NOTES.with(|n| n.borrow_mut().take());
+                        shell.noting.store(false, Ordering::SeqCst);
                         shell.channels.lock().unwrap().remove("notes");
                         shell.later(|app| drop(app.handle("notes", "notes.closed", Value::Null)));
                     }
@@ -762,6 +781,7 @@ pub fn run() {
                         shell.later(|app| drop(app.handle("quicklook", "quicklook.blur", Value::Null)))
                     }
                     "dialog" => shell.later(|app| app.with(|c| c.dismiss_dialog())),
+                    "quickaction" => shell.later(|app| drop(app.handle("quickaction", "quickaction.close", Value::Null))),
                     "flyout" => shell.later(|app| drop(app.handle("flyout", "flyout.close", Value::Null))),
                     _ => {}
                 }
@@ -784,6 +804,8 @@ pub fn run() {
                 previews: AtomicU64::new(0),
                 fits: AtomicU64::new(0),
                 flyouts: AtomicU64::new(0),
+                results: AtomicU64::new(0),
+                noting: AtomicBool::new(false),
                 anchor: Mutex::new([0.0; 4]),
             });
             tauri.manage(shell.clone());

@@ -14,6 +14,7 @@ pub mod windows;
 use ajar_core::widgets::{Command, Counters, Session, Track, Widget};
 use ajar_core::calc::DateStyle;
 use ajar_core::clipboard::capture::{Copied, ImageData};
+use ajar_core::quick_actions::Selected;
 use ajar_core::snippets::keywords;
 use ajar_core::custom_commands::shell::Outcome;
 pub use ajar_core::launcher::SystemAction;
@@ -521,6 +522,10 @@ pub trait Platform: Send + Sync + 'static {
     fn is_secret_field(&self) -> bool;
     /// What is selected in the app. `may_copy` presses Ctrl C there when it can't be read, and puts the clipboard back.
     fn selected_text(&self, app: &FrontApp, may_copy: bool) -> Option<String>;
+    /// The same, telling why there is none. It never presses a key.
+    fn read_selection(&self, app: &FrontApp) -> Selected;
+    /// The way that is left when it can't be read: presses Ctrl C there, and puts the clipboard back.
+    fn copy_selection(&self, app: &FrontApp) -> Option<String>;
     /// Types or pastes at the caret, stopping as soon as `allowed` says no. False when it did nothing or stopped.
     fn insert_text(&self, into: &FrontApp, what: &Insertion, allowed: &dyn Fn() -> bool) -> Result<bool>;
     /// How a place such as `fr-FR` writes dates, or the user's own region for an empty name.

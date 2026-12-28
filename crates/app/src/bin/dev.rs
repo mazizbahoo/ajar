@@ -113,6 +113,27 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                 app.with(|c| c.toggle_flyout(ajar_app::flyout::Kind::Usage));
                 json!({ "ok": null })
             }
+            // What is selected in the app in front, and what the model answers, a piece at a time.
+            "dev.selection" => {
+                *fake.front.lock().unwrap() = Some(ajar_platform::FrontApp { identity: "notepad".into(), name: "Notepad".into(), ..Default::default() });
+                if let Some(id) = args["connection"].as_str() {
+                    fake.secrets.lock().unwrap().insert(format!("ai-key/{id}"), "sk-1".into());
+                }
+                *fake.selection.lock().unwrap() = (args["text"].as_str().unwrap_or_default().into(), false);
+                let words: Vec<String> = args["answer"].as_str().unwrap_or_default().split_inclusive(' ').map(|t| format!("data: {}\n\n", json!({ "choices": [{ "delta": { "content": t } }] }))).collect();
+                let mut pieces: Vec<&str> = words.iter().map(String::as_str).collect();
+                pieces.push("data: [DONE]\n\n");
+                let url = "https://openrouter.ai/api/v1/chat/completions".to_owned();
+                fake.answers.lock().unwrap().insert(url, vec![ajar_platform::fake::Answer::new(200, &pieces)]);
+                json!({ "ok": null })
+            }
+            "dev.run" => {
+                let known = ajar_core::launcher::CommandId::ALL.iter().find(|c| args["command"] == c.raw());
+                if let Some(command) = known {
+                    app.with(|c| c.run_command(*command));
+                }
+                json!({ "ok": null })
+            }
             "dev.said" => json!({ "ok": ajar_core::l10n::all_said() }),
             // What the next file chooser answers, and which programs run.
             "dev.choose" => {

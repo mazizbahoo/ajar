@@ -53,6 +53,8 @@ pub struct History {
     db: Option<Connection>,
     pub conversations: Vec<Conversation>,
     pub is_available: bool,
+    /// Moves with every change.
+    pub revision: u64,
 }
 
 type Result<T> = rusqlite::Result<T>;
@@ -64,7 +66,7 @@ fn uuid(row: &Row, at: usize) -> Result<Uuid> {
 
 impl History {
     pub fn new(folder: &std::path::Path) -> Self {
-        Self { path: folder.join("ai-chats.sqlite3"), db: None, conversations: vec![], is_available: true }
+        Self { path: folder.join("ai-chats.sqlite3"), db: None, conversations: vec![], is_available: true, revision: 0 }
     }
     fn db(&mut self) -> Option<&mut Connection> {
         if self.db.is_none() {
@@ -109,6 +111,7 @@ impl History {
         };
         if let Ok(all) = read(db) {
             self.conversations = all;
+            self.revision += 1;
         }
     }
     /// Off means fully off: the handle and the summaries go, the file on disk stays.
@@ -129,6 +132,7 @@ impl History {
     fn change(&mut self, id: Uuid, f: impl FnOnce(&mut Conversation)) {
         if let Some(conversation) = self.conversations.iter_mut().find(|c| c.id == id) {
             f(conversation);
+            self.revision += 1;
         }
     }
     /// A blank name hands the title back to the first question.
@@ -187,6 +191,7 @@ impl History {
         true
     }
     fn put(&mut self, conversation: Conversation) {
+        self.revision += 1;
         self.conversations.retain(|c| c.id != conversation.id);
         self.conversations.push(conversation);
         self.conversations.sort_by(|a, b| b.updated_at.total_cmp(&a.updated_at));
@@ -224,6 +229,7 @@ impl History {
         let Some(db) = self.db() else { return };
         if db.execute("DELETE FROM conversations WHERE id = ?", [id.to_string()]).is_ok() {
             self.conversations.retain(|c| c.id != id);
+            self.revision += 1;
         }
     }
     /// Pinned chats are the ones the user asked to keep, so clearing the rest spares them.
@@ -231,6 +237,7 @@ impl History {
         let Some(db) = self.db() else { return };
         if db.execute(&format!("DELETE FROM conversations WHERE id NOT IN ({PINNED})"), []).is_ok() {
             self.conversations.retain(|c| c.is_pinned);
+            self.revision += 1;
         }
     }
     /// Files kept inside make this the one store whose file has to be packed after a removal.
@@ -241,6 +248,7 @@ impl History {
         if removed > 0 {
             _ = db.execute_batch("VACUUM");
             self.conversations.retain(|c| c.updated_at >= cutoff || c.is_pinned);
+            self.revision += 1;
         }
         removed
     }

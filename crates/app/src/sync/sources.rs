@@ -1,11 +1,15 @@
 //! What each feature gives to the shared folder and takes from it.
 
 use crate::{App, Core};
+use ajar_core::ai::chat::SyncedChat;
+use ajar_core::ai::presets::{self, Preset};
 use ajar_core::clipboard::store::ClipboardStore;
 use ajar_core::clipboard::{ClipItem, ClipKind};
 use ajar_core::hotkeys::{HotKeyAction, HotKeyBinding};
 use ajar_core::launcher::{Aliases, BuiltinFallback, Fallback, Favorites};
+use ajar_core::mcp::{Server, Trust};
 use ajar_core::notes;
+use ajar_core::quick_actions::{store as actions, Custom};
 use ajar_core::quicklinks::{Quicklink, QuicklinkError};
 use ajar_core::settings::Key;
 use ajar_core::settings_file::{self as file, FileKey};
@@ -14,6 +18,7 @@ use ajar_core::sync::*;
 use ajar_platform::Platform;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use uuid::Uuid;
@@ -27,6 +32,10 @@ pub fn all<'s>(app: &'s Arc<App>, device: DeviceSource) -> Vec<Box<dyn Source + 
         Box::new(Library::new(Snippets(app))),
         Box::new(Library::new(Notes { app, disk: app.platform(), not_text: BTreeSet::new() })),
         Box::new(Quicklinks(app)),
+        Box::new(Chats(app)),
+        Box::new(Records::<Preset>(app, PhantomData)),
+        Box::new(Records::<Custom>(app, PhantomData)),
+        Box::new(Records::<Server>(app, PhantomData)),
         Box::new(Clips { app, kind: ClipKind::Text, held: HashMap::new() }),
         Box::new(Clips { app, kind: ClipKind::Image, held: HashMap::new() }),
     ]
@@ -114,6 +123,7 @@ impl Source for Shortcuts<'_> {
             let mut rows: BTreeSet<String> = Aliases::all(&c.defaults).into_keys().filter(|k| is_content_shortcut(k)).collect();
             rows.extend(c.shortcuts.keys.all().filter_map(|(action, _)| match action {
                 HotKeyAction::Quicklink(id) => Some(format!("{}{id}", ajar_core::quicklinks::ENTRY_PREFIX)),
+                HotKeyAction::QuickAction(id) => Some(Custom::entry_of(*id)),
                 HotKeyAction::Snippet(path) => Some(format!("{}{path}", ajar_core::snippets::Stored::PREFIX)),
                 _ => None,
             }));
@@ -129,7 +139,8 @@ impl Source for Shortcuts<'_> {
             let keys = c.entry_keys();
             c.quicklink_store();
             let quicklinks = c.all_quicklinks().iter().map(Quicklink::entry_id);
-            let rows: HashSet<String> = quicklinks.chain(c.all_snippets().iter().map(|s| s.entry_id())).collect();
+            let actions = c.quick.own.all.iter().map(Custom::entry_id);
+            let rows: HashSet<String> = quicklinks.chain(actions).chain(c.all_snippets().iter().map(|s| s.entry_id())).collect();
             let mut waiting = BTreeSet::new();
             for (key, payload) in changes.upserts.iter().filter(|(k, _)| is_content_shortcut(k)) {
                 let row = keys.local(key);
@@ -353,6 +364,172 @@ impl Source for Quicklinks<'_> {
             all.filter(is_one).map(key_of).collect()
         })
     }
+}
+
+// ---- Lists of records, each known by its id
+
+trait Record: Serialize + serde::de::DeserializeOwned + Clone {
+    const SOURCE: SourceId;
+    fn id(&self) -> Uuid;
+    /// As it travels. None while the list isn't there, which is not the same as empty.
+    fn all(c: &Core) -> Option<Vec<Self>>;
+    /// False where it has to wait.
+    fn save(self, c: &mut Core) -> bool;
+    fn remove(c: &mut Core, id: Uuid) -> bool;
+    fn is_one(&self, other: &Self) -> bool;
+}
+struct Records<'s, R>(&'s App, PhantomData<R>);
+impl<R: Record> Source for Records<'_, R> {
+    fn id(&self) -> SourceId {
+        R::SOURCE
+    }
+    fn snapshot(&mut self, _: &mut State) -> Option<Versions> {
+        self.0.with(|c| versions(R::all(c)?.iter().map(|r| (r.id().to_string(), encode(r)))))
+    }
+    fn payload(&mut self, _: &State, key: &str) -> Option<Vec<u8>> {
+        self.0.with(|c| R::all(c)?.iter().find(|r| r.id().to_string() == key).map(encode))
+    }
+    /// Saves first, so an arriving twin can take over what a duplicate held before that goes.
+    fn apply(&mut self, _: &mut State, changes: &Changes) -> BTreeSet<String> {
+        let mut waiting = BTreeSet::new();
+        self.0.with(|c| {
+            for (key, payload) in &changes.upserts {
+                let Some(r) = serde_json::from_slice::<R>(payload).ok().filter(|r| r.id().to_string() == *key) else { continue };
+                if !r.save(c) {
+                    waiting.insert(key.clone());
+                }
+            }
+            for key in &changes.deletions {
+                let Ok(id) = Uuid::parse_str(key) else { continue };
+                if R::all(c).is_some_and(|all| all.iter().any(|r| r.id() == id)) && !R::remove(c, id) {
+                    waiting.insert(key.clone());
+                }
+            }
+        });
+        waiting
+    }
+    fn duplicates(&mut self, incoming: &BTreeMap<String, Vec<u8>>, candidates: &BTreeSet<String>) -> BTreeSet<String> {
+        let arriving: Vec<R> = incoming.values().filter_map(|p| serde_json::from_slice(p).ok()).collect();
+        let all = self.0.with(|c| R::all(c)).unwrap_or_default();
+        let found = all.iter().filter(|r| arriving.iter().any(|a| a.is_one(r)));
+        found.map(|r| r.id().to_string()).filter(|key| candidates.contains(key)).collect()
+    }
+}
+/// Presets live only while AI is on, so they wait for it rather than read as deleted.
+impl Record for Preset {
+    const SOURCE: SourceId = SourceId::ChatPresets;
+    fn id(&self) -> Uuid {
+        self.id
+    }
+    fn all(c: &Core) -> Option<Vec<Self>> {
+        (c.defaults.bool(Key::AiEnabled) && c.ai.presets.is_available).then(|| c.ai.presets.all.clone())
+    }
+    fn save(self, c: &mut Core) -> bool {
+        if !c.defaults.bool(Key::AiEnabled) || !c.ai.presets.is_available {
+            return false;
+        }
+        let is_new = c.ai.presets.get(self.id).is_none();
+        c.save_preset(self, is_new).err().is_none_or(|why| why != presets::Problem::Storage.to_string())
+    }
+    fn remove(c: &mut Core, id: Uuid) -> bool {
+        let is_gone = c.ai.presets.remove(id).is_ok();
+        if is_gone {
+            c.ai.chats.follow_preset(id, None);
+        }
+        is_gone
+    }
+    fn is_one(&self, other: &Self) -> bool {
+        self.name == other.name && self.instructions == other.instructions
+    }
+}
+/// The action travels; which model runs it stays with each PC.
+impl Record for Custom {
+    const SOURCE: SourceId = SourceId::QuickActions;
+    fn id(&self) -> Uuid {
+        self.id
+    }
+    fn all(c: &Core) -> Option<Vec<Self>> {
+        c.quick.own.is_available.then(|| c.quick.own.all.clone())
+    }
+    fn save(self, c: &mut Core) -> bool {
+        let own = &mut c.quick.own;
+        let saved = if own.get(self.id).is_none() { own.add(self).map(drop) } else { own.update(self) };
+        c.publish_builtin();
+        saved != Err(actions::Problem::Storage)
+    }
+    fn remove(c: &mut Core, id: Uuid) -> bool {
+        let Ok(gone) = c.quick.own.remove(id) else { return false };
+        c.forget_own_actions(gone.into_iter().collect());
+        true
+    }
+    fn is_one(&self, other: &Self) -> bool {
+        self.name == other.name && self.instructions == other.instructions
+    }
+}
+/// Credentials stay in each PC's Credential Manager, and trust is each PC's own: it never travels.
+impl Record for Server {
+    const SOURCE: SourceId = SourceId::McpServers;
+    fn id(&self) -> Uuid {
+        self.id
+    }
+    fn all(c: &Core) -> Option<Vec<Self>> {
+        Some(c.mcp.servers.iter().map(|s| Self { trust: Trust::Ask, ..s.clone() }).collect())
+    }
+    fn save(self, c: &mut Core) -> bool {
+        c.apply_synced_mcp(self);
+        true
+    }
+    fn remove(c: &mut Core, id: Uuid) -> bool {
+        c.remove_mcp(id).is_ok()
+    }
+    fn is_one(&self, other: &Self) -> bool {
+        self.is_twin(other)
+    }
+}
+
+// ---- Chats. Off, the history isn't open, so arrivals wait for it
+
+struct Chats<'s>(&'s App);
+impl Source for Chats<'_> {
+    fn id(&self) -> SourceId {
+        SourceId::Chats
+    }
+    /// Cheap to read for thousands of them: the summary moves whenever the chat does.
+    fn snapshot(&mut self, _: &mut State) -> Option<Versions> {
+        self.0.with(|c| {
+            let all = chats(c)?.conversations.iter().map(|chat| {
+                let fields = (chat.updated_at.to_bits(), chat.count, &chat.custom_title, &chat.generated_title, chat.is_pinned);
+                (chat.id.to_string(), encode(&fields))
+            });
+            versions(all)
+        })
+    }
+    fn payload(&mut self, _: &State, key: &str) -> Option<Vec<u8>> {
+        let id = Uuid::parse_str(key).ok()?;
+        self.0.with(|c| {
+            // A reply still arriving reads back as interrupted, so its chat travels once it has finished.
+            let is_answering = c.ai.chats.answering().contains(&id);
+            let history = chats(c).filter(|_| !is_answering)?;
+            let conversation = history.get(id)?.clone();
+            Some(encode(&SyncedChat::new(&history.session(id)?, &conversation)))
+        })
+    }
+    fn apply(&mut self, _: &mut State, changes: &Changes) -> BTreeSet<String> {
+        self.0.with(|c| {
+            let Some(history) = chats(c) else { return changes.upserts.keys().chain(&changes.deletions).cloned().collect() };
+            for id in changes.deletions.iter().filter_map(|key| Uuid::parse_str(key).ok()) {
+                history.remove(id);
+            }
+            let waits = |(key, payload): (&String, &Vec<u8>)| {
+                let chat = serde_json::from_slice::<SyncedChat>(payload).ok().filter(|chat| chat.id.to_string() == *key)?;
+                (!history.apply_synced(&chat)).then(|| key.clone())
+            };
+            changes.upserts.iter().filter_map(waits).collect()
+        })
+    }
+}
+fn chats(c: &mut Core) -> Option<&mut ajar_core::ai::history::History> {
+    Some(&mut c.ai.history).filter(|h| c.defaults.bool(Key::AiEnabled) && h.is_available)
 }
 
 // ---- The clipboard's history. A copied file only names a place on one PC

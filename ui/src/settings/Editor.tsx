@@ -96,6 +96,8 @@ interface Panel {
   /** A list at the side, and what is chosen there beside it. */
   wide?: boolean;
   uninstall?: string;
+  /** Puts back what we wrote ourselves. */
+  resets?: { title: string; off: boolean };
   words: { cancel: string; save: string };
   groups: Group[];
 }
@@ -182,6 +184,11 @@ function PanelEditor({ e, aside, head, children }: { e: Panel; aside?: ReactNode
         {e.uninstall && (
           <button className="modal-button" data-role="destructive" onClick={() => edit('uninstall')}>
             {e.uninstall}
+          </button>
+        )}
+        {e.resets && (
+          <button className="modal-button" disabled={e.resets.off} onClick={() => edit('reset')}>
+            {e.resets.title}
           </button>
         )}
         <span className="spacer" />

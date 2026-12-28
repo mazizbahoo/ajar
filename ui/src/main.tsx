@@ -20,6 +20,7 @@ const views = {
   notes: lazy(() => import('./notes/Notes').then((m) => ({ default: m.Notes }))),
   chat: lazy(() => import('./chat/ChatWindow').then((m) => ({ default: m.ChatWindow }))),
   flyout: lazy(() => import('./flyout/Flyout').then((m) => ({ default: m.Flyout }))),
+  quickaction: lazy(() => import('./quickaction/QuickAction').then((m) => ({ default: m.QuickAction }))),
   output: lazy(() => import('./output/Output').then((m) => ({ default: m.Output }))),
   preview: lazy(() => import('./preview/Preview').then((m) => ({ default: m.Preview }))),
   hud: lazy(() => import('./hud/Hud').then((m) => ({ default: m.Hud }))),
@@ -32,7 +33,7 @@ function Window() {
   const [look, setLook] = useState<Look | null>(null);
   useEffect(() => {
     const show = (next: Look) => {
-      applyLook(next, ['palette', 'hud', 'dialog', 'quicklook', 'notes', 'flyout'].includes(view));
+      applyLook(next, ['palette', 'hud', 'dialog', 'quicklook', 'notes', 'flyout', 'quickaction'].includes(view));
       setLook(next);
     };
     const stop = bridge.listen((event, payload) => event === 'look' && show(payload as Look));

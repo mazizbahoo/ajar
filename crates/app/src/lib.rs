@@ -22,6 +22,7 @@ pub mod notes;
 mod palette;
 pub mod pictures;
 pub mod preview;
+pub mod quick_actions;
 pub mod quicklinks;
 pub mod screens;
 pub mod settings;
@@ -49,6 +50,7 @@ use ajar_core::launcher::ranking::LauncherRankingStore;
 use ajar_core::launcher::*;
 use ajar_core::palette::placement::Point;
 use ajar_core::palette::{PaletteMode, PaletteState};
+use ajar_core::quick_actions::{Action, BuiltIn};
 use ajar_core::quicklinks::Quicklink;
 use ajar_core::settings::{Defaults, Key};
 use ajar_core::snippets::Stored;
@@ -218,6 +220,7 @@ pub struct Core {
     pub ai: ai::state::Ai,
     usage: ai::usage::Usage,
     flyout: flyout::Flyout,
+    pub quick: quick_actions::QuickActions,
     pub mcp: mcp::Mcp,
     /// The app behind the palette, where a paste goes.
     pub target: Option<FrontApp>,
@@ -300,6 +303,7 @@ impl App {
                 ai: ai::state::Ai::new(data.path(), now),
                 usage: Default::default(),
                 flyout: Default::default(),
+                quick: quick_actions::QuickActions::new(data.path()),
                 mcp: Default::default(),
                 defaults,
                 ranking,
@@ -365,6 +369,7 @@ impl App {
             c.load_ai();
             c.load_mcp();
             c.apply_ai_enabled();
+            c.load_quick_actions();
             c.apply_mcp();
             c.publish_window_commands();
             c.publish_window_layouts();
@@ -396,6 +401,7 @@ impl App {
         c.sync_notes();
         c.sync_chat_window();
         c.sync_flyout();
+        c.sync_quick_action();
         c.sync_settings_file();
         c.sync_changes();
         for (now, was) in c.files().into_iter().zip(before) {
@@ -575,7 +581,7 @@ impl Core {
             .map(AppEntry::command);
         let (commands, quick): (Vec<_>, Vec<_>) = commands.partition(|e| e.kind == Kind::Command);
         self.index.set(Kind::Command, commands);
-        self.index.set(Kind::QuickAction, quick);
+        self.index.set(Kind::QuickAction, quick.into_iter().chain(self.own_quick_actions()).collect());
     }
 
     /// Whether a command has something to run: its feature is built and switched on.
@@ -611,6 +617,7 @@ impl Core {
             }
             CommandId::ShowNotes | CommandId::CreateNote | CommandId::SearchNotes => self.defaults.bool(Key::NotesEnabled),
             CommandId::QuickAI | CommandId::AiChat => self.defaults.bool(Key::AiEnabled),
+            CommandId::FixGrammar | CommandId::Rewrite | CommandId::Translate | CommandId::Summarize => self.defaults.bool(Key::QuickActionsEnabled),
             // Needs no library: it runs what is typed.
             CommandId::RunShellCommand => true,
             _ => false,
@@ -720,6 +727,8 @@ impl Core {
         } else if let Some(id) = Quicklink::id_of(&e.id) {
             // Before the palette goes: one that has to ask first stays up.
             self.open_quicklink(id, false, self.typed_arguments(&e.id));
+        } else if let Some(id) = ajar_core::quick_actions::Custom::id_of(&e.id) {
+            self.run_own_action(id);
         } else if let Some(id) = CustomCommand::id_of(&e.id) {
             self.run_custom_command(id, self.typed_arguments(&e.id));
         } else if let Some(command) = ajar_core::extensions::CommandRef::from_entry_id(&e.id) {
@@ -785,7 +794,11 @@ impl Core {
             CommandId::TidyCurrentRoom => self.tidy_current_room(),
             CommandId::QuickAI => self.toggle_quick_ai(),
             CommandId::AiChat => self.toggle_chat_window(),
-            _ => {}
+            _ => {
+                if let Some(action) = BuiltIn::of_command(command) {
+                    self.run_quick_action(Action::BuiltIn(action));
+                }
+            }
         }
     }
     pub(crate) fn start_drag(&mut self, what: Drag) {
@@ -972,6 +985,9 @@ impl Core {
         if let Some(rest) = command.strip_prefix("flyout.") {
             return self.flyout_intent(rest, &args).ok_or_else(bad);
         }
+        if let Some(rest) = command.strip_prefix("quickaction.") {
+            return self.quick_action_intent(rest, &args).ok_or_else(bad);
+        }
         if let Some(rest) = command.strip_prefix("output.") {
             return self.output_intent(rest).ok_or_else(bad);
         }
@@ -982,6 +998,10 @@ impl Core {
                 Value::Null
             }
             "look" => json!(self.look()),
+            "hud.cancel" => {
+                self.cancel_quick_action();
+                Value::Null
+            }
             "hud.action" => {
                 self.press_extension_toast(None);
                 Value::Null
@@ -1057,6 +1077,7 @@ impl Core {
         self.sync_setting_changed(key);
         self.extensions_setting_changed(key);
         self.ai_setting_changed(key);
+        self.quick_actions_setting_changed(key);
         if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
             self.publish_window_commands();
         }

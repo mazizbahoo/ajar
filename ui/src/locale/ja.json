@@ -40,12 +40,14 @@
  "Configure AI": "AIを設定",
  "Context": "コンテキスト",
  "Copied": "コピー日時",
+ "Copy": "コピー",
  "Copy Code": "コードをコピー",
  "Copy Deeplink": "ディープリンクをコピー",
  "Copy Message": "メッセージをコピー",
  "Cost": "コスト",
  "Create Note": "メモを作成",
  "Default": "デフォルト",
+ "Dismiss": "閉じる",
  "Done": "完了",
  "Find": "検索",
  "Find in Chat": "チャット内を検索",
@@ -99,6 +101,7 @@
  "Regenerate Response": "応答を再生成",
  "Remove %@": "%@を削除",
  "Rename %@": "%@の名前を変更",
+ "Replace": "置き換える",
  "Reply “%@”": "返信「%@」",
  "Search": "検索",
  "Search Notes": "メモを検索",
@@ -127,7 +130,9 @@
  "The oldest messages are no longer sent to the model.": "最も古いメッセージはモデルに送信されなくなります。",
  "This model has no reasoning setting": "このモデルには推論の設定がありません",
  "Tokens": "トークン",
+ "Translate to": "翻訳先",
  "Web search": "Web検索",
  "Web search is on": "Web検索がオンです",
- "Web search is on; click to turn it off": "Web検索がオンです。クリックしてオフにします"
+ "Web search is on; click to turn it off": "Web検索がオンです。クリックしてオフにします",
+ "Working…": "処理中…"
 }

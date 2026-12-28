@@ -151,7 +151,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-extension-commands | Extension commands | launcher | done | crates/app/tests/extensions.rs, scripts/ui/shots-extensions.mjs |
 | F-launcher-the-extension-screen | The extension screen | launcher | done | crates/app/tests/extensions.rs, crates/extension/host/tests/host.test.mjs, scripts/ui/shots-extensions.mjs |
 | F-launcher-custom-commands | Custom commands | launcher | done | app/tests/custom_commands.rs; shots-commands.mjs |
-| F-launcher-quick-actions | Quick Actions | launcher | to do | – |
+| F-launcher-quick-actions | Quick Actions | launcher | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
 | F-launcher-notes-commands | Notes commands | launcher | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
 | F-launcher-pane-owned-commands | Pane-owned commands | launcher | done | app/tests/choices.rs |
 | F-launcher-navigation-commands | Navigation commands | launcher | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
@@ -209,12 +209,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-palette-emacs-navigation-chords | Emacs navigation chords | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
 | F-palette-the-keyboard-belongs-to-the-search-field | The keyboard belongs to the search field | palette | done | scripts/ui/check-palette.mjs, core/tests/palette.rs |
 | F-palette-focus-restoration-load-bearing | Focus restoration (load-bearing) | palette | partial | app/tests/keys.rs, launcher.rs, core/tests/palette.rs; seen in the Windows runs; which display is used needs a check on real hardware with two |
-| F-quick-actions-the-actions | The actions | quick-actions | to do | – |
-| F-quick-actions-custom-actions | Custom actions | quick-actions | to do | – |
-| F-quick-actions-translation | Translation | quick-actions | to do | – |
-| F-quick-actions-the-panel | The panel | quick-actions | to do | – |
-| F-quick-actions-reading-the-selection | Reading the selection | quick-actions | to do | – |
-| F-quick-actions-delivery | Delivery | quick-actions | to do | – |
+| F-quick-actions-the-actions | The actions | quick-actions | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
+| F-quick-actions-custom-actions | Custom actions | quick-actions | done | crates/app/tests/quick_actions.rs, crates/app/tests/folder_sync.rs, crates/core/tests/quick_actions.rs |
+| F-quick-actions-translation | Translation | quick-actions | done | crates/app/tests/quick_actions.rs; the chosen model translates, for Windows has no translator apps can use |
+| F-quick-actions-the-panel | The panel | quick-actions | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
+| F-quick-actions-reading-the-selection | Reading the selection | quick-actions | partial | crates/app/tests/quick_actions.rs; not yet seen in a real app on Windows |
+| F-quick-actions-delivery | Delivery | quick-actions | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
 | F-quicklinks-destinations | Destinations | quicklinks | done | core/tests/quicklinks.rs |
 | F-quicklinks-placeholders | Placeholders | quicklinks | done | core/tests/quicklinks.rs |
 | F-quicklinks-arguments | Arguments | quicklinks | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
@@ -390,12 +390,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-aiInstalledOverrides | aiInstalledOverrides | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-mcpEnabled | mcpEnabled | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-mcpServers | mcpServers | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
-| S-quickActionsEnabled | quickActionsEnabled | – | to do | – |
-| S-quickActionModel | quickActionModel | – | to do | – |
-| S-quickActionModelOverrides | quickActionModelOverrides | – | to do | – |
-| S-quickActionPreviews | quickActionPreviews | – | to do | – |
-| S-quickActionInstructions | quickActionInstructions | – | to do | – |
-| S-quickActionLanguage | quickActionLanguage | – | to do | – |
+| S-quickActionsEnabled | quickActionsEnabled | – | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
+| S-quickActionModel | quickActionModel | – | done | crates/app/tests/quick_actions.rs, crates/app/tests/folder_sync.rs, crates/core/tests/quick_actions.rs |
+| S-quickActionModelOverrides | quickActionModelOverrides | – | done | crates/app/tests/quick_actions.rs, crates/app/tests/folder_sync.rs, crates/core/tests/quick_actions.rs |
+| S-quickActionPreviews | quickActionPreviews | – | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
+| S-quickActionInstructions | quickActionInstructions | – | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
+| S-quickActionLanguage | quickActionLanguage | – | done | crates/app/tests/quick_actions.rs; the chosen model translates, for Windows has no translator apps can use |
 | S-extensionsEnabled | extensionsEnabled | – | done | crates/app/tests/extensions.rs, scripts/ui/shots-extension-settings.mjs |
 | S-extensionDeveloperMode | extensionDeveloperMode | – | done | crates/app/tests/extensions.rs, scripts/ui/shots-extension-settings.mjs |
 | S-dictationEnabled | dictationEnabled | – | to do | – |
@@ -422,10 +422,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 |---|---|---|---|---|
 | C-ai-chat | Quick AI | – | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
 | C-ai-chat-window | AI Chat | – | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
-| C-fix-grammar | Fix Grammar | – | to do | – |
-| C-rewrite | Rewrite | – | to do | – |
-| C-translate | Translate | – | to do | – |
-| C-summarize | Summarize | – | to do | – |
+| C-fix-grammar | Fix Grammar | – | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
+| C-rewrite | Rewrite | – | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
+| C-translate | Translate | – | done | crates/app/tests/quick_actions.rs; the chosen model translates, for Windows has no translator apps can use |
+| C-summarize | Summarize | – | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
 | C-calculator-history | Calculator History | – | done | crates/app/tests/launcher.rs; scripts/ui/shots.mjs |
 | C-clipboard-history | Clipboard History | – | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
 | C-paste-sequentially | Paste Sequentially | – | done | Windows run 51846689520, app clipboard.rs |
@@ -589,9 +589,9 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-032 | Chat History: Open Chat | return | to do | – |
 | K-033 | Chat History: Delete Chat | ⌃X | to do | – |
 | K-034 | Chat History: Delete All Chats | ⌃⇧X | to do | – |
-| K-035 | Quick Action panel: Replace your selection | return | to do | – |
-| K-036 | Quick Action panel: Copy the result | ⌘C | to do | – |
-| K-037 | Quick Action panel: Close the panel | esc | to do | – |
+| K-035 | Quick Action panel: Replace your selection | return | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
+| K-036 | Quick Action panel: Copy the result | ⌘C | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
+| K-037 | Quick Action panel: Close the panel | esc | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
 | K-038 | Clipboard: Paste | return | done | Windows run 51840123624 (drive.log) |
 | K-039 | Clipboard: Copy to Clipboard | ⌘return | done | app/tests/clipboard.rs, emoji.rs; keys reach the core in shots |
 | K-040 | Clipboard: Paste and Keep Window Open | ⌥return | done | Windows run 51842500301; app/tests/clipboard.rs |

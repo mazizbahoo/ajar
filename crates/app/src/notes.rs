@@ -521,6 +521,7 @@ impl Core {
                     self.save_note_soon(AUTOSAVE);
                 }
             }
+            "answer" => self.note_answers(args)?,
             "caret" => {
                 if args["epoch"].as_u64()? == self.notes.epoch {
                     self.notes.caret = args["at"].as_u64()?;

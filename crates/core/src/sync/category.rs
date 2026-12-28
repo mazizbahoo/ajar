@@ -28,7 +28,7 @@ impl Category {
     }
     /// Whether there is something of it to sync yet.
     pub fn is_ready(self) -> bool {
-        !matches!(self, AiCommands | AiChats | Dictation | McpServers)
+        self != Dictation
     }
     pub fn group(self) -> Group {
         match self {

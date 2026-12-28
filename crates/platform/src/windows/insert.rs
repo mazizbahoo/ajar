@@ -3,6 +3,7 @@
 use super::clipboard::{self, Loan};
 use super::{caret, input, keys};
 use crate::{Error, FrontApp, Insertion, Result};
+use ajar_core::quick_actions::Selected;
 use ajar_core::snippets::keywords::{standing, Standing};
 use ajar_core::tr;
 use std::thread::sleep;
@@ -23,14 +24,30 @@ fn is_front(app: &FrontApp) -> bool {
 }
 
 pub fn selected(app: &FrontApp, may_copy: bool) -> Option<String> {
+    match read(app) {
+        Selected::Text(text) => Some(text),
+        Selected::Unreadable if may_copy => copied(app),
+        _ => None,
+    }
+}
+pub fn read(app: &FrontApp) -> Selected {
     let window = HWND(app.window as _);
-    if input::out_of_reach(window) || !input::bring_forward(window, true) {
-        return None;
+    if input::out_of_reach(window) {
+        return Selected::Elevated;
     }
-    if let Some(text) = caret::selected() {
-        return Some(text).filter(|t| !t.is_empty());
+    if !input::bring_forward(window, true) {
+        return Selected::Unreadable;
     }
-    if !may_copy || caret::is_secret() {
+    match caret::selected() {
+        Some(text) if text.is_empty() => Selected::Empty,
+        Some(text) => Selected::Text(text),
+        None if caret::is_password() => Selected::Secret,
+        None => Selected::Unreadable,
+    }
+}
+pub fn copied(app: &FrontApp) -> Option<String> {
+    // Where nothing tells what has the focus, it could be a password.
+    if caret::is_secret() {
         return None;
     }
     let loan = Loan::take()?;

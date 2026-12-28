@@ -321,6 +321,8 @@ impl HotkeyBackup {
                 HotKeyAction::CustomWindowSize(id) => (&mut b.custom_window_sizes, id.to_string()),
                 // Goes by its file, which gets a new name wherever it lands.
                 HotKeyAction::Snippet(_) => continue,
+                // Its action is never in a backup.
+                HotKeyAction::QuickAction(_) => continue,
                 // An import installs none.
                 HotKeyAction::ExtensionCommand(_) => continue,
             };

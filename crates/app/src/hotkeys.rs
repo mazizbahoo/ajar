@@ -176,6 +176,9 @@ impl Core {
             HotKeyAction::Quicklink(id) => {
                 self.defaults.bool(Key::QuicklinksEnabled) && self.quicklink(*id).is_some_and(|q| q.is_enabled)
             }
+            HotKeyAction::QuickAction(id) => {
+                self.defaults.bool(Key::QuickActionsEnabled) && self.quick.own.get(*id).is_some()
+            }
             HotKeyAction::Snippet(id) => {
                 self.defaults.bool(Key::SnippetsEnabled) && self.snippet(id).is_some_and(|s| s.snippet.is_enabled)
             }
@@ -241,6 +244,7 @@ impl Core {
             HotKeyAction::CustomCommand(id) => self.run_custom_command(id, Default::default()),
             HotKeyAction::SystemAction(id) => self.run_system_action(id),
             HotKeyAction::Quicklink(id) => self.open_quicklink_from_hotkey(id),
+            HotKeyAction::QuickAction(id) => self.run_own_action(id),
             HotKeyAction::Snippet(id) => self.expand_from_hotkey(&id),
             HotKeyAction::WindowCommand(id) => self.run_window_command(id),
             HotKeyAction::CustomWindowSize(id) => self.run_window_size(id),
@@ -326,6 +330,7 @@ impl Core {
             HotKeyAction::ExtensionCommand(id) => self.extension_command_name(id),
             HotKeyAction::CustomCommand(id) => self.custom_command(*id).map_or_else(|| tr!("Custom Command"), |c| c.name.clone()),
             HotKeyAction::Quicklink(id) => self.quicklink(*id).map_or_else(|| tr!("Quicklink"), |q| q.name.clone()),
+            HotKeyAction::QuickAction(id) => self.quick.own.get(*id).map_or_else(|| tr!("Quick Action"), |a| a.name.clone()),
             HotKeyAction::Snippet(id) => self.snippet(id).map_or_else(|| tr!("Snippet"), |s| s.snippet.name.clone()),
         }
     }

@@ -40,12 +40,14 @@
  "Configure AI": "AI 구성",
  "Context": "컨텍스트",
  "Copied": "복사됨",
+ "Copy": "복사",
  "Copy Code": "코드 복사",
  "Copy Deeplink": "딥 링크 복사",
  "Copy Message": "메시지 복사",
  "Cost": "비용",
  "Create Note": "메모 생성",
  "Default": "기본",
+ "Dismiss": "닫기",
  "Done": "완료됨",
  "Find": "찾기",
  "Find in Chat": "채팅에서 찾기",
@@ -99,6 +101,7 @@
  "Regenerate Response": "응답 다시 생성",
  "Remove %@": "%@ 제거",
  "Rename %@": "%@ 이름 변경",
+ "Replace": "교체",
  "Reply “%@”": "“%@” 응답",
  "Search": "검색",
  "Search Notes": "메모 검색",
@@ -127,7 +130,9 @@
  "The oldest messages are no longer sent to the model.": "가장 오래된 메시지는 더 이상 모델로 전송되지 않습니다.",
  "This model has no reasoning setting": "이 모델에 추론 설정이 없음",
  "Tokens": "토큰",
+ "Translate to": "번역할 언어",
  "Web search": "웹 검색",
  "Web search is on": "웹 검색이 켜져 있음",
- "Web search is on; click to turn it off": "웹 검색이 켜져 있습니다. 클릭하여 끄기"
+ "Web search is on; click to turn it off": "웹 검색이 켜져 있습니다. 클릭하여 끄기",
+ "Working…": "작업 중…"
 }

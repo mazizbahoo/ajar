@@ -49,12 +49,14 @@
  "Configure AI": "Настроить ИИ",
  "Context": "Контекст",
  "Copied": "Скопировано",
+ "Copy": "Копировать",
  "Copy Code": "Скопировать код",
  "Copy Deeplink": "Скопировать deeplink",
  "Copy Message": "Скопировать сообщение",
  "Cost": "Стоимость",
  "Create Note": "Создать заметку",
  "Default": "По умолчанию",
+ "Dismiss": "Закрыть",
  "Done": "Готово",
  "Find": "Найти",
  "Find in Chat": "Найти в чате",
@@ -108,6 +110,7 @@
  "Regenerate Response": "Сформировать ответ заново",
  "Remove %@": "Удалить «%@»",
  "Rename %@": "Переименовать «%@»",
+ "Replace": "Заменить",
  "Reply “%@”": "Ответить «%@»",
  "Search": "Поиск",
  "Search Notes": "Поиск заметок",
@@ -136,7 +139,9 @@
  "The oldest messages are no longer sent to the model.": "Самые старые сообщения больше не отправляются модели.",
  "This model has no reasoning setting": "У этой модели нет настройки рассуждений",
  "Tokens": "Токены",
+ "Translate to": "Перевести на",
  "Web search": "Поиск в интернете",
  "Web search is on": "Поиск в интернете включен",
- "Web search is on; click to turn it off": "Поиск в интернете включен; нажмите, чтобы выключить"
+ "Web search is on; click to turn it off": "Поиск в интернете включен; нажмите, чтобы выключить",
+ "Working…": "Выполнение…"
 }

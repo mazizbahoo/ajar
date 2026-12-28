@@ -1,5 +1,6 @@
 //! The AI page, and what opens over it: the providers, one API connection, a chat preset and an MCP server.
 
+use super::quick_actions::ActionDraft;
 use super::{Act, Line, Page};
 use crate::ai::command::has_managed_policy;
 use crate::ai::state::{brand_icon, headers_name, key_name, launch_name, local_title, values};
@@ -47,14 +48,15 @@ pub(super) struct Panels {
     /// Tells one opening from the next, so nothing typed in the last one stays.
     id: u64,
     providers: Option<Providers>,
-    over: Option<Over>,
+    pub(super) over: Option<Over>,
     /// Why a server could not be removed.
     refused: Option<String>,
 }
-enum Over {
+pub(super) enum Over {
     Connection(Box<ConnectionDraft>),
     Preset(Box<PresetDraft>),
     Server(Box<ServerDraft>),
+    Action(Box<ActionDraft>),
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
@@ -83,7 +85,7 @@ impl Row {
         (self.name.trim().into(), self.value.clone())
     }
 }
-struct ConnectionDraft {
+pub(super) struct ConnectionDraft {
     now: Connection,
     was: Connection,
     is_new: bool,
@@ -97,7 +99,7 @@ struct ConnectionDraft {
     turn: u64,
     error: Option<String>,
 }
-struct PresetDraft {
+pub(super) struct PresetDraft {
     now: Preset,
     is_new: bool,
     title: String,
@@ -110,7 +112,7 @@ enum Probe {
     Found(usize),
     Failed(String),
 }
-struct ServerDraft {
+pub(super) struct ServerDraft {
     server: Server,
     is_new: bool,
     is_command: bool,
@@ -208,14 +210,14 @@ fn quoted(word: &str) -> String {
 
 impl Line {
     /// Words typed into the line. `more` says how: `secret`, `late` for only when it is left, `mono`, `short`.
-    fn typed(self, value: &str, prompt: impl Into<String>, label: &str, more: Value, act: impl Fn(&mut Core, &Value) + Send + Sync + 'static) -> Self {
+    pub(super) fn typed(self, value: &str, prompt: impl Into<String>, label: &str, more: Value, act: impl Fn(&mut Core, &Value) + Send + Sync + 'static) -> Self {
         let mut view = json!({ "k": "field", "value": value, "prompt": prompt.into(), "label": label, "secret": false });
         if let Value::Object(more) = more {
             view.as_object_mut().unwrap().extend(more);
         }
         self.control(view, act)
     }
-    fn area(self, value: &str, prompt: impl Into<String>, label: &str, hides: bool, act: impl Fn(&mut Core, &str) + Send + Sync + 'static) -> Self {
+    pub(super) fn area(self, value: &str, prompt: impl Into<String>, label: &str, hides: bool, act: impl Fn(&mut Core, &str) + Send + Sync + 'static) -> Self {
         let view = json!({ "k": "area", "value": value, "prompt": prompt.into(), "label": label, "hides": hides });
         self.with("stacked", true).control(view, move |c, v| act(c, v.as_str().unwrap_or_default()))
     }
@@ -246,7 +248,7 @@ fn cancel() -> (String, String) {
 fn key_of(m: &Selection) -> Value {
     serde_json::to_string(&m.with_effort(None)).unwrap_or_default().into()
 }
-type Chosen = Arc<dyn Fn(&mut Core, Option<Selection>) + Send + Sync>;
+pub(super) type Chosen = Arc<dyn Fn(&mut Core, Option<Selection>) + Send + Sync>;
 
 impl Page<'_> {
     pub(super) fn ai(&mut self) {
@@ -424,7 +426,7 @@ impl Core {
 
     // ---- The panels
 
-    fn open_ai_panel(&mut self) {
+    pub(super) fn open_ai_panel(&mut self) {
         self.ids += 1;
         self.settings.ai.id = self.ids;
     }
@@ -433,7 +435,7 @@ impl Core {
         self.settings.ai = Panels::default();
     }
     /// Closes the one on top, and puts the providers back if they are under it.
-    fn close_over(&mut self) {
+    pub(super) fn close_over(&mut self) {
         if let Some(Over::Server(d)) = self.settings.ai.over.take() {
             self.mcp_sessions().cancel_sign_in(d.server.id);
             if d.is_new {
@@ -462,6 +464,13 @@ impl Core {
                 view["off"] = d.is_busy.into();
                 (view, acts, &d.error, cancel())
             }
+            (Some(Over::Action(d)), _) => {
+                let (mut view, acts) = self.ai_lines(d.title.clone(), d.subtitle(), |p| p.quick_action_panel(d));
+                view["off"] = d.is_incomplete().into();
+                let (name, button) = d.aside();
+                view[name] = button;
+                (view, acts, &d.error, cancel())
+            }
             (None, Some(d)) => {
                 let sub = tr!("Installed tools, API connections, and the models each one offers.");
                 let (mut view, acts) = self.ai_lines(tr!("AI Providers"), sub, |p| p.providers(d));
@@ -485,6 +494,8 @@ impl Core {
             ("save", Some(Over::Connection(_))) => self.save_connection(),
             ("save", Some(Over::Preset(_))) => self.finish_preset(),
             ("save", Some(Over::Server(_))) => self.save_server(),
+            ("save", Some(Over::Action(_))) => self.finish_quick_action(),
+            ("uninstall" | "reset", Some(Over::Action(_))) => self.reset_or_delete_quick_action(),
             ("cancel", Some(_)) => self.close_over(),
             ("cancel", None) => self.settings.ai.providers = None,
             _ => return None,

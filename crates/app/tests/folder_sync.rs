@@ -350,3 +350,37 @@ fn another_snippets_folder_takes_no_shortcut_from_the_other_pc() {
     }
     assert!(t.b.app.with(|c| Aliases::get(&c.defaults, &row(&t.b)).is_some_and(|a| a == "sg")));
 }
+/// Presets, chats and servers of a chat travel; trust and credentials don't, and what waits for AI waits.
+#[test]
+fn what_ai_was_given_reaches_the_other_pc() {
+    use ajar_core::ai::chat::{ChatMessage, Session};
+    use ajar_core::ai::{presets::Preset, Role};
+    use ajar_core::mcp::{Server, Transport, Trust};
+    use ajar_core::quick_actions::Custom;
+    let t = two();
+    t.join();
+    t.a.set(Key::AiEnabled, true.into());
+    t.a.set(Key::QuickActionsEnabled, true.into());
+    let own = Custom::new("Shorter", "Make it shorter.", 1.0);
+    let row = own.entry_id();
+    t.a.app.with(|c| {
+        c.ai.presets.add(Preset::new("Pirate", "Talk like a pirate.", 1.0)).unwrap();
+        c.save_own_action(own, true, None).unwrap();
+        Aliases::set(&mut c.defaults, &row, "sh");
+        let mut server = Server::new("Files", Transport::Http { url: "https://files.example/mcp".into(), header_name: "Authorization".into() });
+        server.trust = Trust::Always;
+        c.apply_synced_mcp(server.clone());
+        c.mcp.servers[0].trust = Trust::Always;
+        let mut session = Session::new(5.0);
+        session.append(ChatMessage::new(Role::User, "Is it so", 5.0));
+        assert!(c.ai.history.save(&session));
+    });
+    t.until(|_, b| b.app.with(|c| c.quick.own.all.len() == 1 && c.mcp.servers.len() == 1 && Aliases::get(&c.defaults, &row).is_some_and(|a| a == "sh")));
+    assert_eq!(t.b.app.with(|c| c.mcp.servers[0].trust), Trust::Ask);
+    assert!(t.b.app.with(|c| c.ai.history.conversations.is_empty() && c.ai.presets.all.is_empty()));
+    t.b.set(Key::AiEnabled, true.into());
+    t.until(|_, b| b.app.with(|c| c.ai.history.conversations.len() == 1 && c.ai.presets.all.len() == 1));
+    let id = t.a.app.with(|c| c.quick.own.all[0].id);
+    t.b.app.with(|c| c.delete_own_action(id));
+    t.until(|a, _| a.app.with(|c| c.quick.own.all.is_empty()));
+}

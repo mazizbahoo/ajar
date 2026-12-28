@@ -40,12 +40,14 @@
  "Configure AI": "配置 AI",
  "Context": "上下文",
  "Copied": "拷贝时间",
+ "Copy": "拷贝",
  "Copy Code": "拷贝代码",
  "Copy Deeplink": "拷贝深层链接",
  "Copy Message": "拷贝信息",
  "Cost": "费用",
  "Create Note": "创建笔记",
  "Default": "默认",
+ "Dismiss": "关闭",
  "Done": "完成",
  "Find": "查找",
  "Find in Chat": "在聊天中查找",
@@ -99,6 +101,7 @@
  "Regenerate Response": "重新生成回复",
  "Remove %@": "移除 %@",
  "Rename %@": "重命名 %@",
+ "Replace": "替换",
  "Reply “%@”": "回复“%@”",
  "Search": "搜索",
  "Search Notes": "搜索笔记",
@@ -127,7 +130,9 @@
  "The oldest messages are no longer sent to the model.": "最早的信息不再发送给模型。",
  "This model has no reasoning setting": "此模型没有推理设置",
  "Tokens": "令牌",
+ "Translate to": "翻译为",
  "Web search": "网页搜索",
  "Web search is on": "网页搜索已开启",
- "Web search is on; click to turn it off": "网页搜索已开启；点按以关闭"
+ "Web search is on; click to turn it off": "网页搜索已开启；点按以关闭",
+ "Working…": "正在处理…"
 }

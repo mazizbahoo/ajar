@@ -27,6 +27,10 @@ fn focused() -> Option<IUIAutomationElement> {
 pub fn is_secret() -> bool {
     focused().and_then(|e| unsafe { e.CurrentIsPassword() }.ok()).is_none_or(|b| b.as_bool())
 }
+/// Only where the app says so.
+pub fn is_password() -> bool {
+    focused().and_then(|e| unsafe { e.CurrentIsPassword() }.ok()).is_some_and(|b| b.as_bool())
+}
 
 fn selection() -> Option<IUIAutomationTextRange> {
     unsafe {

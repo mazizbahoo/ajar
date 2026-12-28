@@ -398,3 +398,13 @@ HEIC pictures are refused with the usual sentence, for Windows has no decoder fo
 
 **An MCP stream over HTTP is left once its answer came.** The original keeps it open for messages nothing uses.
 The count of a server's tools is told in singular and plural, which the original leaves out.
+
+**Translate asks the Quick Actions model, in 46 languages.** Windows has no translator that apps can use, so there is nothing to download first and no page for it.
+It keeps the original's limits: no instructions and no model of its own.
+
+**Quick Actions need no permission on Windows, so turning them on asks once in a dialog of ours.** An app that runs as administrator is told as the reason when its text can't be read.
+Dismissing the panel also stops a reply that is still coming, for nothing could show it any more.
+
+**The language in the panel's title is the browser's own list.** The panel ends where its text does, and only that list reaches past the window.
+
+**A Quick Action on one of our notes goes through the note's own window.** UI Automation would read our page like any other app's, but undo and the note's caret stay right this way.

@@ -21,6 +21,7 @@ pub use source::{Changes, DeviceSource, Source, Versions};
 pub use state::{Deferred, State, StateStore};
 
 use crate::files as paths;
+use crate::quick_actions::Custom;
 use crate::quicklinks::Quicklink;
 use crate::settings_file::FileKey;
 use crate::snippets::Stored;
@@ -134,7 +135,7 @@ const SNIPPET_KEY: &str = Stored::PREFIX;
 
 /// Rows of content, whose shortcuts settings.json leaves out. A custom command runs code, so it is none of them.
 pub fn is_content_shortcut(key: &str) -> bool {
-    Quicklink::id_of(key).is_some() || Stored::from_entry_id(key).is_some()
+    Quicklink::id_of(key).is_some() || Custom::id_of(key).is_some() || Stored::from_entry_id(key).is_some()
 }
 
 /// Keys that name a place on this PC, spelled so that the same item is found on another one: a snippet by its file,

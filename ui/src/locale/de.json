@@ -43,12 +43,14 @@
  "Configure AI": "KI konfigurieren",
  "Context": "Kontext",
  "Copied": "Kopiert",
+ "Copy": "Kopieren",
  "Copy Code": "Code kopieren",
  "Copy Deeplink": "Deeplink kopieren",
  "Copy Message": "Nachricht kopieren",
  "Cost": "Kosten",
  "Create Note": "Notiz erstellen",
  "Default": "Standard",
+ "Dismiss": "Schließen",
  "Done": "Fertig",
  "Find": "Suchen",
  "Find in Chat": "Im Chat suchen",
@@ -102,6 +104,7 @@
  "Regenerate Response": "Antwort neu generieren",
  "Remove %@": "%@ entfernen",
  "Rename %@": "%@ umbenennen",
+ "Replace": "Ersetzen",
  "Reply “%@”": "Antwort „%@“",
  "Search": "Suchen",
  "Search Notes": "Notizen durchsuchen",
@@ -130,7 +133,9 @@
  "The oldest messages are no longer sent to the model.": "Die ältesten Nachrichten werden nicht mehr an das Modell gesendet.",
  "This model has no reasoning setting": "Dieses Modell hat keine Einstellung für den Denkprozess",
  "Tokens": "Token",
+ "Translate to": "Übersetzen in",
  "Web search": "Websuche",
  "Web search is on": "Websuche ist aktiviert",
- "Web search is on; click to turn it off": "Websuche ist aktiviert; zum Deaktivieren klicken"
+ "Web search is on; click to turn it off": "Websuche ist aktiviert; zum Deaktivieren klicken",
+ "Working…": "Wird verarbeitet…"
 }

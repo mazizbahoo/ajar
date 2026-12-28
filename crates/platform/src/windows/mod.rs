@@ -313,6 +313,12 @@ impl Platform for Windows {
     fn selected_text(&self, app: &FrontApp, may_copy: bool) -> Option<String> {
         insert::selected(app, may_copy)
     }
+    fn read_selection(&self, app: &FrontApp) -> Selected {
+        insert::read(app)
+    }
+    fn copy_selection(&self, app: &FrontApp) -> Option<String> {
+        insert::copied(app)
+    }
     fn insert_text(&self, into: &FrontApp, what: &Insertion, allowed: &dyn Fn() -> bool) -> Result<bool> {
         insert::insert(into, what, allowed)
     }

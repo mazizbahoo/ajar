@@ -46,6 +46,8 @@ pub struct Ui {
     menu_token: u64,
     bar: CompactBarSelection<CommandId>,
     hidden_at: f64,
+    /// Our own note had the keyboard when the palette came.
+    pub(crate) over_notes: bool,
     /// The keyboard layout to give back, and the one we put in its place.
     layout: Option<(String, String)>,
     /// The last body sent, so an unchanged list never crosses to the webview again.
@@ -135,6 +137,7 @@ impl Core {
         }
         if !visible {
             self.target = self.cx.platform.front_app();
+            self.ui.over_notes = self.cx.host.has_focus("notes");
             self.windows.target = self.cx.platform.front_window();
         }
         self.palette.note_visible(true);

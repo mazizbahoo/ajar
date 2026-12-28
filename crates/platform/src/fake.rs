@@ -63,6 +63,8 @@ pub struct Fake {
     pub keyboard: Arc<Mutex<Keyboard>>,
     /// What is selected in the app in front, and whether only a copy can tell.
     pub selection: Mutex<(String, bool)>,
+    /// What reading it for a Quick Action comes to instead.
+    pub refuses: Mutex<Option<Selected>>,
     pub secret_field: Mutex<bool>,
     /// Makes the next paste fail with this.
     pub paste_fails: Mutex<Option<String>>,
@@ -639,6 +641,19 @@ impl Platform for Fake {
             self.log("copy the selection");
         }
         (!needs_copy || may_copy).then_some(text)
+    }
+    fn read_selection(&self, _: &FrontApp) -> Selected {
+        if let Some(refused) = self.refuses.lock().unwrap().clone() {
+            return refused;
+        }
+        match self.selection.lock().unwrap().clone() {
+            (_, true) => Selected::Unreadable,
+            (text, _) if text.is_empty() => Selected::Empty,
+            (text, _) => Selected::Text(text),
+        }
+    }
+    fn copy_selection(&self, app: &FrontApp) -> Option<String> {
+        self.selected_text(app, true).filter(|t| !t.is_empty())
     }
     fn insert_text(&self, into: &FrontApp, what: &Insertion, allowed: &dyn Fn() -> bool) -> Result<bool> {
         if let Some(e) = self.paste_fails.lock().unwrap().take() {

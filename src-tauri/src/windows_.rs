@@ -281,6 +281,26 @@ impl Dialog {
             let _ = self.window.set_focus();
         }
     }
+    /// Shows it beside the pointer, and keeps it whole on its display where it grows, or where it was dragged to.
+    pub fn point(&mut self, o: Overlay, translucent: bool, animated: bool) {
+        let mut at = POINT::default();
+        let found = if self.shown { self.corner(&mut at) } else { unsafe { GetCursorPos(&mut at) }.is_ok() };
+        let Some(d) = Display::at(at).filter(|_| found) else { return };
+        let beside = if self.shown { MARGIN } else { BESIDE_POINTER };
+        let (x, y) = (f64::from(at.x) / d.scale + beside, f64::from(at.y) / d.scale + beside);
+        let (left, top) = (d.work.x + GAP, d.work.y + GAP);
+        let (right, bottom) = (d.work.max_x() - GAP - o.width, d.work.max_y() - GAP - o.height);
+        let to = Point { x: x.min(right).max(left), y: y.min(bottom).max(top) };
+        let stays = self.shown && (to.x - x).abs() < 0.5 && (to.y - y).abs() < 0.5;
+        self.stand(o, (!stays).then_some(to), &d, translucent, animated);
+    }
+    /// The window's own, in the screen's pixels.
+    fn corner(&self, at: &mut POINT) -> bool {
+        let mut r = windows::Win32::Foundation::RECT::default();
+        let read = self.window.hwnd().is_ok_and(|h| unsafe { GetWindowRect(h, &mut r) }.is_ok());
+        (at.x, at.y) = (r.left, r.top);
+        read
+    }
     /// Shows it at an icon in the notification area instead: on the side of it that has room, and wholly on its display.
     pub fn hang(&mut self, o: Overlay, icon: [f64; 4], translucent: bool, animated: bool) {
         let middle = POINT { x: (icon[0] + icon[2] / 2.0) as i32, y: (icon[1] + icon[3] / 2.0) as i32 };
@@ -315,6 +335,8 @@ pub struct Hud {
 const HUD: (f64, f64) = (504.0, 132.0);
 /// Between an icon in the notification area and what it opens.
 const GAP: f64 = 8.0;
+/// From the pointer to what it opens, both ways.
+const BESIDE_POINTER: f64 = 12.0;
 const EDGE_OFFSET: f64 = 48.0;
 const RAISED: f64 = 0.12;
 impl Hud {

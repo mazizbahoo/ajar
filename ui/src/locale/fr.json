@@ -46,12 +46,14 @@
  "Configure AI": "Configurer l’IA",
  "Context": "Contexte",
  "Copied": "Copié",
+ "Copy": "Copier",
  "Copy Code": "Copier le code",
  "Copy Deeplink": "Copier le lien profond",
  "Copy Message": "Copier le message",
  "Cost": "Coût",
  "Create Note": "Créer une note",
  "Default": "Par défaut",
+ "Dismiss": "Ignorer",
  "Done": "Terminé",
  "Find": "Rechercher",
  "Find in Chat": "Rechercher dans la conversation",
@@ -105,6 +107,7 @@
  "Regenerate Response": "Régénérer la réponse",
  "Remove %@": "Supprimer %@",
  "Rename %@": "Renommer %@",
+ "Replace": "Remplacer",
  "Reply “%@”": "Répondre « %@ »",
  "Search": "Rechercher",
  "Search Notes": "Rechercher des notes",
@@ -133,7 +136,9 @@
  "The oldest messages are no longer sent to the model.": "Les messages les plus anciens ne sont plus transmis au modèle.",
  "This model has no reasoning setting": "Ce modèle ne propose pas de réglage du raisonnement",
  "Tokens": "Jetons",
+ "Translate to": "Traduire en",
  "Web search": "Recherche web",
  "Web search is on": "La recherche web est activée",
- "Web search is on; click to turn it off": "La recherche web est activée ; cliquez pour la désactiver"
+ "Web search is on; click to turn it off": "La recherche web est activée ; cliquez pour la désactiver",
+ "Working…": "Traitement…"
 }

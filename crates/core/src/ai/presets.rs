@@ -90,6 +90,8 @@ pub struct Presets {
     /// False when the file wouldn't read; every change then refuses rather than pretends.
     pub is_available: bool,
     is_loaded: bool,
+    /// Moves with every change.
+    pub revision: u64,
 }
 
 fn sort(all: &mut [Preset]) {
@@ -98,13 +100,14 @@ fn sort(all: &mut [Preset]) {
 
 impl Presets {
     pub fn new(folder: &std::path::Path) -> Self {
-        Self { path: folder.join("chat-presets.json"), all: vec![], is_available: true, is_loaded: false }
+        Self { path: folder.join("chat-presets.json"), all: vec![], is_available: true, is_loaded: false, revision: 0 }
     }
     /// Runs each time AI is switched on, so it starts over rather than keep an old refusal.
     pub fn load(&mut self) {
         self.all = vec![];
         self.is_available = true;
         self.is_loaded = true;
+        self.revision += 1;
         if !self.path.exists() {
             return;
         }
@@ -167,6 +170,7 @@ impl Presets {
         };
         write().map_err(|_| Problem::Storage)?;
         self.all = all;
+        self.revision += 1;
         Ok(())
     }
 }

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { send } from '../bridge';
 import { IconView } from '../IconView';
+import { byName } from '../languages';
 import { t } from '../t';
 import { Middle } from '../Middle';
 import { ScrollArea } from '../ScrollArea';
@@ -184,7 +185,12 @@ export function One({ control: c, line }: { control: Control; line: Line }) {
 function Pick({ control: c, label }: { control: Of<'pick'>; label: string }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const now = c.options.find((o) => o.value === c.value);
+  // The first stands for none of them.
+  const options = useMemo(
+    () => (c.languages ? [...c.options.slice(0, 1), ...byName(c.options.slice(1).map((o) => String(o.value))).map(([value, title]): Option => ({ value, title }))] : c.options),
+    [c.options, c.languages],
+  );
+  const now = options.find((o) => o.value === c.value);
   const isGlyph = c.title === '';
   const close = () => {
     setOpen(false);
@@ -223,7 +229,7 @@ function Pick({ control: c, label }: { control: Of<'pick'>; label: string }) {
       {open && (
         <Popup
           anchor={button}
-          options={c.options}
+          options={options}
           value={c.title === undefined ? c.value : undefined}
           prompt={c.prompt}
           many={c.many}

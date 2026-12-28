@@ -276,6 +276,7 @@ pub fn asks(action: &HotKeyAction, input: &Input) -> bool {
             | HotKeyAction::WindowLayout(_)
             | HotKeyAction::WindowRoom(_)
             | HotKeyAction::Quicklink(_)
+            | HotKeyAction::QuickAction(_)
             | HotKeyAction::ExtensionCommand(_)
             | HotKeyAction::Snippet(_) => true,
         }
@@ -320,6 +321,7 @@ impl HotKeyAction {
             Self::WindowRoom(id) => format!("{}{id}", crate::window_management::rooms::ENTRY_PREFIX),
             Self::CustomCommand(id) => format!("{}{id}", crate::custom_commands::ENTRY_PREFIX),
             Self::Quicklink(id) => format!("{}{id}", crate::quicklinks::ENTRY_PREFIX),
+            Self::QuickAction(id) => crate::quick_actions::Custom::entry_of(*id),
             Self::Snippet(id) => format!("{}{id}", crate::snippets::Stored::PREFIX),
             Self::ExtensionCommand(id) => id.entry_id(),
         })

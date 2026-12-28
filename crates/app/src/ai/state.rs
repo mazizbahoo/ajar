@@ -352,6 +352,7 @@ impl Core {
             self.ai.local_checks += 1;
             self.ai.local = Phase::Idle;
         }
+        self.repair_quick_models();
     }
     /// Asks what is not known yet, for the picker and for a model's name in the header.
     pub(crate) fn prepare_models(&mut self) {
@@ -401,6 +402,7 @@ impl Core {
                 }
                 c.ai.statuses.insert(kind, status);
                 c.command_checked(kind);
+                c.repair_quick_models();
             },
         );
     }
@@ -449,6 +451,7 @@ impl Core {
                         c.ai.routes.local_models.clear();
                     }
                 }
+                c.local_checked();
             },
         );
     }

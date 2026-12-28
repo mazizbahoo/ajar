@@ -33,7 +33,7 @@ pub enum Surface {
 }
 
 /// What one reply needs, taken along off the lock.
-struct Job {
+pub(crate) struct Job {
     engine: Engine,
     request: Request,
     /// Whose servers and grants count. None asks without any.
@@ -183,7 +183,7 @@ impl Core {
         self.start_reply(key, generation, job);
         true
     }
-    fn job(&mut self, engine: Engine, request: Request) -> Job {
+    pub(crate) fn job(&mut self, engine: Engine, request: Request) -> Job {
         Job {
             engine,
             request,
@@ -198,8 +198,19 @@ impl Core {
         }
     }
     fn start_reply(&mut self, key: u64, generation: u64, job: Job) {
+        let goes_on = move |c: &mut Core, some| c.reply_goes_on(key, generation, some);
+        let stop = self.stream(job, goes_on, move |c, trouble| c.reply_ended(key, generation, trouble));
+        self.ai.replies.insert((key, generation), stop);
+    }
+    /// Tells of the events as they come, and of the end with what went wrong. The answer stops it.
+    pub(crate) fn stream(
+        &self,
+        job: Job,
+        goes_on: impl Fn(&mut Core, Vec<Event>) + Send + 'static,
+        ended: impl FnOnce(&mut Core, Option<String>) + Send + 'static,
+    ) -> Arc<Stop> {
         let stop = Arc::new(Stop::default());
-        self.ai.replies.insert((key, generation), stop.clone());
+        let asked_to = stop.clone();
         let (platform, app) = (self.cx.platform.clone(), self.cx.app.clone());
         std::thread::spawn(move || {
             let (told, events) = channel();
@@ -209,15 +220,16 @@ impl Core {
             while let Ok(first) = events.recv() {
                 let Some(app) = app.upgrade() else { return stop.set() };
                 let some: Vec<Event> = std::iter::once(first).chain(events.try_iter()).collect();
-                app.with(|c| c.reply_goes_on(key, generation, some));
+                app.with(|c| goes_on(c, some));
                 drop(app);
                 std::thread::sleep(FLUSH);
             }
             let trouble = asked.join().unwrap_or(Err(Trouble::Malformed)).err();
             if let Some(app) = app.upgrade() {
-                app.with(|c| c.reply_ended(key, generation, trouble.map(|t| t.to_string())));
+                app.with(|c| ended(c, trouble.map(|t| t.to_string())));
             }
         });
+        asked_to
     }
     fn is_current(&self, key: u64, generation: u64) -> bool {
         self.ai.chats.get(key).is_some_and(|live| live.generation == generation && live.is_streaming)

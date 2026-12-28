@@ -10,6 +10,7 @@ mod features;
 mod folder_sync;
 mod general;
 mod launcher;
+mod quick_actions;
 mod widgets;
 
 use crate::{Core, Window};
@@ -310,7 +311,7 @@ impl Core {
         matches!(
             tab,
             General | FolderSync | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
-                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Ai | Extensions | Permissions | Backup | About
+                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Ai | QuickActions | Extensions | Permissions | Backup | About
         )
     }
     /// What the sidebar's search finds, without what a page can't show on this PC.
@@ -327,7 +328,7 @@ impl Core {
     fn panel(&self) -> (Value, HashMap<String, Act>) {
         match self.settings.history.current() {
             SettingsTab::Extensions => self.extension_panel(),
-            SettingsTab::Ai => self.ai_panel(),
+            SettingsTab::Ai | SettingsTab::QuickActions => self.ai_panel(),
             _ => (Value::Null, HashMap::new()),
         }
     }
@@ -352,6 +353,9 @@ impl Core {
         }
         if self.settings.history.current() == SettingsTab::Extensions {
             self.look_after_extensions();
+        }
+        if self.settings.history.current() == SettingsTab::QuickActions {
+            self.prepare_quick_actions();
         }
     }
     fn light_up(&mut self, target: Option<settings_search::Entry>) {
@@ -381,6 +385,7 @@ impl Core {
             FolderSync => p.folder_sync(),
             Extensions => p.extensions(),
             Ai => p.ai(),
+            QuickActions => p.quick_actions(),
             About => p.about(),
             _ => {}
         }
@@ -450,6 +455,9 @@ impl Core {
                 }
                 if self.settings.history.current() == SettingsTab::Extensions {
                     self.look_after_extensions();
+                }
+                if self.settings.history.current() == SettingsTab::QuickActions {
+                    self.prepare_quick_actions();
                 }
             }
             "closed" => {

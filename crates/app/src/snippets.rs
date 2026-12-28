@@ -43,7 +43,7 @@ pub struct Snippets {
     listener: Option<Box<dyn Send>>,
     typed: Arc<Typed>,
     /// One text at a time goes into other apps.
-    turn: Arc<Mutex<()>>,
+    pub(crate) turn: Arc<Mutex<()>>,
     pub editor: Option<Editor>,
     editors: u64,
 }

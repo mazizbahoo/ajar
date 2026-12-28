@@ -123,6 +123,7 @@ impl Core {
         match action {
             HotKeyAction::CustomCommand(id) => self.custom_command(*id).is_some(),
             HotKeyAction::Quicklink(id) => self.quicklink(*id).is_some(),
+            HotKeyAction::QuickAction(id) => self.quick.own.get(*id).is_some(),
             HotKeyAction::Snippet(id) => self.snippet(id).is_some(),
             HotKeyAction::CustomWindowSize(id) => self.windows.sizes.get(*id).is_some(),
             HotKeyAction::WindowLayout(id) => self.windows.layouts.get(*id).is_some(),
