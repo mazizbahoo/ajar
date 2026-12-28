@@ -117,14 +117,18 @@ pub fn press(code: VIRTUAL_KEY) -> bool {
     send(&[key(code, false), key(code, true)])
 }
 /// A key that means nothing: pressed between Alt or Win and its release, it keeps their menus shut.
+const NOTHING: VIRTUAL_KEY = VIRTUAL_KEY(0xE8);
 pub fn press_nothing() {
-    press(VIRTUAL_KEY(0xE8));
+    press(NOTHING);
+}
+/// Lets go of Alt or Win without opening its menu. False when Windows took no keys from us.
+pub fn let_go_unseen(modifier: ModifierKey) -> bool {
+    send(&[key(NOTHING, false), key(NOTHING, true), key(VIRTUAL_KEY(modifier.vk()), true)])
 }
 /// Presses and lets go of modifiers for the Hyper Key. Win and Alt open nothing when they come up again.
 pub fn hold_chord(presses: &[ModifierKey], releases: &[ModifierKey]) -> bool {
-    let nothing = VIRTUAL_KEY(0xE8);
     let mut keys: Vec<INPUT> = presses.iter().map(|k| key(VIRTUAL_KEY(k.vk()), false)).collect();
-    keys.extend([key(nothing, false), key(nothing, true)]);
+    keys.extend([key(NOTHING, false), key(NOTHING, true)]);
     keys.extend(releases.iter().map(|k| key(VIRTUAL_KEY(k.vk()), true)));
     send(&keys)
 }

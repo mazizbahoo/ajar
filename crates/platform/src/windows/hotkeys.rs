@@ -229,6 +229,8 @@ struct Taps {
     bound: BTreeSet<HotKeyBinding>,
     held: BTreeSet<ModifierKey>,
     let_go: Option<(ModifierKey, Instant)>,
+    /// The key that is down alone and whose menu has to stay shut.
+    masked: Option<ModifierKey>,
     out: Sender<HotKeyEvent>,
 }
 thread_local! {
@@ -319,9 +321,10 @@ unsafe extern "system" fn hook(code: i32, message: WPARAM, data: LPARAM) -> LRES
             return LRESULT(1);
         }
         if k.dwExtraInfo != TAG && !made_up {
-            let masks = TAPS.with(|t| t.borrow_mut().as_mut().is_some_and(|t| t.key(k.vkCode as u16, is_down)));
-            if masks {
-                input::press_nothing();
+            let masks = TAPS.with(|t| t.borrow_mut().as_mut().and_then(|t| t.key(k.vkCode as u16, is_down)));
+            // Our keys arrive before the one this call is about, so its release is held back and comes after them.
+            if masks.is_some_and(input::let_go_unseen) {
+                return LRESULT(1);
             }
         }
     }
@@ -359,23 +362,24 @@ fn hyper(code: u16, is_down: bool, made_up: bool) -> bool {
 }
 impl Taps {
     fn new(bound: BTreeSet<HotKeyBinding>, out: Sender<HotKeyEvent>) -> Self {
-        Self { bound, held: BTreeSet::new(), let_go: None, out }
+        Self { bound, held: BTreeSet::new(), let_go: None, masked: None, out }
     }
-    /// Answers whether the menu this key would open on its own has to be kept shut.
-    fn key(&mut self, code: u16, is_down: bool) -> bool {
+    /// Answers with the key when it goes up and the menu it would open on its own has to be kept shut.
+    fn key(&mut self, code: u16, is_down: bool) -> Option<ModifierKey> {
         let Some(key) = ModifierKey::from_vk(code) else {
             if is_down {
+                self.masked = None;
                 let ends = [VK_RETURN.0, VK_ESCAPE.0].contains(&code);
                 let _ = self.out.send(if ends { HotKeyEvent::EndKey } else { HotKeyEvent::OtherInput });
             }
-            return false;
+            return None;
         };
         let before = self.held.clone();
         // Another desktop may have taken a release, as the lock screen does.
         self.held.retain(|k| *k == key || unsafe { GetAsyncKeyState(k.vk() as i32) } < 0);
         if is_down { self.held.insert(key) } else { self.held.remove(&key) };
         if self.held == before {
-            return false;
+            return None;
         }
         if was_clicked() {
             let _ = self.out.send(HotKeyEvent::OtherInput);
@@ -383,9 +387,10 @@ impl Taps {
         let _ = self.out.send(HotKeyEvent::Modifiers(self.held.clone()));
         if !is_down {
             self.let_go = Some((key, Instant::now()));
-            return false;
+            return self.masked.take().filter(|k| *k == key);
         }
-        self.masks(key)
+        self.masked = self.masks(key).then_some(key);
+        None
     }
     /// Win opens Start and Alt the menu bar. A bound tap opens neither; the first half of a double one still does,
     /// for it may be all there is.

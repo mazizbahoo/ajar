@@ -472,6 +472,7 @@ Pictures over a real wallpaper need the blur forced on, since GitHub's machine h
 The original is told by macOS when its event tap was cut off; Windows says nothing.
 
 **The Windows key opens the launcher.** A tap on it alone, let go without another key. Start stays shut because Windows is shown a key without a meaning in between.
+That key is sent when the Windows key goes up: sent when it goes down, it reaches Windows first and Start opens too.
 The owner asked for it. Whoever still had the old shortcut from the start gets the new one; one they chose themselves stays.
 
 **File search is on from the start, in the launcher too.** The owner asked for it; the original has it off.
