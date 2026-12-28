@@ -1,9 +1,17 @@
 ok    bar-1-off: left 19,19,21 right 18,18,20
-FAIL  bar-2-turned-on-while-hidden: not glass: left 0,0,0 right 0,0,0
+ok    bar-2-turned-on-while-hidden: left 114,38,39 right 36,45,112
 ok    bar-3-turned-off-while-open: left 19,19,21 right 18,18,20
-FAIL  bar-4-turned-on-while-open: not glass: left 0,0,0 right 0,0,0
+ok    bar-4-turned-on-while-open: left 114,38,39 right 36,45,112
+ok    bar-5-translucent-in-ajar-while-open: left 114,38,39 right 36,45,112
+ok    bar-6-translucent-in-ajar: left 114,38,39 right 36,45,112
+ok    bar-7-solid-in-ajar: left 19,19,21 right 18,18,20
 ok    panel-1-off: left 19,19,21 right 19,19,21
-FAIL  panel-2-turned-on-while-hidden: not glass: left 0,0,0 right 0,0,0
+ok    panel-2-turned-on-while-hidden: left 114,38,39 right 38,46,115
 ok    panel-3-turned-off-while-open: left 19,19,21 right 19,19,21
-FAIL  panel-4-turned-on-while-open: not glass: left 0,0,0 right 0,0,0
+ok    panel-4-turned-on-while-open: left 114,38,39 right 38,46,115
+ok    panel-5-translucent-in-ajar-while-open: left 114,38,39 right 38,46,115
+ok    panel-6-translucent-in-ajar: left 114,38,39 right 38,46,115
+ok    panel-7-solid-in-ajar: left 19,19,21 right 19,19,21
+ok    the glass stays in place while it is dragged: left 38,46,115
+ok    from the key to the first picture: 25 ms, at worst 34
 ok    nothing moves with animations off: 0

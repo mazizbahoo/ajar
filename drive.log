@@ -1,8 +1,6 @@
 ok    starts
-FAIL  the first start shows the guide, whose shortcut opens the launcher: the launcher never happened
-      responds: True, threads: 1 Executive, 9 UserRequest, 9 EventPairLow, 6 Unknown; in front: ajar; keys still down: none
-FAIL  the Windows key opens the launcher and never Start: the launcher never happened
-      responds: True, threads: 1 Executive, 8 UserRequest, 9 EventPairLow, 6 Unknown; in front: SearchHost; keys still down: none
+ok    the first start shows the guide, whose shortcut opens the launcher
+ok    the Windows key opens the launcher and never Start
 ok    rests hidden
 ok    Alt+Space shows the compact bar with the focus
 ok    Alt+Space again hides it
@@ -21,7 +19,7 @@ ok    an entry is pasted into the app behind
 ok    Alt Enter pastes and keeps the palette
 ok    a picture is kept, drawn, pasted and read
 FAIL  a file shows what it is and can be dragged out: the window in front is "Ajar"
-      responds: True, threads: 1 Executive, 14 UserRequest, 11 EventPairLow, 19 Unknown; in front: ajar; keys still down: none
+      responds: True, threads: 1 Executive, 14 UserRequest, 14 EventPairLow, 15 Unknown; in front: ajar; keys still down: none
 ok    sequential paste walks back through the copies
 ok    emoji are drawn, found and pasted
 ok    typed keywords become snippets
@@ -58,10 +56,9 @@ ok    a command goes to the next desktop and back
 ok    windows are halved, maximized, covered and put back
 ok    a menu item is found and pressed, and windows are switched
 ok    the palette is dragged, remembered and put back home
-FAIL  settings opens, records a shortcut, turns its switches and closes: stuck at: hiding
-      responds: True, threads: 1 Executive, 14 UserRequest, 12 EventPairLow, 14 Unknown; in front: ajar; keys still down: none
+ok    settings opens, records a shortcut, turns its switches and closes
 FAIL  a note is made, typed, saved, found and put away: the focus to go back never happened
-      responds: True, threads: 1 Executive, 15 UserRequest, 10 EventPairLow, 11 Unknown; in front: ajar; keys still down: none
+      responds: True, threads: 1 Executive, 20 UserRequest, 23 EventPairLow, 100 Unknown; in front: ajar; keys still down: none
 ok    a backup is saved and read back, and settings.json follows both ways
 ok    folder sync fills a shared folder and takes what another PC wrote
 ok    links open screens, and ask before they do more
@@ -75,32 +72,32 @@ ok    memory is measured shown and hidden, and a long rest costs no time
 ok    another language comes with a relaunch
 {
   "warmShowMs": {
-    "median": 30,
-    "worst": 33,
+    "median": 23,
+    "worst": 34,
     "all": [
-      20,
+      19,
+      21,
       22,
       22,
       23,
+      23,
+      23,
       24,
-      30,
-      31,
-      31,
-      32,
-      33
+      24,
+      34
     ]
   },
-  "apps": 7,
+  "apps": 5,
   "keystrokeMs": {
-    "median": 11.8,
-    "worst": 18
+    "median": 8.9,
+    "worst": 40
   },
-  "currencyCard": "100 USDUS Dollar93.75 EUREuroUpdated today at 6:33 PM",
-  "timeCard": "6:33 PMUTC3:33 AM (tomorrow)Tokyo",
+  "currencyCard": "100 USDUS Dollar93.71 EUREuroUpdated today at 8:03 PM",
+  "timeCard": "8:03 PMUTC5:03 AM (tomorrow)Tokyo",
   "clipFacts": {
     "Source": "Notepad",
     "Type": "Color",
-    "Copied": "Today at 6:33:21 PM"
+    "Copied": "Today at 8:04:01 PM"
   },
   "imageFormats": "PNG,Format17,Ajar Internal,Bitmap,DeviceIndependentBitmap",
   "fileFacts": {
@@ -108,11 +105,11 @@ ok    another language comes with a relaunch
     "Type": "File",
     "Path": "D:\\a\\ajar\\ajar\\LICENSE",
     "Size": "34.1 KB",
-    "Copied": "Today at 6:33:30 PM"
+    "Copied": "Today at 8:04:10 PM"
   },
   "dropTitle": "Ajar",
   "fileIndex": {
-    "ms": 45,
+    "ms": 43,
     "items": 62
   },
   "fileDetails": {
@@ -120,8 +117,8 @@ ok    another language comes with a relaunch
     "Where": "D:\\a\\ajar\\ajar\\ci-out-files\\harbour",
     "Type": "Text Document",
     "Size": "20 bytes",
-    "Created": "Today at 6:34 PM",
-    "Modified": "Today at 6:34 PM"
+    "Created": "Today at 8:04 PM",
+    "Modified": "Today at 8:04 PM"
   },
   "draggedApp": [
     "Calculator - Shortcut.lnk"
@@ -159,15 +156,11 @@ ok    another language comes with a relaunch
     "tide notes.t | xt - Notepad | Notepad",
     "*Untitled  | - Notepad | Notepad",
     "low tide.tx | t - Notepad | Notepad",
-    "Defa | ult | Terminal",
-    "Recycle Bin -  | File Explorer | Windows Software Development Kit",
-    "pier - Fil | e Explorer | Windows Software Development Kit"
+    "pier - Fil | e Explorer | Windows Software Development Kit",
+    "Defa | ult | Terminal"
   ],
   "switchedTo": "LICENSE - Notepad",
   "layouts": "None",
-  "thawed": 3,
-  "askedAgain": 1,
-  "summoned": 1,
   "noteFrames": {
     "low": [
       299,
@@ -188,7 +181,7 @@ ok    another language comes with a relaunch
       260
     ]
   },
-  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798483073.626701,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
+  "syncItem": "{\"schemaVersion\":1,\"source\":\"notes\",\"key\":\"Untitled.md\",\"modifiedAt\":1798488388.7278678,\"isDeleted\":false,\"holds\":\"4a0ffb58e91d549f57b6112dc07df464012e0993e3a9279046f72312655cd50d\"}",
   "uninstall": [
     "4 of 4 files selected · 298 KB",
     "Tidewater | ~\\AppData\\Lo | cal\\Programs | 288 KB",
@@ -200,16 +193,20 @@ ok    another language comes with a relaunch
   "roomWindows": [
     "LICENSE - Notepad",
     "Untitled - Notepad",
-    "Default",
-    "Recycle Bin - File Explorer",
     "pier - File Explorer",
     "*Untitled - Notepad",
+    "Default",
     "tide notes.txt - Notepad",
     "*Untitled - Notepad",
     "low tide.txt - Notepad"
   ],
   "room": {
-    "zoomed": false,
+    "display": [
+      0,
+      0,
+      1024,
+      768
+    ],
     "frame": [
       0,
       0,
@@ -222,52 +219,44 @@ ok    another language comes with a relaunch
       1024,
       720
     ],
-    "display": [
-      0,
-      0,
-      1024,
-      768
-    ]
+    "zoomed": false
   },
   "dictation": "No microphone is available.",
   "memoryWarmMB": {
-    "total": 176.9,
+    "total": 278.9,
     "parts": [
-      "ajar:25.8",
-      "msedgewebview2:30.2",
+      "ajar:54.7",
+      "msedgewebview2:39.2",
       "msedgewebview2:1.8",
-      "msedgewebview2:4.9",
-      "msedgewebview2:7.9",
+      "msedgewebview2:9.3",
+      "msedgewebview2:7.2",
       "msedgewebview2:2.3",
-      "msedgewebview2:62.9",
-      "msedgewebview2:15.6",
-      "msedgewebview2:13.7",
-      "msedgewebview2:8.8",
+      "msedgewebview2:100.6",
+      "msedgewebview2:21.2",
+      "msedgewebview2:20.6",
+      "msedgewebview2:19",
       "msedgewebview2:3"
     ]
   },
   "memoryHiddenMB": {
-    "total": 173,
+    "total": 275.9,
     "parts": [
-      "ajar:25.3",
-      "msedgewebview2:28.7",
+      "ajar:54.3",
+      "msedgewebview2:38.2",
       "msedgewebview2:1.8",
-      "msedgewebview2:4.9",
-      "msedgewebview2:7.3",
-      "msedgewebview2:2.5",
-      "msedgewebview2:62.9",
-      "msedgewebview2:14.6",
-      "msedgewebview2:12.5",
-      "msedgewebview2:9.4",
-      "msedgewebview2:3.1"
+      "msedgewebview2:7.9",
+      "msedgewebview2:7",
+      "msedgewebview2:2.3",
+      "msedgewebview2:100.6",
+      "msedgewebview2:21.2",
+      "msedgewebview2:20.6",
+      "msedgewebview2:19",
+      "msedgewebview2:3"
     ]
   },
-  "showAfterRestMs": 27,
+  "showAfterRestMs": 31,
   "failures": [
-    "the first start shows the guide, whose shortcut opens the launcher",
-    "the Windows key opens the launcher and never Start",
     "a file shows what it is and can be dragged out",
-    "settings opens, records a shortcut, turns its switches and closes",
     "a note is made, typed, saved, found and put away"
   ]
 }
