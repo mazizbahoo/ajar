@@ -5,7 +5,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { chromium } from 'playwright-core';
 
@@ -851,6 +851,39 @@ try {
     await ask('press escape');
     await until('the window to close', async () => !output());
   });
+  await step('a command reads the profile or runs in Python', async () => {
+    await leave();
+    const profile = execFileSync('powershell', ['-NoProfile', '-Command', '$PROFILE.CurrentUserAllHosts'], { encoding: 'utf8' }).trim();
+    const before = existsSync(profile) ? readFileSync(profile) : null;
+    mkdirSync(dirname(profile), { recursive: true });
+    writeFileSync(profile, "$env:HARBOUR = 'from the profile'\n");
+    const keep = async (name, command, options) => {
+      await type('create custom command');
+      await first('Create Custom Command');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.form');
+      await page.keyboard.type(name);
+      await page.fill('[data-field=command]', command);
+      for (const option of options) await page.check(`[data-field=${option}]`);
+      await page.keyboard.press('Control+Enter');
+      await until('the save', async () => !(await visible()) || !(await page.$('.form')));
+      await type(name.toLowerCase());
+      await first(name);
+      await page.keyboard.press('Enter');
+    };
+    const says = (file, words) => until(words, async () => existsSync(`${files}/${file}`) && readFileSync(`${files}/${file}`, 'utf8').includes(words), 20000);
+    try {
+      await keep('Plain Shell', `Set-Content '${files}\\plain.txt' "[$env:HARBOUR]"`, []);
+      await says('plain.txt', '[]');
+      await keep('Own Shell', `Set-Content '${files}\\own.txt' "[$env:HARBOUR]"`, ['profile']);
+      await says('own.txt', '[from the profile]');
+      await keep('Python Script', `#!/usr/bin/env python\nimport sys\nopen(r'${files}\\python.txt', 'w').write('Python ' + str(sys.version_info[0]))`, []);
+      await says('python.txt', 'Python 3');
+    } finally {
+      if (before) writeFileSync(profile, before);
+      else rmSync(profile, { force: true });
+    }
+  });
   await step('system actions ask, act and tell', async () => {
     await leave();
     const run = async (name) => {
@@ -913,6 +946,16 @@ try {
     await run('Unhide All Hidden Apps');
     await says('All Apps Unhidden');
     await shot('65-all-back');
+    await run('Open Recycle Bin');
+    await until('the Recycle Bin', async () => (await ask('title')).startsWith('Recycle Bin'), 15000);
+    await run('Show Desktop');
+    await until('the desktop', async () => !(await ask('title')).startsWith('Recycle Bin'));
+    await wait(800);
+    await shot('66-desktop');
+    await run('Show Desktop');
+    await wait(800);
+    if ((await ask('title')).startsWith('Recycle Bin')) await ask('press alt+f4');
+    await wait(400);
     await run('Dismiss Notifications');
     await until('an answer', async () => /Notifications/.test((await said()) ?? '') || (await other('dialog')?.$('.dialog')), 15000);
     results.notifications = (await other('dialog')?.$('.dialog')) ? await question() : await said();
