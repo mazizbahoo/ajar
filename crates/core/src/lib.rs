@@ -9,6 +9,7 @@ pub mod ai;
 pub mod backup;
 pub mod brand;
 pub mod calc;
+pub mod calendar;
 pub mod clipboard;
 pub mod color;
 pub mod custom_commands;

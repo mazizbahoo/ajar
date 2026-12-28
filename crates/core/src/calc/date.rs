@@ -46,6 +46,9 @@ impl Zone {
     pub fn offset(&self, at: Timestamp) -> i32 {
         self.tz.to_offset(at).seconds()
     }
+    pub fn tz(&self) -> &TimeZone {
+        &self.tz
+    }
     /// The city people know the zone by.
     pub fn label(&self) -> String {
         if matches!(self.id.as_str(), "GMT" | "UTC") {

@@ -499,7 +499,7 @@ pub fn reset_text(at: f64, now: f64, calendar: &Calendar) -> String {
     calendar.text(date, day_pattern(&calendar.style.medium))
 }
 /// A date's pattern without its year and what set that apart.
-fn day_pattern(medium: &str) -> &str {
+pub(crate) fn day_pattern(medium: &str) -> &str {
     let Some((start, end)) = medium.find('y').zip(medium.rfind('y')) else { return medium };
     let around = |c: char| c.is_whitespace() || matches!(c, ',' | '/' | '-' | '.');
     let (before, after) = (medium[..start].trim_end_matches(around), medium[end + 1..].trim_start_matches(around));
