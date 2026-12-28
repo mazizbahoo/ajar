@@ -302,8 +302,9 @@ fn every_chat_goes_only_after_a_yes() {
     ask(&r, "Is it?");
     r.until(|r| chats(r) == ["Is it so"] && !streams(r, Surface::Quick));
     r.key("ctrl+y");
-    r.key("ctrl+shift+Backspace");
+    r.key("ctrl+alt+shift+x");
     let dialog = told(&r, "dialog");
+    assert_eq!(dialog["title"], "Delete all chats?");
     assert_eq!(chats(&r).len(), 1);
     r.app.handle("dialog", "dialog.choose", json!({ "id": dialog["id"], "i": 0 })).unwrap();
     r.until(|r| chats(r).is_empty());
