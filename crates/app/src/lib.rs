@@ -4,6 +4,7 @@ pub mod ai;
 mod backup;
 pub mod calculator;
 pub mod calendar;
+mod camera;
 mod chat_window;
 pub mod clipboard;
 pub mod custom_commands;
@@ -224,6 +225,7 @@ pub struct Core {
     pub ai: ai::state::Ai,
     usage: ai::usage::Usage,
     calendar: calendar::Meetings,
+    camera: camera::Camera,
     flyout: flyout::Flyout,
     pub quick: quick_actions::QuickActions,
     pub mcp: mcp::Mcp,
@@ -308,6 +310,7 @@ impl App {
                 ai: ai::state::Ai::new(data.path(), now),
                 usage: Default::default(),
                 calendar: Default::default(),
+                camera: Default::default(),
                 flyout: Default::default(),
                 quick: quick_actions::QuickActions::new(data.path()),
                 mcp: Default::default(),
@@ -410,6 +413,7 @@ impl App {
         c.sync_chat_window();
         c.sync_flyout();
         c.sync_quick_action();
+        c.sync_camera();
         c.sync_settings_file();
         c.sync_changes();
         for (now, was) in c.files().into_iter().zip(before) {
@@ -630,7 +634,7 @@ impl Core {
                 self.calendar_is_on()
             }
             // Needs no library: it runs what is typed.
-            CommandId::RunShellCommand | CommandId::Define => true,
+            CommandId::RunShellCommand | CommandId::Define | CommandId::OpenCamera => true,
             _ => false,
         }
     }
@@ -809,6 +813,7 @@ impl Core {
             CommandId::SwitchToPreviousRoom => self.enter_previous_room(),
             CommandId::TidyCurrentRoom => self.tidy_current_room(),
             CommandId::QuickAI => self.toggle_quick_ai(),
+            CommandId::OpenCamera => self.open_camera(),
             CommandId::AiChat => self.toggle_chat_window(),
             _ if calendar::COMMANDS.contains(&command) => self.run_calendar_command(command),
             _ => {
@@ -1005,6 +1010,9 @@ impl Core {
         }
         if let Some(rest) = command.strip_prefix("quickaction.") {
             return self.quick_action_intent(rest, &args).ok_or_else(bad);
+        }
+        if let Some(rest) = command.strip_prefix("camera.") {
+            return self.camera_intent(rest, &args).ok_or_else(bad);
         }
         if let Some(rest) = command.strip_prefix("output.") {
             return self.output_intent(rest).ok_or_else(bad);

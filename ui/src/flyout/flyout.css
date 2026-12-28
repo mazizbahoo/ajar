@@ -69,7 +69,7 @@
   border-radius: var(--radius-menu-row);
   text-align: left;
 }
-.flyout-item > span:not(.flyout-check) {
+.flyout-item > span:not(.flyout-check, .flyout-icon) {
   flex: 1;
   min-width: 0;
 }
@@ -169,5 +169,10 @@
   color: inherit;
 }
 .flyout-item [data-symbol='circle.fill'] {
+  fill: currentColor;
+}
+/* A calendar's own colour, as a dot. */
+.flyout-icon[data-tint] .symbol {
+  color: inherit;
   fill: currentColor;
 }

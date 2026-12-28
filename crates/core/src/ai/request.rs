@@ -20,6 +20,9 @@ pub struct Document {
     pub name: String,
 }
 
+pub fn from_base64(text: &str) -> Option<Vec<u8>> {
+    BASE64_STANDARD.decode(text).ok()
+}
 pub fn base64(data: &[u8]) -> String {
     BASE64_STANDARD.encode(data)
 }

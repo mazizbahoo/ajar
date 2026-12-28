@@ -64,8 +64,13 @@ pub struct Meetings {
     tray: Option<TrayIcon>,
 }
 
-pub(crate) const COMMANDS: [CommandId; 5] =
-    [CommandId::JoinNextMeeting, CommandId::CopyMeetingLink, CommandId::MySchedule, CommandId::OpenInCalendar, CommandId::CreateEvent];
+pub(crate) const COMMANDS: [CommandId; 5] = [
+    CommandId::JoinNextMeeting,
+    CommandId::CopyMeetingLink,
+    CommandId::MySchedule,
+    CommandId::OpenInCalendar,
+    CommandId::CreateEvent,
+];
 
 impl Core {
     pub(crate) fn calendar_is_on(&self) -> bool {
@@ -82,7 +87,11 @@ impl Core {
         Window { lead_minutes: self.defaults.int(Key::JoinWindowMinutes) }
     }
     pub(crate) fn agenda(&self) -> Vec<&Event> {
-        if self.calendar_is_on() { calendar::agenda(&self.calendar.events, self.instant()) } else { vec![] }
+        if self.calendar_is_on() {
+            calendar::agenda(&self.calendar.events, self.instant())
+        } else {
+            vec![]
+        }
     }
     /// The meeting the join card shows.
     pub(crate) fn carded_meeting(&self) -> Option<&Event> {
@@ -109,10 +118,16 @@ impl Core {
         let name = brand::NAME;
         let message = match self.calendar_span() {
             Span::Today => tr!("%@ reads today's events to find join links. It asks only the calendars you add.", name),
-            Span::TodayAndTomorrow => tr!("%@ reads today's and tomorrow's events to find join links. It asks only the calendars you add.", name),
-            Span::NextSevenDays => tr!("%@ reads the next 7 days' events to find join links. It asks only the calendars you add.", name),
+            Span::TodayAndTomorrow => {
+                tr!("%@ reads today's and tomorrow's events to find join links. It asks only the calendars you add.", name)
+            }
+            Span::NextSevenDays => {
+                tr!("%@ reads the next 7 days' events to find join links. It asks only the calendars you add.", name)
+            }
         };
-        let dialog = Dialog::confirm(tr!("Enable calendar?"), tr!("Continue"), Role::Standard).message(message).symbol("calendar", Tone::Neutral);
+        let dialog = Dialog::confirm(tr!("Enable calendar?"), tr!("Continue"), Role::Standard)
+            .message(message)
+            .symbol("calendar", Tone::Neutral);
         self.confirm(dialog, |c| c.set_setting(Key::CalendarEnabled, true.into()));
     }
     pub(crate) fn calendar_setting_changed(&mut self, key: Key) {
@@ -124,7 +139,13 @@ impl Core {
                     self.palette.prepare(PaletteMode::Launcher);
                 }
                 let old = std::mem::take(&mut self.calendar);
-                self.calendar = Meetings { run: old.run + 1, revision: old.revision + 1, is_ticking: old.is_ticking, tray: old.tray, ..Meetings::default() };
+                self.calendar = Meetings {
+                    run: old.run + 1,
+                    revision: old.revision + 1,
+                    is_ticking: old.is_ticking,
+                    tray: old.tray,
+                    ..Meetings::default()
+                };
             }
             Key::CalendarSpan => self.reload_calendars(),
             _ => {}
@@ -136,7 +157,7 @@ impl Core {
     /// Follows whatever was changed: what is read, what the launcher lists, and the tray.
     pub(crate) fn sync_calendar(&mut self) {
         let is_visible = self.palette.is_visible();
-        let has_opened = is_visible && !std::mem::replace(&mut self.calendar.was_visible, is_visible);
+        let has_opened = !std::mem::replace(&mut self.calendar.was_visible, is_visible) && is_visible;
         let is_on = self.calendar_is_on();
         let joins = is_on && self.defaults.bool(Key::AutoJoinMeetings);
         self.calendar.armed_at = joins.then(|| self.calendar.armed_at.unwrap_or(self.now()));
@@ -215,7 +236,11 @@ impl Core {
     }
     pub(crate) fn show_calendar(&mut self, id: &str, on: bool) {
         let mut hidden = self.hidden_calendars();
-        if on { hidden.remove(id) } else { hidden.insert(id.to_owned()) };
+        if on {
+            hidden.remove(id)
+        } else {
+            hidden.insert(id.to_owned())
+        };
         let mut hidden: Vec<String> = hidden.into_iter().collect();
         hidden.sort();
         self.defaults.set_raw(read::HIDDEN, hidden.into());
@@ -294,7 +319,11 @@ impl Core {
         })
     }
     pub(crate) fn meeting_verb(e: &Event) -> String {
-        if e.link.is_some() { tr!("Join Meeting") } else { tr!("Open in Calendar") }
+        if e.link.is_some() {
+            tr!("Join Meeting")
+        } else {
+            tr!("Open in Calendar")
+        }
     }
     /// The actions of a meeting, the same wherever it stands.
     pub(crate) fn meeting_menu(e: &Event, offers_details: bool) -> Menu {
@@ -338,10 +367,15 @@ impl Core {
             CommandId::CreateEvent => self.create_event(),
             CommandId::OpenInCalendar => {
                 let has_any = !self.agenda().is_empty();
-                if has_any { self.open_calendar_app() } else { self.say(&self.calendar_span().nothing_scheduled()) }
+                if has_any {
+                    self.open_calendar_app()
+                } else {
+                    self.say(&self.calendar_span().nothing_scheduled())
+                }
             }
             _ => {
-                let next = self.join_window().joinable(&self.calendar.events, self.instant()).filter(|_| self.calendar_is_on()).cloned();
+                let next =
+                    self.join_window().joinable(&self.calendar.events, self.instant()).filter(|_| self.calendar_is_on()).cloned();
                 match next {
                     None => self.say(&tr!("Nothing to join right now")),
                     Some(e) if command == CommandId::CopyMeetingLink => self.copy_meeting_link(&e),
@@ -402,7 +436,14 @@ impl Core {
         let Some(armed_at) = self.calendar.armed_at.filter(|_| self.dialog.is_none()) else { return };
         let named_only = self.defaults.bool(Key::AutoJoinNamedProvidersOnly);
         let armed_at = calculator::instant(armed_at);
-        let due = calendar::auto_join(&self.calendar.events, self.instant(), self.join_window(), armed_at, named_only, &self.calendar.joined);
+        let due = calendar::auto_join(
+            &self.calendar.events,
+            self.instant(),
+            self.join_window(),
+            armed_at,
+            named_only,
+            &self.calendar.joined,
+        );
         let Some(e) = due.cloned() else { return };
         // Before it asks, so a no isn't asked again a minute later.
         self.calendar.joined.insert(e.id.clone());
@@ -415,6 +456,10 @@ impl Core {
         }
         self.hide_palette(false);
         let e = e.clone();
+        // The preview is itself a question, so it stands in for the other when both are on.
+        if self.defaults.bool(Key::CameraPreview) {
+            return self.preview_camera(e);
+        }
         if !is_uninvited || !self.defaults.bool(Key::AutoJoinConfirms) {
             return self.open_meeting(e);
         }
@@ -425,7 +470,7 @@ impl Core {
         self.confirm(dialog, |c| c.open_meeting(e));
     }
     /// In the meeting's own app if it is there, else in the browser chosen for it, else in the default one.
-    fn open_meeting(&mut self, e: Event) {
+    pub(crate) fn open_meeting(&mut self, e: Event) {
         let Some(link) = e.link else { return };
         let browser = self.defaults.opt_str(Key::MeetingBrowser).map(str::to_owned);
         let written = link.url.clone();
@@ -549,7 +594,9 @@ impl Core {
         let says = match e {
             Some(e) if has_title => format!("{} • {}", Summary::title(&e.title), calendar::tray_countdown(e, now)),
             Some(e) => e.title.clone(),
-            None if has_title && !calendar::has_upcoming(&self.calendar.events, now, &self.calc.calendar) => tr!("No upcoming events"),
+            None if has_title && !calendar::has_upcoming(&self.calendar.events, now, &self.calc.calendar) => {
+                tr!("No upcoming events")
+            }
             None => tr!("no current meeting"),
         };
         Some(TrayIcon {

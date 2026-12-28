@@ -20,6 +20,7 @@ ajar-core = { path = "../crates/core" }
 ajar-platform = { path = "../crates/platform" }
 tauri = { version = "2", features = ["tray-icon", "image-ico"] }
 tauri-plugin-single-instance = "2"
+webview2-com = "0.39"
 windows-numerics = "0.3"
 windows-collections = "0.3"
 windows = { version = "0.62", features = [

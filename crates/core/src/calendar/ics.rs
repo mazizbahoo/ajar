@@ -371,6 +371,17 @@ pub fn name(text: &str) -> Option<String> {
     let first = all.parts.iter().find(|p| p.name == "VCALENDAR")?;
     first.text("X-WR-CALNAME").or_else(|| first.text("NAME")).map(|n| n.trim().to_owned()).filter(|n| !n.is_empty())
 }
+/// The colour a calendar gives itself, or one that always goes with this id.
+pub fn color(text: &str, id: &str) -> String {
+    let all = parse(text);
+    let first = all.parts.iter().find(|p| p.name == "VCALENDAR");
+    let own = first.and_then(|f| f.text("X-APPLE-CALENDAR-COLOR").or_else(|| f.text("COLOR")));
+    own.and_then(|c| super::dav::color(&c)).unwrap_or_else(|| any_color(id))
+}
+pub fn any_color(id: &str) -> String {
+    const ALL: [&str; 7] = ["#1badf8", "#ff9500", "#63da38", "#cc73e1", "#ff2968", "#ffcc00", "#a2845e"];
+    ALL[id.bytes().fold(7usize, |n, b| n.wrapping_mul(31).wrapping_add(b.into())) % ALL.len()].into()
+}
 pub fn is_calendar(text: &str) -> bool {
     text.trim_start_matches('\u{feff}').trim_start().get(..15).is_some_and(|s| s.eq_ignore_ascii_case("BEGIN:VCALENDAR"))
 }

@@ -413,3 +413,16 @@ Dismissing the panel also stops a reply that is still coming, for nothing could 
 Six megabytes, part of the program and read block by block. The reader of Apple's dictionary pages has nothing to read here, so it is not ported.
 
 **"Open in Dictionary" is "Open in Wiktionary".** It is the fuller dictionary for other words and languages, in the interface's language, and opens in the browser only when asked to.
+
+**The author of Tinycast is named once, in NOTICE.md.** The owner of Ajar asked for that; everything else, the app and the website included, says "based on Tinycast" and leads there.
+Every other copyright line is Ajar's own, from `brand.json`.
+
+**The first release is v0.1.0, marked as a beta.** On GitHub it is a pre-release.
+
+**Calendars are CalDAV accounts, subscribed iCal addresses and `.ics` files.** Windows gives a classic app no calendar store to read. Passwords and secret addresses stay in Credential Manager.
+Opening the palette reads them again only if the last read is a minute old, since each read asks a server and not a local store.
+
+**The next meeting's title is the tray icon's tooltip.** The Windows tray has no room for words. "Open in Calendar" opens the calendar app itself, for none can be told to show one event.
+
+**The camera's window holds the camera itself.** WebView2 opens it for that window and no other, and the picture never leaves the page but for a photo that goes to the clipboard.
+A click on the taskbar, or on what opens from it, keeps it open, as the menu bar and the Dock do for the original.

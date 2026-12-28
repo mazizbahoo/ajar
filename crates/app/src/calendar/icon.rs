@@ -49,7 +49,10 @@ impl TrayIcon {
                 let (mut color, mut alpha) = ([0.0; 3], 0.0);
                 for i in 0..FINE * FINE {
                     let step = |n: usize| (n as f64 + 0.5) / FINE as f64;
-                    let (c, a) = point((f64::from(px) + step(i % FINE)) / f64::from(size), (f64::from(py) + step(i / FINE)) / f64::from(size));
+                    let (c, a) = point(
+                        (f64::from(px) + step(i % FINE)) / f64::from(size),
+                        (f64::from(py) + step(i / FINE)) / f64::from(size),
+                    );
                     (0..3).for_each(|n| color[n] += c[n] * a);
                     alpha += a;
                 }

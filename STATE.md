@@ -43,21 +43,22 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 
 - The dictionary (Define Word), offline and English only. Tested here and in Chrome (`shots-dictionary.mjs`).
 
+- The calendar: CalDAV, subscribed and file calendars, the card, rows, schedule, details, form, agenda card, tray icon with its panel, joining and
+  auto join. The camera: Open Camera and the look at oneself before a meeting; the page of its window holds the camera. Tested here and in Chrome
+  (`shots-calendar.mjs`, `shots-camera.mjs`); the Windows steps are 36–39. A real camera needs a check on real hardware.
+
 ## Half done
-- Calendar: reading (`ajar-core::calendar`) is done and tested. The app side is written but has no tests or shots of its own:
-  `crates/app/src/calendar`, `screens/schedule.rs`, `settings/calendar.rs`, launcher card and rows, agenda card, tray icon and its panel.
-  Its texts lack translations (`scripts/languages.mjs check` names 120), so the Windows workflow fails until they are written, and
-  `every_page_has_what_the_search_leads_to` fails until the camera brings its Camera Preview switch.
 - A few sentences the Windows side builds itself may still be English.
 - Stage 1: Check for Updates in the tray (stage 7).
-- Memory asleep is not measured.
 
 ## Next step
-- Stage 6: tests in `crates/app/tests/calendar.rs`, shots on port 4899, translations, Windows steps, DECISIONS and PARITY for the calendar.
-  Then the camera preview, dictation, and the stage's review. New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then write
-  what it names.
+- Read the Windows run for shots 36–40 and `memoryWarmMB`, `memoryHiddenMB`, `memoryAsleepMB` in `results.json`. The owner wants less than 100 MB:
+  a hidden palette asks WebView2 for its low memory level after 10 s; next would be sleeping sooner, windows made only on demand and late loading.
+- Then dictation, and the stage's review. New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then write what it names.
+- Stage 7: the first release is v0.1.0, marked as a beta (a pre-release on GitHub). The author of Tinycast is named only in NOTICE.md; the installer and
+  the website don't repeat the name.
 
 ## How to check
 - `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs`, `shots-sync.mjs`, `shots-chat.mjs`, `shots-ai-settings.mjs`, `shots-usage.mjs` (after
+  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs`, `shots-sync.mjs`, `shots-chat.mjs`, `shots-ai-settings.mjs`, `shots-usage.mjs`, `shots-quick-actions.mjs`, `shots-dictionary.mjs`, `shots-calendar.mjs`, `shots-camera.mjs` (after
   `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.

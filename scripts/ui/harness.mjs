@@ -57,7 +57,7 @@ export async function shots(port, story) {
   const env = { ...process.env, AJAR_DEV_DATA: join(data, 'data'), AJAR_DEV_HOME: home };
   const core = spawn('target/debug/ajar-dev', [String(port)], { env, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((ready) => core.stdout.once('data', ready));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream=device-count=2'] });
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 560 }, deviceScaleFactor: 2 });
     page.setDefaultTimeout(5000);

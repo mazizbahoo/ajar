@@ -190,6 +190,7 @@ impl Page<'_> {
             .line(Line::new("Auto Join Meetings").sub(tr!("As they start.")).switch(c, Key::AutoJoinMeetings))
             .line(Line::new("Only join known meeting services").dim(!joins).switch(c, Key::AutoJoinNamedProvidersOnly).small(String::new()))
             .line(Line::new("Confirm before joining").dim(!joins).switch(c, Key::AutoJoinConfirms).small(String::new()))
+            .line(Line::new("Camera Preview").sub(tr!("Before joining a meeting.")).switch(c, Key::CameraPreview))
             .line(
                 Line::new("Open Meeting Links In")
                     .sub(tr!("When no meeting app handles the link."))

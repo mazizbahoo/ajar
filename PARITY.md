@@ -48,18 +48,18 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-calculator-additional-units-and-transfer-rates | Additional units and transfer rates | calculator | done | crates/core/tests/calculator.rs |
 | F-calculator-functions-and-comparisons | Functions and comparisons | calculator | done | crates/core/tests/calculator.rs |
 | F-calculator-compound-prices-and-timestamps | Compound prices and timestamps | calculator | done | crates/core/tests/calculator.rs |
-| F-calendar-the-pure-layer | The pure layer | calendar | to do | – |
-| F-calendar-finding-the-link | Finding the link | calendar | to do | – |
-| F-calendar-opening-it | Opening it | calendar | to do | – |
-| F-calendar-the-card | The card | calendar | to do | – |
-| F-calendar-the-chord | The chord | calendar | to do | – |
-| F-calendar-commands | Commands | calendar | to do | – |
-| F-calendar-create-event | Create Event | calendar | to do | – |
-| F-calendar-reading-the-store | Reading the store | calendar | to do | – |
-| F-calendar-the-details-page | The details page | calendar | to do | – |
-| F-calendar-the-menu-bar | The menu bar | calendar | to do | – |
-| F-calendar-auto-join-and-the-preview | Auto join and the preview | calendar | to do | – |
-| F-calendar-settings | Settings | calendar | to do | – |
+| F-calendar-the-pure-layer | The pure layer | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| F-calendar-finding-the-link | Finding the link | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| F-calendar-opening-it | Opening it | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| F-calendar-the-card | The card | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| F-calendar-the-chord | The chord | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| F-calendar-commands | Commands | calendar | partial | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs; Open in Calendar opens the calendar app, for none on Windows can be told to show one event |
+| F-calendar-create-event | Create Event | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| F-calendar-reading-the-store | Reading the store | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs; CalDAV, iCal addresses and files stand in for the system's store |
+| F-calendar-the-details-page | The details page | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| F-calendar-the-menu-bar | The menu bar | calendar | partial | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs; the title is the icon's tooltip, for the Windows tray has no room for words |
+| F-calendar-auto-join-and-the-preview | Auto join and the preview | calendar | done | crates/app/tests/camera.rs, scripts/ui/shots-camera.mjs; a real camera needs a check on real hardware |
+| F-calendar-settings | Settings | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
 | F-clipboard-poll-based-capture | Poll-based capture | clipboard | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
 | F-clipboard-store | Store | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-image-and-pdf-text-search | Image and PDF text search | clipboard | partial | Pictures read in Windows run 51844656623; searching PDF text is not yet checked on Windows |
@@ -258,7 +258,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-updates-releasing-into-it | Releasing into it | updates | to do | – |
 | F-widgets-arrange-a-row | Arrange a row | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | F-widgets-keyboard-and-pointer | Keyboard and pointer | widgets | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
-| F-widgets-sources-and-lifetimes | Sources and lifetimes | widgets | partial | crates/app/tests/widgets.rs, plan_usage.rs, chat.rs, shots-widgets.mjs, shots-usage.mjs; the agenda comes with the calendar |
+| F-widgets-sources-and-lifetimes | Sources and lifetimes | widgets | done | crates/app/tests/widgets.rs, plan_usage.rs, chat.rs, calendar.rs, shots-widgets.mjs, shots-usage.mjs, shots-calendar.mjs |
 | F-widgets-extension-lists-in-tinycast-dev | Extension lists in Tinycast Dev | widgets | impossible | Only the original's development builds have it |
 | F-widgets-flight-tracker | Flight Tracker | widgets | impossible | Its flights come from a server run for the original alone (DECISIONS.md) |
 | F-window-layouts-geometry | Geometry | window-layouts | done | core/tests/window_layouts.rs |
@@ -355,21 +355,21 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-quicklinkPassesSelectedText | quicklinkPassesSelectedText | – | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
 | S-quicklinkConfirmsBeforeDelete | quicklinkConfirmsBeforeDelete | – | done | app/tests/quicklinks.rs; shots-quicklinks.mjs |
 | S-appleShortcutsEnabled | appleShortcutsEnabled | – | to do | – |
-| S-calendarEnabled | calendarEnabled | – | to do | – |
-| S-calendarShowInLauncher | calendarShowInLauncher | – | to do | – |
-| S-calendarLauncherLimit | calendarLauncherLimit | – | to do | – |
-| S-calendarSpan | calendarSpan | – | to do | – |
-| S-joinWindowMinutes | joinWindowMinutes | – | to do | – |
-| S-autoJoinMeetings | autoJoinMeetings | – | to do | – |
-| S-autoJoinConfirms | autoJoinConfirms | – | to do | – |
-| S-autoJoinNamedProvidersOnly | autoJoinNamedProvidersOnly | – | to do | – |
-| S-cameraPreview | cameraPreview | – | to do | – |
-| S-meetingBrowser | meetingBrowser | – | to do | – |
-| S-menuBarEvents | menuBarEvents | – | to do | – |
-| S-calendarMenuBarDisplay | calendarMenuBarDisplay | – | to do | – |
-| S-menuBarLinkedEventsOnly | menuBarLinkedEventsOnly | – | to do | – |
-| S-calendarMenuBarHidesWhenEmpty | calendarMenuBarHidesWhenEmpty | – | to do | – |
-| S-hideCurrentEvent | hideCurrentEvent | – | to do | – |
+| S-calendarEnabled | calendarEnabled | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-calendarShowInLauncher | calendarShowInLauncher | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-calendarLauncherLimit | calendarLauncherLimit | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-calendarSpan | calendarSpan | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-joinWindowMinutes | joinWindowMinutes | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-autoJoinMeetings | autoJoinMeetings | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-autoJoinConfirms | autoJoinConfirms | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-autoJoinNamedProvidersOnly | autoJoinNamedProvidersOnly | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-cameraPreview | cameraPreview | – | done | crates/app/tests/camera.rs, scripts/ui/shots-camera.mjs; a real camera needs a check on real hardware |
+| S-meetingBrowser | meetingBrowser | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-menuBarEvents | menuBarEvents | – | partial | crates/core/tests/calendar.rs; works, but not seen on Windows yet |
+| S-calendarMenuBarDisplay | calendarMenuBarDisplay | – | partial | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs; the title is the icon's tooltip, for the Windows tray has no room for words |
+| S-menuBarLinkedEventsOnly | menuBarLinkedEventsOnly | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-calendarMenuBarHidesWhenEmpty | calendarMenuBarHidesWhenEmpty | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| S-hideCurrentEvent | hideCurrentEvent | – | partial | crates/core/tests/calendar.rs; works, but not seen on Windows yet |
 | S-aiEnabled | aiEnabled | – | to do | – |
 | S-aiInstalledProviders | aiInstalledProviders | – | to do | – |
 | S-aiConnections | aiConnections | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
@@ -434,17 +434,17 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | C-search-menu-items | Search Menu Bar Items | – | done | crates/core/tests/menu_search.rs, crates/app/tests/menu_search.rs, scripts/ui/shots-rooms.mjs |
 | C-switch-windows | Switch Windows | – | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | C-switch-windows-backwards | Switch Windows Backwards | – | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
-| C-open-camera | Open Camera | – | to do | – |
+| C-open-camera | Open Camera | – | done | crates/app/tests/camera.rs, scripts/ui/shots-camera.mjs; a real camera needs a check on real hardware |
 | C-open-in-browser | Open in Browser | – | done | app/tests/launcher.rs a_typed_address_leads_and_opens_in_the_browser |
 | C-run-shell-command | Run Shell Command | – | done | app/tests/custom_commands.rs; Windows run 51912801241 (PNGs 50-54) |
 | C-create-custom-command | Create Custom Command | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | C-search-custom-commands | Search Custom Commands | – | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | C-define | Define Word | – | done | crates/app/tests/dictionary.rs, crates/core/tests/dictionary.rs, scripts/ui/shots-dictionary.mjs; English only, from WordNet |
-| C-join-next-meeting | Join Next Meeting | – | to do | – |
-| C-my-schedule | My Schedule | – | to do | – |
-| C-create-event | Create Event | – | to do | – |
-| C-copy-meeting-link | Copy Meeting Link | – | to do | – |
-| C-open-in-calendar | Open in Calendar | – | to do | – |
+| C-join-next-meeting | Join Next Meeting | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| C-my-schedule | My Schedule | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| C-create-event | Create Event | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| C-copy-meeting-link | Copy Meeting Link | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| C-open-in-calendar | Open in Calendar | – | partial | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs; Open in Calendar opens the calendar app, for none on Windows can be told to show one event |
 | C-show-notes | Show Notes | – | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
 | C-create-note | Create Note | – | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
 | C-search-notes | Search Notes | – | done | crates/app/tests/notes.rs; Windows run of b8f4242: 94-note-new, 95-note-typed, 96-note-switcher |
@@ -637,8 +637,8 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-080 | Snippets: Show in Finder | ⌘return | done | app/tests/snippets.rs |
 | K-081 | Snippets: Edit Snippet | ⌘E | done | app/tests/snippets.rs; shots snippet-* |
 | K-082 | Snippets: Create Snippet | ⌘N | done | app/tests/snippets.rs; shots snippet-* |
-| K-083 | Meeting card: Join Meeting | return | to do | – |
-| K-084 | Meeting card: Copy Meeting Link | ⌘return | to do | – |
+| K-083 | Meeting card: Join Meeting | return | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| K-084 | Meeting card: Copy Meeting Link | ⌘return | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
 | K-085 | Uninstall: Uninstall Application | return | done | app/tests/uninstall.rs; see docs/shortcuts.md |
 | K-086 | Uninstall: Select / Unselect File | ⌘return | done | app/tests/uninstall.rs; see docs/shortcuts.md |
 | K-087 | Uninstall: Copy Path | ⌥⌘C | done | app/tests/uninstall.rs; see docs/shortcuts.md |

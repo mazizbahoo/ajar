@@ -167,7 +167,7 @@ pub fn discover(address: &str, user: &str, ask: Ask) -> Result<Vec<Found>, Failu
         let takes = a.kinds.as_ref().is_none_or(|k| k.iter().any(|k| k == "VEVENT"));
         let last = || a.url.trim_end_matches('/').rsplit('/').next().unwrap_or_default().to_owned();
         (a.is_calendar && takes).then(|| Found {
-            source: Source { id: a.url.clone(), name: a.name.clone().unwrap_or_else(last), color: a.color.clone(), me: me.to_vec() },
+            source: Source { id: a.url.clone(), name: a.name.clone().unwrap_or_else(last), color: Some(a.color.clone().unwrap_or_else(|| super::ics::any_color(&a.url))), me: me.to_vec() },
             can_write: a.can_write.unwrap_or(true),
         })
     };

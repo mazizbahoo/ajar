@@ -71,7 +71,9 @@ pub fn host(address: &str) -> String {
 pub fn checked(address: &str) -> Result<String, String> {
     let address = address.trim();
     let plain = match address.split_once("://") {
-        Some((scheme, rest)) if scheme.eq_ignore_ascii_case("webcal") || scheme.eq_ignore_ascii_case("webcals") => format!("https://{rest}"),
+        Some((scheme, rest)) if scheme.eq_ignore_ascii_case("webcal") || scheme.eq_ignore_ascii_case("webcals") => {
+            format!("https://{rest}")
+        }
         Some(_) => address.to_owned(),
         None => format!("https://{address}"),
     };
@@ -108,13 +110,16 @@ impl Shelf {
     pub fn listed(&self) -> Vec<Listed> {
         let one = |(id, h): (&String, &Held)| {
             let (id, name) = (id.clone(), h.name.clone());
-            h.found.iter().map(move |f| Listed {
-                id: f.source.id.clone(),
-                account: id.clone(),
-                name: f.source.name.clone(),
-                account_name: name.clone(),
-                can_write: f.can_write,
-            }).collect::<Vec<_>>()
+            h.found
+                .iter()
+                .map(move |f| Listed {
+                    id: f.source.id.clone(),
+                    account: id.clone(),
+                    name: f.source.name.clone(),
+                    account_name: name.clone(),
+                    can_write: f.can_write,
+                })
+                .collect::<Vec<_>>()
         };
         let mut all: Vec<Listed> = self.0.iter().flat_map(one).collect();
         all.sort_by_key(|c| c.name.to_lowercase());
@@ -153,7 +158,11 @@ fn ask(p: &dyn Platform, ask: &Ask) -> Result<(ajar_platform::web::Head, String)
     Ok((head, String::from_utf8_lossy(&body).into_owned()))
 }
 /// The asker of a CalDAV account. None without its password.
-fn asker<'a>(p: &'a dyn Platform, a: &Account, password: Option<&str>) -> Option<impl FnMut(Request) -> Result<Reply, String> + 'a> {
+fn asker<'a>(
+    p: &'a dyn Platform,
+    a: &Account,
+    password: Option<&str>,
+) -> Option<impl FnMut(Request) -> Result<Reply, String> + 'a> {
     let kept = || p.secret(&Account::secret_of(&a.id));
     let key = dav::authorization(&a.user, &password.map(str::to_owned).or_else(kept)?);
     Some(move |r: Request| {
@@ -175,7 +184,8 @@ fn no_password() -> String {
 fn fetch(p: &dyn Platform, address: &str, marks: &[(String, String)]) -> Result<Option<(String, Vec<(String, String)>)>, String> {
     let mut at = checked(address)?;
     for _ in 0..MOST_HOPS {
-        let mut question = marks.iter().fold(Ask::new("GET", &at).header("Accept", "text/calendar"), |q, (name, value)| q.header(name, value));
+        let mut question =
+            marks.iter().fold(Ask::new("GET", &at).header("Accept", "text/calendar"), |q, (name, value)| q.header(name, value));
         question.patience = PATIENCE;
         let (head, body) = ask(p, &question)?;
         match head.status {
@@ -201,7 +211,7 @@ fn fetch(p: &dyn Platform, address: &str, marks: &[(String, String)]) -> Result<
 fn only(a: &Account, text: &str) -> Vec<Found> {
     let name = Some(a.name.trim().to_owned()).filter(|n| !n.is_empty()).or_else(|| ics::name(text)).unwrap_or_else(|| a.title());
     let me = Some(a.user.clone()).filter(|u| u.contains('@')).into_iter().collect();
-    vec![Found { source: ics::Source { id: a.id.clone(), name, color: None, me }, can_write: false }]
+    vec![Found { source: ics::Source { id: a.id.clone(), name, color: Some(ics::color(text, &a.id)), me }, can_write: false }]
 }
 
 /// The account as it is kept, if it answers with a calendar. `secret` is its password, or its whole address.
@@ -227,10 +237,20 @@ fn file(path: &str) -> Result<String, String> {
         return Err(tr!("This calendar is too large."));
     }
     let text = String::from_utf8_lossy(&std::fs::read(path).map_err(gone)?).into_owned();
-    if ics::is_calendar(&text) { Ok(text) } else { Err(tr!("This file is not a calendar.")) }
+    if ics::is_calendar(&text) {
+        Ok(text)
+    } else {
+        Err(tr!("This file is not a calendar."))
+    }
 }
 
-fn refresh(p: &dyn Platform, a: &Account, held: &mut Held, hidden: &HashSet<String>, days: (Timestamp, Timestamp)) -> Result<(), String> {
+fn refresh(
+    p: &dyn Platform,
+    a: &Account,
+    held: &mut Held,
+    hidden: &HashSet<String>,
+    days: (Timestamp, Timestamp),
+) -> Result<(), String> {
     match a.source {
         Source::Dav => {
             let mut ask = asker(p, a, None).ok_or_else(no_password)?;
@@ -262,7 +282,14 @@ fn refresh(p: &dyn Platform, a: &Account, held: &mut Held, hidden: &HashSet<Stri
 }
 
 /// Asks every account, and gives all that happens in these days, in the order it does.
-pub fn read(p: &dyn Platform, accounts: &[Account], mut shelf: Shelf, hidden: &HashSet<String>, days: (Timestamp, Timestamp), own: &Calendar) -> (Shelf, Vec<Occurrence>) {
+pub fn read(
+    p: &dyn Platform,
+    accounts: &[Account],
+    mut shelf: Shelf,
+    hidden: &HashSet<String>,
+    days: (Timestamp, Timestamp),
+    own: &Calendar,
+) -> (Shelf, Vec<Occurrence>) {
     shelf.0.retain(|id, _| accounts.iter().any(|a| a.id == *id));
     // At the same time, for one slow server must not hold up the rest.
     let asked: Vec<(String, Held)> = std::thread::scope(|s| {

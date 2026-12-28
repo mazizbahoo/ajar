@@ -111,7 +111,17 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                 json!({ "ok": null })
             }
             "dev.flyout" => {
-                app.with(|c| c.toggle_flyout(ajar_app::flyout::Kind::Usage));
+                let kind = if args["kind"] == "calendar" { ajar_app::flyout::Kind::Calendar } else { ajar_app::flyout::Kind::Usage };
+                app.with(|c| c.toggle_flyout(kind));
+                json!({ "ok": null })
+            }
+            // A calendar file as the only account, and the calendar on.
+            "dev.calendar" => {
+                app.with(|c| {
+                    let account = json!([{ "id": "dev", "source": "file", "name": "", "address": args["path"], "user": "" }]);
+                    c.defaults.set_raw("calendarAccounts", account);
+                    c.set_setting(ajar_core::settings::Key::CalendarEnabled, true.into());
+                });
                 json!({ "ok": null })
             }
             // What is selected in the app in front, and what the model answers, a piece at a time.

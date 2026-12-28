@@ -1,7 +1,7 @@
 //! Joins the core to Windows. The core's lock is never taken on the main thread: windows report to a
 //! worker, and the core answers by posting back, so neither can wait for the other.
 
-use crate::windows_::{Dialog, Hud, Overlay, Palette, Preview};
+use crate::windows_::{in_front, Dialog, Front, Hud, Overlay, Palette, Preview};
 use crate::notes::NotesWindow;
 use crate::{drag, drop, framed, intro, tray};
 use ajar_app::ai::gauge::Gauge;
@@ -29,6 +29,8 @@ type Job = Box<dyn FnOnce(&Arc<App>) + Send>;
 const KEEP_HUD: Duration = Duration::from_secs(10);
 /// A palette nobody opened for this long gives its memory back.
 const SLEEP_AFTER: Duration = Duration::from_secs(600);
+/// Sooner than that a hidden palette gives back what it can rebuild.
+const REST_AFTER: Duration = Duration::from_secs(10);
 
 pub struct Shell {
     handle: AppHandle,
@@ -53,6 +55,8 @@ pub struct Shell {
     flyouts: AtomicU64,
     /// And with every step of a Quick Action's panel.
     results: AtomicU64,
+    /// And with every word to the camera's window.
+    shots: AtomicU64,
     noting: AtomicBool,
     /// The icon it hangs from, in the screen's own pixels.
     anchor: Mutex<[f64; 4]>,
@@ -67,6 +71,7 @@ thread_local! {
     static QUICK_LOOK: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static FLYOUT: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static QUICK_ACTION: RefCell<Option<Dialog>> = const { RefCell::new(None) };
+    static CAMERA: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
     static NOTES: RefCell<Option<NotesWindow>> = const { RefCell::new(None) };
     /// Of extension commands, by the item's id, with what each shows.
@@ -162,7 +167,7 @@ impl Host for Bridge {
         if window == "dialog" {
             return overlay_window(&self.0, "dialog", message);
         }
-        if let Some(label) = ["flyout", "quickaction"].into_iter().find(|l| *l == window) {
+        if let Some(label) = ["flyout", "quickaction", "camera"].into_iter().find(|l| *l == window) {
             // Kept for good only while the core has something in it.
             let is_there = self.0.channels.lock().unwrap().contains_key(label) || self.0.waiting.lock().unwrap().contains_key(label);
             if is_there || !message["payload"].is_null() {
@@ -187,7 +192,10 @@ impl Host for Bridge {
         self.0.visit.fetch_add(1, Ordering::SeqCst);
         self.0.on_main(move |s| {
             let (translucent, animated) = (s.translucent.load(Ordering::SeqCst), s.animated.load(Ordering::SeqCst));
-            with_palette(&s.handle, true, |p| p.show(frame, translucent, animated));
+            with_palette(&s.handle, true, |p| {
+                p.rest(false);
+                p.show(frame, translucent, animated);
+            });
         });
     }
     fn hide_palette(&self, restore_focus: bool) {
@@ -199,6 +207,11 @@ impl Host for Bridge {
             s.after(Duration::from_millis(if animated { 130 } else { 0 }), move |s| {
                 if current(s) {
                     with_palette(&s.handle, false, |p| drop(p.window.hide()));
+                }
+            });
+            s.after(REST_AFTER, move |s| {
+                if current(s) {
+                    with_palette(&s.handle, false, |p| p.rest(true));
                 }
             });
             s.after(SLEEP_AFTER, move |s| {
@@ -442,6 +455,9 @@ fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
     if label == "quickaction" {
         shell.results.fetch_add(1, Ordering::SeqCst);
     }
+    if label == "camera" {
+        shell.shots.fetch_add(1, Ordering::SeqCst);
+    }
     if let Some(channel) = channels.get(label) {
         let _ = channel.send(message);
         return;
@@ -503,6 +519,7 @@ fn cell(label: &str) -> &'static std::thread::LocalKey<RefCell<Option<Dialog>>> 
         "quicklook" => &QUICK_LOOK,
         "flyout" => &FLYOUT,
         "quickaction" => &QUICK_ACTION,
+        "camera" => &CAMERA,
         _ => &DIALOG,
     }
 }
@@ -522,6 +539,12 @@ fn sleep(s: &Arc<Shell>) {
 
 #[tauri::command(async)]
 fn call(window: WebviewWindow, shell: State<'_, Arc<Shell>>, command: String, args: Value) -> Result<Value, String> {
+    // Ten minutes are too long to wait for in a test.
+    #[cfg(feature = "drive")]
+    if command == "drive.sleep" {
+        shell.inner().on_main(sleep);
+        return Ok(Value::Null);
+    }
     let app = shell.app.get().ok_or(concat!(ajar_core::brand!(), " is still starting."))?;
     app.handle(window.label(), &command, args)
 }
@@ -542,7 +565,7 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
     let shell = shell.inner().clone();
     let label = window.label().to_owned();
     let is_dialog = label == "dialog" || label == "quicklook";
-    if !is_dialog && !matches!(label.as_str(), "hud" | "preview" | "flyout" | "quickaction") {
+    if !is_dialog && !matches!(label.as_str(), "hud" | "preview" | "flyout" | "quickaction" | "camera") {
         return;
     }
     shell.clone().on_main(move |s| {
@@ -563,6 +586,13 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
             with_dialog(&label, |d| if size.width > 0.0 { d.point(size, translucent, animated) } else { d.hide() });
             if size.width <= 0.0 {
                 forget_later(s, "quickaction", |s| &s.results, || QUICK_ACTION.with(|q| q.borrow_mut().take()).map(|q| q.window));
+            }
+        } else if label == "camera" {
+            with_dialog(&label, |d| if size.width > 0.0 { d.show(size, translucent, animated) } else { d.hide() });
+            if size.width <= 0.0 {
+                forget_later(s, "camera", |s| &s.shots, || CAMERA.with(|c| c.borrow_mut().take()).map(|c| c.window));
+            } else {
+                let _ = window.set_focus();
             }
         } else if label == "preview" {
             preview_says(s, size, translucent, animated);
@@ -591,6 +621,18 @@ fn preview_says(s: &Arc<Shell>, size: Overlay, translucent: bool, animated: bool
     }
     PREVIEW.with(|cell| *cell.borrow_mut() = Some(p));
 }
+/// A click away closes the camera, but not one on the taskbar or what opens from it: changing the volume or the
+/// framing there keeps the picture. No event tells when that is over, so it looks again until it is.
+fn leave_camera(shell: &Arc<Shell>) {
+    shell.after(Duration::from_millis(60), |s| {
+        let ours = CAMERA.with(|c| c.borrow().as_ref().and_then(|d| d.window.hwnd().ok()));
+        match in_front() {
+            Front::Window(front) if Some(front) == ours => {}
+            Front::Taskbar if ours.is_some() => leave_camera(s),
+            _ => s.later(|app| drop(app.handle("camera", "camera.close", Value::Null))),
+        }
+    });
+}
 /// Closes a window that nothing was sent to for a while.
 fn forget_later(s: &Arc<Shell>, label: &'static str, count: fn(&Shell) -> &AtomicU64, take: fn() -> Option<WebviewWindow>) {
     let seen = count(s).load(Ordering::SeqCst);
@@ -611,7 +653,7 @@ fn forget_later(s: &Arc<Shell>, label: &'static str, count: fn(&Shell) -> &Atomi
 fn start_drag(window: WebviewWindow, shell: State<'_, Arc<Shell>>) {
     match window.label() {
         "palette" => {}
-        "notes" | "quickaction" => return drop(window.start_dragging()),
+        "notes" | "quickaction" | "camera" => return drop(window.start_dragging()),
         _ => return,
     }
     let shell = shell.inner().clone();
@@ -807,6 +849,7 @@ pub fn run() {
                     }
                     "dialog" => shell.later(|app| app.with(|c| c.dismiss_dialog())),
                     "quickaction" => shell.later(|app| drop(app.handle("quickaction", "quickaction.close", Value::Null))),
+                    "camera" => leave_camera(&shell),
                     "flyout" => shell.later(|app| drop(app.handle("flyout", "flyout.close", Value::Null))),
                     _ => {}
                 }
@@ -830,6 +873,7 @@ pub fn run() {
                 fits: AtomicU64::new(0),
                 flyouts: AtomicU64::new(0),
                 results: AtomicU64::new(0),
+                shots: AtomicU64::new(0),
                 noting: AtomicBool::new(false),
                 anchor: Mutex::new([0.0; 4]),
             });

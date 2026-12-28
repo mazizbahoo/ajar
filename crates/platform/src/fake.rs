@@ -99,6 +99,8 @@ pub struct Fake {
     pub asked: Mutex<Vec<crate::web::Ask>>,
     /// What each address answers next; its last answer stays.
     pub answers: Mutex<BTreeMap<String, Vec<Answer>>>,
+    /// What an address without an answer of its own says, instead of being out of reach.
+    pub any_answer: Mutex<Option<Answer>>,
     /// Where these tools are, or that they are nowhere. Any other is looked for on this computer.
     pub tools: Mutex<BTreeMap<String, Option<PathBuf>>>,
     /// What is selected in File Explorer, when that is in front.
@@ -826,8 +828,11 @@ impl Platform for Fake {
             // An address with words after it answers only what holds them.
             let said = String::from_utf8_lossy(&ask.body);
             let own = all.keys().find(|k| k.split_once(' ').is_some_and(|(url, words)| url == ask.url && said.contains(words))).cloned();
-            let left = all.get_mut(&own.unwrap_or(ask.url.clone())).ok_or(NetError::Unreachable)?;
-            if left.len() > 1 { left.remove(0) } else { left.first().cloned().ok_or(NetError::Unreachable)? }
+            match all.get_mut(&own.unwrap_or(ask.url.clone())) {
+                Some(left) if left.len() > 1 => left.remove(0),
+                Some(left) => left.first().cloned().ok_or(NetError::Unreachable)?,
+                None => self.any_answer.lock().unwrap().clone().ok_or(NetError::Unreachable)?,
+            }
         };
         let head = crate::web::Head { status: answer.status, headers: answer.headers };
         let mut is_wanted = heard(&head, &[]);

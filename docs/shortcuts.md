@@ -91,3 +91,12 @@ Nothing is bound until a preset is chosen or a shortcut is recorded.
 | ⇧⌘7 / 8 / 9 | Ctrl Shift 7 / 8 / 9 | Numbered, bullet and task list |
 | ⌥⌘1 / 2 / 3 / 0 | Ctrl Alt 1 / 2 / 3 / 0 | Headings, plain text |
 | ⌥⌘C, formatting bar | Ctrl Alt C, Ctrl Alt T | Code block, show or hide the formatting bar |
+
+## Meetings and the camera
+
+| Original | Ajar | Action |
+|---|---|---|
+| ↵ | Enter | Join the meeting, or open the calendar where it has no link |
+| ⌘↵ | Ctrl Enter | Copy the meeting's link; in the form, create the event |
+| ⌘O / ⌘I | Ctrl O / Ctrl I | Open in Calendar, show the details |
+| ↵ / Esc in the camera | Enter / Esc | Take the photo or join, close |

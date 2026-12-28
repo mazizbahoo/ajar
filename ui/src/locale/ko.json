@@ -2,6 +2,7 @@
  "%@ characters": {
   "other": "%@자"
  },
+ "%@ has no access to the camera.": "%@에 카메라 접근 권한이 없습니다.",
  "%@ in reach": {
   "other": "%@개 사용 가능"
  },
@@ -30,6 +31,7 @@
  "Bold": "굵게",
  "Browse Notes": "메모 둘러보기",
  "Bullet List": "글머리 기호 목록",
+ "Cancel": "취소",
  "Change reasoning effort": "추론 강도 변경",
  "Chat name": "채팅 이름",
  "Chats": "채팅",
@@ -65,6 +67,7 @@
  "Inline Code": "인라인 코드",
  "Input": "입력",
  "Italic": "기울임꼴",
+ "Join": "참가",
  "Jump to Latest": "최신으로 이동",
  "Last reply": "마지막 응답",
  "Link": "링크",
@@ -72,6 +75,7 @@
  "Menu": "메뉴",
  "Message": "메시지",
  "Messages": "메시지",
+ "Mirror": "미러링",
  "Model": "모델",
  "Move %@ to Recycle Bin": "%@을(를) 휴지통으로 이동",
  "New Chat": "새로운 채팅",
@@ -81,6 +85,7 @@
  "Next message": "다음 메시지",
  "No Notes": "메모 없음",
  "No Results": "결과 없음",
+ "No camera on this PC.": "이 PC에 카메라가 없습니다.",
  "No matches": "일치하는 항목 없음",
  "No notes found": "메모를 찾을 수 없음",
  "None": "없음",
@@ -92,6 +97,7 @@
  "Numbered List": "번호 목록",
  "Off": "꺼짐",
  "On": "켜짐",
+ "Open Camera": "카메라 열기",
  "Open Notes Folder": "메모 폴더 열기",
  "Output": "출력",
  "Previous": "이전",
@@ -124,7 +130,9 @@
  "Stop Response": "응답 중지",
  "Strikethrough": "취소선",
  "Suggested replies": "추천 답장",
+ "Switch Camera": "카메라 전환",
  "System prompt": "시스템 프롬프트",
+ "Take Photo": "사진 찍기",
  "Task List": "작업 목록",
  "Text": "텍스트",
  "The oldest messages are no longer sent to the model.": "가장 오래된 메시지는 더 이상 모델로 전송되지 않습니다.",

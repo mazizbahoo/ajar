@@ -185,6 +185,8 @@ fn nonsense_is_left_out_and_ends() {
         assert!(read(body, "2026-08-23T00:00:00Z", "2026-08-24T00:00:00Z").is_empty(), "{body}");
     }
     assert!(!ics::is_calendar("<!doctype html>") && ics::is_calendar("\u{feff}BEGIN:VCALENDAR\r\n"));
+    assert_eq!(ics::color(&wrapped("X-APPLE-CALENDAR-COLOR:#FF2968FF"), "a"), "#ff2968");
+    assert_eq!(ics::color(&wrapped("X:1"), "a"), ics::color(&wrapped("COLOR:tomato"), "a"));
     assert_eq!(ics::name(&wrapped("X-WR-CALNAME:Team\\, all")).as_deref(), Some("Team, all"));
 }
 
@@ -230,7 +232,8 @@ fn an_accounts_calendars_are_found_from_a_servers_name() {
     let mut asked = vec![];
     let all = dav::discover("https://dav.example.com/", "ann", &mut server(&mut asked)).unwrap();
     let told: Vec<_> = all.iter().map(|f| (f.source.name.as_str(), f.source.color.as_deref(), f.can_write)).collect();
-    assert_eq!(told, [("Work & more", Some("#ff2968"), true), ("holidays", None, false)]);
+    // One that names no colour gets one that stays with its address.
+    assert_eq!(told, [("Work & more", Some("#ff2968"), true), ("holidays", Some("#ff9500"), false)]);
     assert_eq!(all[0].source.id, "https://p7.example.com/cal/work/");
     assert_eq!(all[0].source.me, ["me@example.com"]);
     let days = (date("2026-08-23T00:00:00Z"), date("2026-08-24T00:00:00Z"));

@@ -1,0 +1,88 @@
+/* The window is larger than the panel by a margin, where the shadow falls. */
+[data-view='camera'] #root {
+  padding: 48px;
+}
+.camera {
+  --stage-w: var(--size-camera-stage-w);
+  --stage-h: var(--size-camera-stage-h);
+  overflow: hidden;
+  width: var(--stage-w);
+  border-radius: var(--radius-dialog);
+  background: linear-gradient(var(--color-panel-scrim), var(--color-panel-scrim)), var(--panel-ground);
+  box-shadow:
+    var(--panel-rim),
+    0 0 0 0.5px rgb(0 0 0 / 0.4),
+    0 14px 32px rgb(0 0 0 / 0.3);
+}
+.camera[data-meeting] {
+  --stage-w: var(--size-camera-preview-w);
+  --stage-h: var(--size-camera-preview-h);
+}
+.camera:focus {
+  outline: 0;
+}
+[data-background='solid'] .camera {
+  background: var(--solid-panel);
+}
+[data-host='browser'][data-view='camera'] body {
+  background: radial-gradient(120% 90% at 20% 10%, #4a7bb5, transparent), radial-gradient(100% 120% at 90% 90%, #b5647c, transparent), #27304a;
+}
+[data-host='browser'][data-background='translucent'] .camera {
+  backdrop-filter: blur(40px) saturate(1.5);
+}
+.camera video,
+.camera-says {
+  display: flex;
+  width: var(--stage-w);
+  height: var(--stage-h);
+}
+.camera video {
+  object-fit: cover;
+}
+.camera video[data-mirrored] {
+  transform: scaleX(-1);
+}
+.camera-says {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: var(--space-xxl);
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+  text-align: center;
+}
+.camera-says .symbol {
+  width: var(--size-dialog-icon);
+  height: var(--size-dialog-icon);
+}
+.camera footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+}
+.camera footer .modal-button {
+  flex: none;
+}
+.camera .spacer {
+  flex: 1;
+}
+.camera-meeting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+.camera-meeting > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.camera-meeting b {
+  font: var(--type-row-title-weight) var(--type-row-title-size) / 1.25 var(--font);
+}
+.camera-meeting small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-row-trailing-size);
+}

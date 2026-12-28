@@ -5,6 +5,9 @@ use ajar_app::PaletteFrame;
 use ajar_core::palette::placement::{self, Point, Rect};
 use ajar_core::palette::Presentation;
 use tauri::{AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use webview2_com::Microsoft::Web::WebView2::Win32::*;
+use windows::core::Interface;
+use webview2_com::PermissionRequestedEventHandler;
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
@@ -76,7 +79,46 @@ pub fn create(app: &AppHandle, label: &str, view: &str) -> tauri::Result<Webview
         .skip_taskbar(true)
         .always_on_top(true)
         .focused(false);
-    guarded(builder).build()
+    let window = guarded(builder).build()?;
+    let sees = label == "camera";
+    window.with_webview(move |view| drop(unsafe { permit(&view.controller(), sees) }))?;
+    Ok(window)
+}
+/// Asks the browser to give back memory it can fill again, or to stop saving.
+unsafe fn save_memory(controller: &ICoreWebView2Controller, on: bool) -> windows::core::Result<()> {
+    let level = if on { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL };
+    // An older browser lacks this, and goes on as it is.
+    unsafe { controller.CoreWebView2()?.cast::<ICoreWebView2_19>()?.SetMemoryUsageTargetLevel(level) }
+}
+/// Answers for the person what a page asks of the browser: the camera for its own window, and nothing else.
+unsafe fn permit(controller: &ICoreWebView2Controller, sees: bool) -> windows::core::Result<()> {
+    let mut token = 0;
+    let answer = PermissionRequestedEventHandler::create(Box::new(move |_, asked| {
+        let Some(asked) = asked else { return Ok(()) };
+        let mut kind = COREWEBVIEW2_PERMISSION_KIND::default();
+        unsafe {
+            asked.PermissionKind(&mut kind)?;
+            let is_fine = sees && kind == COREWEBVIEW2_PERMISSION_KIND_CAMERA;
+            asked.SetState(if is_fine { COREWEBVIEW2_PERMISSION_STATE_ALLOW } else { COREWEBVIEW2_PERMISSION_STATE_DENY })
+        }
+    }));
+    unsafe { controller.CoreWebView2()?.add_PermissionRequested(&answer, &mut token) }
+}
+/// What the keyboard is in.
+pub enum Front {
+    Window(HWND),
+    /// The taskbar, or a panel that Windows opens from it.
+    Taskbar,
+}
+pub fn in_front() -> Front {
+    let window = unsafe { GetForegroundWindow() };
+    let mut name = [0u16; 64];
+    let length = unsafe { GetClassNameW(window, &mut name) } as usize;
+    let is_taskbar = matches!(
+        &*String::from_utf16_lossy(&name[..length]),
+        "Shell_TrayWnd" | "Shell_SecondaryTrayWnd" | "NotifyIconOverflowWindow" | "TopLevelWindowForOverflowXamlIsland" | "ControlCenterWindow"
+    );
+    if is_taskbar { Front::Taskbar } else { Front::Window(window) }
 }
 type Builder<'a> = WebviewWindowBuilder<'a, tauri::Wry, AppHandle>;
 /// What every window of ours has in common.
@@ -85,13 +127,14 @@ pub fn guarded(builder: Builder) -> Builder {
     let builder = builder.on_navigation(|url| url.host_str() == Some("tauri.localhost") || url.scheme() == "tauri");
     #[cfg(feature = "drive")]
     let builder = builder.additional_browser_args(
-        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9222",
+        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --use-fake-device-for-media-stream --remote-debugging-port=9222",
     );
     builder
 }
 
 pub struct Palette {
     pub window: WebviewWindow,
+    is_resting: bool,
     backdrop: Option<Backdrop>,
     /// What had the focus before, to hand it back.
     previous: Option<HWND>,
@@ -105,7 +148,14 @@ impl Palette {
     pub fn new(app: &AppHandle) -> tauri::Result<Self> {
         let window = create(app, "palette", "palette")?;
         let backdrop = window.hwnd().ok().and_then(|h| Backdrop::new(h).ok());
-        Ok(Self { window, backdrop, previous: None, behind: None, frame: None, scale: 1.0, shown: false })
+        Ok(Self { window, backdrop, previous: None, behind: None, frame: None, scale: 1.0, shown: false, is_resting: false })
+    }
+    /// Gives memory back while it is hidden, and takes it again for the next show.
+    pub fn rest(&mut self, on: bool) {
+        if self.is_resting != on && (!on || !self.shown) {
+            self.is_resting = on;
+            let _ = self.window.with_webview(move |view| drop(unsafe { save_memory(&view.controller(), on) }));
+        }
     }
     /// Whether this computer can draw acrylic at all.
     pub fn has_backdrop(&self) -> bool {

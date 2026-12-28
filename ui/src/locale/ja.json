@@ -2,6 +2,7 @@
  "%@ characters": {
   "other": "%@文字"
  },
+ "%@ has no access to the camera.": "%@にはカメラへのアクセス権がありません。",
  "%@ in reach": {
   "other": "%@件が操作可能"
  },
@@ -30,6 +31,7 @@
  "Bold": "太字",
  "Browse Notes": "メモを参照",
  "Bullet List": "箇条書きリスト",
+ "Cancel": "キャンセル",
  "Change reasoning effort": "推論の負荷を変更",
  "Chat name": "チャット名",
  "Chats": "チャット",
@@ -65,6 +67,7 @@
  "Inline Code": "インラインコード",
  "Input": "入力",
  "Italic": "斜体",
+ "Join": "参加",
  "Jump to Latest": "最新に移動",
  "Last reply": "最後の返信",
  "Link": "リンク",
@@ -72,6 +75,7 @@
  "Menu": "メニュー",
  "Message": "メッセージ",
  "Messages": "メッセージ",
+ "Mirror": "反転",
  "Model": "モデル",
  "Move %@ to Recycle Bin": "%@をごみ箱に移動",
  "New Chat": "新規チャット",
@@ -81,6 +85,7 @@
  "Next message": "次のメッセージ",
  "No Notes": "メモなし",
  "No Results": "結果なし",
+ "No camera on this PC.": "このPCにはカメラがありません。",
  "No matches": "一致する項目なし",
  "No notes found": "メモが見つかりません",
  "None": "なし",
@@ -92,6 +97,7 @@
  "Numbered List": "番号付きリスト",
  "Off": "オフ",
  "On": "オン",
+ "Open Camera": "カメラを開く",
  "Open Notes Folder": "メモフォルダを開く",
  "Output": "出力",
  "Previous": "前へ",
@@ -124,7 +130,9 @@
  "Stop Response": "応答を停止",
  "Strikethrough": "取り消し線",
  "Suggested replies": "返信の候補",
+ "Switch Camera": "カメラを切り替える",
  "System prompt": "システムプロンプト",
+ "Take Photo": "写真を撮影",
  "Task List": "タスクリスト",
  "Text": "テキスト",
  "The oldest messages are no longer sent to the model.": "最も古いメッセージはモデルに送信されなくなります。",
