@@ -267,10 +267,10 @@ hr {
   --solid-panel: #f3f3f5;
   --solid-menu: #ffffff;
 }
-/* Windows' backdrop is the blurred desktop as it is. One neutral tint keeps ink readable over a bright window
-   and leaves the desktop's own colours clear: a grey one would lie over them like fog. */
+/* Behind it is the blurred desktop as it is. Measured from the original over a dark wallpaper: black comes out as 22,
+   and two fifths of the light come through. */
 [data-host='app'][data-theme='dark'] {
-  --panel-ground: rgb(0 0 0 / 0.56);
+  --panel-ground: rgb(37 37 38 / 0.6);
 }
 [data-host='app'][data-theme='light'] {
   --panel-ground: rgb(255 255 255 / 0.72);

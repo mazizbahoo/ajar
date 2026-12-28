@@ -166,24 +166,51 @@ try {
       const dim = inside ? 0.16 : 0.55 + 0.75 * light;
       return [Math.min(255, 215 * dim + 24), Math.min(255, 125 * dim * (0.6 + light * 0.7) + 12), Math.min(255, 92 * dim * (1.1 - y * 0.4) + 14)];
     });
-    const path = resolve(out, 'forest.bmp');
-    writeFileSync(path, forest);
-    await turn(false);
-    await ask(`wallpaper ${path}`);
-    await wait(2500);
+    // Bright bent tubes on black.
+    const tubes = bitmap(1920, 1080, (x, y) => {
+      let light = 0;
+      for (const [cx, cy, w, h] of [[0.02, 0.62, 0.14, 0.5], [0.5, 0.28, 0.24, 0.13], [0.47, 0.98, 0.2, 0.3], [1.02, 0.2, 0.16, 0.5]]) {
+        const r = 0.09;
+        const dx = Math.max(0, Math.abs(x - cx) - w + r) * 1.78;
+        const dy = Math.max(0, Math.abs(y - cy) - h + r);
+        const inward = r - Math.hypot(dx, dy);
+        if (inward > 0 && inward < 0.075) light = Math.max(light, 190 * (1 - inward / 0.075) ** 1.3 + 8);
+      }
+      return [light * 1.08, light * 0.99, light * 0.97].map((v) => Math.min(255, v));
+    });
     await call('settings.set', { key: 'appearance', value: 'dark' });
-    for (const [name, background, transparency] of [['windows-on', 'followWindows', 1], ['windows-off', 'followWindows', 0], ['ajar-translucent-windows-off', 'translucent', 0], ['ajar-solid', 'solid', 1]]) {
-      await ask(`transparency ${transparency}`);
-      await set('background', background);
-      for (const compact of [true, false]) {
-        await turn(false);
-        await set('compactMode', compact);
-        await turn(true);
-        await wait(900);
-        await ask(`shot ${out}\\picture-${name}-${compact ? 'bar' : 'panel'}.png`);
+    const looks = [
+      ['windows-on', 'followWindows', 1],
+      ['windows-off', 'followWindows', 0],
+      ['ajar-translucent-windows-off', 'translucent', 0],
+      ['ajar-solid', 'solid', 1],
+    ];
+    for (const [scene, bits] of [['forest', forest], ['tubes', tubes]]) {
+      const path = resolve(out, `${scene}.bmp`);
+      writeFileSync(path, bits);
+      await turn(false);
+      await ask(`wallpaper ${path}`);
+      await wait(2500);
+      for (const [name, background, transparency] of scene === 'tubes' ? looks : looks.slice(2, 3)) {
+        await ask(`transparency ${transparency}`);
+        await set('background', background);
+        for (const compact of [true, false]) {
+          await turn(false);
+          await set('compactMode', compact);
+          await turn(true);
+          await wait(900);
+          await ask(`shot ${out}\\picture-${scene}-${name}-${compact ? 'bar' : 'panel'}.png`);
+        }
       }
     }
     await set('background', 'translucent');
+    await turn(false);
+    await turn(true);
+    await page.locator('input').first().fill('107.1428571-7');
+    await wait(1200);
+    await ask(`shot ${out}\\picture-tubes-calculator.png`);
+    await page.locator('input').first().fill('');
+    await wait(500);
     await page.keyboard.press('Control+k');
     await wait(900);
     await ask(`shot ${out}\\picture-actions.png`);

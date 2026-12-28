@@ -28,8 +28,8 @@ use windows_numerics::{Matrix3x2, Vector2, Vector3};
 
 /// The picture is this much smaller than the desktop. The blur leaves nothing finer in it.
 const SMALLER: i32 = 4;
-/// How far each of the three blurs reaches in that picture, at 100 %.
-const REACH: f64 = 7.0;
+/// How far each of the three blurs reaches in that picture, at 100 %. As soft as the original: shapes stay shapes.
+const REACH: f64 = 3.0;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Shape {
