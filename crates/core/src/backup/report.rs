@@ -21,6 +21,7 @@ impl SetupFeature {
     pub fn owner(action: &HotKeyAction) -> Option<Self> {
         Some(Self::Pane(match action {
             HotKeyAction::TogglePalette => return None,
+            HotKeyAction::Dictation => SettingsTab::Dictation,
             HotKeyAction::CustomCommand(_) => return Some(Self::CustomCommands),
             HotKeyAction::Command(c) => c.owner().unwrap_or(SettingsTab::Commands),
             HotKeyAction::WindowCommand(_)

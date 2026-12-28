@@ -72,7 +72,7 @@ impl Core {
             |c, now| c.settings.access = Some(now),
         );
     }
-    fn open_target(&mut self, target: String) {
+    pub(super) fn open_target(&mut self, target: String) {
         self.act(move |p| p.open(&target));
     }
 }

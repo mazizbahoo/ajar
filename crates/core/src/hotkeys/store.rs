@@ -1,4 +1,4 @@
-use super::{HotKeyAction, HotKeyBinding, KeyShortcut};
+use super::{HotKeyAction, HotKeyBinding, KeyShortcut, ModifierKey};
 use crate::settings::Defaults;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -20,6 +20,10 @@ impl HotKeys {
     }
     pub fn set_hold(&mut self, action: Option<HotKeyAction>) {
         self.holds = action;
+    }
+    /// The modifier that is held and not tapped.
+    pub fn hold_key(&self) -> Option<ModifierKey> {
+        self.get(self.holds.as_ref()?)?.hold_key()
     }
     pub fn get(&self, action: &HotKeyAction) -> Option<HotKeyBinding> {
         self.bindings.get(action).copied()

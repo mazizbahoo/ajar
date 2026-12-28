@@ -5,6 +5,7 @@ mod advanced;
 mod ai;
 pub(crate) mod backup;
 mod calendar;
+mod dictation;
 mod editor;
 pub(crate) mod extensions;
 mod features;
@@ -314,7 +315,7 @@ impl Core {
         matches!(
             tab,
             General | FolderSync | Applications | SystemSettings | SystemActions | Commands | Quicklinks | Fallbacks | Clipboard | Snippets
-                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Ai | QuickActions | Extensions | Calendar | Permissions | Backup | About
+                | FileSearch | WindowManagement | Navigation | Notes | Emoji | Widgets | Ai | QuickActions | Extensions | Calendar | Dictation | Permissions | Backup | About
         )
     }
     /// What the sidebar's search finds, without what a page can't show on this PC.
@@ -362,6 +363,9 @@ impl Core {
         if self.settings.history.current() == SettingsTab::QuickActions {
             self.prepare_quick_actions();
         }
+        if self.settings.history.current() == SettingsTab::Dictation {
+            self.look_at_dictation();
+        }
     }
     fn light_up(&mut self, target: Option<settings_search::Entry>) {
         self.ids += 1;
@@ -392,6 +396,7 @@ impl Core {
             Ai => p.ai(),
             QuickActions => p.quick_actions(),
             Calendar => p.calendar(),
+            Dictation => p.dictation(),
             About => p.about(),
             _ => {}
         }
@@ -465,6 +470,9 @@ impl Core {
                 if self.settings.history.current() == SettingsTab::QuickActions {
                     self.prepare_quick_actions();
                 }
+                if self.settings.history.current() == SettingsTab::Dictation {
+                    self.look_at_dictation();
+                }
             }
             "closed" => {
                 self.leave_extension_panel();
@@ -484,6 +492,9 @@ impl Core {
                 self.look_for_displays();
                 if self.settings.history.current() == SettingsTab::Extensions && self.extensions_are_on() {
                     self.look_at_raycast();
+                }
+                if self.settings.history.current() == SettingsTab::Dictation {
+                    self.look_at_dictation();
                 }
             }
             "blurred" => self.stop_recording(),

@@ -1,0 +1,8 @@
+# Where `npm run speech` puts the library that crates/dictation links.
+[env]
+SHERPA_ONNX_ARCHIVE_DIR = { value = "target/speech", relative = true }
+
+# The speech library brings the C runtime with it, and everything else has to use the same one. It also means that
+# Ajar needs nothing installed first.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

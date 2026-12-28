@@ -344,6 +344,22 @@
     display: none;
   }
 }
+.composer-row > .composer-microphone[data-phase='listening'] {
+  color: var(--focus-edge, var(--color-primary-action));
+}
+/* The bars light up one after the other. */
+:root:not([data-still]) [data-phase='listening'] path {
+  animation: speaks 1.2s linear infinite;
+}
+[data-phase='listening'] path:nth-child(2) { animation-delay: 0.1s; }
+[data-phase='listening'] path:nth-child(3) { animation-delay: 0.2s; }
+[data-phase='listening'] path:nth-child(4) { animation-delay: 0.3s; }
+[data-phase='listening'] path:nth-child(5) { animation-delay: 0.4s; }
+[data-phase='listening'] path:nth-child(6) { animation-delay: 0.5s; }
+@keyframes speaks {
+  0%, 60%, 100% { opacity: 0.35; }
+  30% { opacity: 1; }
+}
 .composer-gauge svg {
   width: var(--size-chat-context-gauge);
   height: var(--size-chat-context-gauge);

@@ -356,6 +356,17 @@ export function LineView({ line: l }: { line: Line }) {
           {l.redacted && <Redacted {...l.redacted} />}
         </span>
       )}
+      {l.progress && (
+        <span className="settings-progress">
+          <progress aria-label={l.progress.label} value={l.progress.fraction} max={1} />
+          {l.progress.text && (
+            <small>
+              <span>{l.progress.text}</span>
+              <span>{l.progress.share}</span>
+            </small>
+          )}
+        </span>
+      )}
       {l.meter && (
         <span className="settings-meter">
           <i>

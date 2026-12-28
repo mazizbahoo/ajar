@@ -55,8 +55,16 @@ impl Window {
 #[test]
 fn every_page_has_what_the_search_leads_to() {
     let w = Window::at("general");
-    // Some lines stand there only in one of two states.
+    // Some lines stand there only in one of two states, and only this model can be told a language.
+    let model = ajar_core::dictation::Model::QwenSmall;
+    for file in model.files() {
+        let file = w._dir.path().join("Dictation").join(model.folder_name()).join(file);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, "").unwrap();
+    }
     w.app.with(|c| {
+        c.set_setting(Key::DictationModel, model.raw().into());
+        c.set_setting(Key::DictationEnabled, true.into());
         c.set_setting(Key::CompactMode, true.into());
         c.set_setting(Key::HyperKey, "capsLock".into());
         c.set_setting(Key::FolderSyncEnabled, true.into());

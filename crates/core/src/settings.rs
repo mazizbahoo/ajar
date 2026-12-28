@@ -144,7 +144,7 @@ settings! {
     ExtensionSearchPaths = "extensionSearchPaths", "\"\"";
     DictationEnabled = "dictationEnabled", "false";
     DictationMode = "dictationMode", "\"toggle\"";
-    DictationModel = "dictationModel", "\"base\"";
+    DictationModel = "dictationModel", "\"redux\"";
     DictationMicrophone = "dictationMicrophone", "null";
     DictationDestination = "dictationDestination", "\"paste\"";
     DictationAdaptsCapitalization = "dictationAdaptsCapitalization", "true";

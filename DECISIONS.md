@@ -426,3 +426,14 @@ Opening the palette reads them again only if the last read is a minute old, sinc
 
 **The camera's window holds the camera itself.** WebView2 opens it for that window and no other, and the picture never leaves the page but for a photo that goes to the clipboard.
 A click on the taskbar, or on what opens from it, keeps it open, as the menu bar and the Dock do for the original.
+
+**The palette's page goes after two unused minutes, not ten.** The owner wants less than 100 MB: Windows measured 142 MB while it is hidden and 50 MB once it is gone.
+The next summon makes it anew, which takes a moment longer.
+
+**Dictation runs on sherpa-onnx, in a program of its own, `ajar-dictation.exe`.** Core ML is Apple's. The models come from that project's GitHub releases, checked, and only when asked for.
+Redux is NVIDIA's small FastConformer (10 languages), Ultra is Parakeet TDT 0.6B v3 (25), Qwen is Qwen3-ASR 0.6B. The larger Qwen is not published in this form, so it is left out.
+
+**Enter and Esc end a dictation as global shortcuts, held only while it records.** The panel never takes the focus, so the app that gets the text keeps its caret.
+Windows tells when a shortcut goes down but not up, so holding to talk looks at the keys until they are up.
+
+**The two sounds of Dictation are our own, made from tones when the app needs them.** The original's come with macOS.

@@ -47,10 +47,13 @@ impl Host for Browser {
     fn relaunch(&self) {}
 }
 
+fn data_folder() -> std::path::PathBuf {
+    std::env::var("AJAR_DEV_DATA").map(Into::into).unwrap_or_else(|_| std::env::temp_dir().join("ajar-dev"))
+}
+
 fn main() {
     let port = std::env::args().nth(1).unwrap_or_else(|| "4870".into());
     let host = Arc::new(Browser::default());
-    let dir = std::env::var("AJAR_DEV_DATA").map(Into::into).unwrap_or_else(|_| std::env::temp_dir().join("ajar-dev"));
     let fake = Arc::new(Fake::sample());
     ajar_core::l10n::listen();
     if let Ok(language) = std::env::var("AJAR_DEV_LANGUAGE") {
@@ -59,7 +62,7 @@ fn main() {
     if let Ok(home) = std::env::var("AJAR_DEV_HOME") {
         *fake.home.lock().unwrap() = home;
     }
-    let app = App::new(fake.clone(), host.clone(), DataDir::new(dir), env!("CARGO_PKG_VERSION"));
+    let app = App::new(fake.clone(), host.clone(), DataDir::new(data_folder()), env!("CARGO_PKG_VERSION"));
     let root = std::path::PathBuf::from(std::env::var("AJAR_DEV_UI").unwrap_or_else(|_| "ui/dist".into()));
     let listener = TcpListener::bind(format!("127.0.0.1:{port}")).expect("port in use");
     println!("http://127.0.0.1:{port}/?view=palette");
@@ -122,6 +125,33 @@ fn serve(mut stream: TcpStream, app: &Arc<App>, fake: &Fake, host: &Browser, roo
                     c.defaults.set_raw("calendarAccounts", account);
                     c.set_setting(ajar_core::settings::Key::CalendarEnabled, true.into());
                 });
+                json!({ "ok": null })
+            }
+            // Dictation on, with a model whose files are empty, a microphone, and what it will hear.
+            "dev.dictation" => {
+                let model = ajar_core::dictation::Model::from_raw(args["model"].as_str().unwrap_or("redux"));
+                for file in model.files() {
+                    let file = data_folder().join("Dictation").join(model.folder_name()).join(file);
+                    std::fs::create_dir_all(file.parent().unwrap())?;
+                    std::fs::write(file, "")?;
+                }
+                app.with(|c| {
+                    c.set_setting(ajar_core::settings::Key::DictationModel, model.raw().into());
+                    c.set_setting(ajar_core::settings::Key::DictationEnabled, true.into());
+                    c.set_setting(ajar_core::settings::Key::DictationPlaysSounds, false.into());
+                });
+                fake.speech.words.lock().unwrap().push(args["words"].as_str().unwrap_or_default().into());
+                fake.speech.waits.store(args["waits"] == true, std::sync::atomic::Ordering::SeqCst);
+                json!({ "ok": null })
+            }
+            "dev.dictate" => {
+                app.with(|c| c.perform(ajar_core::hotkeys::HotKeyAction::Dictation));
+                json!({ "ok": null })
+            }
+            // Something like a voice.
+            "dev.say" => {
+                let sum = |n: usize| (1..=24).map(|k| (n as f32 * 0.006 * (k * k) as f32).sin() / (k as f32).sqrt()).sum::<f32>();
+                fake.speech.say(&(0..16_000).map(|n| sum(n) * 0.06).collect::<Vec<_>>());
                 json!({ "ok": null })
             }
             // What is selected in the app in front, and what the model answers, a piece at a time.

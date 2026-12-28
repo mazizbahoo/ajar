@@ -6,6 +6,7 @@ pub mod fake;
 pub mod file_index;
 pub mod process;
 pub mod scopes;
+pub mod speech;
 pub mod system;
 pub mod web;
 #[cfg(windows)]
@@ -353,6 +354,8 @@ pub enum HotKeyEvent {
     Modifiers(BTreeSet<ModifierKey>),
     /// Another key, or a click.
     OtherInput,
+    /// Return or Escape, which end a dictation and so never break off the key that is held for it.
+    EndKey,
 }
 pub type HotKeyWatcher = std::sync::Arc<dyn Fn(HotKeyEvent) + Send + Sync>;
 /// The shortcuts we hold, until it is dropped.
@@ -516,6 +519,20 @@ pub trait Platform: Send + Sync + 'static {
     /// Calls back with every key pressed in other apps, off the thread that types, until the answer is dropped.
     fn watch_keys(&self, heard: std::sync::Arc<dyn Fn(Heard) + Send + Sync>) -> Box<dyn Send>;
     fn hotkeys(&self, heard: HotKeyWatcher) -> Box<dyn HotKeyCenter>;
+    /// Returns once this shortcut's key is let go, or nobody waits for it any more.
+    fn wait_for_release(&self, shortcut: KeyShortcut, given_up: &dyn Fn() -> bool);
+    /// The microphones there are, each by its id and its name.
+    fn microphones(&self) -> Vec<(String, String)>;
+    /// Records from this one, or from the default, until the answer is dropped.
+    fn listen(&self, microphone: Option<&str>, heard: speech::Listener) -> Result<Box<dyn speech::Microphone>>;
+    /// The output with this id, or the default one.
+    fn sound_output(&self, id: Option<&str>) -> Option<Box<dyn speech::SoundOutput>>;
+    /// Plays a WAV file while we go on.
+    fn play(&self, wave: &'static [u8]);
+    /// Starts the program that turns speech into text.
+    fn transcriber(&self) -> Result<std::sync::Arc<dyn speech::Transcriber>>;
+    /// Some of the text before and after the caret, where the app tells.
+    fn text_around_caret(&self, app: &FrontApp) -> Option<(String, String)>;
     /// Each key's own character in the keyboard layout in use.
     fn key_characters(&self) -> BTreeMap<u16, String>;
     /// Whether the focus is in a password field.
@@ -613,6 +630,15 @@ pub trait Platform: Send + Sync + 'static {
     fn fetch(&self, request: &Fetch) -> std::result::Result<Reply, NetError>;
     /// Reads one large file, but no more than `most` bytes, and gives up once `stop` is set.
     fn fetch_file(&self, url: &str, most: u64, stop: &std::sync::atomic::AtomicBool) -> std::result::Result<Vec<u8>, NetError>;
+    /// The same into a file, telling how much is there.
+    fn save_file(
+        &self,
+        url: &str,
+        to: &std::path::Path,
+        most: u64,
+        stop: &std::sync::atomic::AtomicBool,
+        came: &mut dyn FnMut(u64),
+    ) -> std::result::Result<(), NetError>;
     /// Asks a server and hands on its answer as it comes, as `web::ask` tells. Only a server on this PC may be asked
     /// without TLS.
     fn ask(&self, ask: &web::Ask, stop: &commands::Stop, heard: &mut dyn FnMut(&web::Head, &[u8]) -> bool) -> std::result::Result<web::Head, NetError>;

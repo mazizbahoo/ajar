@@ -10,17 +10,17 @@ screenshot named in the last column. `win` in that column means it passed on Win
 
 | ID | Item | Doc | Status | Proof or reason |
 |---|---|---|---|---|
-| F-ai-connections-and-routing | Connections and routing | ai | to do | – |
-| F-ai-provider-interface | Provider interface | ai | to do | – |
+| F-ai-connections-and-routing | Connections and routing | ai | done | crates/core/tests/ai_routes.rs, ai_providers.rs, ai_streams.rs, crates/app/tests/ai_engines.rs, ai_settings.rs |
+| F-ai-provider-interface | Provider interface | ai | done | crates/core/tests/ai_routes.rs, ai_providers.rs, ai_streams.rs, crates/app/tests/ai_engines.rs, ai_settings.rs |
 | F-ai-chat-surfaces | Chat surfaces | ai | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
 | F-ai-quick-ai | Quick AI | ai | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
 | F-ai-ai-chat | AI Chat | ai | done | `crates/app/tests/chat.rs`, `scripts/ui/shots-chat.mjs` |
-| F-ai-palette-integration | Palette integration | ai | to do | – |
-| F-ai-installed-commands | Installed commands | ai | to do | – |
+| F-ai-palette-integration | Palette integration | ai | done | crates/app/tests/chat.rs, scripts/ui/shots-chat.mjs |
+| F-ai-installed-commands | Installed commands | ai | done | crates/app/tests/ai_engines.rs, crates/core/tests/ai_installed.rs, against stand-in programs |
 | F-ai-plan-usage-in-the-menu-bar | Plan usage in the menu bar | ai | done | crates/app/tests/plan_usage.rs, crates/core/tests/plan_usage.rs, shots-usage.mjs; the icon itself needs a check on real hardware |
-| F-ai-web-search-and-attachments | Web search and attachments | ai | to do | – |
+| F-ai-web-search-and-attachments | Web search and attachments | ai | done | crates/app/tests/chat.rs |
 | F-ai-chat-presets | Chat presets | ai | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
-| F-ai-settings-and-backup-boundary | Settings and backup boundary | ai | to do | – |
+| F-ai-settings-and-backup-boundary | Settings and backup boundary | ai | done | crates/app/tests/ai_settings.rs, crates/core/tests/backup.rs what_lets_the_app_do_more_stays_out |
 | F-apple-shortcuts-discovery | Discovery | apple-shortcuts | to do | – |
 | F-apple-shortcuts-sweeping-deleted-shortcuts | Sweeping deleted shortcuts | apple-shortcuts | to do | – |
 | F-apple-shortcuts-running | Running | apple-shortcuts | to do | – |
@@ -60,6 +60,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-calendar-the-menu-bar | The menu bar | calendar | partial | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs; the title is the icon's tooltip, for the Windows tray has no room for words |
 | F-calendar-auto-join-and-the-preview | Auto join and the preview | calendar | done | crates/app/tests/camera.rs, scripts/ui/shots-camera.mjs; a real camera needs a check on real hardware |
 | F-calendar-settings | Settings | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
+| F-camera-open-camera | Open Camera and photos | camera | done | crates/app/tests/camera.rs, scripts/ui/shots-camera.mjs; a real camera needs a check on real hardware |
 | F-clipboard-poll-based-capture | Poll-based capture | clipboard | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
 | F-clipboard-store | Store | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-image-and-pdf-text-search | Image and PDF text search | clipboard | partial | Pictures read in Windows run 51844656623; searching PDF text is not yet checked on Windows |
@@ -92,6 +93,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-deeplinks-copy-deeplink | Copy Deeplink | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
 | F-deeplinks-focus | Focus | deeplinks | done | crates/app/tests/deep_links.rs; Windows run of b8f4242: 100-link-question, 101-link-ran |
 | F-deeplinks-karabiner-elements | Karabiner-Elements | deeplinks | impossible | macOS only; docs/deeplinks.md has one for AutoHotkey |
+| F-dictation-recording | Recording, its panel and shortcut | dictation | done | crates/app/tests/dictation.rs, crates/core/tests/dictation.rs, scripts/ui/shots-dictation.mjs; a real microphone needs a check on real hardware |
+| F-dictation-models | Models, their download and their program | dictation | partial | crates/dictation/tests/speech.rs with real speech, crates/app/src/dictation/models.rs; Qwen 1.7B is not published in a form Windows can run |
+| F-dictation-insertion | Insertion, live and at the end | dictation | done | crates/app/tests/dictation.rs, crates/core/tests/dictation.rs, scripts/ui/shots-dictation.mjs |
+| F-dictation-volume | Turning other sound down | dictation | done | crates/app/tests/dictation.rs, crates/core/tests/dictation.rs, scripts/ui/shots-dictation.mjs; a real output needs a check on real hardware |
+| F-dictation-chat | The microphone in AI Chat | dictation | done | crates/app/tests/dictation.rs, crates/core/tests/dictation.rs, scripts/ui/shots-dictation.mjs |
 | F-dictionary-actions | Actions | dictionary | done | crates/app/tests/dictionary.rs, crates/core/tests/dictionary.rs, scripts/ui/shots-dictionary.mjs; English only, from WordNet |
 | F-emoji-search | Search | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
 | F-emoji-rendering | Rendering | emoji | done | crates/core/tests/emoji.rs, crates/app/tests/emoji.rs, scripts/ui/shots.mjs |
@@ -164,10 +170,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-quitting-and-restarting-apps | Quitting and restarting apps | launcher | done | app launcher.rs |
 | F-mcp-transports | Transports | mcp | done | `crates/app/tests/mcp.rs` against stand-in servers |
 | F-mcp-http-oauth | HTTP OAuth | mcp | done | `crates/app/tests/mcp.rs` against stand-in servers |
-| F-mcp-tool-names | Tool names | mcp | to do | – |
-| F-mcp-the-loop | The loop | mcp | to do | – |
-| F-mcp-the-loop-somebody-else-runs | The loop somebody else runs | mcp | to do | – |
+| F-mcp-tool-names | Tool names | mcp | done | crates/core/tests/mcp.rs |
+| F-mcp-the-loop | The loop | mcp | done | crates/app/tests/ai_engines.rs, mcp.rs |
+| F-mcp-the-loop-somebody-else-runs | The loop somebody else runs | mcp | done | crates/app/tests/ai_engines.rs, mcp.rs |
 | F-mcp-settings | Settings | mcp | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
+| F-menu-search | Menu search | menu-search | done | crates/core/tests/menu_search.rs, crates/app/tests/menu_search.rs, Windows run shot 76-menus |
 | F-navigation-recency-without-a-private-symbol | Recency without a private symbol | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-navigation-the-sweep | The sweep | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
 | F-navigation-stepping-with-the-shortcut | Stepping with the shortcut | navigation | done | crates/core/tests/window_switcher.rs, crates/app/tests/window_switcher.rs, scripts/ui/shots-rooms.mjs |
@@ -370,21 +377,21 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-menuBarLinkedEventsOnly | menuBarLinkedEventsOnly | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
 | S-calendarMenuBarHidesWhenEmpty | calendarMenuBarHidesWhenEmpty | – | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
 | S-hideCurrentEvent | hideCurrentEvent | – | partial | crates/core/tests/calendar.rs; works, but not seen on Windows yet |
-| S-aiEnabled | aiEnabled | – | to do | – |
-| S-aiInstalledProviders | aiInstalledProviders | – | to do | – |
+| S-aiEnabled | aiEnabled | – | done | crates/app/tests/chat.rs |
+| S-aiInstalledProviders | aiInstalledProviders | – | done | crates/core/tests/ai_routes.rs, scripts/ui/shots-ai-settings.mjs |
 | S-aiConnections | aiConnections | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-aiDefaultModel | aiDefaultModel | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
-| S-aiWebSearch | aiWebSearch | – | to do | – |
-| S-aiChoices | aiChoices | – | to do | – |
-| S-aiExpandsReasoning | aiExpandsReasoning | – | to do | – |
+| S-aiWebSearch | aiWebSearch | – | done | crates/app/tests/chat.rs |
+| S-aiChoices | aiChoices | – | done | crates/app/tests/chat.rs |
+| S-aiExpandsReasoning | aiExpandsReasoning | – | done | crates/app/tests/chat.rs |
 | S-aiUsageMenuBar | aiUsageMenuBar | – | done | crates/app/tests/plan_usage.rs, crates/core/tests/plan_usage.rs, shots-usage.mjs; the icon itself needs a check on real hardware |
 | S-aiUsageAlerts | aiUsageAlerts | – | done | crates/app/tests/plan_usage.rs, crates/core/tests/plan_usage.rs, shots-usage.mjs; the icon itself needs a check on real hardware |
 | S-aiSystemPrompt | aiSystemPrompt | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-aiSystemPromptEnabled | aiSystemPromptEnabled | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
-| S-aiRetention | aiRetentionDays | – | to do | – |
-| S-aiOpensTo | aiOpensTo | – | to do | – |
-| S-aiNewChatAfter | aiNewChatAfterMinutes | – | to do | – |
-| S-aiToolRounds | aiToolRounds | – | to do | – |
+| S-aiRetention | aiRetentionDays | – | done | crates/core/tests/ai_routes.rs, scripts/ui/shots-ai-settings.mjs |
+| S-aiOpensTo | aiOpensTo | – | done | crates/core/tests/ai_routes.rs, scripts/ui/shots-ai-settings.mjs |
+| S-aiNewChatAfter | aiNewChatAfterMinutes | – | done | crates/core/tests/ai_routes.rs, scripts/ui/shots-ai-settings.mjs |
+| S-aiToolRounds | aiToolRounds | – | done | crates/core/tests/ai_routes.rs, scripts/ui/shots-ai-settings.mjs |
 | S-aiShownModels | aiShownModels | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-aiDisabledRoutes | aiDisabledRoutes | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
 | S-aiInstalledOverrides | aiInstalledOverrides | – | done | `crates/app/tests/ai_settings.rs`, `scripts/ui/shots-ai-settings.mjs` |
@@ -398,16 +405,16 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | S-quickActionLanguage | quickActionLanguage | – | done | crates/app/tests/quick_actions.rs; the chosen model translates, for Windows has no translator apps can use |
 | S-extensionsEnabled | extensionsEnabled | – | done | crates/app/tests/extensions.rs, scripts/ui/shots-extension-settings.mjs |
 | S-extensionDeveloperMode | extensionDeveloperMode | – | done | crates/app/tests/extensions.rs, scripts/ui/shots-extension-settings.mjs |
-| S-dictationEnabled | dictationEnabled | – | to do | – |
-| S-dictationMode | dictationMode | – | to do | – |
-| S-dictationModel | dictationModel | – | to do | – |
-| S-dictationMicrophone | dictationMicrophone | – | to do | – |
-| S-dictationDestination | dictationDestination | – | to do | – |
-| S-dictationAdaptsCapitalization | dictationAdaptsCapitalization | – | to do | – |
-| S-dictationLiveInsertion | dictationLiveInsertion | – | to do | – |
-| S-dictationPlaysSounds | dictationPlaysSounds | – | to do | – |
-| S-dictationIdleRelease | dictationIdleReleaseMinutes | – | to do | – |
-| S-dictationLanguage | dictationLanguage | – | to do | – |
+| S-dictationEnabled | dictationEnabled | – | done | crates/app/tests/dictation.rs, scripts/ui/shots-dictation.mjs |
+| S-dictationMode | dictationMode | – | done | crates/app/tests/dictation.rs, scripts/ui/shots-dictation.mjs |
+| S-dictationModel | dictationModel | – | partial | crates/app/tests/dictation.rs; three of the four models, as Qwen 1.7B is not published in a form Windows can run |
+| S-dictationMicrophone | dictationMicrophone | – | done | crates/app/tests/dictation.rs, scripts/ui/shots-dictation.mjs |
+| S-dictationDestination | dictationDestination | – | done | crates/app/tests/dictation.rs, scripts/ui/shots-dictation.mjs |
+| S-dictationAdaptsCapitalization | dictationAdaptsCapitalization | – | done | crates/app/tests/dictation.rs, scripts/ui/shots-dictation.mjs |
+| S-dictationLiveInsertion | dictationLiveInsertion | – | done | crates/app/tests/dictation.rs, scripts/ui/shots-dictation.mjs |
+| S-dictationPlaysSounds | dictationPlaysSounds | – | done | crates/app/tests/dictation.rs, scripts/ui/shots-dictation.mjs |
+| S-dictationIdleRelease | dictationIdleReleaseMinutes | – | done | crates/app/tests/dictation.rs an_idle_model_leaves_the_memory_after_its_minutes |
+| S-dictationLanguage | dictationLanguage | – | done | crates/dictation/tests/speech.rs, scripts/ui/shots-dictation.mjs |
 | S-supportReminders | supportReminders | – | impossible | It asks for money for the original; hidden (DECISIONS) |
 | S-settingsFileEnabled | settingsFileEnabled | – | done | core/tests/settings_file.rs, app/tests/settings_file.rs |
 | S-iCloudSyncEnabled | iCloudSyncEnabled | – | done | app/tests/folder_sync.rs, shots-sync.mjs |
@@ -583,12 +590,12 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-026 | Widgets: Previous page of the selected widget | ⇧⌘↑ | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | K-027 | Widgets: Next page of the selected widget | ⇧⌘↓ | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
 | K-028 | Widgets: Widen or narrow a widget in a row of 2 or 3 | ⌘+ / ⌘− | done | crates/app/tests/widgets.rs, crates/core/tests/widgets.rs, shots-widgets.mjs |
-| K-029 | Quick AI: Send, or stop a reply that's streaming | return | to do | – |
-| K-030 | Quick AI: Attach an image, PDF or text file | ⌘V | to do | – |
-| K-031 | Quick AI: In an empty message box, remove the last attachment | delete | to do | – |
-| K-032 | Chat History: Open Chat | return | to do | – |
-| K-033 | Chat History: Delete Chat | ⌃X | to do | – |
-| K-034 | Chat History: Delete All Chats | ⌃⇧X | to do | – |
+| K-029 | Quick AI: Send, or stop a reply that's streaming | return | done | crates/app/tests/chat.rs |
+| K-030 | Quick AI: Attach an image, PDF or text file | ⌘V | done | crates/app/tests/chat.rs |
+| K-031 | Quick AI: In an empty message box, remove the last attachment | delete | done | crates/app/tests/chat.rs |
+| K-032 | Chat History: Open Chat | return | done | crates/app/tests/chat.rs |
+| K-033 | Chat History: Delete Chat | ⌃X | done | crates/app/tests/chat.rs |
+| K-034 | Chat History: Delete All Chats | ⌃⇧X | done | crates/app/tests/chat.rs |
 | K-035 | Quick Action panel: Replace your selection | return | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
 | K-036 | Quick Action panel: Copy the result | ⌘C | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
 | K-037 | Quick Action panel: Close the panel | esc | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |

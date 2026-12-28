@@ -45,6 +45,9 @@ pub fn read(app: &FrontApp) -> Selected {
         None => Selected::Unreadable,
     }
 }
+pub fn text_around(app: &FrontApp) -> Option<(String, String)> {
+    if is_front(app) { caret::text_around(512) } else { None }
+}
 pub fn copied(app: &FrontApp) -> Option<String> {
     // Where nothing tells what has the focus, it could be a password.
     if caret::is_secret() {

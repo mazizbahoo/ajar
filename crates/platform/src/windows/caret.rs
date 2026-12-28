@@ -58,3 +58,14 @@ pub fn text_before(count: usize) -> Option<String> {
         Some(range.GetText(count as i32 * 8).ok()?.to_string())
     }
 }
+/// At most `count` characters on each side of what is selected.
+pub fn text_around(count: usize) -> Option<(String, String)> {
+    let before = text_before(count)?;
+    unsafe {
+        let selected = selection()?;
+        let range = selected.Clone().ok()?;
+        range.MoveEndpointByRange(TextPatternRangeEndpoint_Start, &selected, TextPatternRangeEndpoint_End).ok()?;
+        range.MoveEndpointByUnit(TextPatternRangeEndpoint_End, TextUnit_Character, count as i32).ok()?;
+        Some((before, range.GetText(count as i32 * 8).ok()?.to_string()))
+    }
+}

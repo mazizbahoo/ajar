@@ -28,7 +28,7 @@ type Job = Box<dyn FnOnce(&Arc<App>) + Send>;
 /// How long a readout's window, or the preview's, waits for the next one.
 const KEEP_HUD: Duration = Duration::from_secs(10);
 /// A palette nobody opened for this long gives its memory back.
-const SLEEP_AFTER: Duration = Duration::from_secs(600);
+const SLEEP_AFTER: Duration = Duration::from_secs(120);
 /// Sooner than that a hidden palette gives back what it can rebuild.
 const REST_AFTER: Duration = Duration::from_secs(10);
 
@@ -57,6 +57,8 @@ pub struct Shell {
     results: AtomicU64,
     /// And with every word to the camera's window.
     shots: AtomicU64,
+    /// And with every phase of a dictation.
+    dictations: AtomicU64,
     noting: AtomicBool,
     /// The icon it hangs from, in the screen's own pixels.
     anchor: Mutex<[f64; 4]>,
@@ -72,6 +74,7 @@ thread_local! {
     static FLYOUT: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static QUICK_ACTION: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static CAMERA: RefCell<Option<Dialog>> = const { RefCell::new(None) };
+    static DICTATION: RefCell<Option<Dialog>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
     static NOTES: RefCell<Option<NotesWindow>> = const { RefCell::new(None) };
     /// Of extension commands, by the item's id, with what each shows.
@@ -167,7 +170,7 @@ impl Host for Bridge {
         if window == "dialog" {
             return overlay_window(&self.0, "dialog", message);
         }
-        if let Some(label) = ["flyout", "quickaction", "camera"].into_iter().find(|l| *l == window) {
+        if let Some(label) = ["flyout", "quickaction", "camera", "dictation"].into_iter().find(|l| *l == window && event != "levels") {
             // Kept for good only while the core has something in it.
             let is_there = self.0.channels.lock().unwrap().contains_key(label) || self.0.waiting.lock().unwrap().contains_key(label);
             if is_there || !message["payload"].is_null() {
@@ -429,6 +432,7 @@ impl Bridge {
                 app.with(|c| c.window_moved("notes", frame));
             }
             app.bring_back_parked_windows();
+            app.stop_dictation();
             app.flush();
             app.platform().leave_fullscreens();
             app.let_go_of_keys();
@@ -457,6 +461,9 @@ fn overlay_window(shell: &Arc<Shell>, label: &'static str, message: Value) {
     }
     if label == "camera" {
         shell.shots.fetch_add(1, Ordering::SeqCst);
+    }
+    if label == "dictation" {
+        shell.dictations.fetch_add(1, Ordering::SeqCst);
     }
     if let Some(channel) = channels.get(label) {
         let _ = channel.send(message);
@@ -520,6 +527,7 @@ fn cell(label: &str) -> &'static std::thread::LocalKey<RefCell<Option<Dialog>>> 
         "flyout" => &FLYOUT,
         "quickaction" => &QUICK_ACTION,
         "camera" => &CAMERA,
+        "dictation" => &DICTATION,
         _ => &DIALOG,
     }
 }
@@ -539,10 +547,17 @@ fn sleep(s: &Arc<Shell>) {
 
 #[tauri::command(async)]
 fn call(window: WebviewWindow, shell: State<'_, Arc<Shell>>, command: String, args: Value) -> Result<Value, String> {
-    // Ten minutes are too long to wait for in a test.
+    // Two minutes are too long to wait for in a test.
     #[cfg(feature = "drive")]
     if command == "drive.sleep" {
         shell.inner().on_main(sleep);
+        return Ok(Value::Null);
+    }
+    #[cfg(feature = "drive")]
+    if command == "drive.dictate" {
+        if let Some(app) = shell.app.get() {
+            app.with(|c| c.perform(ajar_core::hotkeys::HotKeyAction::Dictation));
+        }
         return Ok(Value::Null);
     }
     let app = shell.app.get().ok_or(concat!(ajar_core::brand!(), " is still starting."))?;
@@ -565,7 +580,7 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
     let shell = shell.inner().clone();
     let label = window.label().to_owned();
     let is_dialog = label == "dialog" || label == "quicklook";
-    if !is_dialog && !matches!(label.as_str(), "hud" | "preview" | "flyout" | "quickaction" | "camera") {
+    if !is_dialog && !matches!(label.as_str(), "hud" | "preview" | "flyout" | "quickaction" | "camera" | "dictation") {
         return;
     }
     shell.clone().on_main(move |s| {
@@ -593,6 +608,11 @@ fn overlay(window: WebviewWindow, shell: State<'_, Arc<Shell>>, size: Overlay) {
                 forget_later(s, "camera", |s| &s.shots, || CAMERA.with(|c| c.borrow_mut().take()).map(|c| c.window));
             } else {
                 let _ = window.set_focus();
+            }
+        } else if label == "dictation" {
+            with_dialog(&label, |d| if size.width > 0.0 { d.float(size, translucent, animated) } else { d.hide() });
+            if size.width <= 0.0 {
+                forget_later(s, "dictation", |s| &s.dictations, || DICTATION.with(|d| d.borrow_mut().take()).map(|d| d.window));
             }
         } else if label == "preview" {
             preview_says(s, size, translucent, animated);
@@ -736,7 +756,8 @@ fn data_dir() -> DataDir {
     if let Some(dir) = beside.filter(|d| d.join("portable").exists()) {
         return DataDir::apart(dir.join("data"));
     }
-    DataDir::new(std::path::PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(ajar_core::brand::NAME))
+    let ours = |variable| std::path::PathBuf::from(std::env::var_os(variable).unwrap_or_default()).join(ajar_core::brand::NAME);
+    DataDir::new(ours("APPDATA")).with_cache(ours("LOCALAPPDATA"))
 }
 
 pub fn run() {
@@ -874,6 +895,7 @@ pub fn run() {
                 flyouts: AtomicU64::new(0),
                 results: AtomicU64::new(0),
                 shots: AtomicU64::new(0),
+                dictations: AtomicU64::new(0),
                 noting: AtomicBool::new(false),
                 anchor: Mutex::new([0.0; 4]),
             });

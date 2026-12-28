@@ -307,6 +307,17 @@ impl Dialog {
         let at = Point { x: d.work.mid_x() - o.width / 2.0, y: d.work.y + (d.work.h - o.height) / 2.0 - d.work.h * 0.08 };
         self.stand(o, (!self.shown).then_some(at), &d, translucent, animated);
     }
+    /// Shows it low on the display one works on. Clicks go through it and it never takes the focus.
+    pub fn float(&mut self, o: Overlay, translucent: bool, animated: bool) {
+        let Some(d) = Display::focused() else { return };
+        let _ = self.window.set_ignore_cursor_events(true);
+        let at = Point { x: d.work.mid_x() - o.width / 2.0, y: d.work.max_y() - d.work.h * 0.1 - o.height / 2.0 };
+        let was_shown = std::mem::replace(&mut self.shown, true);
+        self.stand(o, Some(at), &d, translucent, animated && !was_shown);
+        if let Ok(hwnd) = self.window.hwnd() {
+            let _ = unsafe { ShowWindow(hwnd, SW_SHOWNOACTIVATE) };
+        }
+    }
     /// Its upper left corner goes to `at`, or stays.
     fn stand(&mut self, o: Overlay, at: Option<Point>, d: &Display, translucent: bool, animated: bool) {
         let Ok(hwnd) = self.window.hwnd() else { return };

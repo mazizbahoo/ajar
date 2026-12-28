@@ -319,6 +319,8 @@ impl HotkeyBackup {
                 HotKeyAction::WindowLayout(id) => (&mut b.window_layouts, id.to_string()),
                 HotKeyAction::WindowRoom(id) => (&mut b.window_rooms, id.to_string()),
                 HotKeyAction::CustomWindowSize(id) => (&mut b.custom_window_sizes, id.to_string()),
+                // Its feature stays on each PC.
+                HotKeyAction::Dictation => continue,
                 // Goes by its file, which gets a new name wherever it lands.
                 HotKeyAction::Snippet(_) => continue,
                 // Its action is never in a backup.

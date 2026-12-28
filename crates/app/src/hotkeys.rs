@@ -1,7 +1,7 @@
 //! Global shortcuts at work: which ones Windows holds for us right now, and what each one does.
 
 use crate::Core;
-use ajar_core::hotkeys::{vk, HotKeyAction, HotKeyBinding, HotKeySpelling, HotKeys, HyperKey, HyperSetup, KeyNames, KeyShortcut, Modifiers, QuickPress, TapMonitor};
+use ajar_core::hotkeys::{vk, HotKeyAction, HotKeyBinding, HotKeySpelling, HotKeys, Hold, HyperKey, HyperSetup, KeyNames, KeyShortcut, Modifiers, QuickPress, TapMonitor};
 use ajar_core::launcher::{Kind, SystemAction, Visibility};
 use ajar_core::settings::{Defaults, Key};
 use ajar_core::tr;
@@ -129,16 +129,20 @@ impl Core {
             self.sync_hyper();
         }
         let Some(center) = &self.shortcuts.center else { return };
-        let (combos, taps) = if self.shortcuts.paused {
+        let (mut combos, taps) = if self.shortcuts.paused {
             Default::default()
         } else {
             let visible = Visibility::load(&self.defaults);
             let allows = |a: &HotKeyAction| self.allows_hotkey(a, &visible);
             (self.shortcuts.keys.combos(allows), self.shortcuts.keys.taps(allows))
         };
-        if taps != *self.shortcuts.taps.bound() {
+        let hold_key = self.shortcuts.keys.hold_key().filter(|k| taps.contains(&HotKeyBinding::Modifier(*k)));
+        if taps != *self.shortcuts.taps.bound() || hold_key != self.shortcuts.taps.holds() {
             center.listen(taps.clone());
-            self.shortcuts.taps.update(taps);
+            self.shortcuts.taps.update(taps, hold_key);
+        }
+        if !self.shortcuts.paused {
+            self.dictation_combos(&mut combos);
         }
         if combos == self.shortcuts.held {
             return;
@@ -164,6 +168,7 @@ impl Core {
     pub fn allows_hotkey(&self, action: &HotKeyAction, visible: &Visibility) -> bool {
         match action {
             HotKeyAction::TogglePalette => true,
+            HotKeyAction::Dictation => self.allows_dictation_key(),
             HotKeyAction::App(_) => visible.is_kind_enabled(Kind::Application),
             HotKeyAction::SettingsPane(_) => visible.is_kind_enabled(Kind::SystemSettings),
             HotKeyAction::SystemAction(_) => visible.is_kind_enabled(Kind::SystemAction),
@@ -206,12 +211,19 @@ impl Core {
         let now = self.now();
         let tapped = match event {
             HotKeyEvent::Pressed(id) => {
+                if self.shortcuts.held.contains_key(&id) && self.dictation_key(&id) {
+                    return;
+                }
                 // Between the press and here it may have been taken away.
                 let action = HotKeyAction::from_key(&id).filter(|_| self.shortcuts.held.contains_key(&id));
                 return action.into_iter().for_each(|a| self.perform(a));
             }
             HotKeyEvent::OtherInput => {
                 self.shortcuts.taps.other_input();
+                None
+            }
+            HotKeyEvent::EndKey => {
+                self.shortcuts.taps.end_key();
                 None
             }
             HotKeyEvent::Modifiers(held) => self.shortcuts.taps.modifiers(held, now),
@@ -226,6 +238,12 @@ impl Core {
         self.perform_tap(tapped);
     }
     fn perform_tap(&mut self, tapped: Option<HotKeyBinding>) {
+        match self.shortcuts.taps.take_hold() {
+            Some(Hold::Pressed) => self.perform(HotKeyAction::Dictation),
+            Some(Hold::Released) => self.release_dictation(),
+            Some(Hold::Cancelled) => self.cancel_dictation(),
+            None => {}
+        }
         if let Some(action) = tapped.and_then(|b| self.shortcuts.keys.action_of(b)).cloned() {
             self.perform(action);
         }
@@ -238,6 +256,7 @@ impl Core {
         }
         match action {
             HotKeyAction::TogglePalette => self.toggle_palette(None),
+            HotKeyAction::Dictation => self.press_dictation(),
             HotKeyAction::Command(id) => self.run_command(id),
             HotKeyAction::App(id) => self.toggle_app(id),
             HotKeyAction::SettingsPane(id) => self.act(move |p| p.open(&id)),
@@ -268,6 +287,9 @@ impl Core {
     // ---- Changing them
 
     pub fn set_hotkey(&mut self, action: HotKeyAction, binding: Option<HotKeyBinding>) {
+        if action == HotKeyAction::Dictation && binding != self.shortcuts.keys.get(&action) {
+            self.cancel_dictation();
+        }
         self.shortcuts.keys.set(&mut self.defaults, action, binding);
     }
     /// Every shortcut by its action, spelled and as caps.
@@ -301,6 +323,9 @@ impl Core {
     }
     /// Nothing runs while a recorder listens.
     pub fn pause_hotkeys(&mut self, paused: bool) {
+        if paused && self.shortcuts.keys.hold_key().is_some() {
+            self.cancel_dictation();
+        }
         self.shortcuts.paused = paused;
         self.cx.host.records_keys(paused);
     }
@@ -319,6 +344,7 @@ impl Core {
         };
         match action {
             HotKeyAction::TogglePalette => tr!("App Launcher"),
+            HotKeyAction::Dictation => tr!("Dictation"),
             HotKeyAction::Command(id) => ajar_core::l10n::name(id.name()),
             HotKeyAction::App(id) => row(Kind::Application, id),
             HotKeyAction::SettingsPane(id) => row(Kind::SystemSettings, id),

@@ -8,6 +8,8 @@ use std::time::Duration;
 #[derive(Clone, Debug)]
 pub struct DataDir {
     path: PathBuf,
+    /// For what is large and can be had again.
+    cache: PathBuf,
     /// A copy that leaves nothing outside its own folder.
     pub is_apart: bool,
 }
@@ -16,10 +18,16 @@ impl DataDir {
     pub fn new(path: impl Into<PathBuf>) -> Self {
         let path = path.into();
         let _ = std::fs::create_dir_all(&path);
-        Self { path, is_apart: false }
+        Self { cache: path.clone(), path, is_apart: false }
     }
     pub fn apart(path: impl Into<PathBuf>) -> Self {
         Self { is_apart: true, ..Self::new(path) }
+    }
+    pub fn with_cache(self, cache: impl Into<PathBuf>) -> Self {
+        Self { cache: cache.into(), ..self }
+    }
+    pub fn cache(&self) -> &Path {
+        &self.cache
     }
     pub fn path(&self) -> &Path {
         &self.path

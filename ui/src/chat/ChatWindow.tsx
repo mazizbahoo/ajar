@@ -48,7 +48,14 @@ export interface ChatMenuView {
   depth: number;
   items: MenuItem[];
 }
+/** Mirrors `chat_dictation` in `crates/app/src/dictation/mod.rs`. */
+export interface Mic {
+  hasModel: boolean;
+  phase: 'listening' | 'transcribing' | null;
+}
 export interface WindowView {
+  /** Only while Dictation is on. */
+  dictation: Mic | null;
   title: string;
   session: string;
   sidebar: SidebarView;

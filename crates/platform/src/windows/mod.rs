@@ -32,6 +32,7 @@ mod region;
 mod secrets;
 mod settings;
 mod shell;
+mod sound;
 mod system;
 mod uninstall;
 mod windows_of;
@@ -124,6 +125,37 @@ impl Platform for Windows {
     }
     fn fetch_file(&self, url: &str, most: u64, stop: &std::sync::atomic::AtomicBool) -> std::result::Result<Vec<u8>, NetError> {
         net::fetch_file(url, most, stop)
+    }
+    fn save_file(
+        &self,
+        url: &str,
+        to: &std::path::Path,
+        most: u64,
+        stop: &std::sync::atomic::AtomicBool,
+        came: &mut dyn FnMut(u64),
+    ) -> std::result::Result<(), NetError> {
+        net::save_file(url, to, most, stop, came)
+    }
+    fn wait_for_release(&self, shortcut: KeyShortcut, given_up: &dyn Fn() -> bool) {
+        hotkeys::wait_for_release(shortcut, given_up);
+    }
+    fn microphones(&self) -> Vec<(String, String)> {
+        sound::microphones()
+    }
+    fn listen(&self, microphone: Option<&str>, heard: speech::Listener) -> Result<Box<dyn speech::Microphone>> {
+        sound::listen(microphone, heard)
+    }
+    fn sound_output(&self, id: Option<&str>) -> Option<Box<dyn speech::SoundOutput>> {
+        sound::output(id)
+    }
+    fn play(&self, wave: &'static [u8]) {
+        sound::play(wave);
+    }
+    fn transcriber(&self) -> Result<std::sync::Arc<dyn speech::Transcriber>> {
+        Ok(std::sync::Arc::new(speech::Worker::beside_us()?))
+    }
+    fn text_around_caret(&self, app: &FrontApp) -> Option<(String, String)> {
+        insert::text_around(app)
     }
     fn ask(&self, ask: &crate::web::Ask, stop: &Stop, heard: &mut dyn FnMut(&crate::web::Head, &[u8]) -> bool) -> std::result::Result<crate::web::Head, NetError> {
         net::ask(ask, stop, heard)

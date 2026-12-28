@@ -1270,3 +1270,35 @@
   border-radius: 3px;
   background: var(--focus-edge, var(--color-primary-action));
 }
+.settings-line:has(> .settings-progress) {
+  flex-wrap: wrap;
+}
+.settings-progress {
+  display: flex;
+  order: 1;
+  flex: 0 0 100%;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.settings-progress progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
+}
+.settings-progress progress::-webkit-progress-bar {
+  background: none;
+}
+.settings-progress progress::-webkit-progress-value {
+  border-radius: 3px;
+  background: var(--focus-edge, var(--color-primary-action));
+}
+.settings-progress small {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}

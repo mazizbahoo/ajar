@@ -47,18 +47,17 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
   auto join. The camera: Open Camera and the look at oneself before a meeting; the page of its window holds the camera. Tested here and in Chrome
   (`shots-calendar.mjs`, `shots-camera.mjs`); the Windows steps are 36–39. A real camera needs a check on real hardware.
 
+- Dictation: recording, models, live text, the chat's microphone, its Settings page. The speech program understood real speech here with all three
+  models. `npm run speech` fetches the library it links. A real microphone, headset and output need a check on real hardware.
+
 ## Half done
 - A few sentences the Windows side builds itself may still be English.
 - Stage 1: Check for Updates in the tray (stage 7).
 
 ## Next step
-- Read the Windows run for shots 36–40 and `memoryWarmMB`, `memoryHiddenMB`, `memoryAsleepMB` in `results.json`. The owner wants less than 100 MB:
-  a hidden palette asks WebView2 for its low memory level after 10 s; next would be sleeping sooner, windows made only on demand and late loading.
-- Then dictation, and the stage's review. New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then write what it names.
+- Read the Windows run: `speech.log`, shots 36–40 and 110–114, `wakeMs`, `dictation` in `results.json`. Memory there: 180 MB shown, 142 hidden, 50 asleep;
+  the palette now sleeps after two minutes.
+- Then Apple Shortcuts (Power Automate, or not offered), and the stage's review. New texts: `node scripts/languages.mjs pull /tmp/tinycast` first, then
+  write what it names.
 - Stage 7: the first release is v0.1.0, marked as a beta (a pre-release on GitHub). The author of Tinycast is named only in NOTICE.md, which the installer
-  and the portable zip carry beside LICENSE (the owner agreed); the app and the website don't repeat the name.
-
-## How to check
-- `cargo test --workspace --exclude ajar`, `npm run build:ui`, `node scripts/ui/shots.mjs <dir>` and `shots-files.mjs`, `shots-snippets.mjs`,
-  `shots-quicklinks.mjs`, `shots-commands.mjs`, `shots-system.mjs`, `shots-rooms.mjs`, `shots-uninstall.mjs`, `shots-settings.mjs`, `shots-notes.mjs`, `shots-widgets.mjs`, `shots-backup.mjs`, `shots-sync.mjs`, `shots-chat.mjs`, `shots-ai-settings.mjs`, `shots-usage.mjs`, `shots-quick-actions.mjs`, `shots-dictionary.mjs`, `shots-calendar.mjs`, `shots-camera.mjs` (after
-  `cargo build -p ajar-app --bin ajar-dev`), `cargo check -p ajar --target x86_64-pc-windows-gnu --features drive`.
+  and the portable zip carry beside LICENSE (the owner agreed); the app and the website don't repeat the name. `ajar-dictation.exe` goes beside `ajar.exe`.

@@ -92,6 +92,8 @@ export interface Line {
   /** Blurred until it is clicked. */
   /** What is left of something, on a bar and in words. */
   meter?: { fraction: number; text: string };
+  /** Work under way; without a fraction nobody knows how far. */
+  progress?: { label: string; fraction?: number; share?: string; text?: string };
   redacted?: { text: string; show: string; hide: string };
   controls: Control[];
 }

@@ -1,0 +1,15 @@
+[package]
+name = "ajar-dictation"
+description = "Turns recorded speech into text for Ajar, in a process of its own"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ajar-core = { path = "../core" }
+serde_json.workspace = true
+sherpa-onnx = "2.0.4"
+
+[dev-dependencies]
+uuid = { version = "1", features = ["v4"] }

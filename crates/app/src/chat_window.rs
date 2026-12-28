@@ -30,10 +30,20 @@ pub struct ChatWindow {
     /// What the page has in its field, and how often it had to take over another text.
     field: (u64, String),
     epoch: u64,
+    /// The text before and after its caret, while someone dictates there.
+    caret: Option<(String, String)>,
     told: Value,
     transcript: Told,
 }
 
+impl ChatWindow {
+    pub fn is_open(&self) -> bool {
+        self.is_open
+    }
+    pub fn caret(&self) -> Option<(String, String)> {
+        self.caret.clone()
+    }
+}
 impl Core {
     // ---- The window
 
@@ -323,7 +333,7 @@ impl Core {
             "streaming": chat.is_streaming, "searches": can.web_search && self.defaults.bool(Key::AiWebSearch), "preset": preset,
             "model": { "title": self.ai.model_title(model.as_ref()), "icon": self.ai.model_icon(model.as_ref()) },
             "reasoning": (!efforts.is_empty()).then(|| self.ai.effort_title(model.as_ref())),
-            "context": self.context_view(), "suggestions": self.suggestions(), "menu": menu, "attachHelp": attach_help(can.images, can.documents),
+            "dictation": self.chat_dictation(chat.session.id), "context": self.context_view(), "suggestions": self.suggestions(), "menu": menu, "attachHelp": attach_help(can.images, can.documents),
         })
     }
     pub(crate) fn sync_chat_window(&mut self) {
@@ -371,6 +381,8 @@ impl Core {
                     self.ai.window.field = (self.ai.chats.window, text.into());
                 }
             }
+            "caret" => self.ai.window.caret = Some((args["before"].as_str()?.into(), args["after"].as_str()?.into())),
+            "dictate" => self.toggle_chat_dictation(),
             "send" => {
                 if self.ai.chat(Surface::Window).is_streaming {
                     self.stop_response(Surface::Window);

@@ -6,6 +6,7 @@ pub mod calculator;
 pub mod calendar;
 mod camera;
 mod chat_window;
+pub mod dictation;
 pub mod clipboard;
 pub mod custom_commands;
 pub mod emoji;
@@ -226,6 +227,7 @@ pub struct Core {
     usage: ai::usage::Usage,
     calendar: calendar::Meetings,
     camera: camera::Camera,
+    dictation: dictation::Dictation,
     flyout: flyout::Flyout,
     pub quick: quick_actions::QuickActions,
     pub mcp: mcp::Mcp,
@@ -294,6 +296,7 @@ impl App {
             // Clocks are the region's, words the interface's.
             Some(language).filter(|l| *l != "en").and_then(|l| platform.date_style(l)).unwrap_or_default(),
         );
+        let dictation_platform = platform.clone();
         let app = Arc::new_cyclic(|weak| App {
             core: Mutex::new(Core {
                 cx: Ctx {
@@ -311,6 +314,7 @@ impl App {
                 usage: Default::default(),
                 calendar: Default::default(),
                 camera: Default::default(),
+                dictation: dictation::Dictation::new(data.path().into(), data.cache().into(), dictation_platform),
                 flyout: Default::default(),
                 quick: quick_actions::QuickActions::new(data.path()),
                 mcp: Default::default(),
@@ -389,6 +393,7 @@ impl App {
             c.background(|p| p.leave_fullscreens(), |_, ()| {});
             c.refresh_apps();
             c.reload_calendars();
+            c.load_dictation();
             c.activate_hotkeys();
         });
         app
@@ -405,6 +410,7 @@ impl App {
         let before = c.files();
         let look = c.look();
         let result = f(&mut c);
+        c.sync_dictation();
         c.sync_hotkeys();
         c.sync_palette();
         c.sync_settings();
@@ -1105,6 +1111,7 @@ impl Core {
         self.ai_setting_changed(key);
         self.quick_actions_setting_changed(key);
         self.calendar_setting_changed(key);
+        self.dictation_setting_changed(key);
         if matches!(key, Key::WindowManagementEnabled | Key::WindowManagementShowInLauncher) {
             self.publish_window_commands();
         }

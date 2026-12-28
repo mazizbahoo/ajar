@@ -267,7 +267,7 @@ pub fn asks(action: &HotKeyAction, input: &Input) -> bool {
     !input.is_empty()
         || match action {
             HotKeyAction::Command(id) => command_asks(*id),
-            HotKeyAction::TogglePalette | HotKeyAction::SettingsPane(_) => false,
+            HotKeyAction::TogglePalette | HotKeyAction::Dictation | HotKeyAction::SettingsPane(_) => false,
             HotKeyAction::App(_)
             | HotKeyAction::CustomCommand(_)
             | HotKeyAction::SystemAction(_)
@@ -312,7 +312,7 @@ impl HotKeyAction {
     /// The row it stands for, where that row alone says what to do.
     pub fn entry_id(&self) -> Option<String> {
         Some(match self {
-            Self::TogglePalette | Self::App(_) | Self::SettingsPane(_) => return None,
+            Self::TogglePalette | Self::Dictation | Self::App(_) | Self::SettingsPane(_) => return None,
             Self::Command(id) => return id.accepts_hotkey().then(|| id.raw().into()),
             Self::SystemAction(id) => SystemAction::entry_id(*id),
             Self::WindowCommand(id) => WindowCommand::entry_id(*id),

@@ -323,7 +323,7 @@ catalog! {
         "Commands": row "Shortcut" [];
         "Commands": row "Play sounds" ["sound" "chime" "beep" "audio" "feedback"];
         "Model": row "Model" [];
-        "Model": row "Engine" ["parakeet" "whisper"];
+        "Model": row "Engine" ["parakeet" "redux" "ultra" "qwen"];
         "Model": row "Language" [];
         "Memory": row "Release model from memory" [];
         "Output": row "Microphone" [];

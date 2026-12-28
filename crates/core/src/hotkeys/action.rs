@@ -13,6 +13,8 @@ use uuid::Uuid;
 pub enum HotKeyAction {
     /// Has no row of its own.
     TogglePalette,
+    /// Has none either: it starts a recording, or lasts as long as one.
+    Dictation,
     /// Any command, so a new one can be bound without a case here.
     Command(CommandId),
     App(String),
@@ -32,12 +34,14 @@ pub enum HotKeyAction {
 }
 const PREFIX: &str = "hotkey.";
 const PALETTE: &str = "togglePalette";
+const DICTATION: &str = "dictation";
 
 impl HotKeyAction {
     /// Where its binding is kept, and what it is registered as: one per action.
     pub fn key(&self) -> String {
         let rest = match self {
             Self::TogglePalette => PALETTE.into(),
+            Self::Dictation => DICTATION.into(),
             Self::Command(id) => id.raw().to_owned(),
             Self::App(id) => format!("app.{id}"),
             Self::SettingsPane(id) => format!("pane.{id}"),
@@ -58,6 +62,9 @@ impl HotKeyAction {
         let rest = key.strip_prefix(PREFIX)?;
         if rest == PALETTE {
             return Some(Self::TogglePalette);
+        }
+        if rest == DICTATION {
+            return Some(Self::Dictation);
         }
         if let Some(command) = CommandId::from_raw(rest) {
             return Self::command(command);

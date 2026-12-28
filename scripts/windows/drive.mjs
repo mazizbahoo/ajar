@@ -1412,6 +1412,9 @@ try {
     await until('the window to go', async () => !other('settings'));
     await set('calendarMenuBarDisplay', 2);
     await shown();
+    // The last search is still there.
+    await page.keyboard.press('Control+A');
+    await page.keyboard.press('Backspace');
     await until('the card', async () => (await card()).includes('Tide Review'), 15000);
     await shot('37-meeting-card');
     await leave();
@@ -1445,6 +1448,33 @@ try {
     const parts = (await ask(`memory ${app.pid}`)).split(',').filter((p) => /^(ajar|msedgewebview2):/.test(p));
     return { total: +parts.reduce((n, p) => n + Number(p.split(':')[1]), 0).toFixed(1), parts };
   };
+  await step('a speech model is fetched, and Dictation says why it can not listen', async () => {
+    await type('ajar settings');
+    await first('Ajar Settings');
+    await page.keyboard.press('Enter');
+    await until('the window', async () => other('settings')?.$('.settings-card'), 15000);
+    const w = other('settings');
+    await w.click('.settings-tab:has-text("Dictation")');
+    await w.getByRole('switch').first().click();
+    await until('the question', async () => (await other('dialog')?.$('.dialog')) != null);
+    await wait(400);
+    await ask('press enter');
+    await w.getByRole('button', { name: 'Download', exact: true }).click();
+    await until('the progress', async () => (await w.$('progress')) != null);
+    await wait(700);
+    await shot('112-model-downloading');
+    await until('the model', async () => (await w.innerText('.settings-detail')).includes('Installed\n'), 120000);
+    await shot('113-model-installed');
+    await ask('press alt+f4');
+    await until('the window to go', async () => !other('settings'));
+    await call('drive.dictate');
+    const said = () => other('hud')?.evaluate(() => document.querySelector('.hud')?.textContent);
+    await until('an answer', async () => (await said()) || (await other('dictation')?.$('.dictation')), 15000);
+    results.dictation = (await said()) ?? 'listening';
+    await shot('114-dictation');
+    await ask('press escape');
+    await wait(500);
+  });
   await step('memory is measured shown, hidden and asleep', async () => {
     await shown();
     await wait(3000);
@@ -1456,13 +1486,18 @@ try {
     await wait(8000);
     results.memoryAsleepMB = await memory();
     // The next summon makes the page anew.
+    await browser.close().catch(() => {});
+    browser = undefined;
     const from = Date.now();
     await ask('press alt+space');
     await until('the palette page', async () => {
-      page = other('palette');
-      return page && (await visible());
+      browser ??= await chromium.connectOverCDP('http://127.0.0.1:9222').catch(() => undefined);
+      page = browser && other('palette');
+      return page && (await page.$('.panel'));
     }, 20000);
+    // With the time this takes to look again, so it is less in truth.
     results.wakeMs = Date.now() - from;
+    await keepAwake();
     await shot('40-woken');
   });
   // The last one, as it ends this process.

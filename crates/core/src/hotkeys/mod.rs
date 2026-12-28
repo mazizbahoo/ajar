@@ -12,7 +12,7 @@ mod taps;
 pub use action::HotKeyAction;
 pub use capture::{Capture, Captured, Shown};
 pub use hyper::{HyperEngine, HyperKey, HyperSetup, HyperStep, QuickPress, QuickPressEffect};
-pub use monitor::TapMonitor;
+pub use monitor::{Hold, TapMonitor};
 pub use spelling::HotKeySpelling;
 pub use store::HotKeys;
 pub use taps::{DoubleTapDetector, ModifierEvent, ModifierKeyDetector, MAX_GAP, MAX_HOLD, RESOLUTION_WINDOW};

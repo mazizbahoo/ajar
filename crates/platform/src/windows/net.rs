@@ -29,17 +29,34 @@ pub fn fetch(f: &Fetch) -> Result<Reply, NetError> {
     Ok(Reply { status: reply.status().as_u16(), body, expires, last_modified })
 }
 pub fn fetch_file(url: &str, most: u64, stop: &std::sync::atomic::AtomicBool) -> Result<Vec<u8>, NetError> {
+    let mut all = vec![];
+    receive(url, most, stop, &mut |part| {
+        all.extend(part);
+        true
+    })?;
+    Ok(all)
+}
+pub fn save_file(url: &str, to: &std::path::Path, most: u64, stop: &std::sync::atomic::AtomicBool, came: &mut dyn FnMut(u64)) -> Result<(), NetError> {
+    let mut file = std::fs::File::create(to).map_err(|_| NetError::Failed)?;
+    let mut there = 0;
+    receive(url, most, stop, &mut |part| {
+        there += part.len() as u64;
+        came(there);
+        std::io::Write::write_all(&mut file, part).is_ok()
+    })
+}
+fn receive(url: &str, most: u64, stop: &std::sync::atomic::AtomicBool, take: &mut dyn FnMut(&[u8]) -> bool) -> Result<(), NetError> {
     let mut reply = AGENT.get(url).config().timeout_connect(Some(Duration::from_secs(20))).build().call().map_err(why)?;
     let mut from = reply.body_mut().with_config().limit(most).reader();
-    let (mut all, mut part) = (vec![], vec![0; 64 * 1024]);
+    let mut part = vec![0; 64 * 1024];
     loop {
         if stop.load(std::sync::atomic::Ordering::SeqCst) {
             return Err(NetError::Failed);
         }
         match std::io::Read::read(&mut from, &mut part) {
-            Ok(0) => return Ok(all),
-            Ok(n) => all.extend(&part[..n]),
-            Err(_) => return Err(NetError::Failed),
+            Ok(0) => return Ok(()),
+            Ok(n) if take(&part[..n]) => {}
+            _ => return Err(NetError::Failed),
         }
     }
 }

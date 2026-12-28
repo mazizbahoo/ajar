@@ -20,6 +20,81 @@ impl Answer {
         Self { status, pieces: pieces.iter().map(|p| p.to_string()).collect(), ..Self::default() }
     }
 }
+/// Sound that tests make and words they put into its place.
+#[derive(Default)]
+pub struct Speech {
+    /// Id and name of each, and whether it is a Bluetooth one.
+    pub microphones: Mutex<Vec<(String, String, bool)>>,
+    listener: Mutex<Option<crate::speech::Listener>>,
+    /// Each output's level by its id; the first is the default.
+    pub outputs: Mutex<Vec<(String, f32)>>,
+    /// Every level that was set, in order.
+    pub levels: Mutex<Vec<(String, f32)>>,
+    /// What each recording comes to; with none left it fails.
+    pub words: Mutex<Vec<String>>,
+    /// What was asked: the samples there were, the model and the language.
+    pub asked: Mutex<Vec<(usize, ajar_core::dictation::Model, Option<String>)>>,
+    /// Transcribing goes on until this is off again.
+    pub waits: std::sync::atomic::AtomicBool,
+    /// The shortcut's key is still down.
+    pub is_held: std::sync::atomic::AtomicBool,
+    pub around: Mutex<Option<(String, String)>>,
+    /// The next change of a volume fails.
+    pub refuses_level: std::sync::atomic::AtomicBool,
+}
+impl Speech {
+    pub fn is_recording(&self) -> bool {
+        self.listener.lock().unwrap().is_some()
+    }
+    pub fn say(&self, samples: &[f32]) {
+        if let Some(heard) = self.listener.lock().unwrap().as_mut() {
+            heard(samples);
+        }
+    }
+}
+struct Recording(Arc<Speech>, bool);
+impl crate::speech::Microphone for Recording {
+    fn is_bluetooth(&self) -> bool {
+        self.1
+    }
+}
+impl Drop for Recording {
+    fn drop(&mut self) {
+        *self.0.listener.lock().unwrap() = None;
+    }
+}
+struct Output(Arc<Speech>, String);
+impl crate::speech::SoundOutput for Output {
+    fn id(&self) -> String {
+        self.1.clone()
+    }
+    fn level(&self) -> Result<f32> {
+        self.0.outputs.lock().unwrap().iter().find(|o| o.0 == self.1).map(|o| o.1).ok_or(Error("gone".into()))
+    }
+    fn set_level(&self, level: f32) -> Result<()> {
+        if self.0.refuses_level.swap(false, std::sync::atomic::Ordering::SeqCst) {
+            return Err(Error("refused".into()));
+        }
+        self.0.outputs.lock().unwrap().iter_mut().find(|o| o.0 == self.1).ok_or(Error("gone".into()))?.1 = level;
+        self.0.levels.lock().unwrap().push((self.1.clone(), level));
+        Ok(())
+    }
+}
+struct Listens(Arc<Speech>, std::sync::atomic::AtomicBool);
+impl crate::speech::Transcriber for Listens {
+    fn transcribe(&self, samples: &[f32], request: &ajar_core::dictation::wire::Request) -> std::result::Result<String, ajar_core::dictation::Failure> {
+        use std::sync::atomic::Ordering::SeqCst;
+        self.0.asked.lock().unwrap().push((samples.len(), request.model, request.language.clone()));
+        while self.0.waits.load(SeqCst) && !self.1.load(SeqCst) {
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        let mut words = self.0.words.lock().unwrap();
+        if self.1.load(SeqCst) || words.is_empty() { Err(ajar_core::dictation::Failure::Unavailable) } else { Ok(words.remove(0)) }
+    }
+    fn end(&self) {
+        self.1.store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+}
 #[derive(Default)]
 pub struct Fake {
     /// Every side effect in order, such as `open notepad`.
@@ -49,6 +124,7 @@ pub struct Fake {
     pub idle: Mutex<f64>,
     pub at_login: Mutex<bool>,
     pub refused_devices: Mutex<Vec<String>>,
+    pub speech: Arc<Speech>,
     pub conflicts: Mutex<crate::HyperConflicts>,
     /// The files of what runs.
     pub programs: Mutex<Vec<String>>,
@@ -307,7 +383,10 @@ impl Fake {
                 ..Default::default()
             })
             .collect();
+        let speech = Speech::default();
+        speech.microphones.lock().unwrap().push(("built-in".into(), "Microphone Array".into(), false));
         Self {
+            speech: Arc::new(speech),
             apps: Mutex::new(apps),
             running: Mutex::new(["microsoft edge", "visual studio code"].map(String::from).into()),
             appearance: Mutex::new(Appearance { dark: true, taskbar_dark: true, transparency: true, accent: Some([76, 194, 255]), ..Default::default() }),
@@ -816,6 +895,56 @@ impl Platform for Fake {
     fn fetch_file(&self, url: &str, _: u64, _: &std::sync::atomic::AtomicBool) -> std::result::Result<Vec<u8>, NetError> {
         self.log(format!("fetch file {url}"));
         self.pages.lock().unwrap().get(url).cloned().ok_or(NetError::Offline)
+    }
+    fn save_file(
+        &self,
+        url: &str,
+        to: &std::path::Path,
+        most: u64,
+        stop: &std::sync::atomic::AtomicBool,
+        came: &mut dyn FnMut(u64),
+    ) -> std::result::Result<(), NetError> {
+        let all = self.fetch_file(url, most, stop)?;
+        let half = all.len() / 2;
+        came(half as u64);
+        while self.speech.waits.load(std::sync::atomic::Ordering::SeqCst) {
+            if stop.load(std::sync::atomic::Ordering::SeqCst) {
+                return Err(NetError::Failed);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        came(all.len() as u64);
+        std::fs::write(to, all).map_err(|_| NetError::Failed)
+    }
+    fn wait_for_release(&self, _: KeyShortcut, given_up: &dyn Fn() -> bool) {
+        while self.speech.is_held.load(std::sync::atomic::Ordering::SeqCst) && !given_up() {
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+    }
+    fn microphones(&self) -> Vec<(String, String)> {
+        self.speech.microphones.lock().unwrap().iter().map(|m| (m.0.clone(), m.1.clone())).collect()
+    }
+    fn listen(&self, microphone: Option<&str>, heard: crate::speech::Listener) -> Result<Box<dyn crate::speech::Microphone>> {
+        let all = self.speech.microphones.lock().unwrap().clone();
+        let found = all.iter().find(|m| microphone.is_none_or(|id| id == m.0)).ok_or(Error("No microphone is available.".into()))?;
+        self.log(format!("listen to {}", found.1));
+        *self.speech.listener.lock().unwrap() = Some(heard);
+        Ok(Box::new(Recording(self.speech.clone(), found.2)))
+    }
+    fn sound_output(&self, id: Option<&str>) -> Option<Box<dyn crate::speech::SoundOutput>> {
+        let all = self.speech.outputs.lock().unwrap();
+        let found = all.iter().find(|o| id.is_none_or(|id| id == o.0))?;
+        Some(Box::new(Output(self.speech.clone(), found.0.clone())))
+    }
+    fn play(&self, wave: &'static [u8]) {
+        self.log(format!("play {}", wave.len()));
+    }
+    fn transcriber(&self) -> Result<Arc<dyn crate::speech::Transcriber>> {
+        self.log("start listening program".to_owned());
+        Ok(Arc::new(Listens(self.speech.clone(), Default::default())))
+    }
+    fn text_around_caret(&self, _: &FrontApp) -> Option<(String, String)> {
+        self.speech.around.lock().unwrap().clone()
     }
     fn ask(&self, ask: &crate::web::Ask, stop: &Stop, heard: &mut dyn FnMut(&crate::web::Head, &[u8]) -> bool) -> std::result::Result<crate::web::Head, NetError> {
         self.asked.lock().unwrap().push(ask.clone());

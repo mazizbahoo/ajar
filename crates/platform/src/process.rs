@@ -10,16 +10,24 @@ use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
 fn command(program: &Path, folder: &Path) -> Command {
-    let mut c = Command::new(program);
+    let mut c = quiet(program);
     c.current_dir(folder);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        // No console window of its own.
-        c.creation_flags(0x0800_0000);
-    }
     c
 }
+
+/// One without a console window, in the folder we are in ourselves.
+pub fn quiet(program: &Path) -> Command {
+    let mut c = Command::new(program);
+    hide(&mut c);
+    c
+}
+#[cfg(windows)]
+fn hide(c: &mut Command) {
+    use std::os::windows::process::CommandExt;
+    c.creation_flags(0x0800_0000);
+}
+#[cfg(not(windows))]
+fn hide(_: &mut Command) {}
 
 /// How to start a program that is talked to.
 #[derive(Clone, Debug, Default)]

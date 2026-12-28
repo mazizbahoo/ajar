@@ -13,6 +13,7 @@
     "build:ui": "npm run build -w ui",
     "check:ui": "npm run check -w ui",
     "test:ui": "node --test ui/tests/*.test.ts",
+    "speech": "node scripts/speech.mjs",
     "dev:core": "cargo run -p ajar-app --bin ajar-dev",
     "build:host": "npm run build -w crates/extension/host",
     "test:host": "npm test -w crates/extension/host"

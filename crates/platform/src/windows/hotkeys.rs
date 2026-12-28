@@ -310,7 +310,8 @@ impl Taps {
     fn key(&mut self, code: u16, is_down: bool) -> bool {
         let Some(key) = ModifierKey::from_vk(code) else {
             if is_down {
-                let _ = self.out.send(HotKeyEvent::OtherInput);
+                let ends = [VK_RETURN.0, VK_ESCAPE.0].contains(&code);
+                let _ = self.out.send(if ends { HotKeyEvent::EndKey } else { HotKeyEvent::OtherInput });
             }
             return false;
         };
@@ -436,5 +437,13 @@ mod tests {
         assert_eq!(all[&(b'K' as u16)], "k");
         assert_eq!(all[&0x31], "1");
         assert!(all.contains_key(&0xBC), "the comma key: {all:?}");
+    }
+}
+
+/// Waits until the key or one of its modifiers is up. Only asked while a shortcut is held, so nothing runs otherwise.
+pub fn wait_for_release(s: KeyShortcut, given_up: &dyn Fn() -> bool) {
+    let is_down = |vk: VIRTUAL_KEY| unsafe { GetAsyncKeyState(vk.0 as i32) } < 0;
+    while is_down(VIRTUAL_KEY(s.key)) && !given_up() {
+        std::thread::sleep(std::time::Duration::from_millis(15));
     }
 }

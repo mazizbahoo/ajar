@@ -452,7 +452,7 @@ fn reset_forgets_the_waiting_tap_and_the_held_key() {
 
 fn monitor(bound: &[HotKeyBinding]) -> TapMonitor {
     let mut m = TapMonitor::default();
-    m.update(bound.iter().copied().collect());
+    m.update(bound.iter().copied().collect(), None);
     m
 }
 fn tap(m: &mut TapMonitor, key: ModifierKey, at: f64) -> Option<HotKeyBinding> {
@@ -549,4 +549,47 @@ fn moving_the_hyper_chord_leaves_a_collision_alone() {
     assert_eq!(keys.get(&a), Some(combo(G, chord(false))));
     assert_eq!(keys.get(&b), Some(combo(G, chord(true))));
     assert_eq!(keys.get(&c), Some(combo(K, chord(true))));
+}
+
+// ---- A key that is held to talk
+
+fn holder() -> TapMonitor {
+    let mut m = TapMonitor::default();
+    m.update([HotKeyBinding::Modifier(ModifierKey::RightControl)].into(), Some(ModifierKey::RightControl));
+    m
+}
+fn press_to_talk(m: &mut TapMonitor) {
+    assert_eq!(m.modifiers([ModifierKey::RightControl].into(), 0.0), None);
+    assert_eq!(m.take_hold(), None, "not before it is clearly held");
+    let due = m.deadline().unwrap();
+    assert_eq!((due, m.tick(due), m.take_hold()), (MAX_HOLD, None, Some(Hold::Pressed)));
+}
+#[test]
+fn holding_starts_after_a_quarter_second_and_ends_with_the_key() {
+    let mut m = holder();
+    press_to_talk(&mut m);
+    // Return and Escape are the recording's own.
+    m.end_key();
+    assert_eq!(m.take_hold(), None);
+    assert_eq!((m.modifiers(up(), 3.0), m.take_hold()), (None, Some(Hold::Released)));
+    // A tap of it does nothing at all.
+    assert_eq!(tap(&mut m, ModifierKey::RightControl, 5.0), None);
+    assert_eq!((m.take_hold(), m.deadline()), (None, None));
+}
+#[test]
+fn another_key_breaks_a_hold_off() {
+    let mut m = holder();
+    press_to_talk(&mut m);
+    m.other_input();
+    assert_eq!(m.take_hold(), Some(Hold::Cancelled));
+    assert_eq!((m.modifiers(up(), 1.0), m.take_hold()), (None, None));
+    // One that was part of a shortcut never starts.
+    let mut m = holder();
+    m.modifiers([ModifierKey::RightControl].into(), 0.0);
+    m.end_key();
+    assert_eq!((m.deadline(), m.tick(1.0), m.take_hold()), (None, None, None));
+    let mut m = holder();
+    press_to_talk(&mut m);
+    m.modifiers([ModifierKey::RightControl, ModifierKey::LeftShift].into(), 1.0);
+    assert_eq!(m.take_hold(), Some(Hold::Cancelled));
 }

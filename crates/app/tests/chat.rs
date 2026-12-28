@@ -277,3 +277,34 @@ fn the_widget_lists_the_chats_and_opens_them() {
     r.send("palette.widget", json!({ "kind": "chatSessions", "act": "chat", "value": id }));
     assert_eq!(texts(&r, Surface::Window), ["Hi there", "Hello to you."]);
 }
+#[test]
+fn search_choices_and_open_reasoning_follow_their_settings() {
+    let r = rig(vec![reply("Yes.")]);
+    let set = |on: bool| r.app.with(|c| [Key::AiWebSearch, Key::AiChoices, Key::AiExpandsReasoning].into_iter().for_each(|k| c.set_setting(k, on.into())));
+    r.app.with(|c| c.run_command(ajar_core::launcher::CommandId::QuickAI));
+    for (i, on) in [true, false].into_iter().enumerate() {
+        set(on);
+        assert_eq!(r.app.with(|c| c.defaults.bool(Key::AiWebSearch)), on);
+        ask(&r, "Hi");
+        r.until(|r| !streams(r, Surface::Quick));
+        let asked = body(&r, i);
+        let text = asked.to_string();
+        assert_eq!(text.contains("web"), on, "{text}");
+        assert_eq!(text.contains("choices"), on, "{text}");
+        let said = r.events().into_iter().filter(|e| e.contains("\"expands\":")).next_back().unwrap();
+        assert!(said.contains(&format!("\"expands\":{on}")) && said.contains(&format!("\"chooses\":{on}")), "{said}");
+    }
+}
+#[test]
+fn every_chat_goes_only_after_a_yes() {
+    let r = rig(vec![reply("Yes.")]);
+    r.app.with(|c| c.run_command(ajar_core::launcher::CommandId::QuickAI));
+    ask(&r, "Is it?");
+    r.until(|r| chats(r) == ["Is it so"] && !streams(r, Surface::Quick));
+    r.key("ctrl+y");
+    r.key("ctrl+shift+Backspace");
+    let dialog = told(&r, "dialog");
+    assert_eq!(chats(&r).len(), 1);
+    r.app.handle("dialog", "dialog.choose", json!({ "id": dialog["id"], "i": 0 })).unwrap();
+    r.until(|r| chats(r).is_empty());
+}
