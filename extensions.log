@@ -1,39 +1,39 @@
 svgl.app answers 403
-works gebeto/translate (4436 ms) good morning English -> English ˌɡo͝od ˈmôrniNG English -> English good morning English ->
-works rolandleth/kill-process (5530 ms) Processes 147 running · up 34m 🖥️ explorer 0.0% 235MiB 0.0% CPU Usage Kill ↵ Actions Ctrl
-works vimtor/wikipedia (2070 ms) Results Lighthouse Structure designed to emit light to aid navigation To the Lighthouse 19
-works thomas/hacker-news (2891 ms) I'm Exhausted eayurt 1214 468 SomebodyGPT – Humans Replace AI djbonka 30 5 Writing Leads t
-FAILS jmaeso/uuid-generator (9875 ms) No Results
-works DanielSinclair/base64 (1785 ms) Input: harbour Encode aGFyYm91cg== Decode ��ۢ� Copy to Clipboard ↵ Actions Ctrl K
-works erics118/change-case (1836 ms) All Cases Camel Case dAAjarAjarCiOutFilesOutJson Capital Case D:\A\Ajar\Ajar\Ci-Out-Files\
-works joshuaiz/password-generator (2024 ms) Number of characters Use numbers? Use special characters? Generate Password Ctrl ↵ Actions
-works vimtor/tailwindcss (1941 ms) Amber 50 #fffbeb 100 #fef3c6 200 #fee685 300 #ffd230 400 #ffb900 500 #fe9a00 600 #e17100 7
-works mrmartineau/search-npm (2383 ms) View search results for "react" on npmjs.com Results 20 / 583241 react v19.3.1 · React is 
-works thomaslombart/can-i-use (2030 ms) CSS Grid Lanes W3C working draft CSS Grid animation W3C candidate recommendation CSS Grid 
-works djpowers/devdocs (2182 ms) Preferred CSS Available Tailwind CSS Tailwind CSS 3 Sass Cypress Sanctuary Type Classes Se
-works Melvynx/qrcode-generator (1846 ms) URL or Content Format Choose… QR Color Custom… Custom Color (Hex) Shorten link Sends the U
-works gdsmith/jwt-decoder (1749 ms) Algorithm HS256 JWT Header Payload Secret is Base64 encoded Signing Key The HMAC secret. C
-works koinzhang/ip-geolocation (2249 ms) Local IPv4 10.1.0.28 Public IPv4 74.249.78.162 Location United States, Virginia, Boydton, 
-works Kang/myip (3665 ms) Internal IP: 10.1.0.28 External IP: 74.249.78.162 Copy Public IP ↵ Actions Ctrl K
-works codedbyjordan/markdown-reference (1873 ms) Tables View ↵ Actions Ctrl K
-works Alex_/http-status-codes (1938 ms) 4xx Client error 404 Not Found Open in Browser ↵ Actions Ctrl K
-works ricoberger/gitmoji (2113 ms) 🐛 Fix a bug. :bug: 💥 Introduce breaking changes. :boom: 🏗️ Make architectural changes. 
-works daniel-stoneuk/gitignore (2510 ms) Available Node MonoDevelop Global NotesAndExtendedConfiguration Obsidian NotesAndCoreConfi
-works pernielsentikaer/dad-jokes (2051 ms) What did one nut say as he chased another nut? I'm a cashew! New Joke ↵ Actions Ctrl K
-works Sn0wye/lucide-icons (2598 ms) Results 3 anchor circle-chevrons-up square-chevrons-up PrimaryText Copy Name ↵ Actions Ctr
-works litomore/simple-icons (5991 ms) GitHub GitHub Pages GitHub Actions GitHub Copilot GitHub Sponsors Refined GitHub dlthub Gi
-FAILS 1weiho/svgl (10033 ms) No Results All
-works marinsokol/phosphor-icons (2912 ms) anchor anchor-simple boat lifebuoy lighthouse sailboat Regular Copy Name ↵ Actions Ctrl K
-FAILS pomdtr/tldr (27482 ms) This command failed
+works gebeto/translate (3716 ms) good morning English -> English ˌɡo͝od ˈmôrniNG English -> English good morning English ->
+works rolandleth/kill-process (2573 ms) Processes 150 running · up 33m 🖥️ explorer 0.0% 258MiB 0.0% CPU Usage Kill ↵ Actions Ctrl
+works vimtor/wikipedia (1743 ms) Results Lighthouse Structure designed to emit light to aid navigation To the Lighthouse 19
+works thomas/hacker-news (1842 ms) OpenSSH 10.7 Released hellcow 110 13 SomebodyGPT – Humans Replace AI djbonka 114 60 I'm Ex
+FAILS jmaeso/uuid-generator (9679 ms) No Results
+works DanielSinclair/base64 (1516 ms) Input: harbour Encode aGFyYm91cg== Decode ��ۢ� Copy to Clipboard ↵ Actions Ctrl K
+works erics118/change-case (1633 ms) All Cases Camel Case dAAjarAjarCiOutFilesOutJson Capital Case D:\A\Ajar\Ajar\Ci-Out-Files\
+works joshuaiz/password-generator (1650 ms) Number of characters Use numbers? Use special characters? Generate Password Ctrl ↵ Actions
+works vimtor/tailwindcss (1770 ms) Amber 50 #fffbeb 100 #fef3c6 200 #fee685 300 #ffd230 400 #ffb900 500 #fe9a00 600 #e17100 7
+works mrmartineau/search-npm (1973 ms) View search results for "react" on npmjs.com Results 20 / 583273 react v19.3.1 · React is 
+works thomaslombart/can-i-use (1765 ms) CSS Grid Lanes W3C working draft CSS Grid animation W3C candidate recommendation CSS Grid 
+works djpowers/devdocs (1978 ms) Preferred CSS Available Tailwind CSS Tailwind CSS 3 Sass Cypress Sanctuary Type Classes Se
+works Melvynx/qrcode-generator (1644 ms) URL or Content Format Choose… QR Color Custom… Custom Color (Hex) Shorten link Sends the U
+works gdsmith/jwt-decoder (1485 ms) Algorithm HS256 JWT Header Payload Secret is Base64 encoded Signing Key The HMAC secret. C
+works koinzhang/ip-geolocation (1858 ms) Local IPv4 10.1.0.30 Public IPv4 20.161.62.254 Location United States, Virginia, Boydton, 
+works Kang/myip (2980 ms) Internal IP: 10.1.0.30 External IP: 20.161.62.254 Copy Public IP ↵ Actions Ctrl K
+works codedbyjordan/markdown-reference (1545 ms) Tables View ↵ Actions Ctrl K
+works Alex_/http-status-codes (1595 ms) 4xx Client error 404 Not Found Open in Browser ↵ Actions Ctrl K
+works ricoberger/gitmoji (1831 ms) 🐛 Fix a bug. :bug: 💥 Introduce breaking changes. :boom: 🏗️ Make architectural changes. 
+works daniel-stoneuk/gitignore (1895 ms) Available Node MonoDevelop Global NotesAndExtendedConfiguration Obsidian NotesAndCoreConfi
+works pernielsentikaer/dad-jokes (1869 ms) Why is Peter Pan always flying? Because he Neverlands. New Joke ↵ Actions Ctrl K
+works Sn0wye/lucide-icons (2113 ms) Results 3 anchor circle-chevrons-up square-chevrons-up PrimaryText Copy Name ↵ Actions Ctr
+works litomore/simple-icons (3877 ms) GitHub GitHub Pages GitHub Actions GitHub Copilot GitHub Sponsors Refined GitHub dlthub Gi
+FAILS 1weiho/svgl (9806 ms) No Results All
+works marinsokol/phosphor-icons (2661 ms) anchor anchor-simple boat lifebuoy lighthouse sailboat Regular Copy Name ↵ Actions Ctrl K
+FAILS pomdtr/tldr (29624 ms) This command failed
 
 The command ended unexpectedly.
-works destiner/cheatsheets (2359 ms) bash bash-arrays bash-for-loop bash-function bash-for-range bash-array-loop bash-loop-file
-works maggie/xkcd (2365 ms) Commands Random Unread Read a random unre ad xkcd comic. Random Read a random xkcd comic. 
-works destiner/json-format (2072 ms) Input Press Command + Shift + Enter to view result. Format Ctrl ↵ Actions Ctrl K
-works itsmingjie/word-count (1799 ms) Count 36 characters · 1 word 2 sentences · 1 paragraph Time 1 minute to read · 1 minute to
-works koinzhang/world-clock (1964 ms) Cities Tokyo Jap an 22:59 Information City Tokyo, Tokyo, Japan Timezone Asia/Tokyo Date Ti
-works corey_o_neal/emoji-kitchen (2237 ms) SMILEYS & EMOTION 😀 Grinning 😃 Smiley 😄 Smile 😁 Grin 😆 Laughing 😅 Sweat Smile 😂 Joy
-works allenan/regex-tester (1778 ms) New Test String Test Regex Ctrl ↵ Actions Ctrl K
-works thomas/color-picker (2000 ms) No colors picked yet ¯\_(ツ)_/¯ Use the Pick Color command to pick some Single-Select Mode 
-FAILS thomas/visual-studio-code (10093 ms) Failed to load recent projects Press enter to change build Change Build ↵ Actions Ctrl K
-31 of 35 work, in 138 s
+works destiner/cheatsheets (1939 ms) bash bash-arrays bash-for-loop bash-function bash-for-range bash-array-loop bash-loop-file
+works maggie/xkcd (2025 ms) Commands Random Unread Read a random unre ad xkcd comic. Random Read a random xkcd comic. 
+works destiner/json-format (1659 ms) Input Press Command + Shift + Enter to view result. Format Ctrl ↵ Actions Ctrl K
+works itsmingjie/word-count (1519 ms) Count 36 characters · 1 word 2 sentences · 1 paragraph Time 1 minute to read · 1 minute to
+works koinzhang/world-clock (1762 ms) Cities Tokyo Jap an 23:49 Information City Tokyo, Tokyo, Japan Timezone Asia/Tokyo Date Ti
+works corey_o_neal/emoji-kitchen (1879 ms) SMILEYS & EMOTION 😀 Grinning 😃 Smiley 😄 Smile 😁 Grin 😆 Laughing 😅 Sweat Smile 😂 Joy
+works allenan/regex-tester (1654 ms) New Test String Test Regex Ctrl ↵ Actions Ctrl K
+works thomas/color-picker (1704 ms) No colors picked yet ¯\_(ツ)_/¯ Use the Pick Color command to pick some Single-Select Mode 
+FAILS thomas/visual-studio-code (9827 ms) Failed to load recent projects Press enter to change build Change Build ↵ Actions Ctrl K
+31 of 35 work, in 124 s

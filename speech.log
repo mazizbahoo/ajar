@@ -1,19 +1,22 @@
+   Compiling zeroize v1.9.2
    Compiling flate2 v1.1.11
    Compiling url v2.5.9
+   Compiling curve25519-dalek v4.1.4
    Compiling zip v2.6.1
+   Compiling ed25519-dalek v2.2.0
    Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
    Compiling ajar-dictation v0.1.0 (D:\a\ajar\ajar\crates\dictation)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.85s
-     Running tests\speech.rs (target\debug\build\ajar-dictation/83236c1b25791d1f\out\speech-83236c1b25791d1f.exe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.75s
+     Running tests\speech.rs (target\debug\build\ajar-dictation/5276d73c3bd72bb7\out\speech-5276d73c3bd72bb7.exe)
 
 running 1 test
-Redux en-english.wav 1.0s: ready 1.2s, done 1.2s, : I love you
-Redux de-german.wav 6.4s: ready 118.0µs, done 219.5ms, : Wenn man Glück hat, kann eine einzelne Phantasie eine Million Realitäten völlig verwandeln.
+Redux en-english.wav 1.0s: ready 814.7ms, done 848.8ms, : I love you
+Redux de-german.wav 6.4s: ready 97.6µs, done 122.8ms, : Wenn man Glück hat, kann eine einzelne Phantasie eine Million Realitäten völlig verwandeln.
 Ultra is not here
 Ultra is not here
 QwenSmall is not here
 QwenSmall is not here
 test every_model_understands_speech ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
 
