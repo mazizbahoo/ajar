@@ -118,7 +118,7 @@ impl Core {
     fn action_failed(&mut self, action: SystemAction, failure: Failure) {
         let mut buttons = vec![Button::new(tr!("OK"), Role::Cancel)];
         if failure.settings.is_some() {
-            buttons.push(Button::new(tr!("Open System Settings…"), Role::Standard));
+            buttons.push(Button::new(tr!("Open Windows Settings…"), Role::Standard));
         }
         let mut dialog = Dialog::new(tr!("“%@” Failed", l10n::tr(action.name())), buttons).message(failure.message).symbol(action.symbol(), Tone::Danger);
         (dialog.cancel_index, dialog.default_index) = (0, dialog.actions.len() - 1);

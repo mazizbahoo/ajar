@@ -34,6 +34,8 @@ pub struct Backdrop {
     root: ContainerVisual,
     brush: CompositionBrush,
     panes: Vec<Pane>,
+    /// Their entrance ran. What a spring once moved keeps the place it ended in, so they are made anew after it.
+    sprang: bool,
 }
 
 const fn seconds(s: f64) -> TimeSpan {
@@ -73,7 +75,7 @@ impl Backdrop {
         root.SetOpacity(0.0)?;
         target.SetRoot(&root)?;
         let brush = compositor.CreateHostBackdropBrush()?.cast()?;
-        Ok(Self { compositor, _target: target, root, brush, panes: vec![] })
+        Ok(Self { compositor, _target: target, root, brush, panes: vec![], sprang: false })
     }
 
     fn pane(&self) -> Result<Pane> {
@@ -86,12 +88,6 @@ impl Backdrop {
     }
     fn place(pane: &Pane, s: Shape) -> Result<()> {
         let size = Vector2 { X: s.w, Y: s.h };
-        // Whatever was still springing must not fight the new place.
-        for moving in ["Offset.X", "Scale.X", "Scale.Y"] {
-            pane.visual.StopAnimation(&moving.into())?;
-        }
-        pane.outline.StopAnimation(&"Size.X".into())?;
-        pane.visual.SetScale(Vector3 { X: 1.0, Y: 1.0, Z: 1.0 })?;
         pane.visual.SetOpacity(1.0)?;
         pane.visual.SetSize(size)?;
         pane.visual.SetOffset(Vector3 { X: s.x, Y: s.y, Z: 0.0 })?;
@@ -101,6 +97,10 @@ impl Backdrop {
 
     /// Puts the glass exactly where the interface draws its floating shapes.
     pub fn shapes(&mut self, shapes: &[Shape]) -> Result<()> {
+        if std::mem::take(&mut self.sprang) {
+            self.root.Children()?.RemoveAll()?;
+            self.panes.clear();
+        }
         while self.panes.len() < shapes.len() {
             self.panes.push(self.pane()?);
         }
@@ -117,6 +117,7 @@ impl Backdrop {
     /// Same springs and delays as `palette.css`, so glass and ink move as one.
     pub fn reveal_beads(&mut self, full: Shape, shapes: &[Shape]) -> Result<()> {
         self.shapes(shapes)?;
+        self.sprang = true;
         let (Some(capsule), Some(short)) = (self.panes.first(), shapes.first()) else { return Ok(()) };
         capsule.visual.SetSize(Vector2 { X: full.w, Y: full.h })?;
         capsule.outline.SetSize(Vector2 { X: full.w, Y: full.h })?;

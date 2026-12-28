@@ -60,10 +60,10 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-calendar-the-menu-bar | The menu bar | calendar | partial | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs; the title is the icon's tooltip, for the Windows tray has no room for words |
 | F-calendar-auto-join-and-the-preview | Auto join and the preview | calendar | done | crates/app/tests/camera.rs, scripts/ui/shots-camera.mjs; a real camera needs a check on real hardware |
 | F-calendar-settings | Settings | calendar | done | crates/app/tests/calendar.rs, crates/core/tests/calendar.rs and calendar_files.rs, scripts/ui/shots-calendar.mjs |
-| F-camera-open-camera | Open Camera and photos | camera | done | crates/app/tests/camera.rs, scripts/ui/shots-camera.mjs; a real camera needs a check on real hardware |
+| F-camera-open-camera | Open Camera and photos | camera | done | crates/app/tests/camera.rs, shots-camera.mjs; Windows run 52287053147 (PNGs 38, 39) on a test picture; a real camera needs a check on real hardware |
 | F-clipboard-poll-based-capture | Poll-based capture | clipboard | done | Windows run 51840123624 (drive.log), app/tests/clipboard.rs |
 | F-clipboard-store | Store | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
-| F-clipboard-image-and-pdf-text-search | Image and PDF text search | clipboard | partial | Pictures read in Windows run 51844656623; searching PDF text is not yet checked on Windows |
+| F-clipboard-image-and-pdf-text-search | Image and PDF text search | clipboard | done | app/tests/clipboard.rs; Windows run 52287053147: pictures read, a copied PDF found by its words (PNGs 22, 27, 28) |
 | F-clipboard-copy-text-from-an-image | Copy Text from an image | clipboard | done | Windows run 51844656623; app/tests/clipboard.rs |
 | F-clipboard-edit-an-entry | Edit an entry | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
 | F-clipboard-type-filter | Type filter | clipboard | done | tests clipboard_store.rs, app/tests/clipboard.rs; shots clip-* |
@@ -87,7 +87,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-custom-commands-show-confirmation | Show confirmation | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-reporting | Reporting | custom-commands | done | app/tests/custom_commands.rs; shots-commands.mjs |
 | F-custom-commands-importing-raycast-scripts | Importing Raycast scripts | custom-commands | done | app/tests/custom_commands.rs, quicklinks.rs, window_management.rs; its control: app/tests/settings.rs, shots-settings.mjs |
-| F-deeplinks-links | Links | deeplinks | partial | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs; chats, Quick Actions and extension commands come with stages 5 and 6 |
+| F-deeplinks-links | Links | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs; Windows run 52287053147 (PNGs 100, 101) |
 | F-deeplinks-input | Input | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
 | F-deeplinks-consent | Consent | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
 | F-deeplinks-copy-deeplink | Copy Deeplink | deeplinks | done | crates/core/tests/deeplink.rs, crates/app/tests/deep_links.rs |
@@ -142,13 +142,13 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-launcher-category-search | Category search | launcher | done | core launcher_fuzz.rs, the original's cases |
 | F-launcher-contextual-commands | Contextual commands | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
 | F-launcher-files | Files | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
-| F-launcher-fallbacks | Fallbacks | launcher | partial | launcher tests (order, switches, passing the query on), quicklinks test; Quick AI and Define Word come with their features, the pane with Settings |
+| F-launcher-fallbacks | Fallbacks | launcher | done | launcher tests, quicklinks test, app/tests/chat.rs, scripts/ui/shots-settings.mjs; Windows run 52287053147 (PNG 40-woken) |
 | F-launcher-user-aliases | User aliases | launcher | done | app/tests/launcher.rs, settings.rs; shots-settings.mjs |
 | F-launcher-alternate-names | Alternate names | launcher | done | platform/windows/apps.rs: the program's file name, and a package's own name |
 | F-launcher-learned-ranking | Learned ranking | launcher | done | core launcher_ranking.rs, launcher_index.rs; app launcher.rs |
 | F-launcher-the-empty-list | The empty list | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
 | F-launcher-suggestions | Suggestions | launcher | done | app/tests/launcher.rs, files.rs, core/tests/launcher_index.rs |
-| F-launcher-system-actions | System actions | launcher | partial | app tests in system_actions.rs; the Windows calls await a run |
+| F-launcher-system-actions | System actions | launcher | partial | app tests in system_actions.rs; Windows run 52287053147 shows appearance, volume, Bluetooth, eject, quit all (PNGs 60-65); real devices need a check on real hardware |
 | F-launcher-window-commands | Window commands | launcher | done | app/tests/window_management.rs; seen in Windows run 51918635879 |
 | F-launcher-window-layouts | Window layouts | launcher | done | core/tests/window_layouts.rs, app/tests/window_layouts.rs |
 | F-launcher-rooms | Rooms | launcher | done | crates/app/tests/window_rooms.rs, crates/core/tests/window_rooms.rs, scripts/ui/shots-rooms.mjs |
@@ -194,7 +194,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-notes-autosave | Autosave | notes | done | The original's cases in crates/core/tests/notes.rs; crates/app/tests/notes.rs |
 | F-onboarding-guide | Welcome guide and its shortcut step | onboarding | done | app/tests/onboarding.rs; shots-onboarding.mjs; Windows run of b8f4242: 00-guide, 00-guide-shortcut |
 | F-onboarding-import | Raycast import in the guide | onboarding | done | app/tests/onboarding.rs, app/tests/backup.rs; shots-onboarding.mjs (import, dark and light) |
-| F-onboarding-intro | Opening animation | onboarding | partial | shots-intro.mjs; the Windows run is pending |
+| F-onboarding-intro | Opening animation | onboarding | done | shots-intro.mjs; Windows run 52287053147 (PNGs 00-opening) |
 | F-palette-summoning | Summoning | palette | partial | app/tests/keys.rs, launcher.rs, core/tests/palette.rs; seen in the Windows runs; which display is used needs a check on real hardware with two |
 | F-palette-screens | Screens | palette | done | core/tests/palette.rs, app/tests/keys.rs, scripts/ui/check-palette.mjs |
 | F-palette-navigation | Navigation | palette | done | core/tests/palette.rs, app/tests/keys.rs, scripts/ui/check-palette.mjs |
@@ -220,7 +220,7 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | F-quick-actions-custom-actions | Custom actions | quick-actions | done | crates/app/tests/quick_actions.rs, crates/app/tests/folder_sync.rs, crates/core/tests/quick_actions.rs |
 | F-quick-actions-translation | Translation | quick-actions | done | crates/app/tests/quick_actions.rs; the chosen model translates, for Windows has no translator apps can use |
 | F-quick-actions-the-panel | The panel | quick-actions | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
-| F-quick-actions-reading-the-selection | Reading the selection | quick-actions | partial | crates/app/tests/quick_actions.rs; not yet seen in a real app on Windows |
+| F-quick-actions-reading-the-selection | Reading the selection | quick-actions | done | crates/app/tests/quick_actions.rs; Windows run 52287053147 in Notepad (PNGs 32, 33) |
 | F-quick-actions-delivery | Delivery | quick-actions | done | crates/app/tests/quick_actions.rs, crates/core/tests/quick_actions.rs, scripts/ui/shots-quick-actions.mjs |
 | F-quicklinks-destinations | Destinations | quicklinks | done | core/tests/quicklinks.rs |
 | F-quicklinks-placeholders | Placeholders | quicklinks | done | core/tests/quicklinks.rs |
@@ -568,11 +568,11 @@ screenshot named in the last column. `win` in that column means it passed on Win
 | K-004 | Everywhere in the palette: Move the selection | ↑ ↓ | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
 | K-005 | Everywhere in the palette: Same as ↓ / ↑ | ⌃N / ⌃P | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
 | K-006 | Everywhere in the palette: Same as → / ← | ⌃F / ⌃B | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
-| K-007 | Everywhere in the palette: Launcher → Quick AI → clipboard, or move through fields | tab | partial | app keys.rs; the Quick AI stop comes with AI |
+| K-007 | Everywhere in the palette: Launcher → Quick AI → clipboard, or move through fields | tab | done | app keys.rs, app/tests/chat.rs tab_asks_what_was_typed_in_the_launcher |
 | K-008 | Everywhere in the palette: Clear the search, go back a screen, then close | esc | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
 | K-009 | Everywhere in the palette: Back to the root search from any screen | ⌘esc | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
 | K-010 | Everywhere in the palette: In an empty search, go back a screen | delete | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
-| K-011 | Everywhere in the palette: Settings | ⌘, | partial | app keys.rs; the Settings window comes in stage 4 |
+| K-011 | Everywhere in the palette: Settings | ⌘, | done | app keys.rs; Windows run 52287053147 opens Settings |
 | K-012 | Everywhere in the palette: Close the window | ⌘W | done | app keys.rs, launcher.rs; Chrome check of keys.ts |
 | K-013 | Launcher: Open | return | done | app launcher.rs |
 | K-014 | Launcher: Show in Finder (app, setting, snippet) | ⌘return | done | app launcher.rs |

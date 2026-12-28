@@ -1412,7 +1412,8 @@ try {
     await until('the window to go', async () => !other('settings'));
     await set('calendarMenuBarDisplay', 2);
     await shown();
-    // The last search is still there.
+    // The compact bar has no card, and the last search is still there.
+    await set('compactMode', false);
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Backspace');
     await until('the card', async () => (await card()).includes('Tide Review'), 15000);
