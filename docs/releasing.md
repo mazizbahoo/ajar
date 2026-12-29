@@ -1,8 +1,9 @@
 # Releasing
 
 A tag makes a release: `.github/workflows/release.yml` builds the installer and the portable archive for x64 and ARM64,
-tries each on a real Windows, signs the archives, and publishes them with their checksums. Every version below 1.0 is
-published as a pre-release.
+tries each on a real Windows, signs the archives, and publishes them with their checksums. A plain version such as
+`0.2.0` becomes the latest release, which the repository's page shows, betas below 1.0 included. One with a suffix, such
+as `0.2.0-beta.1`, is published as a pre-release.
 
 ## Once: the key for updates
 

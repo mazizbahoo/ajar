@@ -416,7 +416,8 @@ Six megabytes, part of the program and read block by block. The reader of Apple'
 **The author of Tinycast is named in NOTICE.md and in one line of the README.** The owner of Ajar asked for that; everything else, the app and the website included, says "based on Tinycast" and leads there.
 Every other copyright line is Ajar's own, from `brand.json`. The installer and the portable zip carry that same NOTICE.md and LICENSE, as the AGPL asks of every copy.
 
-**The first release is v0.1.0, marked as a beta.** On GitHub it is a pre-release.
+**The first release is v0.1.0, marked as a beta.** On GitHub it is the latest release and not a pre-release, for the repository's page shows only that one.
+Later betas are the same. Only a version with a suffix is a pre-release.
 
 **Calendars are CalDAV accounts, subscribed iCal addresses and `.ics` files.** Windows gives a classic app no calendar store to read. Passwords and secret addresses stay in Credential Manager.
 Opening the palette reads them again only if the last read is a minute old, since each read asks a server and not a local store.

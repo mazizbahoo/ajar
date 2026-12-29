@@ -49,6 +49,8 @@ jobs:
           public="$(node scripts/release/sign.mjs --public)"
           [ -n "$public" ]
           echo "public=$public" >> "$GITHUB_OUTPUT"
+      - name: The mark on GitHub is the right one
+        run: node --test scripts/release/mark.test.mjs
       - name: The changelog tells about this version
         run: node scripts/release/notes.mjs "$GITHUB_REF_NAME"
 
@@ -92,10 +94,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          beta=()
+          # On a line of its own, for a failure inside `gh` would go unnoticed.
+          mark="$(node scripts/release/mark.mjs "$GITHUB_REF_NAME")"
           title="Ajar ${GITHUB_REF_NAME}"
           if [ "${{ needs.key.outputs.channel }}" = beta ]; then
-            beta=(--prerelease)
             title="Ajar Beta ${GITHUB_REF_NAME}"
           fi
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$title" --notes-file notes.md "${beta[@]}"
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$title" --notes-file notes.md "$mark"
