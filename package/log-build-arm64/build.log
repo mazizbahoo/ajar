@@ -110,7 +110,7 @@ dist/assets/transcript-CHIvlw_p.js                         239.85 kB │ gzip: 7
 dist/assets/Picture-DGHrOA1l.js                            264.49 kB │ gzip: 86.39 kB
 dist/assets/Symbol-B3lC8MSL.js                             272.52 kB │ gzip: 77.26 kB
 
-[32m✓ built in 384ms[39m
+[32m✓ built in 327ms[39m
 
 > build:host
 > npm run build -w crates/extension/host
@@ -123,7 +123,7 @@ sherpa-onnx-v2.0.4-win-arm64-static-MT-Release-lib.tar.bz2 is in target/speech.
     Updating crates.io index
    Compiling ajar-core v0.1.0 (D:\a\ajar\ajar\crates\core)
    Compiling ajar-dictation v0.1.0 (D:\a\ajar\ajar\crates\dictation)
-    Finished `release` profile [optimized] target(s) in 2m 45s
+    Finished `release` profile [optimized] target(s) in 2m 32s
 317 works, 205 texts; without a text of their own: alloc-stdlib 0.3.0, selectors 0.41.0
         Info Looking up installed tauri packages to check mismatched versions...
    Compiling ajar-extension v0.1.0 (D:\a\ajar\ajar\crates\extension)
@@ -131,7 +131,7 @@ sherpa-onnx-v2.0.4-win-arm64-static-MT-Release-lib.tar.bz2 is in target/speech.
    Compiling ajar v0.1.0 (D:\a\ajar\ajar\src-tauri)
    Compiling ajar-platform v0.1.0 (D:\a\ajar\ajar\crates\platform)
    Compiling ajar-app v0.1.0 (D:\a\ajar\ajar\crates\app)
-    Finished `release` profile [optimized] target(s) in 6m 20s
+    Finished `release` profile [optimized] target(s) in 5m 35s
        Built application at: D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\ajar.exe
         Info Patching D:\a\ajar\ajar\target\aarch64-pc-windows-msvc\release\ajar.exe with bundle type information: nsis
  Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip
@@ -146,6 +146,6 @@ sherpa-onnx-v2.0.4-win-arm64-static-MT-Release-lib.tar.bz2 is in target/speech.
 
 Ajar-0.1.0-arm64-setup.exe
 Ajar-0.1.0-arm64.zip
-total 46572
--rwxr-xr-x 1 runneradmin 197121 20635935 Dec 28 20:59 Ajar-0.1.0-arm64-setup.exe
--rw-r--r-- 1 runneradmin 197121 27049078 Dec 28 20:59 Ajar-0.1.0-arm64.zip
+total 46568
+-rwxr-xr-x 1 runneradmin 197121 20635614 Dec 29 06:52 Ajar-0.1.0-arm64-setup.exe
+-rw-r--r-- 1 runneradmin 197121 27049077 Dec 29 06:52 Ajar-0.1.0-arm64.zip
