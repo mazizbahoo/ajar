@@ -10,115 +10,115 @@ TAP version 13
 # Subtest: a list with sections, accessories, details and actions
 ok 1 - a list with sections, accessories, details and actions
   ---
-  duration_ms: 110.2678
+  duration_ms: 87.7544
   type: 'test'
   ...
 # Subtest: only what changed is sent again
 ok 2 - only what changed is sent again
   ---
-  duration_ms: 101.4871
+  duration_ms: 85.3626
   type: 'test'
   ...
 # Subtest: screens are pushed and popped, and keep their state
 ok 3 - screens are pushed and popped, and keep their state
   ---
-  duration_ms: 101.9954
+  duration_ms: 90.7009
   type: 'test'
   ...
 # Subtest: a form holds what is typed, follows its extension, and sends it all
 ok 4 - a form holds what is typed, follows its extension, and sends it all
   ---
-  duration_ms: 102.1331
+  duration_ms: 85.7084
   type: 'test'
   ...
 # Subtest: a dropdown in the search bar tells where it stands and is kept
 ok 5 - a dropdown in the search bar tells where it stands and is kept
   ---
-  duration_ms: 197.0223
+  duration_ms: 163.4911
   type: 'test'
   ...
 # Subtest: typing is told with its number, and the echo carries it
 ok 6 - typing is told with its number, and the echo carries it
   ---
-  duration_ms: 95.4469
+  duration_ms: 80.0001
   type: 'test'
   ...
 # Subtest: a command without a view runs and ends, or says why not
 ok 7 - a command without a view runs and ends, or says why not
   ---
-  duration_ms: 170.6504
+  duration_ms: 148.6796
   type: 'test'
   ...
 # Subtest: what goes wrong while drawing ends the command, and in a handler it does not
 ok 8 - what goes wrong while drawing ends the command, and in a handler it does not
   ---
-  duration_ms: 284.0855
+  duration_ms: 243.2907
   type: 'test'
   ...
 # Subtest: a menu ends once it is loaded, and runs what was chosen
 ok 9 - a menu ends once it is loaded, and runs what was chosen
   ---
-  duration_ms: 492.7925
+  duration_ms: 450.2821
   type: 'test'
   ...
 # Subtest: pictures of every sort
 ok 10 - pictures of every sort
   ---
-  duration_ms: 102.1136
+  duration_ms: 79.5188
   type: 'test'
   ...
 # Subtest: the parts of a cache work on their own too
 ok 11 - the parts of a cache work on their own too
   ---
-  duration_ms: 88.5004
+  duration_ms: 75.2914
   type: 'test'
   ...
 # Subtest: the cache answers at once and stays
 ok 12 - the cache answers at once and stays
   ---
-  duration_ms: 114.7814
+  duration_ms: 97.0646
   type: 'test'
   ...
 # Subtest: older names, the environment and what Raycast alone has
 ok 13 - older names, the environment and what Raycast alone has
   ---
-  duration_ms: 90.3356
+  duration_ms: 70.2354
   type: 'test'
   ...
 # Subtest: signing in with a browser, and its tokens
 ok 14 - signing in with a browser, and its tokens
   ---
-  duration_ms: 86.8868
+  duration_ms: 73.3362
   type: 'test'
   ...
 # Subtest: the host goes when the app does
 ok 15 - the host goes when the app does
   ---
-  duration_ms: 94.0226
+  duration_ms: 79.366
   type: 'test'
   ...
 # Subtest: sources in the newer module format change nothing for the built command
 ok 16 - sources in the newer module format change nothing for the built command
   ---
-  duration_ms: 88.9496
+  duration_ms: 72.6721
   type: 'test'
   ...
 # Subtest: a part in Swift fails only when it is used
 ok 17 - a part in Swift fails only when it is used
   ---
-  duration_ms: 91.2475
+  duration_ms: 70.761
   type: 'test'
   ...
 # Subtest: programs it starts never get between the host and the app
 ok 18 - programs it starts never get between the host and the app
   ---
-  duration_ms: 237.7617
+  duration_ms: 197.8854
   type: 'test'
   ...
 # Subtest: a program only a Mac has is named as one
 ok 19 - a program only a Mac has is named as one
   ---
-  duration_ms: 94.6748
+  duration_ms: 85.9652
   type: 'test'
   ...
 # half a line 1half a line 2
@@ -130,4 +130,4 @@ ok 19 - a program only a Mac has is named as one
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2835.0857
+# duration_ms 2412.9961
