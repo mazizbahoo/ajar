@@ -59,10 +59,10 @@ Nothing here could be tried where it was built.
 7. **Your own accounts**: an AI provider, a calendar server, an extension that signs in.
 8. **An update**, once there is a second release: the pill, Relaunch, and the version afterwards.
 
-## Before the first release
+## The first release
 
-1. Bring this branch into `main`. The links in the app, README and website lead there.
-2. Make the signing key and save it as the secret `AJAR_SIGNING_KEY`: [docs/releasing.md](docs/releasing.md) has the commands. Keep a copy: with
-   another key, installed copies refuse every later update.
-3. Under **Settings → Pages**, choose **GitHub Actions** as the source. Then start the workflow **Website** by hand: only that publishes it.
-4. Push the tag `v0.1.0`. It is published as a pre-release, with installers and portable archives for x64 and ARM64.
+[Ajar Beta v0.1.0](https://github.com/mazizbahoo/ajar/releases/tag/v0.1.0) was published on 29 December 2026, as a pre-release, with installers and
+portable archives for x64 and ARM64. Keep a copy of the signing key: with another key, installed copies refuse every later update.
+
+Still to do: the website. Under **Settings → Pages**, choose **GitHub Actions** as the source. Then start the workflow **Website** by hand: only that
+publishes it.
