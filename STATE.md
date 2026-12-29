@@ -54,7 +54,7 @@ Reference: Tinycast `d86200b`, cloned to `/tmp/tinycast` (never committed here).
 
 - Packages: `scripts/release/build.mjs` makes the installer and the portable archive, `.github/workflows/package.yml` tries both on x64 and ARM64
   (results in `package/` on `ci-results`), `release.yml` publishes a tag. `docs/releasing.md` tells the owner how.
-  Ajar Beta v0.1.0 was published on 29 December 2026 from `086d1d2`, as a pre-release.
+  Ajar Beta v0.1.0 was published on 29 December 2026 from `086d1d2`. The owner then marked it as the latest release, so that GitHub shows it.
 
 - Website (`website/`), README and `REPORT.md`. `scripts/site/check.mjs` looks for dead links, `scripts/site/shots.mjs` makes the pictures.
   The workflow `website.yml` publishes only when started by hand on `main`, once Pages is switched on.

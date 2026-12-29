@@ -61,7 +61,7 @@ Nothing here could be tried where it was built.
 
 ## The first release
 
-[Ajar Beta v0.1.0](https://github.com/mazizbahoo/ajar/releases/tag/v0.1.0) was published on 29 December 2026, as a pre-release, with installers and
+[Ajar Beta v0.1.0](https://github.com/mazizbahoo/ajar/releases/tag/v0.1.0) was published on 29 December 2026 and is marked as the latest release, with installers and
 portable archives for x64 and ARM64. Keep a copy of the signing key: with another key, installed copies refuse every later update.
 
 Still to do: the website. Under **Settings → Pages**, choose **GitHub Actions** as the source. Then start the workflow **Website** by hand: only that
